@@ -10,14 +10,27 @@ the id. It needs Swift 6.2 and the standard library alone, on macOS and Linux.
 ```swift
 import TypedHTML
 
-struct Greeting: PhrasingPart {
-    let name: String
-    var content: [Text] { [Text("Hello, "), Text(name)] }
-}
+let email: ID = "email"
 
-let html = Greeting(name: "<Ann>").render()  // Hello, &lt;Ann&gt;
+let form = Form(
+  action: "/subscribe", method: .post,
+  children: [
+    P(children: [
+      Label(for: email, children: [Text("Email")]),
+      Input(name: "email", required: true, type: .email, id: email),
+    ]),
+    P(children: [
+      Text("Read the "), A(href: "/privacy", children: [Text("privacy note")]), Text(" first."),
+    ]),
+    Button(type: .submit, children: [Text("Subscribe")]),
+  ])
+
+let html = form.render()
 ```
 
-The elements are not generated yet (`DESIGN.md`, "Built so far").
+`html` is `<form action="/subscribe" method="post"><p><label for="email">Email</label><input name="email" required
+type="email" id="email"></p>…</form>`, on one line. A `Div` in the `P` does not compile, and the compiler says why: "P
+takes Phrasing children: put a Flow element beside the P, or use SpanElement". The elements whose children are fixed
+kinds (lists, tables, `select`, `html`) are not generated yet (`DESIGN.md`, "Built so far").
 
 `DESIGN.md` holds the decisions and their reasons.

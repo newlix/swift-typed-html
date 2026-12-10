@@ -58,7 +58,36 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 15. **What TypedHTML refuses at compile time is tested**: each `Tests/CompileFail/*.swift` must fail to typecheck
     against the built module with the error its first line names (`scripts/compile-fail.sh`, in the gate).
 
+16. **An attribute's keywords are one enum per keyword list**, named for the attribute (`Dir`, `Loading`); with its
+    element's name in front when another row of the attributes table defines the same name (`InputType` and
+    `ButtonType`, `BdoDir` beside the global `Dir`, `FormAutocomplete`) or when Foundation has the bare name
+    (`FormMethod`: `Method` is the Objective-C runtime's, which Foundation re-exports). Attributes with one list share
+    the enum of the shortest-named (`formmethod` takes `FormMethod`, `formenctype` `Enctype`). "The empty string",
+    which the index lists beside the keyword it stands for, is no case; a list the index leaves open (`button`'s
+    `command`: "a custom command keyword") is `String`.
+17. **Where the index is not followed exactly yet**, each a simplification a later stage may lift: the transparent
+    elements but `a`, `ins` and `del` (`canvas`, `map`, `object`, `slot`) take and are `Phrasing`; a starred category,
+    which holds under a condition (`link` and `meta` are phrasing only in the body), is not typed; `hidden` is a `Bool`
+    (its `until-found` is not typed); a value the index gives no keywords or number for (`rel`, `srcset`, `sizes`,
+    `referrerpolicy`, the autofill tokens of `autocomplete`, every floating-point number) is `String`; `img`'s `src`
+    is optional, as only embedded-content.html, which is not pinned, requires it.
+
 ## Built so far
 
-Decisions 1, 8, 9, 12, 13 and 15: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`. The
-elements (2–7, 14), `Raw` (10) and the page check (11) are not built yet.
+Decisions 1, 2, 4–9, 12–17: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and the 69
+elements of the index whose children are a category, text or nothing (72 types with `ABlock`, `InsBlock`,
+`DelBlock`), with 18 keyword enums. `swift run generate` prints the elements it leaves out. Not built: the elements
+of decision 3 (those of no category, as `li` and `td`, and those whose children are named kinds, as `ul`, `table`,
+`select`, `audio`, `html`); `script` and `style` (raw text, needing a writer of their own), `template`, `noscript`,
+`math` and `svg`; `Raw` (10); the page check (11); the ARIA attributes (6, 14); the global attributes beyond `id`,
+`class`, `hidden`, `lang`, `title`, `tabindex` and `dir`.
+
+Decision 14's suffix falls on `DataElement`, `ProgressElement` (Foundation's `Progress`) and `SpanElement` (the
+standard library's `Span`), found by typechecking each generated name's bare use beside `import Foundation` (Swift
+6.4.2): decision 5's message therefore ends "or use SpanElement". The pinned pages name 19 of `InputType`'s 22
+keywords; `range`, `reset` and `button` are from input.html as remembered, not checked. `form`'s `rel` has no row of
+the attributes table and is `String`.
+
+Measured on this Mac (Swift 6.4.2, 2026-12-10): `swift build --product TypedHTML` from an empty `.build` takes 3.0 s
+(the generated file is 3,635 lines); the 613-node page of `LargePageTests.swift`, one expression, typechecks in 75 ms
+(`-debug-time-function-bodies`).

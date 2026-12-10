@@ -7,5 +7,7 @@ Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one ta
 
 - `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
+- `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift` from `spec/` (never edited by hand;
+  `GenerateTests` fails when it is stale) and prints the elements it leaves out.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with the error its first line
   names. A new refusal is added there before the code that makes it.

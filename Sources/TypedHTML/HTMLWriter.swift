@@ -37,3 +37,74 @@ public struct HTMLWriter: ~Copyable {
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
 }
+
+// What the generated elements write: one method per kind of value, so each call names its kind and no overload is
+// resolved. An absent value (nil, false, an empty list) writes nothing.
+extension HTMLWriter {
+  mutating func startTag(_ name: StaticString) {
+    markup("<")
+    markup(name)
+  }
+
+  mutating func endTag(_ name: StaticString) {
+    markup("</")
+    markup(name)
+    markup(">")
+  }
+
+  mutating func attribute(_ name: StaticString, _ value: String?) {
+    guard let value else { return }
+    markup(" ")
+    markup(name)
+    markup("=\"")
+    attributeValue(value)
+    markup("\"")
+  }
+
+  /// The bare name when true, as the specification writes a boolean attribute.
+  mutating func boolean(_ name: StaticString, _ value: Bool) {
+    guard value else { return }
+    markup(" ")
+    markup(name)
+  }
+
+  mutating func integer(_ name: StaticString, _ value: Int?) {
+    attribute(name, value.map { String($0) })
+  }
+
+  mutating func keyword<Keyword: RawRepresentable<String>>(_ name: StaticString, _ value: Keyword?)
+  {
+    attribute(name, value?.rawValue)
+  }
+
+  mutating func keywords<Keyword: RawRepresentable<String>>(
+    _ name: StaticString, _ values: [Keyword]
+  ) {
+    tokens(name, values.map(\.rawValue))
+  }
+
+  mutating func reference(_ name: StaticString, _ value: ID?) {
+    attribute(name, value?.value)
+  }
+
+  mutating func references(_ name: StaticString, _ values: [ID]) {
+    tokens(name, values.map(\.value))
+  }
+
+  mutating func url(_ name: StaticString, _ value: URLValue?) {
+    attribute(name, value?.value)
+  }
+
+  mutating func urls(_ name: StaticString, _ values: [URLValue]) {
+    tokens(name, values.map(\.value))
+  }
+
+  mutating func classes(_ values: [Class]) {
+    tokens("class", values.map(\.value))
+  }
+
+  private mutating func tokens(_ name: StaticString, _ values: [String]) {
+    guard !values.isEmpty else { return }
+    attribute(name, values.joined(separator: " "))
+  }
+}
