@@ -97,16 +97,6 @@ import TypedHTML
   #expect(Iframe(src: "/frame").render() == #"<iframe src="/frame"></iframe>"#)
 }
 
-@Test func aSetOfKeywordsIsSpaceSeparated() {
-  #expect(
-    Iframe(sandbox: [.allowForms, .allowScripts]).render()
-      == #"<iframe sandbox="allow-forms allow-scripts"></iframe>"#)
-}
-
-@Test func bdoNarrowsDirToItsTwoKeywords() {
-  #expect(Bdo(dir: .rtl, children: [Text("x")]).render() == #"<bdo dir="rtl">x</bdo>"#)
-}
-
 @Test func aMeterRequiresItsValue() {
   #expect(Meter(value: "0.5", children: []).render() == #"<meter value="0.5"></meter>"#)
 }
@@ -120,7 +110,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("a Class is one class name"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:115: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:105: "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyIDTraps() async {
@@ -132,10 +122,5 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:127: "), "stderr: \(stderr)")
-}
-
-@Test func aListOfURLsIsSpaceSeparated() {
-  #expect(
-    A(href: "/", ping: ["/a", "/b"], children: []).render() == #"<a href="/" ping="/a /b"></a>"#)
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:117: "), "stderr: \(stderr)")
 }

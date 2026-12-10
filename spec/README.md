@@ -40,9 +40,13 @@ build).
   take no focus (decision 36).
 - `htmx/` with `htmx.date`: htmx's reference and the pages of the attributes `Hx` types (decision 27), the first
   seven copied from thtml's `spec/htmx/`. They name no version; npm's latest `htmx.org` was 2.0.11.
+- `gomponents/`: maragu.dev/gomponents' `html` package (`html-elements.go`, `html-attributes.go`) and
+  maragu.dev/gomponents-htmx's `htmx.go`, as text, at the versions `versions` names, with gomponents' MIT `LICENSE`;
+  copied from thtml's `spec/gomponents/`. The generator reads the element and attribute names it emits from them
+  (DESIGN.md decision 38).
 
 The WHATWG HTML Living Standard, © WHATWG (Apple, Google, Mozilla, Microsoft), is licensed under the Creative Commons
 Attribution 4.0 International License (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The W3C pages are
 Copyright © World Wide Web Consortium, under the W3C Software and Document Notice and License
 (https://www.w3.org/copyright/software-license-2023/). htmx's documentation is licensed with htmx under the
-Zero-Clause BSD license (0BSD). These copies are unmodified.
+Zero-Clause BSD license (0BSD). gomponents' source is Copyright (c) Maragu ApS, under the MIT License in `gomponents/LICENSE`. These copies are unmodified.

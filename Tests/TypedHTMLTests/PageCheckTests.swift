@@ -337,7 +337,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     img: Img(alt: .text("Logo"), src: "/a.png"), fileID: "Pages/Jobs.swift", line: 42)
   #expect(
     lines(page) == [
-      "Pages/Jobs.swift:42: picture: <source> 1 is followed by another source but has no media or type, so the ones after it are never chosen: give it media: or type:"
+      "Pages/Jobs.swift:42: picture: <source> 1 is followed by another source but has no media or type, so the ones after it are never chosen: give it type:, or attributes: [Attribute(name: \"media\", value: …)]"
     ])
 }
 
@@ -345,8 +345,17 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
   let page = Video(
     resource: .src("/a.mp4"),
     tracks: [
-      Track(default: true, kind: .captions, src: "/en.vtt", srclang: "en"),
-      Track(default: true, src: "/fr.vtt", srclang: "fr"),
+      Track(
+        src: "/en.vtt",
+        attributes: [
+          Attribute(name: "default", value: nil), Attribute(name: "kind", value: "captions"),
+          Attribute(name: "srclang", value: "en"),
+        ]),
+      Track(
+        src: "/fr.vtt",
+        attributes: [
+          Attribute(name: "default", value: nil), Attribute(name: "srclang", value: "fr"),
+        ]),
     ], fileID: "Pages/Jobs.swift", line: 42)
   #expect(
     lines(page) == [
@@ -359,7 +368,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     resource: .src("/a.mp4"), tracks: [Track(src: "/en.vtt", fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
     lines(page) == [
-      "Pages/Jobs.swift:42: video > track: <track> of kind subtitles without srclang: give it srclang: (\"en\")"
+      "Pages/Jobs.swift:42: video > track: <track> of kind subtitles without srclang: give it attributes: [Attribute(name: \"srclang\", value: \"en\")]"
     ])
 }
 

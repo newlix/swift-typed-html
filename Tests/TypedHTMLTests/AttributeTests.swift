@@ -37,6 +37,17 @@ import TypedHTML
       == #"<span style="--progress: 40%"></span>"#)
 }
 
+// Decision 38: an attribute of the index TypedHTML does not emit is no parameter, so attributes: takes it.
+@Test func anAttributeNotEmittedGoesThroughAttributes() {
+  #expect(
+    Form(
+      action: "/search", attributes: [Attribute(name: "novalidate", value: nil)], children: []
+    ).render() == #"<form action="/search" novalidate></form>"#)
+  #expect(
+    Td(attributes: [Attribute(name: "headers", value: "month")], children: []).render()
+      == #"<td headers="month"></td>"#)
+}
+
 // An exit test's body is moved into a function of the macro's, so `#line` inside it is the `#expect` line: a trap's
 // line in these tests is that one (decision 32).
 @Test func anAttributeTheElementTypesTraps() async {
@@ -46,7 +57,7 @@ import TypedHTML
     _ = A(href: "/", attributes: [Attribute(name: "href", value: "/other")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:43: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:54: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for A"), "stderr: \(stderr)")
 }
 
@@ -57,7 +68,7 @@ import TypedHTML
     _ = Div(attributes: [Attribute(name: "title", value: "x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:54: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:65: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Div"), "stderr: \(stderr)")
 }
 
@@ -68,7 +79,7 @@ import TypedHTML
     _ = Div(attributes: [Attribute(name: "aria-label", value: "x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:65: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:76: "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as role: or aria:"), "stderr: \(stderr)")
 }
 
@@ -79,7 +90,7 @@ import TypedHTML
     _ = Div(attributes: [Attribute(name: "hx-get", value: "/x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:76: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:87: "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as hx:"), "stderr: \(stderr)")
 }
 
@@ -90,7 +101,7 @@ import TypedHTML
     _ = Button(attributes: [Attribute(name: "onclick", value: "go()")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:87: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:98: "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
@@ -101,7 +112,7 @@ import TypedHTML
     _ = Div(attributes: [Attribute(name: "data-plan", value: "pro")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:98: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:109: "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as dataset:"), "stderr: \(stderr)")
 }
 
@@ -114,7 +125,7 @@ import TypedHTML
       children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:109: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:120: "), "stderr: \(stderr)")
   #expect(stderr.contains("x-data twice"), "stderr: \(stderr)")
 }
 
@@ -125,7 +136,7 @@ import TypedHTML
     _ = Attribute(name: "xData", value: nil)
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:122: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:133: "), "stderr: \(stderr)")
   #expect(stderr.contains("a name is lowercase"), "stderr: \(stderr)")
 }
 
@@ -136,7 +147,7 @@ import TypedHTML
     _ = DataAttribute(name: "userId", value: "7")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:133: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:144: "), "stderr: \(stderr)")
   #expect(stderr.contains("give the part after data-"), "stderr: \(stderr)")
 }
 
@@ -147,7 +158,7 @@ import TypedHTML
     _ = Div(dataset: [DataAttribute(name: "hx-post", value: "/x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:144: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:155: "), "stderr: \(stderr)")
   #expect(stderr.contains("which htmx reads as hx-post"), "stderr: \(stderr)")
 }
 
@@ -158,7 +169,7 @@ import TypedHTML
     _ = Button(attributes: [Attribute(name: "hx-on:click", value: "go()")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:155: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:166: "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
@@ -169,7 +180,7 @@ import TypedHTML
     _ = Option(attributes: [Attribute(name: "label", value: "x")], text: "x")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:166: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:177: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Option"), "stderr: \(stderr)")
 }
 

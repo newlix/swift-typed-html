@@ -67,13 +67,13 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 
 16. **An attribute's keywords are one enum per keyword list**, named for the attribute (`Dir`, `Loading`); with its
     element's name in front when another row of the attributes table defines the same name (`InputType` and
-    `ButtonType`, `BdoDir` beside the global `Dir`, `FormAutocomplete`) or when Foundation has the bare name
+    `ButtonType`, `FormAutocomplete`) or when Foundation has the bare name
     (`FormMethod`: `Method` is the Objective-C runtime's, which Foundation re-exports). Attributes with one list share
     the enum of the shortest-named (`formmethod` takes `FormMethod`, `formenctype` `Enctype`). "The empty string",
     which the index lists beside the keyword it stands for, is no case; a list the index leaves open (`button`'s
     `command`: "a custom command keyword") is `String`.
 17. **Where the index is not followed exactly yet**, each a simplification a later stage may lift: the transparent
-    elements but `a`, `ins` and `del` (`canvas`, `map`, `object`, `slot`) take and are `Phrasing`; a starred category,
+    elements but `a`, `ins` and `del` (`canvas`, `object`, `slot`) take and are `Phrasing`; a starred category,
     which holds under a condition (`link` and `meta` are phrasing only in the body), is not typed; `hidden` is a `Bool`
     (its `until-found` is not typed); a value the index gives no keywords or number for (`rel`, `srcset`, `sizes`,
     `referrerpolicy`, the autofill tokens of `autocomplete`, every floating-point number) is `String`; `img`'s `src`
@@ -114,7 +114,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     others: `DlGroup(term:otherTerms:detail:otherDetails:)`, so a group lacking a term or a detail does not compile
     and the common group reads `DlGroup(term:detail:)`; an array with a precondition would trap at run time what the
     type refuses at compile time. A `Colgroup` takes `cols` and no `span` (`<colgroup span=2>` is `<colgroup><col
-    span=2></colgroup>`). An `Option`'s text is its label, so it takes no `label` attribute. A `Ruby` is one base and
+    span=2></colgroup>`, the `col`'s `span` given through `attributes:`, decision 38). An `Option`'s text is its label, so it takes no `label` attribute. A `Ruby` is one base and
     one annotation (`Ruby(base:parentheses:annotation:)`): text-level-semantics.html writes a ruby of several
     segments and several rubies of one each as the other.
 22. **Where the content models are not followed exactly yet**, each a simplification a later stage may lift:
@@ -190,11 +190,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not
     type, after the typed ones: `Attribute(name:value:)`, its name a `StaticString`, so a literal, its value
     escaped, nil writing the bare name. Every element takes it, and its init traps on a name the index lists on
-    that element (typed, or left out by a decision: `Option`'s `label`, `Video`'s `src`), a typed global, any
+    that element that TypedHTML types or leaves out by a decision (`Option`'s `label`, `Video`'s `src`), not one
+    decision 38 does not emit, which it writes; a typed global, any
     `aria-*` or `role` (naming `aria:` or saying ARIA in HTML allows none), a name `Hx` writes, any `data-*`, an
     event handler, a name given twice, or a name with a capital or a character a name cannot hold. `dataset:
     [DataAttribute]` writes `data-*`: `DataAttribute(name:value:)`, the name a literal without the prefix, in
-    lowercase letters, digits, `-`, `_`, `.`; not `data:`, which `Object`'s own `data` attribute takes, and refused
+    lowercase letters, digits, `-`, `_`, `.`; not `data:`, the name of `object`'s own `data` attribute, and refused
     when htmx would read it as an `Hx` attribute (`data-hx-post`). A runtime trap, not a compile error: the name
     is a literal, so the trap fires on the first render of the page, in its test. `Raw` (decision 10) stays the
     one way to write markup.
@@ -270,6 +271,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     report points at it. `ID`, `Class` and `CSSSelector` are literals, whose init cannot take its caller's line, so
     they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
     runs in a function the macro writes, so `#line` there is the `#expect`'s line, which the tests assert.
+
+    The place is kept in release builds too, unlike Flutter's track-widget-creation, Jetpack Compose's source
+    information and React's `__source` and owner stacks, which keep it in development builds only: a crash report
+    from a release build names the caller's line as a test's trap does, and stage 5 measured no cost to keeping it
+    (decision 31: the three large pages' debug frames 37,632, 20,176 and 19,792 bytes against 38,752, 19,552 and
+    18,880 without it, their release render 21.7, 14.9 and 74.9 ms against 22.4, 16.0 and 78.0, within noise).
 33. **The page check.** `check() -> [Refusal]` on any node walks the typed tree, never the rendered string: each
     element's generated `walk` enters its name with the attributes its render writes (one `AttributeWriter` writes
     them for both), the place it was written (32), then its children in document order. A `Refusal`'s
@@ -401,15 +408,58 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     typecheck in 87 ms in all, against 455 as one expression: a site that writes a page as parts gets its type
     errors five times sooner, beside the smaller frames.
 
+38. **An element or attribute is emitted when gomponents offers it or a site needed it.** The generator writes an
+    element of the index, and an attribute on each element whose row of the index lists it, only when
+    maragu.dev/gomponents' `html` package (v1.4.0) has the name, or when it is a row of
+    `Sources/generate/Additions.swift` naming the site or part that needs it. gomponents is what the owner's five
+    sites were written with, so its list is the evidence of what they use; its source is pinned in
+    `spec/gomponents/` with its MIT license and `versions`, and the generator reads the names from its `g.El("…")`
+    and `g.Attr("…")` calls as text (`Aria` and `Data` write a prefix: `aria:` and `dataset:` here). The additions
+    are thtml's: `button`'s `command` and `commandfor` (ciderui's console dialog, which its button opens with no
+    script) and `meta`'s `http-equiv` (ferry's page reloading itself); everything decisions 3 and 19 build is
+    gomponents' already (`Document` is its `html`). The decisions before narrow it further (24's globals, 19's
+    `charset`); ARIA (`aria:`, `role:`) and htmx (`hx:`) stay one parameter each (23, 25, 27), event handlers out.
+    An addition gets in as a row with its need: an element of indices.html's elements table or an attribute of its
+    attributes table (an `hx-*` one, a row of htmx's reference) that gomponents lacks. `GenerateTests` holds every
+    emitted element and attribute name to gomponents' lists or an addition, refuses an addition with an empty need,
+    a name gomponents has or one no pinned table lists (each seen on a planted row), and `swift run generate` will
+    not write while an addition is wrong.
+
+    What is not emitted: the elements `bdi`, `bdo` and `map` (and `math`, not built before), which a site writes
+    through `Raw` until an addition brings one, and 56 attributes of the elements built, which `attributes:` now
+    takes, as it refuses only what a parameter writes or a decision leaves out (28): among them `track`'s `kind`,
+    `srclang` and `default`, `source`'s, `link`'s, `style`'s and `meta`'s `media`, `col`'s `span`, `ol`'s `start`
+    and `reversed`, `td`'s and `th`'s `headers` (an ID reference the page check no longer resolves, written as
+    text), `form`'s `novalidate`, `iframe`'s `sandbox`, `allow` and `srcdoc`, `img`'s `usemap`, `decoding` and
+    `fetchpriority`, `meter`'s `low`, `high` and `optimum`, `object`'s `data`, `textarea`'s `wrap`, `input`'s and
+    `select`'s `size` (`swift run generate` prints all of them). The page check's rules that read one (a subtitle
+    track's `srclang`, one default track per kind, a source's `media`, a column's `span`, an `img`'s `usemap`) read
+    it the same from `attributes:`, as the walk enters every attribute an element writes; their fixes name
+    `attributes:`. The content models stay the whole index's, and so do the page check's tables (judged later by
+    evidence): an element left out is written only through `Raw`, so no typed child of it can be.
+
+    thtml, the Go sibling, made this cut first (its commit da30639): elements.go 49,981 lines to 11,017, `Button`
+    205 fields to 42, `Div` 191 to 30, most of them event handlers and ARIA flattened into each element. TypedHTML
+    had already left those out (23, 24, 27), so here the cut is small: `Elements.generated.swift` 17,052 lines to
+    16,157, 116 types to 113, 29 keyword enums to 19; the init's parameters (with `fileID` and `line`) `Div` 26 and
+    `Button` 40 unchanged (each global it types and `command`/`commandfor` are gomponents' or an addition), `Input`
+    60 to 55. Measured as decisions 31 and 37 did (Swift 6.4.2, 2026-12-10, alternated with a worktree of the commit
+    before): `swift build --product TypedHTML` into an empty scratch path 3.15 s to 3.05 s (fastest of three after a
+    first); `LargePageTests.swift`'s type check 93,036 constraint scopes to 92,524 and its pages 106, 105 and 429 ms
+    to 113, 106 and 444 (large, structured, interactive; fastest of five): noise; the debug frames 20,176, 19,792 and
+    37,632 bytes to 20,160, 18,784 and 37,568. The rule is taken for what each name rests on, not for size: every
+    typed name has a site behind it, and a new one comes with its need.
+
 ## Built so far
 
 TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
 time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
-page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–37 hold it:
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–38 hold it:
 
-- The categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111 elements of the index in 116
+- The categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 108 elements of the index in 113
   generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and `MediaSource`; `script` as `Script`
-  and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type` keywords are named for the states
+  and `InlineScript`; `html` as `Document`), with 19 keyword enums, each element and attribute gomponents' or an
+  addition with its need (38); `ol`'s `type` keywords are named for the states
   grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes the global attributes of
   decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`, `aria:` and `hx:` (25,
   27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its 9 value enums; `Hx`
@@ -428,7 +478,9 @@ Out of scope, each by a decision or as not built: MathML (`math`) and the custom
 `select`'s `button`, an `option`'s content beyond text); custom elements and shadow trees (`slot`, `is`,
 `customelementregistry`); event handler attributes and `accesskey`, microdata, `style`, `autocorrect`,
 `headingoffset`, `headingreset`, `writingsuggestions` (24, through `attributes:` where a site needs one); SVG beyond
-the icon subset (30); decisions 17's and 22's simplifications (the transparent `canvas`, `map`, `object`, `slot`,
+the icon subset (30); the elements and attributes decision 38 does not emit (`bdi`, `bdo`, `map` through `Raw`,
+the attributes through `attributes:`) until a site's need adds one; decisions 17's and 22's simplifications (the
+transparent `canvas`, `object`, `slot`,
 `video` and `audio` as phrasing, `link` and `meta` in the body, `hidden="until-found"`, floating-point numbers as
 `String`, a `dl`'s groups in `div`, script-supporting elements in lists, tables and `select`, `noscript` in `head`, a
 nested ruby); in the page check, what decision 33 does not judge and decision 36 leaves approximate, and the markup of

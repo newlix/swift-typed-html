@@ -7,9 +7,8 @@ import TypedHTML
 }
 
 @Test func anOrderedListsTypeIsWrittenAsItsKeyword() {
-  let html = Ol(reversed: true, start: 3, type: .upperRoman, items: [Li(value: 9, children: [])])
-    .render()
-  #expect(html == #"<ol reversed start="3" type="I"><li value="9"></li></ol>"#)
+  let html = Ol(type: .upperRoman, items: [Li(value: 9, children: [])]).render()
+  #expect(html == #"<ol type="I"><li value="9"></li></ol>"#)
 }
 
 @Test func aMenuTakesListItems() {
@@ -31,7 +30,7 @@ import TypedHTML
 @Test func aTableWritesCaptionColumnsHeadBodiesAndFootInOrder() {
   let html = Table(
     caption: Caption(children: [Text("Sales")]),
-    colgroups: [Colgroup(cols: [Col(span: 2)])],
+    colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],
     head: Thead(rows: [
       Tr(cells: [
         Th(scope: .col, children: [Text("Month")]), Th(scope: .col, children: [Text("Total")]),
@@ -57,12 +56,6 @@ import TypedHTML
 @Test func aTablesRowsMayStandWithoutATbody() {
   let html = Table(rows: .rows([Tr(cells: [Td(children: [Text("a")])])])).render()
   #expect(html == "<table><tr><td>a</td></tr></table>")
-}
-
-@Test func aHeaderCellRefersToOtherHeadersByID() {
-  #expect(
-    Td(headers: ["month", "total"], children: []).render()
-      == #"<td headers="month total"></td>"#)
 }
 
 @Test func aSelectListsOptionsGroupsAndSeparators() {
@@ -134,12 +127,18 @@ import TypedHTML
 @Test func aVideoWithOneSourceWritesItAsSrc() {
   let html = Video(
     controls: true, resource: .src("/clip.mp4"),
-    tracks: [Track(kind: .captions, src: "/clip.vtt", srclang: "en")],
+    tracks: [
+      Track(
+        src: "/clip.vtt",
+        attributes: [
+          Attribute(name: "kind", value: "captions"), Attribute(name: "srclang", value: "en"),
+        ])
+    ],
     fallback: [A(href: "/clip.mp4", children: [Text("Download")])]
   ).render()
   #expect(
     html
-      == #"<video controls src="/clip.mp4"><track kind="captions" src="/clip.vtt" srclang="en">"#
+      == #"<video controls src="/clip.mp4"><track src="/clip.vtt" kind="captions" srclang="en">"#
       + #"<a href="/clip.mp4">Download</a></video>"#)
 }
 

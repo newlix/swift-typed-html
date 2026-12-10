@@ -106,7 +106,9 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
     Div(inert: true, children: [Button(aria: hidden, children: [])]),
     Div(hidden: true, children: [A(href: "/jobs", aria: hidden, children: [])]),
     Fieldset(disabled: true, children: [Input(name: "q", aria: hidden)]),
-    Img(alt: .text("Floor plan"), src: "/plan.png", usemap: "#rooms", aria: hidden),
+    Img(
+      alt: .text("Floor plan"), src: "/plan.png", aria: hidden,
+      attributes: [Attribute(name: "usemap", value: "#rooms")]),
   ])
   #expect(lines(page) == [])
 }
@@ -140,7 +142,10 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 
 @Test func aMediaHoldingOnlyNonASCIISpaceAroundAllPasses() {
   let page = Picture(
-    sources: [ImageSource(media: "all\u{A0}", srcset: "/a.avif"), ImageSource(srcset: "/a.webp")],
+    sources: [
+      ImageSource(srcset: "/a.avif", attributes: [Attribute(name: "media", value: "all\u{A0}")]),
+      ImageSource(srcset: "/a.webp"),
+    ],
     img: Img(alt: .text("Logo"), src: "/a.png"))
   #expect(lines(page) == [])
 }
@@ -151,7 +156,7 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 /// two columns. Counted from its own row alone, it stood in column 1, inside.
 @Test func aColumnGroupHeaderARowspanPushesOutOfItsGroupIsRefused() {
   let page = Table(
-    colgroups: [Colgroup(cols: [Col(span: 2)])],
+    colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],
     rows: .rows([
       Tr(cells: [Td(rowspan: 2, children: []), Td(children: []), Td(children: [])]),
       Tr(cells: [
@@ -167,7 +172,7 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 
 @Test func aColumnGroupHeaderBesideARowspanInItsGroupPasses() {
   let page = Table(
-    colgroups: [Colgroup(cols: [Col(span: 2)])],
+    colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],
     rows: .rows([
       Tr(cells: [Td(rowspan: 2, children: []), Td(children: [])]),
       Tr(cells: [Th(scope: .colgroup, children: [])]),

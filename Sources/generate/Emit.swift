@@ -202,8 +202,8 @@ struct Emitter {
     if let note = structure?.note { out += "/// \(note)\n" }
     if let spi = structure?.spi { out += "@_spi(\(spi))\n" }
     out += "public struct \(typeName): \(protocols), WalkedNode {\n"
-    out += "  static let indexAttributes: Set<String> = ["
-    out += element.indexAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
+    out += "  static let refusedAttributes: Set<String> = ["
+    out += element.refusedAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
     out += "]\n"
     out += "  let storage: Storage\n"
     // What the element holds, in the order its `Storage` stores it (decision 31).
@@ -248,7 +248,7 @@ struct Emitter {
     out += "    let site = CallSite(fileID: fileID, line: line)\n"
     out += "    checkUntyped(\n"
     out +=
-      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.indexAttributes,\n"
+      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.refusedAttributes,\n"
     out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria), at: site)\n"
     for attribute in element.attributes + globals {
       if let check = valueCheck(attribute) { out += "    \(check)\n" }

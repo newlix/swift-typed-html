@@ -8,6 +8,11 @@ enum Generate {
   static func main() throws {
     let root = packageRoot
     let spec = try readSpec(root: root)
+    let problems = try additionProblems(spec: spec, root: root)
+    guard problems.isEmpty else {
+      throw SpecError(
+        description: "Sources/generate/Additions.swift: " + problems.joined(separator: "; "))
+    }
     let source = try Emitter(spec: spec).source
     try source.write(toFile: root + "/" + generatedPath, atomically: true, encoding: .utf8)
     print("wrote \(generatedPath): \(spec.elements.count) elements")
@@ -35,6 +40,10 @@ enum Generate {
       print("not taken: \(omitted.element)'s \(omitted.attribute): \(omitted.reason)")
     }
     print("event handlers, not typed: \(spec.eventHandlers.joined(separator: ", "))")
+    print(
+      "not emitted (neither gomponents' nor an addition, decision 38), elements: \(spec.notEmittedElements.joined(separator: ", "))"
+    )
+    print("not emitted, attributes: \(spec.notEmittedAttributes.joined(separator: ", "))")
   }
 }
 
@@ -52,7 +61,16 @@ func readSpec(root: String) throws -> Spec {
     indices: String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8),
     input: String(contentsOfFile: root + "/spec/input.html", encoding: .utf8),
     groupingContent: String(contentsOfFile: root + "/spec/grouping-content.html", encoding: .utf8),
-    htmlARIA: String(contentsOfFile: root + "/spec/html-aria.html", encoding: .utf8))
+    htmlARIA: String(contentsOfFile: root + "/spec/html-aria.html", encoding: .utf8),
+    emitted: readEmitted(root: root))
+}
+
+/// The problems of `addedElements` and `addedAttributes` against the pinned index and htmx's reference (decision 38).
+func additionProblems(spec: Spec, root: String) throws -> [String] {
+  additionProblems(
+    elements: addedElements, attributes: addedAttributes, emitted: spec.emitted,
+    indexElements: spec.indexElements, indexAttributes: Set(spec.attributeRows.map(\.name)),
+    htmxReference: try String(contentsOfFile: root + "/spec/htmx/reference.html", encoding: .utf8))
 }
 
 func readARIA(root: String) throws -> ARIAEmitter {

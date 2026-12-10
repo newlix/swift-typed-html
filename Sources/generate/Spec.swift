@@ -56,8 +56,9 @@ struct Element {
   let parents: [String]
   /// What ARIA in HTML allows it: `aria:` (and `hx:`, decision 27) and `role:` (decision 25).
   let allowance: ARIAAllowance
-  /// Every attribute the index lists on it, taken or left out by a decision: none goes through `attributes:`.
-  let indexAttributes: [String]
+  /// The attributes the index lists on it that TypedHTML types or leaves out by a decision, which `attributes:`
+  /// refuses; one not emitted (decision 38) it accepts.
+  let refusedAttributes: [String]
 }
 
 /// An element the generator leaves out, and why.
@@ -77,16 +78,25 @@ struct Spec {
   var rowless: [String] = []
   /// Event handler attributes (`body`'s `onload`) the elements table lists: not typed, as no element's are.
   var eventHandlers: [String] = []
+  /// The elements of the index neither gomponents nor an addition names (decision 38): a site writes one through `Raw`.
+  var notEmittedElements: [String] = []
+  /// An element's attributes neither gomponents nor an addition names, as `element's attribute` (decision 38): a
+  /// site writes one through `attributes:`.
+  var notEmittedAttributes: [String] = []
+  /// Every element name the index's elements table lists, built or not.
+  var indexElements: Set<String> = []
   /// The Swift case names of a keyword list whose keywords are no names of their own (`ol`'s `type`: `1`, `a`, `A`).
   var caseNames: [[String]: [String]] = [:]
 
   /// ARIA in HTML's rows, read for each element's `allowance`.
   let ariaRows: [(id: String, allowance: ARIAAllowance)]
+  let emitted: Emitted
 
   init(
     indices page: String, input inputPage: String, groupingContent groupingPage: String,
-    htmlARIA htmlARIAPage: String
+    htmlARIA htmlARIAPage: String, emitted: Emitted
   ) throws {
+    self.emitted = emitted
     ariaRows = try ariaAllowances(in: htmlARIAPage)
     let inputTypes = try inputTypeKeywords(in: inputPage)
     let olTypes = try olTypeStates(in: groupingPage)
@@ -95,6 +105,7 @@ struct Spec {
       Self.attributeRow($0, inputTypes: inputTypes)
     }
     let elementRows = try tableRows(captioned: "List of elements", in: page)
+    indexElements = Set(elementRows.flatMap { $0[0].codes })
     let phrasingNames = Set(
       elementRows.filter { $0[2].items.contains("phrasing") }.flatMap { $0[0].codes })
     for row in elementRows {
@@ -108,7 +119,8 @@ struct Spec {
       }
     }
     let built = Set(elements.map(\.name))
-    for row in attributeRows where row.value.hasPrefix("\"") && row.kind == .text {
+    for row in attributeRows
+    where row.value.hasPrefix("\"") && row.kind == .text && emitted.attributes.contains(row.name) {
       let users = row.elements.filter(built.contains)
       if !users.isEmpty {
         openKeywordLists.append("\(row.name) (\(users.joined(separator: ", ")))")
@@ -119,6 +131,10 @@ struct Spec {
   private mutating func classify(name: String, row: [Cell], phrasingNames: Set<String>) throws {
     if let reason = handSkipped[name] {
       unmapped.append(Skipped(name: name, reason: reason))
+      return
+    }
+    guard emitted.elements.contains(name) else {
+      notEmittedElements.append(name)
       return
     }
     // A starred category holds only under a condition (`link` is phrasing only in the body) and is not typed; the
@@ -137,7 +153,7 @@ struct Spec {
     }
     if let variants = structures[name] {
       for structure in variants {
-        let names = structure.attributes ?? taken(row[5].codes, of: name)
+        let names = emittedOnly(structure.attributes ?? taken(row[5].codes, of: name), of: name)
         elements.append(
           Element(
             name: name, description: row[1].text, categories: categories, children: .nothing,
@@ -145,7 +161,7 @@ struct Spec {
             globalOverrides: globalOverrides(of: name), structure: structure,
             parents: structure.parents ?? parents,
             allowance: try ariaAllowance(for: name, rows: ariaRows),
-            indexAttributes: row[5].codes.filter { !$0.hasPrefix("on") }))
+            refusedAttributes: refused(row[5].codes, of: name)))
       }
       return
     }
@@ -171,10 +187,11 @@ struct Spec {
     elements.append(
       Element(
         name: name, description: row[1].text, categories: categories, children: children,
-        attributes: attributes(taken(row[5].codes, of: name), of: name, required: []),
+        attributes: attributes(
+          emittedOnly(taken(row[5].codes, of: name), of: name), of: name, required: []),
         globalOverrides: globalOverrides(of: name), structure: nil, parents: parents,
         allowance: try ariaAllowance(for: name, rows: ariaRows),
-        indexAttributes: row[5].codes.filter { !$0.hasPrefix("on") }))
+        refusedAttributes: refused(row[5].codes, of: name)))
   }
 
   /// The row's attributes but the omitted ones and the event handlers, which are recorded.
@@ -185,6 +202,27 @@ struct Spec {
         return false
       }
       return !omittedAttributes.contains { $0.element == name && $0.attribute == attribute }
+    }
+  }
+
+  /// The names gomponents or an addition has; the others are recorded (decision 38).
+  private mutating func emittedOnly(_ names: [String], of name: String) -> [String] {
+    names.filter { attribute in
+      if emitted.attributes.contains(attribute) { return true }
+      let dropped = "\(name)'s \(attribute)"
+      if !notEmittedAttributes.contains(dropped) { notEmittedAttributes.append(dropped) }
+      return false
+    }
+  }
+
+  /// The row's attributes `attributes:` refuses on the element: each one emitted, as a parameter writes it (but where
+  /// one of the element's several types leaves it out by decision 20 or 29: `InlineScript`'s `src`), and each left out
+  /// by a decision, as a parameter writes what it stands for (decision 28).
+  private func refused(_ names: [String], of name: String) -> [String] {
+    names.filter { attribute in
+      !attribute.hasPrefix("on")
+        && (emitted.attributes.contains(attribute)
+          || omittedAttributes.contains { $0.element == name && $0.attribute == attribute })
     }
   }
 

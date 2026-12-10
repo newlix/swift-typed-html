@@ -46,7 +46,7 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
 @Test func keywordEnumsAreNamedAsDecision16Says() throws {
   let names = Set(try Emitter(spec: readSpec(root: packageRoot)).enumNames.values)
   for want in [
-    "Dir", "BdoDir", "InputType", "ButtonType", "FormAutocomplete", "FormMethod", "Enctype",
+    "Dir", "InputType", "ButtonType", "FormAutocomplete", "FormMethod", "Enctype",
   ] {
     #expect(names.contains(want), "no enum \(want) among \(names.sorted())")
   }
@@ -61,12 +61,99 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
       == ["decimal", "lowerAlpha", "upperAlpha", "lowerRoman", "upperRoman"])
 }
 
-// An element the index adds or reshapes is built or named here with its reason, never dropped unseen.
+// An element the index adds or reshapes is built, named here with its reason, or not emitted (decision 38), never
+// dropped unseen.
 @Test func everyElementOfTheIndexIsBuiltOrLeftOutWithAReason() throws {
   let spec = try readSpec(root: packageRoot)
   #expect(
-    Set(spec.unmapped.map(\.name))
-      == ["math", "selectedcontent", "svg", "title", "autonomous custom elements"])
+    Set(spec.unmapped.map(\.name)) == [
+      "selectedcontent", "svg", "title", "autonomous custom elements",
+    ])
+  #expect(spec.notEmittedElements == ["bdi", "bdo", "map", "math"])
+}
+
+// Decision 38: what is emitted is gomponents' or an addition, never a name of the index no site asked for.
+@Test func everyEmittedNameIsGomponentsOrAnAddition() throws {
+  let spec = try readSpec(root: packageRoot)
+  let elements = spec.emitted.gomponentsElements.union(addedElements.map(\.name))
+  let attributes = spec.emitted.gomponentsAttributes.union(addedAttributes.map(\.name))
+  for element in spec.elements {
+    #expect(elements.contains(element.name), "element \(element.name) is emitted")
+    for attribute in element.attributes + element.globalOverrides.values {
+      #expect(
+        attributes.contains(attribute.name), "\(element.name)'s \(attribute.name) is emitted")
+    }
+  }
+  for global in globalAttributes {
+    #expect(attributes.contains(global.name), "global \(global.name) is emitted")
+  }
+}
+
+@Test func theAdditionsAreRowsOfThePinnedPagesWithTheirNeeds() throws {
+  let spec = try readSpec(root: packageRoot)
+  #expect(try additionProblems(spec: spec, root: packageRoot) == [])
+}
+
+@Test(arguments: [
+  (
+    Addition(name: "command", need: " "),
+    "command: no need written: name the site or part that needs it, and why"
+  ),
+  (Addition(name: "class", need: "x"), "attribute class: gomponents has it: remove the addition"),
+  (
+    Addition(name: "tooltip", need: "x"),
+    "attribute tooltip: no row of spec/indices.html's attributes table or of htmx's reference: correct the name"
+  ),
+  (
+    Addition(name: "hx-swap-oob", need: "x"),
+    "attribute hx-swap-oob: no row of spec/indices.html's attributes table or of htmx's reference: correct the name"
+  ),
+])
+func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) throws {
+  let spec = try readSpec(root: packageRoot)
+  let got = additionProblems(
+    elements: [], attributes: [addition], emitted: spec.emitted, indexElements: spec.indexElements,
+    indexAttributes: Set(spec.attributeRows.map(\.name)), htmxReference: "")
+  #expect(got == [want])
+}
+
+@Test func anElementAdditionIsARowOfTheIndexGomponentsLacks() throws {
+  let spec = try readSpec(root: packageRoot)
+  let got = additionProblems(
+    elements: [
+      Addition(name: "bdi", need: "x"), Addition(name: "div", need: "x"),
+      Addition(name: "marquee", need: "x"),
+    ], attributes: [], emitted: spec.emitted, indexElements: spec.indexElements,
+    indexAttributes: [],
+    htmxReference: "")
+  #expect(
+    got == [
+      "element div: gomponents has it: remove the addition",
+      "element marquee: no row of spec/indices.html's elements table: correct the name",
+    ])
+}
+
+@Test func anHtmxAdditionIsARowOfHtmxsReference() throws {
+  let spec = try readSpec(root: packageRoot)
+  let reference = try String(
+    contentsOfFile: packageRoot + "/spec/htmx/reference.html", encoding: .utf8)
+  let got = additionProblems(
+    elements: [], attributes: [Addition(name: "hx-swap-oob", need: "x")], emitted: spec.emitted,
+    indexElements: spec.indexElements, indexAttributes: [], htmxReference: reference)
+  #expect(got == [])
+}
+
+// The names are read from the Go source: each g.El("…") and g.Attr("…"), not the prefixes Aria and Data write.
+@Test func gomponentsNamesAreReadFromItsGoSource() throws {
+  let emitted = try readEmitted(root: packageRoot)
+  #expect(emitted.gomponentsElements.count == 111)
+  #expect(emitted.gomponentsAttributes.count == 91)
+  #expect(emitted.gomponentsElements.isSuperset(of: ["div", "html", "data", "slot", "style"]))
+  #expect(!emitted.gomponentsAttributes.contains("aria-"))
+  #expect(!emitted.gomponentsAttributes.contains("data-"))
+  #expect(throws: SpecError.self) {
+    try Emitted(elementsSource: "func Div() {}", attributesSource: "g.Attr(\"class\")")
+  }
 }
 
 // A global attribute the index adds is typed or named here with its reason (decision 24).

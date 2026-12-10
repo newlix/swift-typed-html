@@ -246,7 +246,11 @@ private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
     // media.html, the track element: srclang "must be present if the element's kind attribute is in the subtitles
     // state", which is also its missing value default.
     if (element["kind"] ?? "subtitles") == "subtitles" && !element.has("srclang") {
-      broken.append(("<track> of kind subtitles without srclang", "give it srclang: (\"en\")"))
+      broken.append(
+        (
+          "<track> of kind subtitles without srclang",
+          "give it attributes: [Attribute(name: \"srclang\", value: \"en\")]"
+        ))
     }
   case "th":
     broken += scopeRules(visit)
@@ -283,7 +287,7 @@ private func sourceRules(_ picture: CheckedElement) -> [Broken] {
     broken.append(
       (
         "<source> \(index + 1) is followed by another source but has no media or type, so the ones after it are never chosen",
-        "give it media: or type:"
+        "give it type:, or attributes: [Attribute(name: \"media\", value: …)]"
       ))
   }
   return broken

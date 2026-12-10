@@ -29,7 +29,8 @@ import Testing
 
 @Test func aStyleWritesItsSourceUnescaped() {
   #expect(
-    Style(media: "print", source: "a > b { color: #000 }").render()
+    Style(attributes: [Attribute(name: "media", value: "print")], source: "a > b { color: #000 }")
+      .render()
       == #"<style media="print">a > b { color: #000 }</style>"#)
 }
 
@@ -52,7 +53,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '</SCRIPT>'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:49: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:50: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</script\""), "stderr: \(stderr)")
 }
 
@@ -63,7 +64,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '<!--'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:60: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:61: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"<!--\""), "stderr: \(stderr)")
 }
 
@@ -74,6 +75,6 @@ import Testing
     _ = Style(source: "a::after { content: '</Style>' }")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:71: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:72: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</style\""), "stderr: \(stderr)")
 }
