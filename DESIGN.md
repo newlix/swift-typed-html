@@ -7,7 +7,10 @@ says what replaced it.
 
 Agents write the sites; a person rarely reads or writes this code. TypedHTML is judged by how early a mistake an agent
 makes is refused, how plainly the refusal names the fix, and whether there is exactly one way to write each thing.
-Brevity for a typist is not a goal.
+Brevity for a typist is not a goal. Its priorities, highest first: correctness (a page TypedHTML writes is the page the
+caller meant, valid where it can say so); observability (a refusal names where it was written, decision 32); how fast
+an agent's mistake is reported, with its fix (at compile time, else at the first render in a test, else by the page
+check); then performance, which none of the three is traded for.
 
 Evidence that shaped it: the owner's Go sites, 2026-12-10, about 5,660 lines of HTML-rendering code. Their history holds
 13 markup fixes: a class on the wrong element or one the stylesheet lacks, 4; a kit's markup written by hand beside the
@@ -136,9 +139,15 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `aria-dropeffect` are not taken. One struct, not a struct per role: which states a role supports depends on the
     `role` an element is given at run time, and the role's implicit one on the element and its attributes (`a`
     with or without `href`), so per-role types would make the caller name the role twice; that check is the page
-    check's (decision 25). `ARIA` (and `Hx`, decision 27) is a final class of `let`s: with `ARIA` a 46-field struct,
-    the debug test run crashed with signal 10 (Swift 6.4.2; `LargePageTests`' pages are one expression each, and an
-    element's init takes `aria:` by value), and with it a class, one reference, every test passes.
+    check's (decision 25). Every public type of TypedHTML is a struct, `ARIA` and `Hx` (decision 27) included: a
+    value outside, its values held inside by one internal final class of `let`s, as `Array` and `String` hold a
+    buffer (decision 31). The root cause, measured: every element's init takes `aria: ARIA? = nil`, and a debug build
+    keeps each argument a one-expression page passes, defaulted ones included, in the page function's stack frame.
+    With `ARIA` a 46-field struct holding its fields, `Div` was 696 bytes and `LargePageTests`' three pages took
+    590,032, 587,088 and 540,192 bytes of frame, over the 512 KB stack of the thread a test runs on (decision 31):
+    signal 10, SIGBUS (Swift 6.4.2, debug; release builds reuse stack slots and passed). With the elements one
+    reference and `ARIA` and `Hx` structs holding their fields, the frames were still 476,320, 481,648 and 429,760,
+    each defaulted `aria:` a 416-byte `ARIA?` in the caller's frame; with each holding one reference, 8 bytes.
 24. **The global attributes** typed are the index's but those recorded in `Sources/generate/Spec.swift`'s
     `omittedGlobalAttributes`, each with its reason, which a site writes through `attributes:` (decision 28):
     `accesskey` (its shortcuts collide with the browser's and screen readers'), microdata's `item*` (structured data
@@ -211,17 +220,56 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     presentation attributes (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title`
     child is not built.
 
+31. **An element is one reference.** Each element, generated or SVG's (decision 30; `SVGTitle`, one `String`,
+    aside), and `ARIA` and `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s (an
+    element's attributes, its global attributes, where it was written (decision 32), its children or fields), which
+    renders it: a value outside, one
+    reference inside, as `Array` and `String` hold a buffer; the public inits are unchanged. A public class was the
+    alternative for `ARIA` and `Hx` (one reference too), and is not taken: every public type stays a struct, so a
+    caller never meets identity. Root cause: a debug build keeps every value a one-expression page builds in that
+    function's stack frame, each element and each argument its init is given, defaulted ones included, and a test runs
+    on a secondary thread with a 512 KB stack, as a site's handler does on Dispatch's threads. Measured by
+    `scripts/frame-sizes.sh` (the sum of a function's `sub sp, sp, #…` in `objdump -d` of the debug test binary;
+    Swift 6.4.2, arm64, 2026-12-10), the interactive, large and structured pages of `LargePageTests`: with elements
+    holding their fields and `ARIA` and `Hx` classes, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the frames
+    155,440, 133,664 and 129,280 bytes, about 260 bytes a node, so a page a few times larger overflows again; with
+    `Storage` in every element, `ARIA` and `Hx`, each 8 bytes and the frames 38,752, 19,552 and 18,880, and 37,632,
+    20,176 and 19,792 with decision 32's call sites (`ARIA` and
+    `Hx` holding their fields instead: 476,320, 481,648, 429,760, decision 23). The gate fails a page's frame over a
+    budget of about 4 times its measure (150,000, 80,000, 76,000), which the fields back in the elements' structs
+    exceed for all three. Rendering each page 1,000 times in release, the best of two runs of three: 22.3, 14.5 and
+    87.1 ms before, 22.4, 16.0 and 78.0 ms after, 21.7, 14.9 and 74.9 ms with decision 32's call sites. Not taken,
+    for performance alone: children held in the struct beside an attributes `Storage` that is `nil` when every
+    attribute is at its default, so a bare element fits an existential's 24-byte inline buffer and costs no
+    allocation; every element keeps where it was written instead (32).
+
+    The 512 KB: `pthread_attr_getstacksize` of a new attribute gives 524,288 bytes, and `pthread_get_stacksize_np` of
+    the current thread gives 536,576 inside a Swift Testing test (synchronous and `async`), a Foundation `Thread` and
+    a `DispatchQueue.global()` block, against 8,372,224 on the main thread, which is what `ulimit -s` (8,176 KB)
+    sets (macOS 27.2, 2026-12-10, printed by a test and a program built for it). So **a site writes a page as
+    parts**: a part's content is its own function (`FlowPart.content`, evaluated when the page renders), and a page
+    function composes parts, so a frame holds one part's elements and frames nest only as deep as parts do.
+32. **Every refusal names the caller's line.** Every element's init, generated or SVG's, and `ARIA`, `Hx`, `HxSwap`,
+    `HxTrigger` (with `.every`), `Attribute` and `DataAttribute` end with `fileID: StaticString = #fileID, line: UInt =
+    #line`, after the children, and an element keeps them in its `Storage`, so the page check names the line of the
+    element a refusal is about. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
+    prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with the caller's place and a crash
+    report points at it. `ID`, `Class` and `CSSSelector` are literals, whose init cannot take its caller's line, so
+    they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
+    runs in a function the macro writes, so `#line` there is the `#expect`'s line, which the tests assert.
+
 ## Built so far
 
-Decisions 1–10 and 12–30: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
+Decisions 1–10 and 12–32: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
 elements of the index in 116 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
 `MediaSource`; `script` as `Script` and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type`
 keywords are named for the states grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes
 the global attributes of decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`,
 `aria:` and `hx:` (25, 27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its
 9 value enums; `Hx` and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written.
-`swift run generate` prints the elements and attributes it leaves out. Not built: `math` and `selectedcontent`; the
-page check (11).
+Each element holds its values in one `Storage` (31), and the gate holds the three pages' debug frames under their
+budgets; each keeps where it was written, and a trap names that line (32). `swift run generate` prints the elements and attributes it leaves out. Not built: `math` and
+`selectedcontent`; the page check (11).
 
 Decision 14's suffix falls on `DataElement` and `ProgressElement`, the names Foundation declares, found by
 typechecking each public name's bare use beside `import Foundation` (Swift 6.4.2); the names stage 4 added (`Attribute`,
@@ -234,7 +282,8 @@ that is not a JavaScript MIME type essence"), so `String` (decision 16).
 
 Measured on this Mac (Swift 6.4.2, 2026-12-10), each the fastest of three runs after a first, beside the commit
 before stage 4 measured the same way in a worktree. `swift build --product TypedHTML` into an empty scratch path:
-2.75 s, from 2.16 s (the generated files are 11,543 lines, from 5,221). The page functions of `LargePageTests.swift`,
+2.75 s, from 2.16 s (the generated files are 11,543 lines, from 5,221); 2.59 s after decision 31's `Storage`
+(13,809 lines in `Elements.generated.swift`; 15,194 with decision 32's call sites, not timed again). The page functions of `LargePageTests.swift`,
 each one expression, timed by `xcrun swiftc -swift-version 6 -typecheck -I <the build's Modules> -F <the platform's
 Developer/Library/Frameworks> -plugin-path <the toolchain's lib/swift/host/plugins/testing> -Xfrontend
 -debug-time-function-bodies`: the 613-node page of category elements 107 ms, from 78 ms; the 490-node page of

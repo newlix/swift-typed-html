@@ -8,9 +8,11 @@ public struct Attribute: Sendable {
 
   /// Traps on a name the HTML syntax does not allow in an attribute, or one with an ASCII capital, which the parser
   /// lowers: the literal is the bug.
-  public init(name: StaticString, value: String?) {
+  public init(
+    name: StaticString, value: String?, fileID: StaticString = #fileID, line: UInt = #line
+  ) {
     let text = name.description
-    precondition(
+    CallSite(fileID: fileID, line: line).require(
       !text.isEmpty
         && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }
         && !text.utf8.contains(where: isASCIIUpper),
@@ -39,9 +41,11 @@ public struct DataAttribute: Sendable {
 
   /// Traps on a name a data attribute cannot carry (HTML's dom.html, not pinned: no ASCII capital, XML-compatible):
   /// it takes lowercase ASCII letters, digits, `-`, `_` and `.`; the literal is the bug.
-  public init(name: StaticString, value: String) {
+  public init(
+    name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
+  ) {
     let text = name.description
-    precondition(
+    CallSite(fileID: fileID, line: line).require(
       !text.isEmpty && !text.hasPrefix("data-")
         && text.utf8.allSatisfy {
           isASCIILower($0) || ($0 >= 0x30 && $0 <= 0x39) || $0 == 0x2D || $0 == 0x5F || $0 == 0x2E
@@ -67,30 +71,30 @@ public struct DataAttribute: Sendable {
 /// with its own.
 func checkUntyped(
   _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString, typed: Set<String>,
-  globals: Set<String>, aria: Bool
+  globals: Set<String>, aria: Bool, at site: CallSite
 ) {
   var names: Set<String> = []
   for attribute in attributes {
     let name = attribute.name.description
-    precondition(
+    site.require(
       names.insert(name).inserted, "\(element)'s attributes give \(name) twice: give it once")
-    precondition(
+    site.require(
       !typed.contains(name) && !globals.contains(name),
       "\(element)'s attributes give \(name), which TypedHTML decides for \(element): pass it as the init's parameter (DESIGN.md says why one it lacks is left out)"
     )
-    precondition(
+    site.require(
       !name.hasPrefix("aria-") && name != "role",
       aria
         ? "\(element)'s attributes give \(name): pass it as role: or aria: ARIA(…)"
         : "\(element)'s attributes give \(name), but ARIA in HTML allows \(element) no role or aria-* attribute"
     )
-    precondition(
+    site.require(
       !hxAttributeNames.contains(name),
       "\(element)'s attributes give \(name): pass it as hx: Hx(…)")
-    precondition(
+    site.require(
       !name.hasPrefix("data-"),
       "\(element)'s attributes give \(name): pass it as dataset: [DataAttribute(name:value:)]")
-    precondition(
+    site.require(
       !isEventHandler(name),
       "\(element)'s attributes give \(name), an event handler, which runs inline script: use htmx (hx:) or a Script file"
     )
@@ -98,10 +102,10 @@ func checkUntyped(
   var dataNames: Set<String> = []
   for attribute in dataset {
     let name = attribute.name.description
-    precondition(
+    site.require(
       dataNames.insert(name).inserted, "\(element)'s dataset gives data-\(name) twice: give it once"
     )
-    precondition(
+    site.require(
       !hxAttributeNames.contains(name) && !name.hasPrefix("hx-on"),
       "\(element)'s dataset gives data-\(name), which htmx reads as \(name): pass it as hx: Hx(…)")
   }

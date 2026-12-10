@@ -204,11 +204,13 @@ struct Emitter {
     out += "  static let indexAttributes: Set<String> = ["
     out += element.indexAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
     out += "]\n"
-    for attribute in element.attributes {
-      out +=
-        "  let \(identifier(lowerCamel(attribute.name))): \(storedType(attribute, element: element.name))\n"
+    out += "  let storage: Storage\n"
+    // What the element holds, in the order its `Storage` stores it (decision 31).
+    var stored = element.attributes.map {
+      (name: identifier(lowerCamel($0.name)), type: storedType($0, element: element.name))
     }
-    out += "  let global: GlobalAttributes\n"
+    stored.append((name: "global", type: "GlobalAttributes"))
+    stored.append((name: "site", type: "CallSite"))
     var parameters = element.attributes.map { parameter($0, element: element.name) }
     parameters += globals.map { parameter($0, element: element.name) }
     if element.allowance.role { parameters.append("role: Role? = nil") }
@@ -217,15 +219,15 @@ struct Emitter {
     let childParameter: String?
     switch content {
     case .children(.flow):
-      out += "  let children: [any Flow]\n"
+      stored.append((name: "children", type: "[any Flow]"))
       childParameter = "children: [any Flow]"
       parameters.append("children: [any Flow] = []")
     case .children(.phrasing), .children(.transparent):
-      out += "  let children: [any Phrasing]\n"
+      stored.append((name: "children", type: "[any Phrasing]"))
       childParameter = "children: [any Phrasing]"
       parameters.append("children: [any Phrasing] = []")
     case .children(.text):
-      out += "  let text: String\n"
+      stored.append((name: "text", type: "String"))
       childParameter = nil
       parameters.append("text: String")
     case .children(.nothing):
@@ -233,17 +235,28 @@ struct Emitter {
     case .fields(let fields):
       childParameter = nil
       for field in fields {
-        out += "  let \(identifier(field.label)): \(field.type)\n"
+        stored.append((name: identifier(field.label), type: field.type))
         parameters.append("\(field.label): \(field.type)\(field.defaultValue)")
       }
     }
 
+    let location = ["fileID: StaticString = #fileID", "line: UInt = #line"]
     out += "\n  public init(\n"
-    out += parameters.map { "    \($0)" }.joined(separator: ",\n")
+    out += (parameters + location).map { "    \($0)" }.joined(separator: ",\n")
     out += "\n  ) {\n"
-    for attribute in element.attributes {
-      let name = identifier(lowerCamel(attribute.name))
-      out += "    self.\(name) = \(name)\n"
+    out += "    let site = CallSite(fileID: fileID, line: line)\n"
+    out += "    checkUntyped(\n"
+    out +=
+      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.indexAttributes,\n"
+    out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria), at: site)\n"
+    for attribute in element.attributes + globals {
+      if let check = valueCheck(attribute) { out += "    \(check)\n" }
+    }
+    if case .fields(let fields) = content {
+      for field in fields where field.write == .rawText {
+        out +=
+          "    checkRawText(\(identifier(field.label)), element: \"\(element.name)\", at: site)\n"
+      }
     }
     let globalArguments = globalAttributes.map { global in
       let label = lowerCamel(global.name)
@@ -258,32 +271,20 @@ struct Emitter {
       "aria: \(element.allowance.aria ? "aria" : "nil")",
       "hx: \(element.allowance.aria ? "hx" : "nil")", "dataset: dataset", "attributes: attributes",
     ]
-    out += "    self.global = GlobalAttributes(\n"
-    out += (globalArguments + shared).map { "      \($0)" }.joined(separator: ",\n")
+    out += "    storage = Storage(\n"
+    out += stored.map { field in
+      let label = field.name.replacingOccurrences(of: "`", with: "")
+      guard field.name == "global" else { return "      \(label): \(field.name)" }
+      return "      global: GlobalAttributes(\n"
+        + (globalArguments + shared).map { "        \($0)" }.joined(separator: ",\n") + ")"
+    }.joined(separator: ",\n")
     out += ")\n"
-    out += "    checkUntyped(\n"
-    out +=
-      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.indexAttributes,\n"
-    out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria))\n"
-    switch content {
-    case .children(.flow), .children(.phrasing), .children(.transparent):
-      out += "    self.children = children\n"
-    case .children(.text): out += "    self.text = text\n"
-    case .children(.nothing): break
-    case .fields(let fields):
-      for field in fields {
-        let name = identifier(field.label)
-        out += "    self.\(name) = \(name)\n"
-        if field.write == .rawText {
-          out += "    checkRawText(\(name), element: \"\(element.name)\")\n"
-        }
-      }
-    }
     out += "  }\n"
 
     if content == .children(.phrasing), let fix, let childParameter {
       var refused = parameters.filter { !$0.hasPrefix(childParameter) }
       refused.append("children: [any Flow]")
+      refused += location
       let message =
         "\(typeName) takes Phrasing children: put a Flow element beside the \(typeName), or use \(fix)"
       out += "\n  @available(*, unavailable, message: \"\(message)\")\n"
@@ -293,38 +294,59 @@ struct Emitter {
     }
 
     out += "\n  public func render(into writer: inout HTMLWriter) {\n"
+    out += "    storage.render(into: &writer)\n"
+    out += "  }\n"
+
+    var render = ""
     if let beforeTag = structure?.beforeTag {
-      out += "    writer.markup(\(swiftLiteral(beforeTag)))\n"
+      render += "    writer.markup(\(swiftLiteral(beforeTag)))\n"
     }
-    out += "    writer.startTag(\"\(element.name)\")\n"
+    render += "    writer.startTag(\"\(element.name)\")\n"
     for attribute in element.attributes {
       let value = identifier(lowerCamel(attribute.name))
-      out += "    \(writeCall(attribute, value: value, element: element.name))\n"
+      render += "    \(writeCall(attribute, value: value, element: element.name))\n"
     }
-    out += "    global.render(into: &writer)\n"
+    render += "    global.render(into: &writer)\n"
     if case .fields(let fields) = content {
       for field in fields where field.write == .attributesAndContent {
-        out += "    \(identifier(field.label)).renderAttributes(into: &writer)\n"
+        render += "    \(identifier(field.label)).renderAttributes(into: &writer)\n"
       }
     }
-    out += "    writer.markup(\">\")\n"
+    render += "    writer.markup(\">\")\n"
     if let firstContent = structure?.firstContent {
-      out += "    writer.markup(\(swiftLiteral(firstContent)))\n"
+      render += "    writer.markup(\(swiftLiteral(firstContent)))\n"
     }
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
-      out += "    for child in children {\n      child.render(into: &writer)\n    }\n"
+      render += "    for child in children {\n      child.render(into: &writer)\n    }\n"
     case .children(.text):
-      out += "    writer.text(text)\n"
+      render += "    writer.text(text)\n"
     case .children(.nothing):
       break
     case .fields(let fields):
-      out += fieldWrites(fields)
+      render += fieldWrites(fields)
     }
     if !voidElements.contains(element.name) {
-      out += "    writer.endTag(\"\(element.name)\")\n"
+      render += "    writer.endTag(\"\(element.name)\")\n"
     }
-    out += "  }\n}\n"
+
+    out += "\n  /// What the element holds, behind one reference (decision 31).\n"
+    out += "  final class Storage: Sendable {\n"
+    for field in stored {
+      out += "    let \(field.name): \(field.type)\n"
+    }
+    out += "\n    init(\n"
+    out += stored.map { "      \($0.name): \($0.type)" }.joined(separator: ",\n")
+    out += "\n    ) {\n"
+    for field in stored {
+      out += "      self.\(field.name) = \(field.name)\n"
+    }
+    out += "    }\n"
+    out += "\n    func render(into writer: inout HTMLWriter) {\n"
+    out += render.split(separator: "\n", omittingEmptySubsequences: false).dropLast().map {
+      "  " + $0 + "\n"
+    }.joined()
+    out += "    }\n  }\n}\n"
     if conformances.allSatisfy({ !categoryProtocols.contains($0) }) {
       out +=
         "\n@available(*, unavailable, message: \"\(notFlowMessage(typeName, parents: element.parents))\")\n"
@@ -375,6 +397,17 @@ struct Emitter {
       }
     }
     return out
+  }
+
+  /// The statement that traps, naming the caller's line, on an id or a class the specification refuses (decision 32):
+  /// `ID` and `Class` are literals, whose init cannot take the caller's line, so the element checks them.
+  private func valueCheck(_ attribute: Attribute) -> String? {
+    let name = identifier(lowerCamel(attribute.name))
+    switch attribute.kind {
+    case .id: return attribute.required ? "\(name).check(at: site)" : "\(name)?.check(at: site)"
+    case .ids, .classes: return "for value in \(name) {\n      value.check(at: site)\n    }"
+    default: return nil
+    }
   }
 
   /// What the init passes for a global attribute the type does not take.

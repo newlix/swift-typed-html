@@ -23,23 +23,43 @@ struct ARIAEmitter {
     out +=
       "/// `Bool` whose default is false writes only `true`; one whose default is undefined is a `Bool?` (decision 23).\n"
     out +=
-      "/// Which of them a role supports is the page check's (decision 25). A class, so `aria:` is one reference\n"
+      "/// Which of them a role supports is the page check's (decision 25). Its values are held behind one reference\n"
     out += "/// (decision 23).\n"
-    out += "public final class ARIA: Sendable {\n"
-    for property in properties {
-      out += "  let \(label(property)): \(storedType(property))\n"
-    }
+    out += "public struct ARIA: Sendable {\n"
+    out += "  let storage: Storage\n"
     out += "\n  public init(\n"
     out += properties.map { "    \(label($0)): \(parameterType($0))" }.joined(separator: ",\n")
-    out += "\n  ) {\n"
+    out += ",\n    fileID: StaticString = #fileID,\n    line: UInt = #line\n  ) {\n"
+    out += "    let site = CallSite(fileID: fileID, line: line)\n"
     for property in properties {
-      out += "    self.\(label(property)) = \(label(property))\n"
+      switch property.kind {
+      case .idReference: out += "    \(label(property))?.check(at: site)\n"
+      case .idReferenceList:
+        out += "    for value in \(label(property)) {\n      value.check(at: site)\n    }\n"
+      default: break
+      }
     }
-    out += "  }\n\n  func render(into writer: inout HTMLWriter) {\n"
+    out += "    storage = Storage(\n"
+    out += properties.map { "      \(label($0)): \(label($0))" }.joined(separator: ",\n")
+    out += ")\n  }\n"
+    out +=
+      "\n  func render(into writer: inout HTMLWriter) {\n    storage.render(into: &writer)\n  }\n"
+    out += "\n  /// What `aria:` holds, behind one reference (decision 23).\n"
+    out += "  final class Storage: Sendable {\n"
     for property in properties {
-      out += "    \(writeCall(property))\n"
+      out += "    let \(label(property)): \(storedType(property))\n"
     }
-    out += "  }\n}\n"
+    out += "\n    init(\n"
+    out += properties.map { "      \(label($0)): \(storedType($0))" }.joined(separator: ",\n")
+    out += "\n    ) {\n"
+    for property in properties {
+      out += "      self.\(label(property)) = \(label(property))\n"
+    }
+    out += "    }\n\n    func render(into writer: inout HTMLWriter) {\n"
+    for property in properties {
+      out += "      \(writeCall(property))\n"
+    }
+    out += "    }\n  }\n}\n"
     var written: Set<String> = []
     for property in properties {
       guard let (name, values) = enumeration(property), written.insert(name).inserted else {

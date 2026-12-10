@@ -18,16 +18,16 @@ public struct Raw: Phrasing {
 /// Traps on raw text that would end its element early or change how it is parsed (decision 29): in a `script`, an
 /// ASCII case-insensitive `<!--`, `<script` or `</script`, which scripting.html's "Restrictions for contents of script
 /// elements" says to escape; in a `style`, `</style`.
-func checkRawText(_ text: String, element: StaticString) {
+func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
   if element.description == "script" {
     for sequence in ["<!--", "<script", "</script"] {
-      precondition(
+      site.require(
         !containsIgnoringASCIICase(text, sequence),
         "InlineScript source holds \"\(sequence)\", which ends or changes the script element: write its \"<\" as \\x3C in a string (\\u003C in JSON)"
       )
     }
   } else {
-    precondition(
+    site.require(
       !containsIgnoringASCIICase(text, "</style"),
       "Style source holds \"</style\", which ends the element: write its \"<\" as \\3C in CSS")
   }

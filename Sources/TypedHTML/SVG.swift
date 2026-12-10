@@ -72,16 +72,33 @@ struct SVGCommon: Sendable {
   let strokeLinejoin: StrokeLinejoin?
   let dataset: [DataAttribute]
   let attributes: [Attribute]
+  /// Where the element was written (decision 32).
+  let site: CallSite
 
+  /// Traps, naming the caller's line, on what `checkUntyped` refuses, an id or a class the specification refuses, and
+  /// a number among the element's that is not finite.
   init(
     element: StaticString, typed: Set<String>, id: ID?, class: [Class], fill: Paint? = nil,
     stroke: Paint? = nil, strokeWidth: Double? = nil, strokeLinecap: StrokeLinecap? = nil,
     strokeLinejoin: StrokeLinejoin? = nil, dataset: [DataAttribute], attributes: [Attribute],
-    aria: Bool = false
+    aria: Bool = false, numbers: [Double?] = [], site: CallSite
   ) {
     checkUntyped(
       attributes, dataset: dataset, element: element, typed: typed, globals: svgTypedNames,
-      aria: aria)
+      aria: aria, at: site)
+    id?.check(at: site)
+    for name in `class` {
+      name.check(at: site)
+    }
+    for paint in [fill, stroke] {
+      if case .url(let id) = paint { id.check(at: site) }
+    }
+    for number in numbers + [strokeWidth] {
+      if let number {
+        site.require(number.isFinite, "\(element) number \(number): give a finite number")
+      }
+    }
+    self.site = site
     self.id = id
     self.class = `class`
     self.fill = fill
@@ -121,13 +138,7 @@ private let svgTypedNames: Set<String> = [
 /// it any role and `aria-*`: an icon beside its text is `aria: ARIA(hidden: true)`, one alone `role: .img` with a
 /// label.
 public struct SVG: Phrasing {
-  let viewBox: ViewBox?
-  let width: Double?
-  let height: Double?
-  let role: Role?
-  let aria: ARIA?
-  let common: SVGCommon
-  let children: [any SVGContent]
+  let storage: Storage
 
   public init(
     viewBox: ViewBox? = nil,
@@ -144,39 +155,68 @@ public struct SVG: Phrasing {
     aria: ARIA? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any SVGContent] = []
+    children: [any SVGContent] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.viewBox = viewBox
-    self.width = width
-    self.height = height
-    self.role = role
-    self.aria = aria
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "SVG", typed: ["viewBox", "width", "height"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
-      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes, aria: true)
-    self.children = children
+      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes, aria: true,
+      numbers: [width, height, viewBox?.minX, viewBox?.minY, viewBox?.width, viewBox?.height],
+      site: site)
+    storage = Storage(
+      viewBox: viewBox, width: width, height: height, role: role, aria: aria, common: common,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("svg")
-    writer.markup(" xmlns=\"http://www.w3.org/2000/svg\"")
-    writer.attribute("width", width.map(svgNumber))
-    writer.attribute("height", height.map(svgNumber))
-    writer.attribute("viewBox", viewBox?.text)
-    common.render(into: &writer, role: role, aria: aria)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let viewBox: ViewBox?
+    let width: Double?
+    let height: Double?
+    let role: Role?
+    let aria: ARIA?
+    let common: SVGCommon
+    let children: [any SVGContent]
+
+    init(
+      viewBox: ViewBox?, width: Double?, height: Double?, role: Role?, aria: ARIA?,
+      common: SVGCommon, children: [any SVGContent]
+    ) {
+      self.viewBox = viewBox
+      self.width = width
+      self.height = height
+      self.role = role
+      self.aria = aria
+      self.common = common
+      self.children = children
     }
-    writer.endTag("svg")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("svg")
+      writer.markup(" xmlns=\"http://www.w3.org/2000/svg\"")
+      writer.attribute("width", width.map(svgNumber))
+      writer.attribute("height", height.map(svgNumber))
+      writer.attribute("viewBox", viewBox?.text)
+      common.render(into: &writer, role: role, aria: aria)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("svg")
+    }
   }
 }
 
 /// `<g>`: a group, whose presentation attributes its children inherit.
 public struct G: SVGContent {
-  let common: SVGCommon
-  let children: [any SVGContent]
+  let storage: Storage
 
   public init(
     fill: Paint? = nil,
@@ -188,51 +228,87 @@ public struct G: SVGContent {
     class: [Class] = [],
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any SVGContent] = []
+    children: [any SVGContent] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "G", typed: [], id: id, class: `class`, fill: fill, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, strokeLinejoin: strokeLinejoin,
-      dataset: dataset, attributes: attributes)
-    self.children = children
+      dataset: dataset, attributes: attributes, site: site)
+    storage = Storage(common: common, children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("g")
-    common.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let common: SVGCommon
+    let children: [any SVGContent]
+
+    init(common: SVGCommon, children: [any SVGContent]) {
+      self.common = common
+      self.children = children
     }
-    writer.endTag("g")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("g")
+      common.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("g")
+    }
   }
 }
 
 /// `<defs>`: elements drawn only where referred to (a gradient, a symbol for `Use`).
 public struct Defs: SVGContent {
-  let common: SVGCommon
-  let children: [any SVGContent]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any SVGContent] = []
+    children: [any SVGContent] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    common = SVGCommon(
-      element: "Defs", typed: [], id: id, class: `class`, dataset: dataset, attributes: attributes)
-    self.children = children
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
+      element: "Defs", typed: [], id: id, class: `class`, dataset: dataset, attributes: attributes,
+      site: site)
+    storage = Storage(common: common, children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("defs")
-    common.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let common: SVGCommon
+    let children: [any SVGContent]
+
+    init(common: SVGCommon, children: [any SVGContent]) {
+      self.common = common
+      self.children = children
     }
-    writer.endTag("defs")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("defs")
+      common.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("defs")
+    }
   }
 }
 
@@ -240,9 +316,12 @@ public struct Defs: SVGContent {
 /// which `Head` writes.
 public struct SVGTitle: SVGContent {
   let text: String
+  /// Where the element was written (decision 32).
+  let site: CallSite
 
-  public init(text: String) {
+  public init(text: String, fileID: StaticString = #fileID, line: UInt = #line) {
     self.text = text
+    site = CallSite(fileID: fileID, line: line)
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -255,8 +334,7 @@ public struct SVGTitle: SVGContent {
 
 /// `<path>`: a shape drawn from path data (`d`, a grammar of its own: `"M5 12h14"`).
 public struct Path: SVGContent {
-  let d: String
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     d: String,
@@ -268,29 +346,44 @@ public struct Path: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.d = d
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Path", typed: ["d"], id: id, class: `class`, fill: fill, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, strokeLinejoin: strokeLinejoin,
-      dataset: dataset, attributes: attributes)
+      dataset: dataset, attributes: attributes, site: site)
+    storage = Storage(d: d, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("path")
-    writer.attribute("d", d)
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let d: String
+    let common: SVGCommon
+
+    init(d: String, common: SVGCommon) {
+      self.d = d
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("path")
+      writer.attribute("d", d)
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<circle>`: its centre (0 when absent) and its radius.
 public struct Circle: SVGContent {
-  let cx: Double?
-  let cy: Double?
-  let r: Double
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     cx: Double? = nil,
@@ -304,34 +397,51 @@ public struct Circle: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cx = cx
-    self.cy = cy
-    self.r = r
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Circle", typed: ["cx", "cy", "r"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
-      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes)
+      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
+      numbers: [cx, cy, r], site: site)
+    storage = Storage(cx: cx, cy: cy, r: r, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("circle")
-    writer.attribute("cx", cx.map(svgNumber))
-    writer.attribute("cy", cy.map(svgNumber))
-    writer.attribute("r", svgNumber(r))
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cx: Double?
+    let cy: Double?
+    let r: Double
+    let common: SVGCommon
+
+    init(cx: Double?, cy: Double?, r: Double, common: SVGCommon) {
+      self.cx = cx
+      self.cy = cy
+      self.r = r
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("circle")
+      writer.attribute("cx", cx.map(svgNumber))
+      writer.attribute("cy", cy.map(svgNumber))
+      writer.attribute("r", svgNumber(r))
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<ellipse>`: its centre (0 when absent) and its two radii.
 public struct Ellipse: SVGContent {
-  let cx: Double?
-  let cy: Double?
-  let rx: Double
-  let ry: Double
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     cx: Double? = nil,
@@ -346,38 +456,54 @@ public struct Ellipse: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cx = cx
-    self.cy = cy
-    self.rx = rx
-    self.ry = ry
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Ellipse", typed: ["cx", "cy", "rx", "ry"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
-      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes)
+      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
+      numbers: [cx, cy, rx, ry], site: site)
+    storage = Storage(cx: cx, cy: cy, rx: rx, ry: ry, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ellipse")
-    writer.attribute("cx", cx.map(svgNumber))
-    writer.attribute("cy", cy.map(svgNumber))
-    writer.attribute("rx", svgNumber(rx))
-    writer.attribute("ry", svgNumber(ry))
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cx: Double?
+    let cy: Double?
+    let rx: Double
+    let ry: Double
+    let common: SVGCommon
+
+    init(cx: Double?, cy: Double?, rx: Double, ry: Double, common: SVGCommon) {
+      self.cx = cx
+      self.cy = cy
+      self.rx = rx
+      self.ry = ry
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ellipse")
+      writer.attribute("cx", cx.map(svgNumber))
+      writer.attribute("cy", cy.map(svgNumber))
+      writer.attribute("rx", svgNumber(rx))
+      writer.attribute("ry", svgNumber(ry))
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<rect>`: its corner (0 when absent), its size, and its corner radii.
 public struct Rect: SVGContent {
-  let x: Double?
-  let y: Double?
-  let width: Double
-  let height: Double
-  let rx: Double?
-  let ry: Double?
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     x: Double? = nil,
@@ -394,40 +520,63 @@ public struct Rect: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.x = x
-    self.y = y
-    self.width = width
-    self.height = height
-    self.rx = rx
-    self.ry = ry
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Rect", typed: ["x", "y", "width", "height", "rx", "ry"], id: id, class: `class`,
       fill: fill, stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
-      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes)
+      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
+      numbers: [x, y, width, height, rx, ry], site: site)
+    storage = Storage(x: x, y: y, width: width, height: height, rx: rx, ry: ry, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("rect")
-    writer.attribute("x", x.map(svgNumber))
-    writer.attribute("y", y.map(svgNumber))
-    writer.attribute("width", svgNumber(width))
-    writer.attribute("height", svgNumber(height))
-    writer.attribute("rx", rx.map(svgNumber))
-    writer.attribute("ry", ry.map(svgNumber))
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let x: Double?
+    let y: Double?
+    let width: Double
+    let height: Double
+    let rx: Double?
+    let ry: Double?
+    let common: SVGCommon
+
+    init(
+      x: Double?, y: Double?, width: Double, height: Double, rx: Double?, ry: Double?,
+      common: SVGCommon
+    ) {
+      self.x = x
+      self.y = y
+      self.width = width
+      self.height = height
+      self.rx = rx
+      self.ry = ry
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("rect")
+      writer.attribute("x", x.map(svgNumber))
+      writer.attribute("y", y.map(svgNumber))
+      writer.attribute("width", svgNumber(width))
+      writer.attribute("height", svgNumber(height))
+      writer.attribute("rx", rx.map(svgNumber))
+      writer.attribute("ry", ry.map(svgNumber))
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<line>`: from (x1, y1) to (x2, y2), each 0 when absent.
 public struct Line: SVGContent {
-  let x1: Double?
-  let y1: Double?
-  let x2: Double?
-  let y2: Double?
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     x1: Double? = nil,
@@ -440,33 +589,53 @@ public struct Line: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.x1 = x1
-    self.y1 = y1
-    self.x2 = x2
-    self.y2 = y2
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Line", typed: ["x1", "y1", "x2", "y2"], id: id, class: `class`, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, dataset: dataset,
-      attributes: attributes)
+      attributes: attributes, numbers: [x1, y1, x2, y2], site: site)
+    storage = Storage(x1: x1, y1: y1, x2: x2, y2: y2, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("line")
-    writer.attribute("x1", x1.map(svgNumber))
-    writer.attribute("y1", y1.map(svgNumber))
-    writer.attribute("x2", x2.map(svgNumber))
-    writer.attribute("y2", y2.map(svgNumber))
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let x1: Double?
+    let y1: Double?
+    let x2: Double?
+    let y2: Double?
+    let common: SVGCommon
+
+    init(x1: Double?, y1: Double?, x2: Double?, y2: Double?, common: SVGCommon) {
+      self.x1 = x1
+      self.y1 = y1
+      self.x2 = x2
+      self.y2 = y2
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("line")
+      writer.attribute("x1", x1.map(svgNumber))
+      writer.attribute("y1", y1.map(svgNumber))
+      writer.attribute("x2", x2.map(svgNumber))
+      writer.attribute("y2", y2.map(svgNumber))
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<polyline>`: an open shape through its points (`"4 12 12 4 20 12"`, a grammar of its own).
 public struct Polyline: SVGContent {
-  let points: String
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     points: String,
@@ -478,27 +647,44 @@ public struct Polyline: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.points = points
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Polyline", typed: ["points"], id: id, class: `class`, fill: fill, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, strokeLinejoin: strokeLinejoin,
-      dataset: dataset, attributes: attributes)
+      dataset: dataset, attributes: attributes, site: site)
+    storage = Storage(points: points, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("polyline")
-    writer.attribute("points", points)
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let points: String
+    let common: SVGCommon
+
+    init(points: String, common: SVGCommon) {
+      self.points = points
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("polyline")
+      writer.attribute("points", points)
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<polygon>`: a closed shape through its points.
 public struct Polygon: SVGContent {
-  let points: String
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     points: String,
@@ -510,31 +696,44 @@ public struct Polygon: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.points = points
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Polygon", typed: ["points"], id: id, class: `class`, fill: fill, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, strokeLinejoin: strokeLinejoin,
-      dataset: dataset, attributes: attributes)
+      dataset: dataset, attributes: attributes, site: site)
+    storage = Storage(points: points, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("polygon")
-    writer.attribute("points", points)
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let points: String
+    let common: SVGCommon
+
+    init(points: String, common: SVGCommon) {
+      self.points = points
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("polygon")
+      writer.attribute("points", points)
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
 /// `<use>`: a copy of the element `href` names (`"#icon-close"`, `"/icons.svg#close"`).
 public struct Use: SVGContent {
-  let href: URLValue
-  let x: Double?
-  let y: Double?
-  let width: Double?
-  let height: Double?
-  let common: SVGCommon
+  let storage: Storage
 
   public init(
     href: URLValue,
@@ -550,28 +749,52 @@ public struct Use: SVGContent {
     id: ID? = nil,
     class: [Class] = [],
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.href = href
-    self.x = x
-    self.y = y
-    self.width = width
-    self.height = height
-    common = SVGCommon(
+    let site = CallSite(fileID: fileID, line: line)
+    let common = SVGCommon(
       element: "Use", typed: ["href", "x", "y", "width", "height"], id: id, class: `class`,
       fill: fill, stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
-      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes)
+      strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
+      numbers: [x, y, width, height], site: site)
+    storage = Storage(href: href, x: x, y: y, width: width, height: height, common: common)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("use")
-    writer.url("href", href)
-    writer.attribute("x", x.map(svgNumber))
-    writer.attribute("y", y.map(svgNumber))
-    writer.attribute("width", width.map(svgNumber))
-    writer.attribute("height", height.map(svgNumber))
-    common.render(into: &writer)
-    writer.markup("/>")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let href: URLValue
+    let x: Double?
+    let y: Double?
+    let width: Double?
+    let height: Double?
+    let common: SVGCommon
+
+    init(href: URLValue, x: Double?, y: Double?, width: Double?, height: Double?, common: SVGCommon)
+    {
+      self.href = href
+      self.x = x
+      self.y = y
+      self.width = width
+      self.height = height
+      self.common = common
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("use")
+      writer.url("href", href)
+      writer.attribute("x", x.map(svgNumber))
+      writer.attribute("y", y.map(svgNumber))
+      writer.attribute("width", width.map(svgNumber))
+      writer.attribute("height", height.map(svgNumber))
+      common.render(into: &writer)
+      writer.markup("/>")
+    }
   }
 }
 
@@ -600,7 +823,8 @@ extension Polygon: Flow {}
 extension Use: Flow {}
 
 /// A number as SVG writes it: a whole one without `.0` (`24`), any other as Swift's shortest round-trip form
-/// (`1.5`, `1e-05`, both in SVG's number grammar). Traps on a value that is not finite: the computation is the bug.
+/// (`1.5`, `1e-05`, both in SVG's number grammar). A value that is not finite is refused by the element's init, which
+/// names the caller's line (decision 32); this trap is the backstop.
 func svgNumber(_ value: Double) -> String {
   precondition(value.isFinite, "SVG number \(value): give a finite number")
   if value == value.rounded() && abs(value) < 1e15 {

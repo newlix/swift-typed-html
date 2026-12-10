@@ -40,3 +40,14 @@ import TypedHTML
     P(aria: ARIA(live: .polite, relevant: [.additions, .text]), children: []).render()
       == #"<p aria-live="polite" aria-relevant="additions text"></p>"#)
 }
+
+@Test func anEmptyIDAReferenceNamesTrapsAtTheARIA() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = ARIA(describedby: [""])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:45: "), "stderr: \(stderr)")
+  #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
+}

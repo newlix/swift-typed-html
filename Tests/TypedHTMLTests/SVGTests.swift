@@ -41,6 +41,7 @@ import TypedHTML
     _ = Circle(r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:38: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -51,5 +52,6 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:49: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
 }

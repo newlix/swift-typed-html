@@ -327,16 +327,7 @@ public enum Wrap: String, Sendable {
 /// `<a>`: Hyperlink.
 public struct A: Phrasing {
   static let indexAttributes: Set<String> = ["href", "target", "download", "ping", "rel", "hreflang", "type", "referrerpolicy"]
-  let href: URLValue?
-  let target: String?
-  let download: String?
-  let ping: [URLValue]
-  let rel: String?
-  let hreflang: String?
-  let type: String?
-  let referrerpolicy: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     href: URLValue? = nil,
@@ -370,44 +361,53 @@ public struct A: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.href = href
-    self.target = target
-    self.download = download
-    self.ping = ping
-    self.rel = rel
-    self.hreflang = hreflang
-    self.type = type
-    self.referrerpolicy = referrerpolicy
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "A", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      href: href,
+      target: target,
+      download: download,
+      ping: ping,
+      rel: rel,
+      hreflang: hreflang,
+      type: type,
+      referrerpolicy: referrerpolicy,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "A takes Phrasing children: put a Flow element beside the A, or use ABlock")
@@ -443,43 +443,81 @@ public struct A: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("a")
-    writer.url("href", href)
-    writer.attribute("target", target)
-    writer.attribute("download", download)
-    writer.urls("ping", ping)
-    writer.attribute("rel", rel)
-    writer.attribute("hreflang", hreflang)
-    writer.attribute("type", type)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let href: URLValue?
+    let target: String?
+    let download: String?
+    let ping: [URLValue]
+    let rel: String?
+    let hreflang: String?
+    let type: String?
+    let referrerpolicy: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      href: URLValue?,
+      target: String?,
+      download: String?,
+      ping: [URLValue],
+      rel: String?,
+      hreflang: String?,
+      type: String?,
+      referrerpolicy: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.href = href
+      self.target = target
+      self.download = download
+      self.ping = ping
+      self.rel = rel
+      self.hreflang = hreflang
+      self.type = type
+      self.referrerpolicy = referrerpolicy
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("a")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("a")
+      writer.url("href", href)
+      writer.attribute("target", target)
+      writer.attribute("download", download)
+      writer.urls("ping", ping)
+      writer.attribute("rel", rel)
+      writer.attribute("hreflang", hreflang)
+      writer.attribute("type", type)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("a")
+    }
   }
 }
 
 /// `<a>`: Hyperlink.
 public struct ABlock: Flow {
   static let indexAttributes: Set<String> = ["href", "target", "download", "ping", "rel", "hreflang", "type", "referrerpolicy"]
-  let href: URLValue?
-  let target: String?
-  let download: String?
-  let ping: [URLValue]
-  let rel: String?
-  let hreflang: String?
-  let type: String?
-  let referrerpolicy: String?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     href: URLValue? = nil,
@@ -513,70 +551,123 @@ public struct ABlock: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.href = href
-    self.target = target
-    self.download = download
-    self.ping = ping
-    self.rel = rel
-    self.hreflang = hreflang
-    self.type = type
-    self.referrerpolicy = referrerpolicy
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ABlock", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      href: href,
+      target: target,
+      download: download,
+      ping: ping,
+      rel: rel,
+      hreflang: hreflang,
+      type: type,
+      referrerpolicy: referrerpolicy,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("a")
-    writer.url("href", href)
-    writer.attribute("target", target)
-    writer.attribute("download", download)
-    writer.urls("ping", ping)
-    writer.attribute("rel", rel)
-    writer.attribute("hreflang", hreflang)
-    writer.attribute("type", type)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let href: URLValue?
+    let target: String?
+    let download: String?
+    let ping: [URLValue]
+    let rel: String?
+    let hreflang: String?
+    let type: String?
+    let referrerpolicy: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      href: URLValue?,
+      target: String?,
+      download: String?,
+      ping: [URLValue],
+      rel: String?,
+      hreflang: String?,
+      type: String?,
+      referrerpolicy: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.href = href
+      self.target = target
+      self.download = download
+      self.ping = ping
+      self.rel = rel
+      self.hreflang = hreflang
+      self.type = type
+      self.referrerpolicy = referrerpolicy
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("a")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("a")
+      writer.url("href", href)
+      writer.attribute("target", target)
+      writer.attribute("download", download)
+      writer.urls("ping", ping)
+      writer.attribute("rel", rel)
+      writer.attribute("hreflang", hreflang)
+      writer.attribute("type", type)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("a")
+    }
   }
 }
 
 /// `<abbr>`: Abbreviation.
 public struct Abbr: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -602,36 +693,45 @@ public struct Abbr: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Abbr", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Abbr takes Phrasing children: put a Flow element beside the Abbr, or use Span")
@@ -659,27 +759,49 @@ public struct Abbr: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("abbr")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("abbr")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("abbr")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("abbr")
+    }
   }
 }
 
 /// `<address>`: Contact information for a page or article element.
 public struct Address: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -705,62 +827,83 @@ public struct Address: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Address", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("address")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("address")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("address")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("address")
+    }
   }
 }
 
 /// `<area>`: Hyperlink or dead area on an image map.
 public struct Area: Phrasing {
   static let indexAttributes: Set<String> = ["alt", "coords", "shape", "href", "target", "download", "ping", "rel", "referrerpolicy"]
-  let alt: String?
-  let coords: String?
-  let shape: Shape?
-  let href: URLValue?
-  let target: String?
-  let download: String?
-  let ping: [URLValue]
-  let rel: String?
-  let referrerpolicy: String?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     alt: String? = nil,
@@ -794,67 +937,120 @@ public struct Area: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.alt = alt
-    self.coords = coords
-    self.shape = shape
-    self.href = href
-    self.target = target
-    self.download = download
-    self.ping = ping
-    self.rel = rel
-    self.referrerpolicy = referrerpolicy
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Area", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      alt: alt,
+      coords: coords,
+      shape: shape,
+      href: href,
+      target: target,
+      download: download,
+      ping: ping,
+      rel: rel,
+      referrerpolicy: referrerpolicy,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("area")
-    writer.attribute("alt", alt)
-    writer.attribute("coords", coords)
-    writer.keyword("shape", shape)
-    writer.url("href", href)
-    writer.attribute("target", target)
-    writer.attribute("download", download)
-    writer.urls("ping", ping)
-    writer.attribute("rel", rel)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let alt: String?
+    let coords: String?
+    let shape: Shape?
+    let href: URLValue?
+    let target: String?
+    let download: String?
+    let ping: [URLValue]
+    let rel: String?
+    let referrerpolicy: String?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      alt: String?,
+      coords: String?,
+      shape: Shape?,
+      href: URLValue?,
+      target: String?,
+      download: String?,
+      ping: [URLValue],
+      rel: String?,
+      referrerpolicy: String?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.alt = alt
+      self.coords = coords
+      self.shape = shape
+      self.href = href
+      self.target = target
+      self.download = download
+      self.ping = ping
+      self.rel = rel
+      self.referrerpolicy = referrerpolicy
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("area")
+      writer.attribute("alt", alt)
+      writer.attribute("coords", coords)
+      writer.keyword("shape", shape)
+      writer.url("href", href)
+      writer.attribute("target", target)
+      writer.attribute("download", download)
+      writer.urls("ping", ping)
+      writer.attribute("rel", rel)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<article>`: Self-contained syndicatable or reusable composition.
 public struct Article: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -880,54 +1076,83 @@ public struct Article: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Article", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("article")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("article")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("article")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("article")
+    }
   }
 }
 
 /// `<aside>`: Sidebar for tangentially related content.
 public struct Aside: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -953,63 +1178,83 @@ public struct Aside: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Aside", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("aside")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("aside")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("aside")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("aside")
+    }
   }
 }
 
 /// `<audio>`: Audio player.
 public struct Audio: Phrasing {
   static let indexAttributes: Set<String> = ["src", "crossorigin", "preload", "autoplay", "loading", "loop", "muted", "controls"]
-  let crossorigin: Crossorigin?
-  let preload: Preload?
-  let autoplay: Bool
-  let loading: Loading?
-  let loop: Bool
-  let muted: Bool
-  let controls: Bool
-  let global: GlobalAttributes
-  let resource: MediaResource
-  let tracks: [Track]
-  let fallback: [any Phrasing]
+  let storage: Storage
 
   public init(
     crossorigin: Crossorigin? = nil,
@@ -1044,75 +1289,131 @@ public struct Audio: Phrasing {
     attributes: [Attribute] = [],
     resource: MediaResource,
     tracks: [Track] = [],
-    fallback: [any Phrasing] = []
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.crossorigin = crossorigin
-    self.preload = preload
-    self.autoplay = autoplay
-    self.loading = loading
-    self.loop = loop
-    self.muted = muted
-    self.controls = controls
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Audio", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.resource = resource
-    self.tracks = tracks
-    self.fallback = fallback
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      crossorigin: crossorigin,
+      preload: preload,
+      autoplay: autoplay,
+      loading: loading,
+      loop: loop,
+      muted: muted,
+      controls: controls,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      resource: resource,
+      tracks: tracks,
+      fallback: fallback)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("audio")
-    writer.keyword("crossorigin", crossorigin)
-    writer.keyword("preload", preload)
-    writer.boolean("autoplay", autoplay)
-    writer.keyword("loading", loading)
-    writer.boolean("loop", loop)
-    writer.boolean("muted", muted)
-    writer.boolean("controls", controls)
-    global.render(into: &writer)
-    resource.renderAttributes(into: &writer)
-    writer.markup(">")
-    resource.render(into: &writer)
-    for child in tracks {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let crossorigin: Crossorigin?
+    let preload: Preload?
+    let autoplay: Bool
+    let loading: Loading?
+    let loop: Bool
+    let muted: Bool
+    let controls: Bool
+    let global: GlobalAttributes
+    let site: CallSite
+    let resource: MediaResource
+    let tracks: [Track]
+    let fallback: [any Phrasing]
+
+    init(
+      crossorigin: Crossorigin?,
+      preload: Preload?,
+      autoplay: Bool,
+      loading: Loading?,
+      loop: Bool,
+      muted: Bool,
+      controls: Bool,
+      global: GlobalAttributes,
+      site: CallSite,
+      resource: MediaResource,
+      tracks: [Track],
+      fallback: [any Phrasing]
+    ) {
+      self.crossorigin = crossorigin
+      self.preload = preload
+      self.autoplay = autoplay
+      self.loading = loading
+      self.loop = loop
+      self.muted = muted
+      self.controls = controls
+      self.global = global
+      self.site = site
+      self.resource = resource
+      self.tracks = tracks
+      self.fallback = fallback
     }
-    for child in fallback {
-      child.render(into: &writer)
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("audio")
+      writer.keyword("crossorigin", crossorigin)
+      writer.keyword("preload", preload)
+      writer.boolean("autoplay", autoplay)
+      writer.keyword("loading", loading)
+      writer.boolean("loop", loop)
+      writer.boolean("muted", muted)
+      writer.boolean("controls", controls)
+      global.render(into: &writer)
+      resource.renderAttributes(into: &writer)
+      writer.markup(">")
+      resource.render(into: &writer)
+      for child in tracks {
+        child.render(into: &writer)
+      }
+      for child in fallback {
+        child.render(into: &writer)
+      }
+      writer.endTag("audio")
     }
-    writer.endTag("audio")
   }
 }
 
 /// `<b>`: Keywords.
 public struct B: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -1138,36 +1439,45 @@ public struct B: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "B", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "B takes Phrasing children: put a Flow element beside the B, or use Span")
@@ -1195,28 +1505,49 @@ public struct B: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("b")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("b")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("b")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("b")
+    }
   }
 }
 
 /// `<base>`: Base URL and default target navigable for hyperlinks and forms.
 public struct Base: Metadata {
   static let indexAttributes: Set<String> = ["href", "target"]
-  let href: URLValue?
-  let target: String?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     href: URLValue? = nil,
@@ -1240,53 +1571,85 @@ public struct Base: Metadata {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.href = href
-    self.target = target
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Base", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      href: href,
+      target: target,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("base")
-    writer.url("href", href)
-    writer.attribute("target", target)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let href: URLValue?
+    let target: String?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      href: URLValue?,
+      target: String?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.href = href
+      self.target = target
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("base")
+      writer.url("href", href)
+      writer.attribute("target", target)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<bdi>`: Text directionality isolation.
 public struct Bdi: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -1312,36 +1675,45 @@ public struct Bdi: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Bdi", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Bdi takes Phrasing children: put a Flow element beside the Bdi, or use Span")
@@ -1369,27 +1741,49 @@ public struct Bdi: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("bdi")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("bdi")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("bdi")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("bdi")
+    }
   }
 }
 
 /// `<bdo>`: Text directionality formatting.
 public struct Bdo: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -1415,36 +1809,45 @@ public struct Bdo: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Bdo", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Bdo takes Phrasing children: put a Flow element beside the Bdo, or use Span")
@@ -1472,28 +1875,49 @@ public struct Bdo: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("bdo")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("bdo")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("bdo")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("bdo")
+    }
   }
 }
 
 /// `<blockquote>`: A section quoted from another source.
 public struct Blockquote: Flow {
   static let indexAttributes: Set<String> = ["cite"]
-  let cite: URLValue?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -1520,56 +1944,88 @@ public struct Blockquote: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Blockquote", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("blockquote")
-    writer.url("cite", cite)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      cite: URLValue?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.cite = cite
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("blockquote")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("blockquote")
+      writer.url("cite", cite)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("blockquote")
+    }
   }
 }
 
 /// `<body>`: Document body.
 public struct Body: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -1594,46 +2050,76 @@ public struct Body: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Body", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("body")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("body")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("body")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("body")
+    }
   }
 }
 
@@ -1643,7 +2129,7 @@ extension Body: Flow {}
 /// `<br>`: Line break, e.g. in poem or postal address.
 public struct Br: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -1668,63 +2154,75 @@ public struct Br: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Br", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("br")
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("br")
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<button>`: Button control.
 public struct Button: Phrasing {
   static let indexAttributes: Set<String> = ["command", "commandfor", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "name", "popovertarget", "popovertargetaction", "type", "value"]
-  let command: String?
-  let commandfor: ID?
-  let disabled: Bool
-  let form: ID?
-  let formaction: URLValue?
-  let formenctype: Enctype?
-  let formmethod: FormMethod?
-  let formnovalidate: Bool
-  let formtarget: String?
-  let name: String?
-  let popovertarget: ID?
-  let popovertargetaction: Popovertargetaction?
-  let type: ButtonType?
-  let value: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     command: String? = nil,
@@ -1764,50 +2262,62 @@ public struct Button: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.command = command
-    self.commandfor = commandfor
-    self.disabled = disabled
-    self.form = form
-    self.formaction = formaction
-    self.formenctype = formenctype
-    self.formmethod = formmethod
-    self.formnovalidate = formnovalidate
-    self.formtarget = formtarget
-    self.name = name
-    self.popovertarget = popovertarget
-    self.popovertargetaction = popovertargetaction
-    self.type = type
-    self.value = value
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Button", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    commandfor?.check(at: site)
+    form?.check(at: site)
+    popovertarget?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      command: command,
+      commandfor: commandfor,
+      disabled: disabled,
+      form: form,
+      formaction: formaction,
+      formenctype: formenctype,
+      formmethod: formmethod,
+      formnovalidate: formnovalidate,
+      formtarget: formtarget,
+      name: name,
+      popovertarget: popovertarget,
+      popovertargetaction: popovertargetaction,
+      type: type,
+      value: value,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Button takes Phrasing children: put a Flow element beside the Button, or use Span")
@@ -1849,43 +2359,105 @@ public struct Button: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("button")
-    writer.attribute("command", command)
-    writer.reference("commandfor", commandfor)
-    writer.boolean("disabled", disabled)
-    writer.reference("form", form)
-    writer.url("formaction", formaction)
-    writer.keyword("formenctype", formenctype)
-    writer.keyword("formmethod", formmethod)
-    writer.boolean("formnovalidate", formnovalidate)
-    writer.attribute("formtarget", formtarget)
-    writer.attribute("name", name)
-    writer.reference("popovertarget", popovertarget)
-    writer.keyword("popovertargetaction", popovertargetaction)
-    writer.keyword("type", type)
-    writer.attribute("value", value)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let command: String?
+    let commandfor: ID?
+    let disabled: Bool
+    let form: ID?
+    let formaction: URLValue?
+    let formenctype: Enctype?
+    let formmethod: FormMethod?
+    let formnovalidate: Bool
+    let formtarget: String?
+    let name: String?
+    let popovertarget: ID?
+    let popovertargetaction: Popovertargetaction?
+    let type: ButtonType?
+    let value: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      command: String?,
+      commandfor: ID?,
+      disabled: Bool,
+      form: ID?,
+      formaction: URLValue?,
+      formenctype: Enctype?,
+      formmethod: FormMethod?,
+      formnovalidate: Bool,
+      formtarget: String?,
+      name: String?,
+      popovertarget: ID?,
+      popovertargetaction: Popovertargetaction?,
+      type: ButtonType?,
+      value: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.command = command
+      self.commandfor = commandfor
+      self.disabled = disabled
+      self.form = form
+      self.formaction = formaction
+      self.formenctype = formenctype
+      self.formmethod = formmethod
+      self.formnovalidate = formnovalidate
+      self.formtarget = formtarget
+      self.name = name
+      self.popovertarget = popovertarget
+      self.popovertargetaction = popovertargetaction
+      self.type = type
+      self.value = value
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("button")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("button")
+      writer.attribute("command", command)
+      writer.reference("commandfor", commandfor)
+      writer.boolean("disabled", disabled)
+      writer.reference("form", form)
+      writer.url("formaction", formaction)
+      writer.keyword("formenctype", formenctype)
+      writer.keyword("formmethod", formmethod)
+      writer.boolean("formnovalidate", formnovalidate)
+      writer.attribute("formtarget", formtarget)
+      writer.attribute("name", name)
+      writer.reference("popovertarget", popovertarget)
+      writer.keyword("popovertargetaction", popovertargetaction)
+      writer.keyword("type", type)
+      writer.attribute("value", value)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("button")
+    }
   }
 }
 
 /// `<canvas>`: Scriptable bitmap canvas.
 public struct Canvas: Phrasing {
   static let indexAttributes: Set<String> = ["width", "height"]
-  let width: Int?
-  let height: Int?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     width: Int? = nil,
@@ -1913,38 +2485,47 @@ public struct Canvas: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.width = width
-    self.height = height
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Canvas", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      width: width,
+      height: height,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Canvas takes Phrasing children: put a Flow element beside the Canvas, or use Span")
@@ -1974,29 +2555,57 @@ public struct Canvas: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("canvas")
-    writer.integer("width", width)
-    writer.integer("height", height)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let width: Int?
+    let height: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      width: Int?,
+      height: Int?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.width = width
+      self.height = height
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("canvas")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("canvas")
+      writer.integer("width", width)
+      writer.integer("height", height)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("canvas")
+    }
   }
 }
 
 /// `<caption>`: Table caption.
 public struct Caption: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2021,46 +2630,76 @@ public struct Caption: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Caption", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("caption")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("caption")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("caption")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("caption")
+    }
   }
 }
 
@@ -2070,8 +2709,7 @@ extension Caption: Flow {}
 /// `<cite>`: Title of a work.
 public struct Cite: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2097,36 +2735,45 @@ public struct Cite: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Cite", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Cite takes Phrasing children: put a Flow element beside the Cite, or use Span")
@@ -2154,27 +2801,49 @@ public struct Cite: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("cite")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("cite")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("cite")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("cite")
+    }
   }
 }
 
 /// `<code>`: Computer code.
 public struct Code: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2200,36 +2869,45 @@ public struct Code: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Code", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Code takes Phrasing children: put a Flow element beside the Code, or use Span")
@@ -2257,27 +2935,49 @@ public struct Code: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("code")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("code")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("code")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("code")
+    }
   }
 }
 
 /// `<col>`: Table column.
 public struct Col: Node {
   static let indexAttributes: Set<String> = ["span"]
-  let span: Int?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     span: Int? = nil,
@@ -2300,43 +3000,73 @@ public struct Col: Node {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.span = span
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Col", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      span: span,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("col")
-    writer.integer("span", span)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let span: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      span: Int?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.span = span
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("col")
+      writer.integer("span", span)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
@@ -2346,8 +3076,7 @@ extension Col: Flow {}
 /// `<colgroup>`: Group of columns in a table.
 public struct Colgroup: Node {
   static let indexAttributes: Set<String> = ["span"]
-  let global: GlobalAttributes
-  let cols: [Col]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2370,46 +3099,76 @@ public struct Colgroup: Node {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    cols: [Col] = []
+    cols: [Col] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Colgroup", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.cols = cols
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      cols: cols)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("colgroup")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in cols {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let cols: [Col]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      cols: [Col]
+    ) {
+      self.global = global
+      self.site = site
+      self.cols = cols
     }
-    writer.endTag("colgroup")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("colgroup")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in cols {
+        child.render(into: &writer)
+      }
+      writer.endTag("colgroup")
+    }
   }
 }
 
@@ -2419,9 +3178,7 @@ extension Colgroup: Flow {}
 /// `<data>`: Machine-readable equivalent.
 public struct DataElement: Phrasing {
   static let indexAttributes: Set<String> = ["value"]
-  let value: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     value: String? = nil,
@@ -2448,37 +3205,46 @@ public struct DataElement: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.value = value
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DataElement", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      value: value,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "DataElement takes Phrasing children: put a Flow element beside the DataElement, or use Span")
@@ -2507,28 +3273,53 @@ public struct DataElement: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("data")
-    writer.attribute("value", value)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let value: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      value: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.value = value
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("data")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("data")
+      writer.attribute("value", value)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("data")
+    }
   }
 }
 
 /// `<datalist>`: Container for options for combo box control.
 public struct Datalist: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let options: [Option]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2551,54 +3342,83 @@ public struct Datalist: Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    options: [Option] = []
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Datalist", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.options = options
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      options: options)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("datalist")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in options {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let options: [Option]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      options: [Option]
+    ) {
+      self.global = global
+      self.site = site
+      self.options = options
     }
-    writer.endTag("datalist")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("datalist")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in options {
+        child.render(into: &writer)
+      }
+      writer.endTag("datalist")
+    }
   }
 }
 
 /// `<dd>`: Content for corresponding dt element(s).
 public struct Dd: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2623,46 +3443,76 @@ public struct Dd: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dd", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("dd")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("dd")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dd")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("dd")
+    }
   }
 }
 
@@ -2672,10 +3522,7 @@ extension Dd: Flow {}
 /// `<del>`: A removal from the document.
 public struct Del: Phrasing {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
-  let cite: URLValue?
-  let datetime: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -2703,38 +3550,47 @@ public struct Del: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.datetime = datetime
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Del", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      datetime: datetime,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Del takes Phrasing children: put a Flow element beside the Del, or use DelBlock")
@@ -2764,31 +3620,57 @@ public struct Del: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("del")
-    writer.url("cite", cite)
-    writer.attribute("datetime", datetime)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let datetime: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      cite: URLValue?,
+      datetime: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.cite = cite
+      self.datetime = datetime
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("del")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("del")
+      writer.url("cite", cite)
+      writer.attribute("datetime", datetime)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("del")
+    }
   }
 }
 
 /// `<del>`: A removal from the document.
 public struct DelBlock: Flow {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
-  let cite: URLValue?
-  let datetime: String?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -2816,61 +3698,93 @@ public struct DelBlock: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.datetime = datetime
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DelBlock", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      datetime: datetime,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("del")
-    writer.url("cite", cite)
-    writer.attribute("datetime", datetime)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let datetime: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      cite: URLValue?,
+      datetime: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.cite = cite
+      self.datetime = datetime
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("del")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("del")
+      writer.url("cite", cite)
+      writer.attribute("datetime", datetime)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("del")
+    }
   }
 }
 
 /// `<details>`: Disclosure control for hiding details.
 public struct Details: Flow {
   static let indexAttributes: Set<String> = ["name", "open"]
-  let name: String?
-  let open: Bool
-  let global: GlobalAttributes
-  let summary: Summary
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     name: String? = nil,
@@ -2898,60 +3812,98 @@ public struct Details: Flow {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     summary: Summary,
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.name = name
-    self.open = open
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Details", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.summary = summary
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      name: name,
+      open: open,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      summary: summary,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("details")
-    writer.attribute("name", name)
-    writer.boolean("open", open)
-    global.render(into: &writer)
-    writer.markup(">")
-    summary.render(into: &writer)
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let name: String?
+    let open: Bool
+    let global: GlobalAttributes
+    let site: CallSite
+    let summary: Summary
+    let children: [any Flow]
+
+    init(
+      name: String?,
+      open: Bool,
+      global: GlobalAttributes,
+      site: CallSite,
+      summary: Summary,
+      children: [any Flow]
+    ) {
+      self.name = name
+      self.open = open
+      self.global = global
+      self.site = site
+      self.summary = summary
+      self.children = children
     }
-    writer.endTag("details")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("details")
+      writer.attribute("name", name)
+      writer.boolean("open", open)
+      global.render(into: &writer)
+      writer.markup(">")
+      summary.render(into: &writer)
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("details")
+    }
   }
 }
 
 /// `<dfn>`: Defining instance.
 public struct Dfn: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -2977,36 +3929,45 @@ public struct Dfn: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dfn", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Dfn takes Phrasing children: put a Flow element beside the Dfn, or use Span")
@@ -3034,28 +3995,49 @@ public struct Dfn: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("dfn")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("dfn")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dfn")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("dfn")
+    }
   }
 }
 
 /// `<dialog>`: Dialog box or window.
 public struct Dialog: Flow {
   static let indexAttributes: Set<String> = ["open"]
-  let open: Bool
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     open: Bool = false,
@@ -3082,56 +4064,88 @@ public struct Dialog: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.open = open
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dialog", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      open: open,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("dialog")
-    writer.boolean("open", open)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let open: Bool
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      open: Bool,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.open = open
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("dialog")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dialog")
+      writer.boolean("open", open)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("dialog")
+    }
   }
 }
 
 /// `<div>`: Generic flow container, or container for name-value groups in dl elements.
 public struct Div: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3157,54 +4171,83 @@ public struct Div: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Div", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("div")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("div")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("div")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("div")
+    }
   }
 }
 
 /// `<dl>`: Association list consisting of zero or more name-value groups.
 public struct Dl: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let groups: [DlGroup]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3230,54 +4273,83 @@ public struct Dl: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    groups: [DlGroup] = []
+    groups: [DlGroup] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dl", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.groups = groups
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      groups: groups)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("dl")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in groups {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let groups: [DlGroup]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      groups: [DlGroup]
+    ) {
+      self.global = global
+      self.site = site
+      self.groups = groups
     }
-    writer.endTag("dl")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dl")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in groups {
+        child.render(into: &writer)
+      }
+      writer.endTag("dl")
+    }
   }
 }
 
 /// `<dt>`: Legend for corresponding dd element(s).
 public struct Dt: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3303,46 +4375,76 @@ public struct Dt: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dt", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("dt")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("dt")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dt")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("dt")
+    }
   }
 }
 
@@ -3352,8 +4454,7 @@ extension Dt: Flow {}
 /// `<em>`: Stress emphasis.
 public struct Em: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3379,36 +4480,45 @@ public struct Em: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Em", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Em takes Phrasing children: put a Flow element beside the Em, or use Span")
@@ -3436,30 +4546,49 @@ public struct Em: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("em")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("em")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("em")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("em")
+    }
   }
 }
 
 /// `<embed>`: Plugin.
 public struct Embed: Phrasing {
   static let indexAttributes: Set<String> = ["src", "type", "width", "height"]
-  let src: URLValue?
-  let type: String?
-  let width: Int?
-  let height: Int?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     src: URLValue? = nil,
@@ -3488,61 +4617,95 @@ public struct Embed: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.src = src
-    self.type = type
-    self.width = width
-    self.height = height
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Embed", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      src: src,
+      type: type,
+      width: width,
+      height: height,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("embed")
-    writer.url("src", src)
-    writer.attribute("type", type)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let src: URLValue?
+    let type: String?
+    let width: Int?
+    let height: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      src: URLValue?,
+      type: String?,
+      width: Int?,
+      height: Int?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.src = src
+      self.type = type
+      self.width = width
+      self.height = height
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("embed")
+      writer.url("src", src)
+      writer.attribute("type", type)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<fieldset>`: Group of form controls.
 public struct Fieldset: Flow {
   static let indexAttributes: Set<String> = ["disabled", "form", "name"]
-  let disabled: Bool
-  let form: ID?
-  let name: String?
-  let global: GlobalAttributes
-  let legend: Legend?
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     disabled: Bool = false,
@@ -3572,62 +4735,104 @@ public struct Fieldset: Flow {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     legend: Legend? = nil,
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.disabled = disabled
-    self.form = form
-    self.name = name
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Fieldset", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.legend = legend
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    form?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      disabled: disabled,
+      form: form,
+      name: name,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      legend: legend,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("fieldset")
-    writer.boolean("disabled", disabled)
-    writer.reference("form", form)
-    writer.attribute("name", name)
-    global.render(into: &writer)
-    writer.markup(">")
-    legend?.render(into: &writer)
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let disabled: Bool
+    let form: ID?
+    let name: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let legend: Legend?
+    let children: [any Flow]
+
+    init(
+      disabled: Bool,
+      form: ID?,
+      name: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      legend: Legend?,
+      children: [any Flow]
+    ) {
+      self.disabled = disabled
+      self.form = form
+      self.name = name
+      self.global = global
+      self.site = site
+      self.legend = legend
+      self.children = children
     }
-    writer.endTag("fieldset")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("fieldset")
+      writer.boolean("disabled", disabled)
+      writer.reference("form", form)
+      writer.attribute("name", name)
+      global.render(into: &writer)
+      writer.markup(">")
+      legend?.render(into: &writer)
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("fieldset")
+    }
   }
 }
 
 /// `<figcaption>`: Caption for figure.
 public struct Figcaption: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3653,46 +4858,76 @@ public struct Figcaption: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figcaption", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("figcaption")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("figcaption")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("figcaption")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("figcaption")
+    }
   }
 }
 
@@ -3702,9 +4937,7 @@ extension Figcaption: Flow {}
 /// `<figure>`: Figure with optional caption.
 public struct Figure: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let caption: FigureCaption?
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3731,57 +4964,89 @@ public struct Figure: Flow {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     caption: FigureCaption? = nil,
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figure", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.caption = caption
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      caption: caption,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("figure")
-    global.render(into: &writer)
-    writer.markup(">")
-    caption?.renderBefore(into: &writer)
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let caption: FigureCaption?
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      caption: FigureCaption?,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.caption = caption
+      self.children = children
     }
-    caption?.renderAfter(into: &writer)
-    writer.endTag("figure")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("figure")
+      global.render(into: &writer)
+      writer.markup(">")
+      caption?.renderBefore(into: &writer)
+      for child in children {
+        child.render(into: &writer)
+      }
+      caption?.renderAfter(into: &writer)
+      writer.endTag("figure")
+    }
   }
 }
 
 /// `<footer>`: Footer for a page or section.
 public struct Footer: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3807,63 +5072,83 @@ public struct Footer: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Footer", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("footer")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("footer")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("footer")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("footer")
+    }
   }
 }
 
 /// `<form>`: User-submittable form.
 public struct Form: Flow {
   static let indexAttributes: Set<String> = ["accept-charset", "action", "autocomplete", "enctype", "method", "name", "novalidate", "rel", "target"]
-  let acceptCharset: String?
-  let action: URLValue?
-  let autocomplete: FormAutocomplete?
-  let enctype: Enctype?
-  let method: FormMethod?
-  let name: String?
-  let novalidate: Bool
-  let rel: String?
-  let target: String?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     acceptCharset: String? = nil,
@@ -3898,72 +5183,128 @@ public struct Form: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.acceptCharset = acceptCharset
-    self.action = action
-    self.autocomplete = autocomplete
-    self.enctype = enctype
-    self.method = method
-    self.name = name
-    self.novalidate = novalidate
-    self.rel = rel
-    self.target = target
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Form", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      acceptCharset: acceptCharset,
+      action: action,
+      autocomplete: autocomplete,
+      enctype: enctype,
+      method: method,
+      name: name,
+      novalidate: novalidate,
+      rel: rel,
+      target: target,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("form")
-    writer.attribute("accept-charset", acceptCharset)
-    writer.url("action", action)
-    writer.keyword("autocomplete", autocomplete)
-    writer.keyword("enctype", enctype)
-    writer.keyword("method", method)
-    writer.attribute("name", name)
-    writer.boolean("novalidate", novalidate)
-    writer.attribute("rel", rel)
-    writer.attribute("target", target)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let acceptCharset: String?
+    let action: URLValue?
+    let autocomplete: FormAutocomplete?
+    let enctype: Enctype?
+    let method: FormMethod?
+    let name: String?
+    let novalidate: Bool
+    let rel: String?
+    let target: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      acceptCharset: String?,
+      action: URLValue?,
+      autocomplete: FormAutocomplete?,
+      enctype: Enctype?,
+      method: FormMethod?,
+      name: String?,
+      novalidate: Bool,
+      rel: String?,
+      target: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.acceptCharset = acceptCharset
+      self.action = action
+      self.autocomplete = autocomplete
+      self.enctype = enctype
+      self.method = method
+      self.name = name
+      self.novalidate = novalidate
+      self.rel = rel
+      self.target = target
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("form")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("form")
+      writer.attribute("accept-charset", acceptCharset)
+      writer.url("action", action)
+      writer.keyword("autocomplete", autocomplete)
+      writer.keyword("enctype", enctype)
+      writer.keyword("method", method)
+      writer.attribute("name", name)
+      writer.boolean("novalidate", novalidate)
+      writer.attribute("rel", rel)
+      writer.attribute("target", target)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("form")
+    }
   }
 }
 
 /// `<h1>`: Heading.
 public struct H1: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -3989,36 +5330,45 @@ public struct H1: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H1", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H1 takes Phrasing children: put a Flow element beside the H1, or use Span")
@@ -4046,27 +5396,49 @@ public struct H1: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h1")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h1")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h1")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h1")
+    }
   }
 }
 
 /// `<h2>`: Heading.
 public struct H2: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4092,36 +5464,45 @@ public struct H2: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H2", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H2 takes Phrasing children: put a Flow element beside the H2, or use Span")
@@ -4149,27 +5530,49 @@ public struct H2: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h2")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h2")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h2")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h2")
+    }
   }
 }
 
 /// `<h3>`: Heading.
 public struct H3: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4195,36 +5598,45 @@ public struct H3: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H3", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H3 takes Phrasing children: put a Flow element beside the H3, or use Span")
@@ -4252,27 +5664,49 @@ public struct H3: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h3")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h3")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h3")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h3")
+    }
   }
 }
 
 /// `<h4>`: Heading.
 public struct H4: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4298,36 +5732,45 @@ public struct H4: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H4", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H4 takes Phrasing children: put a Flow element beside the H4, or use Span")
@@ -4355,27 +5798,49 @@ public struct H4: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h4")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h4")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h4")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h4")
+    }
   }
 }
 
 /// `<h5>`: Heading.
 public struct H5: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4401,36 +5866,45 @@ public struct H5: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H5", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H5 takes Phrasing children: put a Flow element beside the H5, or use Span")
@@ -4458,27 +5932,49 @@ public struct H5: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h5")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h5")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h5")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h5")
+    }
   }
 }
 
 /// `<h6>`: Heading.
 public struct H6: Flow, Heading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4504,36 +6000,45 @@ public struct H6: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H6", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "H6 takes Phrasing children: put a Flow element beside the H6, or use Span")
@@ -4561,28 +6066,49 @@ public struct H6: Flow, Heading {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("h6")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("h6")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("h6")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("h6")
+    }
   }
 }
 
 /// `<head>`: Container for document metadata.
 public struct Head: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let title: String
-  let children: [any Metadata]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4605,52 +6131,85 @@ public struct Head: Node {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     title: String,
-    children: [any Metadata] = []
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: nil,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Head", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.title = title
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: nil,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      title: title,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("head")
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.markup("<meta charset=\"utf-8\">")
-    writer.startTag("title")
-    writer.markup(">")
-    writer.text(title)
-    writer.endTag("title")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let title: String
+    let children: [any Metadata]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      title: String,
+      children: [any Metadata]
+    ) {
+      self.global = global
+      self.site = site
+      self.title = title
+      self.children = children
     }
-    writer.endTag("head")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("head")
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.markup("<meta charset=\"utf-8\">")
+      writer.startTag("title")
+      writer.markup(">")
+      writer.text(title)
+      writer.endTag("title")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("head")
+    }
   }
 }
 
@@ -4660,8 +6219,7 @@ extension Head: Flow {}
 /// `<header>`: Introductory or navigational aids for a page or section.
 public struct Header: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4687,56 +6245,83 @@ public struct Header: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Header", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("header")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("header")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("header")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("header")
+    }
   }
 }
 
 /// `<hgroup>`: Heading container.
 public struct Hgroup: Flow, PhrasingOrHeading {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let before: [P]
-  let heading: any Heading
-  let after: [P]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4764,59 +6349,95 @@ public struct Hgroup: Flow, PhrasingOrHeading {
     attributes: [Attribute] = [],
     before: [P] = [],
     heading: any Heading,
-    after: [P] = []
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hgroup", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.before = before
-    self.heading = heading
-    self.after = after
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      before: before,
+      heading: heading,
+      after: after)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("hgroup")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in before {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let before: [P]
+    let heading: any Heading
+    let after: [P]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      before: [P],
+      heading: any Heading,
+      after: [P]
+    ) {
+      self.global = global
+      self.site = site
+      self.before = before
+      self.heading = heading
+      self.after = after
     }
-    heading.render(into: &writer)
-    for child in after {
-      child.render(into: &writer)
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("hgroup")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in before {
+        child.render(into: &writer)
+      }
+      heading.render(into: &writer)
+      for child in after {
+        child.render(into: &writer)
+      }
+      writer.endTag("hgroup")
     }
-    writer.endTag("hgroup")
   }
 }
 
 /// `<hr>`: Thematic break.
 public struct Hr: Flow, SelectOption {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4841,50 +6462,75 @@ public struct Hr: Flow, SelectOption {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hr", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("hr")
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("hr")
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<html>`: Root element.
 public struct Document: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let head: Head
-  let body: Body
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4907,47 +6553,80 @@ public struct Document: Node {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     head: Head,
-    body: Body
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: nil,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Document", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.head = head
-    self.body = body
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: nil,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      head: head,
+      body: body)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.markup("<!DOCTYPE html>")
-    writer.startTag("html")
-    global.render(into: &writer)
-    writer.markup(">")
-    head.render(into: &writer)
-    body.render(into: &writer)
-    writer.endTag("html")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let head: Head
+    let body: Body
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      head: Head,
+      body: Body
+    ) {
+      self.global = global
+      self.site = site
+      self.head = head
+      self.body = body
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.markup("<!DOCTYPE html>")
+      writer.startTag("html")
+      global.render(into: &writer)
+      writer.markup(">")
+      head.render(into: &writer)
+      body.render(into: &writer)
+      writer.endTag("html")
+    }
   }
 }
 
@@ -4957,8 +6636,7 @@ extension Document: Flow {}
 /// `<i>`: Alternate voice.
 public struct I: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -4984,36 +6662,45 @@ public struct I: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "I", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "I takes Phrasing children: put a Flow element beside the I, or use Span")
@@ -5041,36 +6728,49 @@ public struct I: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("i")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("i")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("i")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("i")
+    }
   }
 }
 
 /// `<iframe>`: Child navigable.
 public struct Iframe: Phrasing {
   static let indexAttributes: Set<String> = ["src", "srcdoc", "name", "sandbox", "allow", "allowfullscreen", "width", "height", "referrerpolicy", "loading"]
-  let src: URLValue?
-  let srcdoc: String?
-  let name: String?
-  let sandbox: [Sandbox]
-  let allow: String?
-  let allowfullscreen: Bool
-  let width: Int?
-  let height: Int?
-  let referrerpolicy: String?
-  let loading: Loading?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     src: URLValue? = nil,
@@ -5105,83 +6805,126 @@ public struct Iframe: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.src = src
-    self.srcdoc = srcdoc
-    self.name = name
-    self.sandbox = sandbox
-    self.allow = allow
-    self.allowfullscreen = allowfullscreen
-    self.width = width
-    self.height = height
-    self.referrerpolicy = referrerpolicy
-    self.loading = loading
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Iframe", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      src: src,
+      srcdoc: srcdoc,
+      name: name,
+      sandbox: sandbox,
+      allow: allow,
+      allowfullscreen: allowfullscreen,
+      width: width,
+      height: height,
+      referrerpolicy: referrerpolicy,
+      loading: loading,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("iframe")
-    writer.url("src", src)
-    writer.attribute("srcdoc", srcdoc)
-    writer.attribute("name", name)
-    writer.keywords("sandbox", sandbox)
-    writer.attribute("allow", allow)
-    writer.boolean("allowfullscreen", allowfullscreen)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    writer.keyword("loading", loading)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.endTag("iframe")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let src: URLValue?
+    let srcdoc: String?
+    let name: String?
+    let sandbox: [Sandbox]
+    let allow: String?
+    let allowfullscreen: Bool
+    let width: Int?
+    let height: Int?
+    let referrerpolicy: String?
+    let loading: Loading?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      src: URLValue?,
+      srcdoc: String?,
+      name: String?,
+      sandbox: [Sandbox],
+      allow: String?,
+      allowfullscreen: Bool,
+      width: Int?,
+      height: Int?,
+      referrerpolicy: String?,
+      loading: Loading?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.src = src
+      self.srcdoc = srcdoc
+      self.name = name
+      self.sandbox = sandbox
+      self.allow = allow
+      self.allowfullscreen = allowfullscreen
+      self.width = width
+      self.height = height
+      self.referrerpolicy = referrerpolicy
+      self.loading = loading
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("iframe")
+      writer.url("src", src)
+      writer.attribute("srcdoc", srcdoc)
+      writer.attribute("name", name)
+      writer.keywords("sandbox", sandbox)
+      writer.attribute("allow", allow)
+      writer.boolean("allowfullscreen", allowfullscreen)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      writer.keyword("loading", loading)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.endTag("iframe")
+    }
   }
 }
 
 /// `<img>`: Image.
 public struct Img: Phrasing {
   static let indexAttributes: Set<String> = ["alt", "src", "srcset", "sizes", "crossorigin", "usemap", "ismap", "controls", "width", "height", "referrerpolicy", "decoding", "loading", "fetchpriority"]
-  let alt: Alt
-  let src: URLValue?
-  let srcset: String?
-  let sizes: String?
-  let crossorigin: Crossorigin?
-  let usemap: String?
-  let ismap: Bool
-  let controls: Bool
-  let width: Int?
-  let height: Int?
-  let referrerpolicy: String?
-  let decoding: Decoding?
-  let loading: Loading?
-  let fetchpriority: Fetchpriority?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     alt: Alt,
@@ -5220,111 +6963,145 @@ public struct Img: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.alt = alt
-    self.src = src
-    self.srcset = srcset
-    self.sizes = sizes
-    self.crossorigin = crossorigin
-    self.usemap = usemap
-    self.ismap = ismap
-    self.controls = controls
-    self.width = width
-    self.height = height
-    self.referrerpolicy = referrerpolicy
-    self.decoding = decoding
-    self.loading = loading
-    self.fetchpriority = fetchpriority
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Img", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      alt: alt,
+      src: src,
+      srcset: srcset,
+      sizes: sizes,
+      crossorigin: crossorigin,
+      usemap: usemap,
+      ismap: ismap,
+      controls: controls,
+      width: width,
+      height: height,
+      referrerpolicy: referrerpolicy,
+      decoding: decoding,
+      loading: loading,
+      fetchpriority: fetchpriority,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("img")
-    writer.attribute("alt", alt.value)
-    writer.url("src", src)
-    writer.attribute("srcset", srcset)
-    writer.attribute("sizes", sizes)
-    writer.keyword("crossorigin", crossorigin)
-    writer.attribute("usemap", usemap)
-    writer.boolean("ismap", ismap)
-    writer.boolean("controls", controls)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    writer.keyword("decoding", decoding)
-    writer.keyword("loading", loading)
-    writer.keyword("fetchpriority", fetchpriority)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let alt: Alt
+    let src: URLValue?
+    let srcset: String?
+    let sizes: String?
+    let crossorigin: Crossorigin?
+    let usemap: String?
+    let ismap: Bool
+    let controls: Bool
+    let width: Int?
+    let height: Int?
+    let referrerpolicy: String?
+    let decoding: Decoding?
+    let loading: Loading?
+    let fetchpriority: Fetchpriority?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      alt: Alt,
+      src: URLValue?,
+      srcset: String?,
+      sizes: String?,
+      crossorigin: Crossorigin?,
+      usemap: String?,
+      ismap: Bool,
+      controls: Bool,
+      width: Int?,
+      height: Int?,
+      referrerpolicy: String?,
+      decoding: Decoding?,
+      loading: Loading?,
+      fetchpriority: Fetchpriority?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.alt = alt
+      self.src = src
+      self.srcset = srcset
+      self.sizes = sizes
+      self.crossorigin = crossorigin
+      self.usemap = usemap
+      self.ismap = ismap
+      self.controls = controls
+      self.width = width
+      self.height = height
+      self.referrerpolicy = referrerpolicy
+      self.decoding = decoding
+      self.loading = loading
+      self.fetchpriority = fetchpriority
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("img")
+      writer.attribute("alt", alt.value)
+      writer.url("src", src)
+      writer.attribute("srcset", srcset)
+      writer.attribute("sizes", sizes)
+      writer.keyword("crossorigin", crossorigin)
+      writer.attribute("usemap", usemap)
+      writer.boolean("ismap", ismap)
+      writer.boolean("controls", controls)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      writer.keyword("decoding", decoding)
+      writer.keyword("loading", loading)
+      writer.keyword("fetchpriority", fetchpriority)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<input>`: Form control.
 public struct Input: Phrasing {
   static let indexAttributes: Set<String> = ["accept", "alpha", "alt", "autocomplete", "checked", "colorspace", "dirname", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "height", "list", "max", "maxlength", "min", "minlength", "multiple", "name", "pattern", "placeholder", "popovertarget", "popovertargetaction", "readonly", "required", "size", "src", "step", "switch", "type", "value", "width"]
-  let accept: String?
-  let alpha: Bool
-  let alt: String?
-  let autocomplete: String?
-  let checked: Bool
-  let colorspace: Colorspace?
-  let dirname: String?
-  let disabled: Bool
-  let form: ID?
-  let formaction: URLValue?
-  let formenctype: Enctype?
-  let formmethod: FormMethod?
-  let formnovalidate: Bool
-  let formtarget: String?
-  let height: Int?
-  let list: ID?
-  let max: String?
-  let maxlength: Int?
-  let min: String?
-  let minlength: Int?
-  let multiple: Bool
-  let name: String?
-  let pattern: String?
-  let placeholder: String?
-  let popovertarget: ID?
-  let popovertargetaction: Popovertargetaction?
-  let readonly: Bool
-  let required: Bool
-  let size: Int?
-  let src: URLValue?
-  let step: String?
-  let `switch`: Bool
-  let type: InputType?
-  let value: String?
-  let width: Int?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     accept: String? = nil,
@@ -5384,121 +7161,253 @@ public struct Input: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.accept = accept
-    self.alpha = alpha
-    self.alt = alt
-    self.autocomplete = autocomplete
-    self.checked = checked
-    self.colorspace = colorspace
-    self.dirname = dirname
-    self.disabled = disabled
-    self.form = form
-    self.formaction = formaction
-    self.formenctype = formenctype
-    self.formmethod = formmethod
-    self.formnovalidate = formnovalidate
-    self.formtarget = formtarget
-    self.height = height
-    self.list = list
-    self.max = max
-    self.maxlength = maxlength
-    self.min = min
-    self.minlength = minlength
-    self.multiple = multiple
-    self.name = name
-    self.pattern = pattern
-    self.placeholder = placeholder
-    self.popovertarget = popovertarget
-    self.popovertargetaction = popovertargetaction
-    self.readonly = readonly
-    self.required = required
-    self.size = size
-    self.src = src
-    self.step = step
-    self.`switch` = `switch`
-    self.type = type
-    self.value = value
-    self.width = width
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Input", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    form?.check(at: site)
+    list?.check(at: site)
+    popovertarget?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      accept: accept,
+      alpha: alpha,
+      alt: alt,
+      autocomplete: autocomplete,
+      checked: checked,
+      colorspace: colorspace,
+      dirname: dirname,
+      disabled: disabled,
+      form: form,
+      formaction: formaction,
+      formenctype: formenctype,
+      formmethod: formmethod,
+      formnovalidate: formnovalidate,
+      formtarget: formtarget,
+      height: height,
+      list: list,
+      max: max,
+      maxlength: maxlength,
+      min: min,
+      minlength: minlength,
+      multiple: multiple,
+      name: name,
+      pattern: pattern,
+      placeholder: placeholder,
+      popovertarget: popovertarget,
+      popovertargetaction: popovertargetaction,
+      readonly: readonly,
+      required: required,
+      size: size,
+      src: src,
+      step: step,
+      switch: `switch`,
+      type: type,
+      value: value,
+      width: width,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("input")
-    writer.attribute("accept", accept)
-    writer.boolean("alpha", alpha)
-    writer.attribute("alt", alt)
-    writer.attribute("autocomplete", autocomplete)
-    writer.boolean("checked", checked)
-    writer.keyword("colorspace", colorspace)
-    writer.attribute("dirname", dirname)
-    writer.boolean("disabled", disabled)
-    writer.reference("form", form)
-    writer.url("formaction", formaction)
-    writer.keyword("formenctype", formenctype)
-    writer.keyword("formmethod", formmethod)
-    writer.boolean("formnovalidate", formnovalidate)
-    writer.attribute("formtarget", formtarget)
-    writer.integer("height", height)
-    writer.reference("list", list)
-    writer.attribute("max", max)
-    writer.integer("maxlength", maxlength)
-    writer.attribute("min", min)
-    writer.integer("minlength", minlength)
-    writer.boolean("multiple", multiple)
-    writer.attribute("name", name)
-    writer.attribute("pattern", pattern)
-    writer.attribute("placeholder", placeholder)
-    writer.reference("popovertarget", popovertarget)
-    writer.keyword("popovertargetaction", popovertargetaction)
-    writer.boolean("readonly", readonly)
-    writer.boolean("required", required)
-    writer.integer("size", size)
-    writer.url("src", src)
-    writer.attribute("step", step)
-    writer.boolean("switch", `switch`)
-    writer.keyword("type", type)
-    writer.attribute("value", value)
-    writer.integer("width", width)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let accept: String?
+    let alpha: Bool
+    let alt: String?
+    let autocomplete: String?
+    let checked: Bool
+    let colorspace: Colorspace?
+    let dirname: String?
+    let disabled: Bool
+    let form: ID?
+    let formaction: URLValue?
+    let formenctype: Enctype?
+    let formmethod: FormMethod?
+    let formnovalidate: Bool
+    let formtarget: String?
+    let height: Int?
+    let list: ID?
+    let max: String?
+    let maxlength: Int?
+    let min: String?
+    let minlength: Int?
+    let multiple: Bool
+    let name: String?
+    let pattern: String?
+    let placeholder: String?
+    let popovertarget: ID?
+    let popovertargetaction: Popovertargetaction?
+    let readonly: Bool
+    let required: Bool
+    let size: Int?
+    let src: URLValue?
+    let step: String?
+    let `switch`: Bool
+    let type: InputType?
+    let value: String?
+    let width: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      accept: String?,
+      alpha: Bool,
+      alt: String?,
+      autocomplete: String?,
+      checked: Bool,
+      colorspace: Colorspace?,
+      dirname: String?,
+      disabled: Bool,
+      form: ID?,
+      formaction: URLValue?,
+      formenctype: Enctype?,
+      formmethod: FormMethod?,
+      formnovalidate: Bool,
+      formtarget: String?,
+      height: Int?,
+      list: ID?,
+      max: String?,
+      maxlength: Int?,
+      min: String?,
+      minlength: Int?,
+      multiple: Bool,
+      name: String?,
+      pattern: String?,
+      placeholder: String?,
+      popovertarget: ID?,
+      popovertargetaction: Popovertargetaction?,
+      readonly: Bool,
+      required: Bool,
+      size: Int?,
+      src: URLValue?,
+      step: String?,
+      `switch`: Bool,
+      type: InputType?,
+      value: String?,
+      width: Int?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.accept = accept
+      self.alpha = alpha
+      self.alt = alt
+      self.autocomplete = autocomplete
+      self.checked = checked
+      self.colorspace = colorspace
+      self.dirname = dirname
+      self.disabled = disabled
+      self.form = form
+      self.formaction = formaction
+      self.formenctype = formenctype
+      self.formmethod = formmethod
+      self.formnovalidate = formnovalidate
+      self.formtarget = formtarget
+      self.height = height
+      self.list = list
+      self.max = max
+      self.maxlength = maxlength
+      self.min = min
+      self.minlength = minlength
+      self.multiple = multiple
+      self.name = name
+      self.pattern = pattern
+      self.placeholder = placeholder
+      self.popovertarget = popovertarget
+      self.popovertargetaction = popovertargetaction
+      self.readonly = readonly
+      self.required = required
+      self.size = size
+      self.src = src
+      self.step = step
+      self.`switch` = `switch`
+      self.type = type
+      self.value = value
+      self.width = width
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("input")
+      writer.attribute("accept", accept)
+      writer.boolean("alpha", alpha)
+      writer.attribute("alt", alt)
+      writer.attribute("autocomplete", autocomplete)
+      writer.boolean("checked", checked)
+      writer.keyword("colorspace", colorspace)
+      writer.attribute("dirname", dirname)
+      writer.boolean("disabled", disabled)
+      writer.reference("form", form)
+      writer.url("formaction", formaction)
+      writer.keyword("formenctype", formenctype)
+      writer.keyword("formmethod", formmethod)
+      writer.boolean("formnovalidate", formnovalidate)
+      writer.attribute("formtarget", formtarget)
+      writer.integer("height", height)
+      writer.reference("list", list)
+      writer.attribute("max", max)
+      writer.integer("maxlength", maxlength)
+      writer.attribute("min", min)
+      writer.integer("minlength", minlength)
+      writer.boolean("multiple", multiple)
+      writer.attribute("name", name)
+      writer.attribute("pattern", pattern)
+      writer.attribute("placeholder", placeholder)
+      writer.reference("popovertarget", popovertarget)
+      writer.keyword("popovertargetaction", popovertargetaction)
+      writer.boolean("readonly", readonly)
+      writer.boolean("required", required)
+      writer.integer("size", size)
+      writer.url("src", src)
+      writer.attribute("step", step)
+      writer.boolean("switch", `switch`)
+      writer.keyword("type", type)
+      writer.attribute("value", value)
+      writer.integer("width", width)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<ins>`: An addition to the document.
 public struct Ins: Phrasing {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
-  let cite: URLValue?
-  let datetime: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -5526,38 +7435,47 @@ public struct Ins: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.datetime = datetime
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ins", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      datetime: datetime,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Ins takes Phrasing children: put a Flow element beside the Ins, or use InsBlock")
@@ -5587,31 +7505,57 @@ public struct Ins: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ins")
-    writer.url("cite", cite)
-    writer.attribute("datetime", datetime)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let datetime: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      cite: URLValue?,
+      datetime: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.cite = cite
+      self.datetime = datetime
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("ins")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ins")
+      writer.url("cite", cite)
+      writer.attribute("datetime", datetime)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("ins")
+    }
   }
 }
 
 /// `<ins>`: An addition to the document.
 public struct InsBlock: Flow {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
-  let cite: URLValue?
-  let datetime: String?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -5639,58 +7583,93 @@ public struct InsBlock: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.datetime = datetime
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InsBlock", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      datetime: datetime,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ins")
-    writer.url("cite", cite)
-    writer.attribute("datetime", datetime)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let datetime: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      cite: URLValue?,
+      datetime: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.cite = cite
+      self.datetime = datetime
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("ins")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ins")
+      writer.url("cite", cite)
+      writer.attribute("datetime", datetime)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("ins")
+    }
   }
 }
 
 /// `<kbd>`: User input.
 public struct Kbd: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -5716,36 +7695,45 @@ public struct Kbd: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Kbd", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Kbd takes Phrasing children: put a Flow element beside the Kbd, or use Span")
@@ -5773,28 +7761,49 @@ public struct Kbd: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("kbd")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("kbd")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("kbd")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("kbd")
+    }
   }
 }
 
 /// `<label>`: Caption for a form control.
 public struct Label: Phrasing {
   static let indexAttributes: Set<String> = ["for"]
-  let `for`: ID?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     for: ID? = nil,
@@ -5821,37 +7830,47 @@ public struct Label: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.`for` = `for`
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Label", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    `for`?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      for: `for`,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Label takes Phrasing children: put a Flow element beside the Label, or use Span")
@@ -5880,28 +7899,53 @@ public struct Label: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("label")
-    writer.reference("for", `for`)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let `for`: ID?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      `for`: ID?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.`for` = `for`
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("label")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("label")
+      writer.reference("for", `for`)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("label")
+    }
   }
 }
 
 /// `<legend>`: Caption for fieldset.
 public struct Legend: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any PhrasingOrHeading]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -5926,46 +7970,76 @@ public struct Legend: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any PhrasingOrHeading] = []
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Legend", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("legend")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any PhrasingOrHeading]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any PhrasingOrHeading]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("legend")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("legend")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("legend")
+    }
   }
 }
 
@@ -5975,9 +8049,7 @@ extension Legend: Flow {}
 /// `<li>`: List item.
 public struct Li: Node {
   static let indexAttributes: Set<String> = ["value"]
-  let value: Int?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     value: Int? = nil,
@@ -6004,48 +8076,81 @@ public struct Li: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.value = value
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Li", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      value: value,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("li")
-    writer.integer("value", value)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let value: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      value: Int?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.value = value
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("li")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("li")
+      writer.integer("value", value)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("li")
+    }
   }
 }
 
@@ -6055,23 +8160,7 @@ extension Li: Flow {}
 /// `<link>`: Link metadata.
 public struct Link: Metadata {
   static let indexAttributes: Set<String> = ["href", "crossorigin", "rel", "as", "media", "hreflang", "type", "sizes", "imagesrcset", "imagesizes", "referrerpolicy", "integrity", "blocking", "color", "disabled", "fetchpriority"]
-  let href: URLValue?
-  let crossorigin: Crossorigin?
-  let rel: String?
-  let `as`: String?
-  let media: String?
-  let hreflang: String?
-  let type: String?
-  let sizes: String?
-  let imagesrcset: String?
-  let imagesizes: String?
-  let referrerpolicy: String?
-  let integrity: String?
-  let blocking: String?
-  let color: String?
-  let disabled: Bool
-  let fetchpriority: Fetchpriority?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     href: URLValue? = nil,
@@ -6109,81 +8198,155 @@ public struct Link: Metadata {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.href = href
-    self.crossorigin = crossorigin
-    self.rel = rel
-    self.`as` = `as`
-    self.media = media
-    self.hreflang = hreflang
-    self.type = type
-    self.sizes = sizes
-    self.imagesrcset = imagesrcset
-    self.imagesizes = imagesizes
-    self.referrerpolicy = referrerpolicy
-    self.integrity = integrity
-    self.blocking = blocking
-    self.color = color
-    self.disabled = disabled
-    self.fetchpriority = fetchpriority
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Link", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      href: href,
+      crossorigin: crossorigin,
+      rel: rel,
+      as: `as`,
+      media: media,
+      hreflang: hreflang,
+      type: type,
+      sizes: sizes,
+      imagesrcset: imagesrcset,
+      imagesizes: imagesizes,
+      referrerpolicy: referrerpolicy,
+      integrity: integrity,
+      blocking: blocking,
+      color: color,
+      disabled: disabled,
+      fetchpriority: fetchpriority,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("link")
-    writer.url("href", href)
-    writer.keyword("crossorigin", crossorigin)
-    writer.attribute("rel", rel)
-    writer.attribute("as", `as`)
-    writer.attribute("media", media)
-    writer.attribute("hreflang", hreflang)
-    writer.attribute("type", type)
-    writer.attribute("sizes", sizes)
-    writer.attribute("imagesrcset", imagesrcset)
-    writer.attribute("imagesizes", imagesizes)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    writer.attribute("integrity", integrity)
-    writer.attribute("blocking", blocking)
-    writer.attribute("color", color)
-    writer.boolean("disabled", disabled)
-    writer.keyword("fetchpriority", fetchpriority)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let href: URLValue?
+    let crossorigin: Crossorigin?
+    let rel: String?
+    let `as`: String?
+    let media: String?
+    let hreflang: String?
+    let type: String?
+    let sizes: String?
+    let imagesrcset: String?
+    let imagesizes: String?
+    let referrerpolicy: String?
+    let integrity: String?
+    let blocking: String?
+    let color: String?
+    let disabled: Bool
+    let fetchpriority: Fetchpriority?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      href: URLValue?,
+      crossorigin: Crossorigin?,
+      rel: String?,
+      `as`: String?,
+      media: String?,
+      hreflang: String?,
+      type: String?,
+      sizes: String?,
+      imagesrcset: String?,
+      imagesizes: String?,
+      referrerpolicy: String?,
+      integrity: String?,
+      blocking: String?,
+      color: String?,
+      disabled: Bool,
+      fetchpriority: Fetchpriority?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.href = href
+      self.crossorigin = crossorigin
+      self.rel = rel
+      self.`as` = `as`
+      self.media = media
+      self.hreflang = hreflang
+      self.type = type
+      self.sizes = sizes
+      self.imagesrcset = imagesrcset
+      self.imagesizes = imagesizes
+      self.referrerpolicy = referrerpolicy
+      self.integrity = integrity
+      self.blocking = blocking
+      self.color = color
+      self.disabled = disabled
+      self.fetchpriority = fetchpriority
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("link")
+      writer.url("href", href)
+      writer.keyword("crossorigin", crossorigin)
+      writer.attribute("rel", rel)
+      writer.attribute("as", `as`)
+      writer.attribute("media", media)
+      writer.attribute("hreflang", hreflang)
+      writer.attribute("type", type)
+      writer.attribute("sizes", sizes)
+      writer.attribute("imagesrcset", imagesrcset)
+      writer.attribute("imagesizes", imagesizes)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      writer.attribute("integrity", integrity)
+      writer.attribute("blocking", blocking)
+      writer.attribute("color", color)
+      writer.boolean("disabled", disabled)
+      writer.keyword("fetchpriority", fetchpriority)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<main>`: Container for the dominant contents of the document.
 public struct Main: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -6208,55 +8371,83 @@ public struct Main: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Main", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("main")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("main")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("main")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("main")
+    }
   }
 }
 
 /// `<map>`: Image map.
 public struct Map: Phrasing {
   static let indexAttributes: Set<String> = ["name"]
-  let name: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     name: String? = nil,
@@ -6280,37 +8471,46 @@ public struct Map: Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.name = name
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Map", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      name: name,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Map takes Phrasing children: put a Flow element beside the Map, or use Span")
@@ -6336,28 +8536,53 @@ public struct Map: Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("map")
-    writer.attribute("name", name)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let name: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      name: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.name = name
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("map")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("map")
+      writer.attribute("name", name)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("map")
+    }
   }
 }
 
 /// `<mark>`: Highlight.
 public struct Mark: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -6383,36 +8608,45 @@ public struct Mark: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Mark", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Mark takes Phrasing children: put a Flow element beside the Mark, or use Span")
@@ -6440,27 +8674,49 @@ public struct Mark: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("mark")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("mark")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("mark")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("mark")
+    }
   }
 }
 
 /// `<menu>`: Menu of commands.
 public struct Menu: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let items: [Li]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -6486,57 +8742,83 @@ public struct Menu: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    items: [Li] = []
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Menu", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.items = items
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      items: items)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("menu")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in items {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let items: [Li]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      items: [Li]
+    ) {
+      self.global = global
+      self.site = site
+      self.items = items
     }
-    writer.endTag("menu")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("menu")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in items {
+        child.render(into: &writer)
+      }
+      writer.endTag("menu")
+    }
   }
 }
 
 /// `<meta>`: Text metadata.
 public struct Meta: Metadata {
   static let indexAttributes: Set<String> = ["name", "http-equiv", "content", "charset", "media"]
-  let name: String?
-  let httpEquiv: HttpEquiv?
-  let content: String?
-  let media: String?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     name: String? = nil,
@@ -6562,63 +8844,95 @@ public struct Meta: Metadata {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.name = name
-    self.httpEquiv = httpEquiv
-    self.content = content
-    self.media = media
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meta", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      name: name,
+      httpEquiv: httpEquiv,
+      content: content,
+      media: media,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("meta")
-    writer.attribute("name", name)
-    writer.keyword("http-equiv", httpEquiv)
-    writer.attribute("content", content)
-    writer.attribute("media", media)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let name: String?
+    let httpEquiv: HttpEquiv?
+    let content: String?
+    let media: String?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      name: String?,
+      httpEquiv: HttpEquiv?,
+      content: String?,
+      media: String?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.name = name
+      self.httpEquiv = httpEquiv
+      self.content = content
+      self.media = media
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("meta")
+      writer.attribute("name", name)
+      writer.keyword("http-equiv", httpEquiv)
+      writer.attribute("content", content)
+      writer.attribute("media", media)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
 /// `<meter>`: Gauge.
 public struct Meter: Phrasing {
   static let indexAttributes: Set<String> = ["value", "min", "max", "low", "high", "optimum"]
-  let value: String
-  let min: String?
-  let max: String?
-  let low: String?
-  let high: String?
-  let optimum: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     value: String,
@@ -6649,42 +8963,51 @@ public struct Meter: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.value = value
-    self.min = min
-    self.max = max
-    self.low = low
-    self.high = high
-    self.optimum = optimum
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meter", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      value: value,
+      min: min,
+      max: max,
+      low: low,
+      high: high,
+      optimum: optimum,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Meter takes Phrasing children: put a Flow element beside the Meter, or use Span")
@@ -6717,33 +9040,73 @@ public struct Meter: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("meter")
-    writer.attribute("value", value)
-    writer.attribute("min", min)
-    writer.attribute("max", max)
-    writer.attribute("low", low)
-    writer.attribute("high", high)
-    writer.attribute("optimum", optimum)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let value: String
+    let min: String?
+    let max: String?
+    let low: String?
+    let high: String?
+    let optimum: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      value: String,
+      min: String?,
+      max: String?,
+      low: String?,
+      high: String?,
+      optimum: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.value = value
+      self.min = min
+      self.max = max
+      self.low = low
+      self.high = high
+      self.optimum = optimum
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("meter")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("meter")
+      writer.attribute("value", value)
+      writer.attribute("min", min)
+      writer.attribute("max", max)
+      writer.attribute("low", low)
+      writer.attribute("high", high)
+      writer.attribute("optimum", optimum)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("meter")
+    }
   }
 }
 
 /// `<nav>`: Section with navigational links.
 public struct Nav: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -6769,54 +9132,83 @@ public struct Nav: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Nav", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("nav")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("nav")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("nav")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("nav")
+    }
   }
 }
 
 /// `<noscript>`: Fallback content for script.
 public struct Noscript: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -6839,60 +9231,83 @@ public struct Noscript: Flow {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Noscript", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("noscript")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("noscript")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("noscript")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("noscript")
+    }
   }
 }
 
 /// `<object>`: Image, child navigable, or plugin.
 public struct Object: Phrasing {
   static let indexAttributes: Set<String> = ["data", "type", "name", "form", "width", "height"]
-  let data: URLValue?
-  let type: String?
-  let name: String?
-  let form: ID?
-  let width: Int?
-  let height: Int?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     data: URLValue? = nil,
@@ -6924,42 +9339,52 @@ public struct Object: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.data = data
-    self.type = type
-    self.name = name
-    self.form = form
-    self.width = width
-    self.height = height
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Object", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    form?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      data: data,
+      type: type,
+      name: name,
+      form: form,
+      width: width,
+      height: height,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Object takes Phrasing children: put a Flow element beside the Object, or use Span")
@@ -6993,36 +9418,73 @@ public struct Object: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("object")
-    writer.url("data", data)
-    writer.attribute("type", type)
-    writer.attribute("name", name)
-    writer.reference("form", form)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let data: URLValue?
+    let type: String?
+    let name: String?
+    let form: ID?
+    let width: Int?
+    let height: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      data: URLValue?,
+      type: String?,
+      name: String?,
+      form: ID?,
+      width: Int?,
+      height: Int?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.data = data
+      self.type = type
+      self.name = name
+      self.form = form
+      self.width = width
+      self.height = height
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("object")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("object")
+      writer.url("data", data)
+      writer.attribute("type", type)
+      writer.attribute("name", name)
+      writer.reference("form", form)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("object")
+    }
   }
 }
 
 /// `<ol>`: Ordered list.
 public struct Ol: Flow {
   static let indexAttributes: Set<String> = ["reversed", "start", "type"]
-  let reversed: Bool
-  let start: Int?
-  let type: OlType?
-  let global: GlobalAttributes
-  let items: [Li]
+  let storage: Storage
 
   public init(
     reversed: Bool = false,
@@ -7051,62 +9513,98 @@ public struct Ol: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    items: [Li] = []
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.reversed = reversed
-    self.start = start
-    self.type = type
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ol", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.items = items
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      reversed: reversed,
+      start: start,
+      type: type,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      items: items)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ol")
-    writer.boolean("reversed", reversed)
-    writer.integer("start", start)
-    writer.keyword("type", type)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in items {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let reversed: Bool
+    let start: Int?
+    let type: OlType?
+    let global: GlobalAttributes
+    let site: CallSite
+    let items: [Li]
+
+    init(
+      reversed: Bool,
+      start: Int?,
+      type: OlType?,
+      global: GlobalAttributes,
+      site: CallSite,
+      items: [Li]
+    ) {
+      self.reversed = reversed
+      self.start = start
+      self.type = type
+      self.global = global
+      self.site = site
+      self.items = items
     }
-    writer.endTag("ol")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ol")
+      writer.boolean("reversed", reversed)
+      writer.integer("start", start)
+      writer.keyword("type", type)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in items {
+        child.render(into: &writer)
+      }
+      writer.endTag("ol")
+    }
   }
 }
 
 /// `<optgroup>`: Group of options in a list box.
 public struct Optgroup: SelectOption {
   static let indexAttributes: Set<String> = ["disabled", "label"]
-  let disabled: Bool
-  let label: String
-  let global: GlobalAttributes
-  let options: [Option]
+  let storage: Storage
 
   public init(
     disabled: Bool = false,
@@ -7133,50 +9631,86 @@ public struct Optgroup: SelectOption {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    options: [Option] = []
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.disabled = disabled
-    self.label = label
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Optgroup", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.options = options
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      disabled: disabled,
+      label: label,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      options: options)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("optgroup")
-    writer.boolean("disabled", disabled)
-    writer.attribute("label", label)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in options {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let disabled: Bool
+    let label: String
+    let global: GlobalAttributes
+    let site: CallSite
+    let options: [Option]
+
+    init(
+      disabled: Bool,
+      label: String,
+      global: GlobalAttributes,
+      site: CallSite,
+      options: [Option]
+    ) {
+      self.disabled = disabled
+      self.label = label
+      self.global = global
+      self.site = site
+      self.options = options
     }
-    writer.endTag("optgroup")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("optgroup")
+      writer.boolean("disabled", disabled)
+      writer.attribute("label", label)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in options {
+        child.render(into: &writer)
+      }
+      writer.endTag("optgroup")
+    }
   }
 }
 
@@ -7186,11 +9720,7 @@ extension Optgroup: Flow {}
 /// `<option>`: Option in a list box or combo box control.
 public struct Option: SelectOption {
   static let indexAttributes: Set<String> = ["disabled", "label", "selected", "value"]
-  let disabled: Bool
-  let selected: Bool
-  let value: String?
-  let global: GlobalAttributes
-  let text: String
+  let storage: Storage
 
   public init(
     disabled: Bool = false,
@@ -7218,50 +9748,89 @@ public struct Option: SelectOption {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    text: String
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.disabled = disabled
-    self.selected = selected
-    self.value = value
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Option", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.text = text
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      disabled: disabled,
+      selected: selected,
+      value: value,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      text: text)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("option")
-    writer.boolean("disabled", disabled)
-    writer.boolean("selected", selected)
-    writer.attribute("value", value)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.text(text)
-    writer.endTag("option")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let disabled: Bool
+    let selected: Bool
+    let value: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let text: String
+
+    init(
+      disabled: Bool,
+      selected: Bool,
+      value: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      text: String
+    ) {
+      self.disabled = disabled
+      self.selected = selected
+      self.value = value
+      self.global = global
+      self.site = site
+      self.text = text
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("option")
+      writer.boolean("disabled", disabled)
+      writer.boolean("selected", selected)
+      writer.attribute("value", value)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.text(text)
+      writer.endTag("option")
+    }
   }
 }
 
@@ -7271,11 +9840,7 @@ extension Option: Flow {}
 /// `<output>`: Calculated output value.
 public struct Output: Phrasing {
   static let indexAttributes: Set<String> = ["for", "form", "name"]
-  let `for`: [ID]
-  let form: ID?
-  let name: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     for: [ID] = [],
@@ -7304,39 +9869,52 @@ public struct Output: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.`for` = `for`
-    self.form = form
-    self.name = name
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Output", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    for value in `for` {
+      value.check(at: site)
+    }
+    form?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      for: `for`,
+      form: form,
+      name: name,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Output takes Phrasing children: put a Flow element beside the Output, or use Span")
@@ -7367,30 +9945,61 @@ public struct Output: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("output")
-    writer.references("for", `for`)
-    writer.reference("form", form)
-    writer.attribute("name", name)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let `for`: [ID]
+    let form: ID?
+    let name: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      `for`: [ID],
+      form: ID?,
+      name: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.`for` = `for`
+      self.form = form
+      self.name = name
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("output")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("output")
+      writer.references("for", `for`)
+      writer.reference("form", form)
+      writer.attribute("name", name)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("output")
+    }
   }
 }
 
 /// `<p>`: Paragraph.
 public struct P: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -7416,36 +10025,45 @@ public struct P: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "P", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "P takes Phrasing children: put a Flow element beside the P, or use Span")
@@ -7473,28 +10091,49 @@ public struct P: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("p")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("p")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("p")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("p")
+    }
   }
 }
 
 /// `<picture>`: Image.
 public struct Picture: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let sources: [ImageSource]
-  let img: Img
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -7520,56 +10159,88 @@ public struct Picture: Phrasing {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     sources: [ImageSource] = [],
-    img: Img
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Picture", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.sources = sources
-    self.img = img
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      sources: sources,
+      img: img)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("picture")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in sources {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let sources: [ImageSource]
+    let img: Img
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      sources: [ImageSource],
+      img: Img
+    ) {
+      self.global = global
+      self.site = site
+      self.sources = sources
+      self.img = img
     }
-    img.render(into: &writer)
-    writer.endTag("picture")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("picture")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in sources {
+        child.render(into: &writer)
+      }
+      img.render(into: &writer)
+      writer.endTag("picture")
+    }
   }
 }
 
 /// `<pre>`: Block of preformatted text.
 public struct Pre: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -7595,36 +10266,45 @@ public struct Pre: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Pre", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Pre takes Phrasing children: put a Flow element beside the Pre, or use Span")
@@ -7652,29 +10332,49 @@ public struct Pre: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("pre")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("pre")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("pre")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("pre")
+    }
   }
 }
 
 /// `<progress>`: Progress bar.
 public struct ProgressElement: Phrasing {
   static let indexAttributes: Set<String> = ["value", "max"]
-  let value: String?
-  let max: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     value: String? = nil,
@@ -7701,38 +10401,47 @@ public struct ProgressElement: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.value = value
-    self.max = max
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ProgressElement", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      value: value,
+      max: max,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "ProgressElement takes Phrasing children: put a Flow element beside the ProgressElement, or use Span")
@@ -7761,30 +10470,57 @@ public struct ProgressElement: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("progress")
-    writer.attribute("value", value)
-    writer.attribute("max", max)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let value: String?
+    let max: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      value: String?,
+      max: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.value = value
+      self.max = max
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("progress")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("progress")
+      writer.attribute("value", value)
+      writer.attribute("max", max)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("progress")
+    }
   }
 }
 
 /// `<q>`: Quotation.
 public struct Q: Phrasing {
   static let indexAttributes: Set<String> = ["cite"]
-  let cite: URLValue?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     cite: URLValue? = nil,
@@ -7811,37 +10547,46 @@ public struct Q: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.cite = cite
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Q", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      cite: cite,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Q takes Phrasing children: put a Flow element beside the Q, or use Span")
@@ -7870,28 +10615,53 @@ public struct Q: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("q")
-    writer.url("cite", cite)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let cite: URLValue?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      cite: URLValue?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.cite = cite
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("q")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("q")
+      writer.url("cite", cite)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("q")
+    }
   }
 }
 
 /// `<rp>`: Parenthesis for ruby annotation text.
 public struct Rp: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let text: String
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -7917,44 +10687,74 @@ public struct Rp: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    text: String
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rp", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.text = text
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      text: text)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("rp")
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.text(text)
-    writer.endTag("rp")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let text: String
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      text: String
+    ) {
+      self.global = global
+      self.site = site
+      self.text = text
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("rp")
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.text(text)
+      writer.endTag("rp")
+    }
   }
 }
 
@@ -7964,8 +10764,7 @@ extension Rp: Flow {}
 /// `<rt>`: Ruby annotation text.
 public struct Rt: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -7991,36 +10790,45 @@ public struct Rt: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rt", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Rt takes Phrasing children: put a Flow element beside the Rt, or use Span")
@@ -8048,19 +10856,42 @@ public struct Rt: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("rt")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("rt")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("rt")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("rt")
+    }
   }
 }
 
@@ -8070,10 +10901,7 @@ extension Rt: Flow {}
 /// `<ruby>`: Ruby annotation(s).
 public struct Ruby: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let base: [any Phrasing]
-  let parentheses: RubyParentheses?
-  let annotation: Rt
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8101,59 +10929,94 @@ public struct Ruby: Phrasing {
     attributes: [Attribute] = [],
     base: [any Phrasing] = [],
     parentheses: RubyParentheses? = nil,
-    annotation: Rt
+    annotation: Rt,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ruby", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.base = base
-    self.parentheses = parentheses
-    self.annotation = annotation
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      base: base,
+      parentheses: parentheses,
+      annotation: annotation)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ruby")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in base {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let base: [any Phrasing]
+    let parentheses: RubyParentheses?
+    let annotation: Rt
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      base: [any Phrasing],
+      parentheses: RubyParentheses?,
+      annotation: Rt
+    ) {
+      self.global = global
+      self.site = site
+      self.base = base
+      self.parentheses = parentheses
+      self.annotation = annotation
     }
-    parentheses?.renderBefore(into: &writer)
-    annotation.render(into: &writer)
-    parentheses?.renderAfter(into: &writer)
-    writer.endTag("ruby")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ruby")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in base {
+        child.render(into: &writer)
+      }
+      parentheses?.renderBefore(into: &writer)
+      annotation.render(into: &writer)
+      parentheses?.renderAfter(into: &writer)
+      writer.endTag("ruby")
+    }
   }
 }
 
 /// `<s>`: Inaccurate text.
 public struct S: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8179,36 +11042,45 @@ public struct S: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "S", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "S takes Phrasing children: put a Flow element beside the S, or use Span")
@@ -8236,27 +11108,49 @@ public struct S: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("s")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("s")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("s")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("s")
+    }
   }
 }
 
 /// `<samp>`: Computer output.
 public struct Samp: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8282,36 +11176,45 @@ public struct Samp: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Samp", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Samp takes Phrasing children: put a Flow element beside the Samp, or use Span")
@@ -8339,36 +11242,49 @@ public struct Samp: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("samp")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("samp")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("samp")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("samp")
+    }
   }
 }
 
 /// `<script>`: Embedded script.
 public struct Script: Metadata, Phrasing {
   static let indexAttributes: Set<String> = ["src", "type", "nomodule", "async", "defer", "crossorigin", "integrity", "referrerpolicy", "blocking", "fetchpriority"]
-  let src: URLValue
-  let type: String?
-  let nomodule: Bool
-  let async: Bool
-  let `defer`: Bool
-  let crossorigin: Crossorigin?
-  let integrity: String?
-  let referrerpolicy: String?
-  let blocking: String?
-  let fetchpriority: Fetchpriority?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     src: URLValue,
@@ -8400,62 +11316,119 @@ public struct Script: Metadata, Phrasing {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.src = src
-    self.type = type
-    self.nomodule = nomodule
-    self.async = async
-    self.`defer` = `defer`
-    self.crossorigin = crossorigin
-    self.integrity = integrity
-    self.referrerpolicy = referrerpolicy
-    self.blocking = blocking
-    self.fetchpriority = fetchpriority
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Script", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      src: src,
+      type: type,
+      nomodule: nomodule,
+      async: async,
+      defer: `defer`,
+      crossorigin: crossorigin,
+      integrity: integrity,
+      referrerpolicy: referrerpolicy,
+      blocking: blocking,
+      fetchpriority: fetchpriority,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("script")
-    writer.url("src", src)
-    writer.attribute("type", type)
-    writer.boolean("nomodule", nomodule)
-    writer.boolean("async", async)
-    writer.boolean("defer", `defer`)
-    writer.keyword("crossorigin", crossorigin)
-    writer.attribute("integrity", integrity)
-    writer.attribute("referrerpolicy", referrerpolicy)
-    writer.attribute("blocking", blocking)
-    writer.keyword("fetchpriority", fetchpriority)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.endTag("script")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let src: URLValue
+    let type: String?
+    let nomodule: Bool
+    let async: Bool
+    let `defer`: Bool
+    let crossorigin: Crossorigin?
+    let integrity: String?
+    let referrerpolicy: String?
+    let blocking: String?
+    let fetchpriority: Fetchpriority?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      src: URLValue,
+      type: String?,
+      nomodule: Bool,
+      async: Bool,
+      `defer`: Bool,
+      crossorigin: Crossorigin?,
+      integrity: String?,
+      referrerpolicy: String?,
+      blocking: String?,
+      fetchpriority: Fetchpriority?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.src = src
+      self.type = type
+      self.nomodule = nomodule
+      self.async = async
+      self.`defer` = `defer`
+      self.crossorigin = crossorigin
+      self.integrity = integrity
+      self.referrerpolicy = referrerpolicy
+      self.blocking = blocking
+      self.fetchpriority = fetchpriority
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("script")
+      writer.url("src", src)
+      writer.attribute("type", type)
+      writer.boolean("nomodule", nomodule)
+      writer.boolean("async", async)
+      writer.boolean("defer", `defer`)
+      writer.keyword("crossorigin", crossorigin)
+      writer.attribute("integrity", integrity)
+      writer.attribute("referrerpolicy", referrerpolicy)
+      writer.attribute("blocking", blocking)
+      writer.keyword("fetchpriority", fetchpriority)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.endTag("script")
+    }
   }
 }
 
@@ -8464,10 +11437,7 @@ public struct Script: Metadata, Phrasing {
 @_spi(Raw)
 public struct InlineScript: Metadata, Phrasing {
   static let indexAttributes: Set<String> = ["src", "type", "nomodule", "async", "defer", "crossorigin", "integrity", "referrerpolicy", "blocking", "fetchpriority"]
-  let type: String?
-  let global: GlobalAttributes
-  let reason: String
-  let source: String
+  let storage: Storage
 
   public init(
     type: String? = nil,
@@ -8492,56 +11462,91 @@ public struct InlineScript: Metadata, Phrasing {
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
     reason: String,
-    source: String
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.type = type
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InlineScript", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.reason = reason
-    self.source = source
-    checkRawText(source, element: "script")
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    checkRawText(source, element: "script", at: site)
+    storage = Storage(
+      type: type,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      reason: reason,
+      source: source)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("script")
-    writer.attribute("type", type)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.rawText(source)
-    writer.endTag("script")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let type: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let reason: String
+    let source: String
+
+    init(
+      type: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      reason: String,
+      source: String
+    ) {
+      self.type = type
+      self.global = global
+      self.site = site
+      self.reason = reason
+      self.source = source
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("script")
+      writer.attribute("type", type)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.rawText(source)
+      writer.endTag("script")
+    }
   }
 }
 
 /// `<search>`: Container for search controls.
 public struct Search: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8567,54 +11572,83 @@ public struct Search: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Search", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("search")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("search")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("search")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("search")
+    }
   }
 }
 
 /// `<section>`: Generic document or application section.
 public struct Section: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8640,61 +11674,83 @@ public struct Section: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Section", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("section")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("section")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("section")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("section")
+    }
   }
 }
 
 /// `<select>`: List box control.
 public struct Select: Phrasing {
   static let indexAttributes: Set<String> = ["autocomplete", "disabled", "form", "multiple", "name", "required", "size"]
-  let autocomplete: String?
-  let disabled: Bool
-  let form: ID?
-  let multiple: Bool
-  let name: String?
-  let required: Bool
-  let size: Int?
-  let global: GlobalAttributes
-  let options: [any SelectOption]
+  let storage: Storage
 
   public init(
     autocomplete: String? = nil,
@@ -8727,69 +11783,119 @@ public struct Select: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    options: [any SelectOption] = []
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.autocomplete = autocomplete
-    self.disabled = disabled
-    self.form = form
-    self.multiple = multiple
-    self.name = name
-    self.required = required
-    self.size = size
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Select", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.options = options
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    form?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      autocomplete: autocomplete,
+      disabled: disabled,
+      form: form,
+      multiple: multiple,
+      name: name,
+      required: required,
+      size: size,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      options: options)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("select")
-    writer.attribute("autocomplete", autocomplete)
-    writer.boolean("disabled", disabled)
-    writer.reference("form", form)
-    writer.boolean("multiple", multiple)
-    writer.attribute("name", name)
-    writer.boolean("required", required)
-    writer.integer("size", size)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in options {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let autocomplete: String?
+    let disabled: Bool
+    let form: ID?
+    let multiple: Bool
+    let name: String?
+    let required: Bool
+    let size: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+    let options: [any SelectOption]
+
+    init(
+      autocomplete: String?,
+      disabled: Bool,
+      form: ID?,
+      multiple: Bool,
+      name: String?,
+      required: Bool,
+      size: Int?,
+      global: GlobalAttributes,
+      site: CallSite,
+      options: [any SelectOption]
+    ) {
+      self.autocomplete = autocomplete
+      self.disabled = disabled
+      self.form = form
+      self.multiple = multiple
+      self.name = name
+      self.required = required
+      self.size = size
+      self.global = global
+      self.site = site
+      self.options = options
     }
-    writer.endTag("select")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("select")
+      writer.attribute("autocomplete", autocomplete)
+      writer.boolean("disabled", disabled)
+      writer.reference("form", form)
+      writer.boolean("multiple", multiple)
+      writer.attribute("name", name)
+      writer.boolean("required", required)
+      writer.integer("size", size)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in options {
+        child.render(into: &writer)
+      }
+      writer.endTag("select")
+    }
   }
 }
 
 /// `<slot>`: Shadow tree slot.
 public struct Slot: Phrasing {
   static let indexAttributes: Set<String> = ["name"]
-  let name: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     name: String? = nil,
@@ -8813,37 +11919,46 @@ public struct Slot: Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.name = name
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Slot", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      name: name,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Slot takes Phrasing children: put a Flow element beside the Slot, or use Span")
@@ -8869,28 +11984,53 @@ public struct Slot: Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("slot")
-    writer.attribute("name", name)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let name: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      name: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.name = name
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("slot")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("slot")
+      writer.attribute("name", name)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("slot")
+    }
   }
 }
 
 /// `<small>`: Side comment.
 public struct Small: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -8916,36 +12056,45 @@ public struct Small: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Small", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Small takes Phrasing children: put a Flow element beside the Small, or use Span")
@@ -8973,19 +12122,42 @@ public struct Small: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("small")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("small")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("small")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("small")
+    }
   }
 }
 
@@ -8993,13 +12165,7 @@ public struct Small: Phrasing {
 /// The image source a `Picture` takes: in a picture, "the srcset attribute must be present".
 public struct ImageSource: Node {
   static let indexAttributes: Set<String> = ["type", "media", "src", "srcset", "sizes", "width", "height"]
-  let type: String?
-  let media: String?
-  let srcset: String
-  let sizes: String?
-  let width: Int?
-  let height: Int?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     type: String? = nil,
@@ -9027,53 +12193,98 @@ public struct ImageSource: Node {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.type = type
-    self.media = media
-    self.srcset = srcset
-    self.sizes = sizes
-    self.width = width
-    self.height = height
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ImageSource", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      type: type,
+      media: media,
+      srcset: srcset,
+      sizes: sizes,
+      width: width,
+      height: height,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("source")
-    writer.attribute("type", type)
-    writer.attribute("media", media)
-    writer.attribute("srcset", srcset)
-    writer.attribute("sizes", sizes)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let type: String?
+    let media: String?
+    let srcset: String
+    let sizes: String?
+    let width: Int?
+    let height: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      type: String?,
+      media: String?,
+      srcset: String,
+      sizes: String?,
+      width: Int?,
+      height: Int?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.type = type
+      self.media = media
+      self.srcset = srcset
+      self.sizes = sizes
+      self.width = width
+      self.height = height
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("source")
+      writer.attribute("type", type)
+      writer.attribute("media", media)
+      writer.attribute("srcset", srcset)
+      writer.attribute("sizes", sizes)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
@@ -9084,10 +12295,7 @@ extension ImageSource: Flow {}
 /// The media source a `Video` or an `Audio` takes: in a media element, the src attribute "must be present".
 public struct MediaSource: Node {
   static let indexAttributes: Set<String> = ["type", "media", "src", "srcset", "sizes", "width", "height"]
-  let type: String?
-  let media: String?
-  let src: URLValue
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     type: String? = nil,
@@ -9112,47 +12320,83 @@ public struct MediaSource: Node {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.type = type
-    self.media = media
-    self.src = src
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "MediaSource", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      type: type,
+      media: media,
+      src: src,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("source")
-    writer.attribute("type", type)
-    writer.attribute("media", media)
-    writer.url("src", src)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let type: String?
+    let media: String?
+    let src: URLValue
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      type: String?,
+      media: String?,
+      src: URLValue,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.type = type
+      self.media = media
+      self.src = src
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("source")
+      writer.attribute("type", type)
+      writer.attribute("media", media)
+      writer.url("src", src)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
@@ -9162,8 +12406,7 @@ extension MediaSource: Flow {}
 /// `<span>`: Generic phrasing container.
 public struct Span: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9189,36 +12432,45 @@ public struct Span: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Span", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Span takes Phrasing children: put a Flow element beside the Span, or use Span")
@@ -9246,27 +12498,49 @@ public struct Span: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("span")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("span")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("span")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("span")
+    }
   }
 }
 
 /// `<strong>`: Importance.
 public struct Strong: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9292,36 +12566,45 @@ public struct Strong: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Strong", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Strong takes Phrasing children: put a Flow element beside the Strong, or use Span")
@@ -9349,29 +12632,49 @@ public struct Strong: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("strong")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("strong")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("strong")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("strong")
+    }
   }
 }
 
 /// `<style>`: Embedded styling information.
 public struct Style: Metadata, Flow {
   static let indexAttributes: Set<String> = ["media", "blocking"]
-  let media: String?
-  let blocking: String?
-  let global: GlobalAttributes
-  let source: String
+  let storage: Storage
 
   public init(
     media: String? = nil,
@@ -9396,57 +12699,92 @@ public struct Style: Metadata, Flow {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    source: String
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.media = media
-    self.blocking = blocking
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Style", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.source = source
-    checkRawText(source, element: "style")
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    checkRawText(source, element: "style", at: site)
+    storage = Storage(
+      media: media,
+      blocking: blocking,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      source: source)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("style")
-    writer.attribute("media", media)
-    writer.attribute("blocking", blocking)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.rawText(source)
-    writer.endTag("style")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let media: String?
+    let blocking: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let source: String
+
+    init(
+      media: String?,
+      blocking: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      source: String
+    ) {
+      self.media = media
+      self.blocking = blocking
+      self.global = global
+      self.site = site
+      self.source = source
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("style")
+      writer.attribute("media", media)
+      writer.attribute("blocking", blocking)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.rawText(source)
+      writer.endTag("style")
+    }
   }
 }
 
 /// `<sub>`: Subscript.
 public struct Sub: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9472,36 +12810,45 @@ public struct Sub: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sub", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Sub takes Phrasing children: put a Flow element beside the Sub, or use Span")
@@ -9529,27 +12876,49 @@ public struct Sub: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("sub")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("sub")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("sub")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("sub")
+    }
   }
 }
 
 /// `<summary>`: Caption for details.
 public struct Summary: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any PhrasingOrHeading]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9575,46 +12944,76 @@ public struct Summary: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any PhrasingOrHeading] = []
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Summary", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("summary")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any PhrasingOrHeading]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any PhrasingOrHeading]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("summary")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("summary")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("summary")
+    }
   }
 }
 
@@ -9624,8 +13023,7 @@ extension Summary: Flow {}
 /// `<sup>`: Superscript.
 public struct Sup: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9651,36 +13049,45 @@ public struct Sup: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sup", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Sup takes Phrasing children: put a Flow element beside the Sup, or use Span")
@@ -9708,31 +13115,49 @@ public struct Sup: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("sup")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("sup")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("sup")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("sup")
+    }
   }
 }
 
 /// `<table>`: Table.
 public struct Table: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let caption: Caption?
-  let colgroups: [Colgroup]
-  let head: Thead?
-  let rows: TableRows
-  let foot: Tfoot?
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9762,62 +13187,103 @@ public struct Table: Flow {
     colgroups: [Colgroup] = [],
     head: Thead? = nil,
     rows: TableRows,
-    foot: Tfoot? = nil
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Table", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.caption = caption
-    self.colgroups = colgroups
-    self.head = head
-    self.rows = rows
-    self.foot = foot
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      caption: caption,
+      colgroups: colgroups,
+      head: head,
+      rows: rows,
+      foot: foot)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("table")
-    global.render(into: &writer)
-    writer.markup(">")
-    caption?.render(into: &writer)
-    for child in colgroups {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let caption: Caption?
+    let colgroups: [Colgroup]
+    let head: Thead?
+    let rows: TableRows
+    let foot: Tfoot?
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      caption: Caption?,
+      colgroups: [Colgroup],
+      head: Thead?,
+      rows: TableRows,
+      foot: Tfoot?
+    ) {
+      self.global = global
+      self.site = site
+      self.caption = caption
+      self.colgroups = colgroups
+      self.head = head
+      self.rows = rows
+      self.foot = foot
     }
-    head?.render(into: &writer)
-    rows.render(into: &writer)
-    foot?.render(into: &writer)
-    writer.endTag("table")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("table")
+      global.render(into: &writer)
+      writer.markup(">")
+      caption?.render(into: &writer)
+      for child in colgroups {
+        child.render(into: &writer)
+      }
+      head?.render(into: &writer)
+      rows.render(into: &writer)
+      foot?.render(into: &writer)
+      writer.endTag("table")
+    }
   }
 }
 
 /// `<tbody>`: Group of rows in a table.
 public struct Tbody: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let rows: [Tr]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -9843,46 +13309,76 @@ public struct Tbody: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    rows: [Tr] = []
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tbody", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.rows = rows
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      rows: rows)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("tbody")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in rows {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let rows: [Tr]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      rows: [Tr]
+    ) {
+      self.global = global
+      self.site = site
+      self.rows = rows
     }
-    writer.endTag("tbody")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("tbody")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in rows {
+        child.render(into: &writer)
+      }
+      writer.endTag("tbody")
+    }
   }
 }
 
@@ -9892,11 +13388,7 @@ extension Tbody: Flow {}
 /// `<td>`: Table cell.
 public struct Td: TableCell {
   static let indexAttributes: Set<String> = ["colspan", "rowspan", "headers"]
-  let colspan: Int?
-  let rowspan: Int?
-  let headers: [ID]
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     colspan: Int? = nil,
@@ -9925,52 +13417,94 @@ public struct Td: TableCell {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.colspan = colspan
-    self.rowspan = rowspan
-    self.headers = headers
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Td", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    for value in headers {
+      value.check(at: site)
+    }
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      colspan: colspan,
+      rowspan: rowspan,
+      headers: headers,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("td")
-    writer.integer("colspan", colspan)
-    writer.integer("rowspan", rowspan)
-    writer.references("headers", headers)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let colspan: Int?
+    let rowspan: Int?
+    let headers: [ID]
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      colspan: Int?,
+      rowspan: Int?,
+      headers: [ID],
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.colspan = colspan
+      self.rowspan = rowspan
+      self.headers = headers
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("td")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("td")
+      writer.integer("colspan", colspan)
+      writer.integer("rowspan", rowspan)
+      writer.references("headers", headers)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("td")
+    }
   }
 }
 
@@ -9980,15 +13514,7 @@ extension Td: Flow {}
 /// `<template>`: Template.
 public struct Template: Metadata, Phrasing {
   static let indexAttributes: Set<String> = ["for", "shadowrootmode", "shadowrootdelegatesfocus", "shadowrootserializable", "shadowrootslotassignment", "shadowrootclonable", "shadowrootcustomelementregistry"]
-  let `for`: String?
-  let shadowrootmode: Shadowrootmode?
-  let shadowrootdelegatesfocus: Bool
-  let shadowrootserializable: Bool
-  let shadowrootslotassignment: Shadowrootslotassignment?
-  let shadowrootclonable: Bool
-  let shadowrootcustomelementregistry: Bool
-  let global: GlobalAttributes
-  let children: [any Node]
+  let storage: Storage
 
   public init(
     for: String? = nil,
@@ -10018,81 +13544,118 @@ public struct Template: Metadata, Phrasing {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Node] = []
+    children: [any Node] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.`for` = `for`
-    self.shadowrootmode = shadowrootmode
-    self.shadowrootdelegatesfocus = shadowrootdelegatesfocus
-    self.shadowrootserializable = shadowrootserializable
-    self.shadowrootslotassignment = shadowrootslotassignment
-    self.shadowrootclonable = shadowrootclonable
-    self.shadowrootcustomelementregistry = shadowrootcustomelementregistry
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Template", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      for: `for`,
+      shadowrootmode: shadowrootmode,
+      shadowrootdelegatesfocus: shadowrootdelegatesfocus,
+      shadowrootserializable: shadowrootserializable,
+      shadowrootslotassignment: shadowrootslotassignment,
+      shadowrootclonable: shadowrootclonable,
+      shadowrootcustomelementregistry: shadowrootcustomelementregistry,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("template")
-    writer.attribute("for", `for`)
-    writer.keyword("shadowrootmode", shadowrootmode)
-    writer.boolean("shadowrootdelegatesfocus", shadowrootdelegatesfocus)
-    writer.boolean("shadowrootserializable", shadowrootserializable)
-    writer.keyword("shadowrootslotassignment", shadowrootslotassignment)
-    writer.boolean("shadowrootclonable", shadowrootclonable)
-    writer.boolean("shadowrootcustomelementregistry", shadowrootcustomelementregistry)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let `for`: String?
+    let shadowrootmode: Shadowrootmode?
+    let shadowrootdelegatesfocus: Bool
+    let shadowrootserializable: Bool
+    let shadowrootslotassignment: Shadowrootslotassignment?
+    let shadowrootclonable: Bool
+    let shadowrootcustomelementregistry: Bool
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Node]
+
+    init(
+      `for`: String?,
+      shadowrootmode: Shadowrootmode?,
+      shadowrootdelegatesfocus: Bool,
+      shadowrootserializable: Bool,
+      shadowrootslotassignment: Shadowrootslotassignment?,
+      shadowrootclonable: Bool,
+      shadowrootcustomelementregistry: Bool,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Node]
+    ) {
+      self.`for` = `for`
+      self.shadowrootmode = shadowrootmode
+      self.shadowrootdelegatesfocus = shadowrootdelegatesfocus
+      self.shadowrootserializable = shadowrootserializable
+      self.shadowrootslotassignment = shadowrootslotassignment
+      self.shadowrootclonable = shadowrootclonable
+      self.shadowrootcustomelementregistry = shadowrootcustomelementregistry
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("template")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("template")
+      writer.attribute("for", `for`)
+      writer.keyword("shadowrootmode", shadowrootmode)
+      writer.boolean("shadowrootdelegatesfocus", shadowrootdelegatesfocus)
+      writer.boolean("shadowrootserializable", shadowrootserializable)
+      writer.keyword("shadowrootslotassignment", shadowrootslotassignment)
+      writer.boolean("shadowrootclonable", shadowrootclonable)
+      writer.boolean("shadowrootcustomelementregistry", shadowrootcustomelementregistry)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("template")
+    }
   }
 }
 
 /// `<textarea>`: Multiline text controls.
 public struct Textarea: Phrasing {
   static let indexAttributes: Set<String> = ["autocomplete", "cols", "dirname", "disabled", "form", "maxlength", "minlength", "name", "placeholder", "readonly", "required", "rows", "wrap"]
-  let autocomplete: String?
-  let cols: Int?
-  let dirname: String?
-  let disabled: Bool
-  let form: ID?
-  let maxlength: Int?
-  let minlength: Int?
-  let name: String?
-  let placeholder: String?
-  let readonly: Bool
-  let required: Bool
-  let rows: Int?
-  let wrap: Wrap?
-  let global: GlobalAttributes
-  let text: String
+  let storage: Storage
 
   public init(
     autocomplete: String? = nil,
@@ -10130,78 +13693,147 @@ public struct Textarea: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    text: String
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.autocomplete = autocomplete
-    self.cols = cols
-    self.dirname = dirname
-    self.disabled = disabled
-    self.form = form
-    self.maxlength = maxlength
-    self.minlength = minlength
-    self.name = name
-    self.placeholder = placeholder
-    self.readonly = readonly
-    self.required = required
-    self.rows = rows
-    self.wrap = wrap
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Textarea", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.text = text
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    form?.check(at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      autocomplete: autocomplete,
+      cols: cols,
+      dirname: dirname,
+      disabled: disabled,
+      form: form,
+      maxlength: maxlength,
+      minlength: minlength,
+      name: name,
+      placeholder: placeholder,
+      readonly: readonly,
+      required: required,
+      rows: rows,
+      wrap: wrap,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      text: text)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("textarea")
-    writer.attribute("autocomplete", autocomplete)
-    writer.integer("cols", cols)
-    writer.attribute("dirname", dirname)
-    writer.boolean("disabled", disabled)
-    writer.reference("form", form)
-    writer.integer("maxlength", maxlength)
-    writer.integer("minlength", minlength)
-    writer.attribute("name", name)
-    writer.attribute("placeholder", placeholder)
-    writer.boolean("readonly", readonly)
-    writer.boolean("required", required)
-    writer.integer("rows", rows)
-    writer.keyword("wrap", wrap)
-    global.render(into: &writer)
-    writer.markup(">")
-    writer.text(text)
-    writer.endTag("textarea")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let autocomplete: String?
+    let cols: Int?
+    let dirname: String?
+    let disabled: Bool
+    let form: ID?
+    let maxlength: Int?
+    let minlength: Int?
+    let name: String?
+    let placeholder: String?
+    let readonly: Bool
+    let required: Bool
+    let rows: Int?
+    let wrap: Wrap?
+    let global: GlobalAttributes
+    let site: CallSite
+    let text: String
+
+    init(
+      autocomplete: String?,
+      cols: Int?,
+      dirname: String?,
+      disabled: Bool,
+      form: ID?,
+      maxlength: Int?,
+      minlength: Int?,
+      name: String?,
+      placeholder: String?,
+      readonly: Bool,
+      required: Bool,
+      rows: Int?,
+      wrap: Wrap?,
+      global: GlobalAttributes,
+      site: CallSite,
+      text: String
+    ) {
+      self.autocomplete = autocomplete
+      self.cols = cols
+      self.dirname = dirname
+      self.disabled = disabled
+      self.form = form
+      self.maxlength = maxlength
+      self.minlength = minlength
+      self.name = name
+      self.placeholder = placeholder
+      self.readonly = readonly
+      self.required = required
+      self.rows = rows
+      self.wrap = wrap
+      self.global = global
+      self.site = site
+      self.text = text
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("textarea")
+      writer.attribute("autocomplete", autocomplete)
+      writer.integer("cols", cols)
+      writer.attribute("dirname", dirname)
+      writer.boolean("disabled", disabled)
+      writer.reference("form", form)
+      writer.integer("maxlength", maxlength)
+      writer.integer("minlength", minlength)
+      writer.attribute("name", name)
+      writer.attribute("placeholder", placeholder)
+      writer.boolean("readonly", readonly)
+      writer.boolean("required", required)
+      writer.integer("rows", rows)
+      writer.keyword("wrap", wrap)
+      global.render(into: &writer)
+      writer.markup(">")
+      writer.text(text)
+      writer.endTag("textarea")
+    }
   }
 }
 
 /// `<tfoot>`: Group of footer rows in a table.
 public struct Tfoot: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let rows: [Tr]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10227,46 +13859,76 @@ public struct Tfoot: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    rows: [Tr] = []
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tfoot", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.rows = rows
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      rows: rows)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("tfoot")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in rows {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let rows: [Tr]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      rows: [Tr]
+    ) {
+      self.global = global
+      self.site = site
+      self.rows = rows
     }
-    writer.endTag("tfoot")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("tfoot")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in rows {
+        child.render(into: &writer)
+      }
+      writer.endTag("tfoot")
+    }
   }
 }
 
@@ -10276,13 +13938,7 @@ extension Tfoot: Flow {}
 /// `<th>`: Table header cell.
 public struct Th: TableCell {
   static let indexAttributes: Set<String> = ["colspan", "rowspan", "headers", "scope", "abbr"]
-  let colspan: Int?
-  let rowspan: Int?
-  let headers: [ID]
-  let scope: Scope?
-  let abbr: String?
-  let global: GlobalAttributes
-  let children: [any Flow]
+  let storage: Storage
 
   public init(
     colspan: Int? = nil,
@@ -10313,56 +13969,104 @@ public struct Th: TableCell {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow] = []
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.colspan = colspan
-    self.rowspan = rowspan
-    self.headers = headers
-    self.scope = scope
-    self.abbr = abbr
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Th", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    for value in headers {
+      value.check(at: site)
+    }
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      colspan: colspan,
+      rowspan: rowspan,
+      headers: headers,
+      scope: scope,
+      abbr: abbr,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("th")
-    writer.integer("colspan", colspan)
-    writer.integer("rowspan", rowspan)
-    writer.references("headers", headers)
-    writer.keyword("scope", scope)
-    writer.attribute("abbr", abbr)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let colspan: Int?
+    let rowspan: Int?
+    let headers: [ID]
+    let scope: Scope?
+    let abbr: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Flow]
+
+    init(
+      colspan: Int?,
+      rowspan: Int?,
+      headers: [ID],
+      scope: Scope?,
+      abbr: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Flow]
+    ) {
+      self.colspan = colspan
+      self.rowspan = rowspan
+      self.headers = headers
+      self.scope = scope
+      self.abbr = abbr
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("th")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("th")
+      writer.integer("colspan", colspan)
+      writer.integer("rowspan", rowspan)
+      writer.references("headers", headers)
+      writer.keyword("scope", scope)
+      writer.attribute("abbr", abbr)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("th")
+    }
   }
 }
 
@@ -10372,8 +14076,7 @@ extension Th: Flow {}
 /// `<thead>`: Group of heading rows in a table.
 public struct Thead: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let rows: [Tr]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10399,46 +14102,76 @@ public struct Thead: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    rows: [Tr] = []
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Thead", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.rows = rows
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      rows: rows)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("thead")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in rows {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let rows: [Tr]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      rows: [Tr]
+    ) {
+      self.global = global
+      self.site = site
+      self.rows = rows
     }
-    writer.endTag("thead")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("thead")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in rows {
+        child.render(into: &writer)
+      }
+      writer.endTag("thead")
+    }
   }
 }
 
@@ -10448,9 +14181,7 @@ extension Thead: Flow {}
 /// `<time>`: Machine-readable equivalent of date- or time-related data.
 public struct Time: Phrasing {
   static let indexAttributes: Set<String> = ["datetime"]
-  let datetime: String?
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     datetime: String? = nil,
@@ -10477,37 +14208,46 @@ public struct Time: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.datetime = datetime
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Time", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      datetime: datetime,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Time takes Phrasing children: put a Flow element beside the Time, or use Span")
@@ -10536,28 +14276,53 @@ public struct Time: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("time")
-    writer.attribute("datetime", datetime)
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let datetime: String?
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      datetime: String?,
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.datetime = datetime
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("time")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("time")
+      writer.attribute("datetime", datetime)
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("time")
+    }
   }
 }
 
 /// `<tr>`: Table row.
 public struct Tr: Node {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let cells: [any TableCell]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10583,46 +14348,76 @@ public struct Tr: Node {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    cells: [any TableCell] = []
+    cells: [any TableCell] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tr", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.cells = cells
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      cells: cells)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("tr")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in cells {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let cells: [any TableCell]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      cells: [any TableCell]
+    ) {
+      self.global = global
+      self.site = site
+      self.cells = cells
     }
-    writer.endTag("tr")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("tr")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in cells {
+        child.render(into: &writer)
+      }
+      writer.endTag("tr")
+    }
   }
 }
 
@@ -10632,12 +14427,7 @@ extension Tr: Flow {}
 /// `<track>`: Timed text track.
 public struct Track: Node {
   static let indexAttributes: Set<String> = ["default", "kind", "label", "src", "srclang"]
-  let `default`: Bool
-  let kind: Kind?
-  let label: String?
-  let src: URLValue
-  let srclang: String?
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     default: Bool = false,
@@ -10664,51 +14454,93 @@ public struct Track: Node {
     spellcheck: Bool? = nil,
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.`default` = `default`
-    self.kind = kind
-    self.label = label
-    self.src = src
-    self.srclang = srclang
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: nil,
-      aria: nil,
-      hx: nil,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Track", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: false)
+      globals: typedGlobalAttributeNames, aria: false, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      default: `default`,
+      kind: kind,
+      label: label,
+      src: src,
+      srclang: srclang,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: nil,
+        aria: nil,
+        hx: nil,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("track")
-    writer.boolean("default", `default`)
-    writer.keyword("kind", kind)
-    writer.attribute("label", label)
-    writer.url("src", src)
-    writer.attribute("srclang", srclang)
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let `default`: Bool
+    let kind: Kind?
+    let label: String?
+    let src: URLValue
+    let srclang: String?
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      `default`: Bool,
+      kind: Kind?,
+      label: String?,
+      src: URLValue,
+      srclang: String?,
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.`default` = `default`
+      self.kind = kind
+      self.label = label
+      self.src = src
+      self.srclang = srclang
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("track")
+      writer.boolean("default", `default`)
+      writer.keyword("kind", kind)
+      writer.attribute("label", label)
+      writer.url("src", src)
+      writer.attribute("srclang", srclang)
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }
 
@@ -10718,8 +14550,7 @@ extension Track: Flow {}
 /// `<u>`: Unarticulated annotation.
 public struct U: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10745,36 +14576,45 @@ public struct U: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "U", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "U takes Phrasing children: put a Flow element beside the U, or use Span")
@@ -10802,27 +14642,49 @@ public struct U: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("u")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("u")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("u")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("u")
+    }
   }
 }
 
 /// `<ul>`: List.
 public struct Ul: Flow {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let items: [Li]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10848,54 +14710,83 @@ public struct Ul: Flow {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    items: [Li] = []
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ul", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.items = items
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      items: items)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("ul")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in items {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let items: [Li]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      items: [Li]
+    ) {
+      self.global = global
+      self.site = site
+      self.items = items
     }
-    writer.endTag("ul")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ul")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in items {
+        child.render(into: &writer)
+      }
+      writer.endTag("ul")
+    }
   }
 }
 
 /// `<var>`: Variable.
 public struct Var: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
-  let children: [any Phrasing]
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -10921,36 +14812,45 @@ public struct Var: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Phrasing] = []
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Var", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.children = children
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      children: children)
   }
 
   @available(*, unavailable, message: "Var takes Phrasing children: put a Flow element beside the Var, or use Span")
@@ -10978,40 +14878,49 @@ public struct Var: Phrasing {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    children: [any Flow]
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
     fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("var")
-    global.render(into: &writer)
-    writer.markup(">")
-    for child in children {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let children: [any Phrasing]
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      children: [any Phrasing]
+    ) {
+      self.global = global
+      self.site = site
+      self.children = children
     }
-    writer.endTag("var")
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("var")
+      global.render(into: &writer)
+      writer.markup(">")
+      for child in children {
+        child.render(into: &writer)
+      }
+      writer.endTag("var")
+    }
   }
 }
 
 /// `<video>`: Video player.
 public struct Video: Phrasing {
   static let indexAttributes: Set<String> = ["src", "crossorigin", "poster", "preload", "autoplay", "playsinline", "loading", "loop", "muted", "controls", "width", "height"]
-  let crossorigin: Crossorigin?
-  let poster: URLValue?
-  let preload: Preload?
-  let autoplay: Bool
-  let playsinline: Bool
-  let loading: Loading?
-  let loop: Bool
-  let muted: Bool
-  let controls: Bool
-  let width: Int?
-  let height: Int?
-  let global: GlobalAttributes
-  let resource: MediaResource
-  let tracks: [Track]
-  let fallback: [any Phrasing]
+  let storage: Storage
 
   public init(
     crossorigin: Crossorigin? = nil,
@@ -11050,82 +14959,151 @@ public struct Video: Phrasing {
     attributes: [Attribute] = [],
     resource: MediaResource,
     tracks: [Track] = [],
-    fallback: [any Phrasing] = []
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.crossorigin = crossorigin
-    self.poster = poster
-    self.preload = preload
-    self.autoplay = autoplay
-    self.playsinline = playsinline
-    self.loading = loading
-    self.loop = loop
-    self.muted = muted
-    self.controls = controls
-    self.width = width
-    self.height = height
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Video", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
-    self.resource = resource
-    self.tracks = tracks
-    self.fallback = fallback
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      crossorigin: crossorigin,
+      poster: poster,
+      preload: preload,
+      autoplay: autoplay,
+      playsinline: playsinline,
+      loading: loading,
+      loop: loop,
+      muted: muted,
+      controls: controls,
+      width: width,
+      height: height,
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      resource: resource,
+      tracks: tracks,
+      fallback: fallback)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("video")
-    writer.keyword("crossorigin", crossorigin)
-    writer.url("poster", poster)
-    writer.keyword("preload", preload)
-    writer.boolean("autoplay", autoplay)
-    writer.boolean("playsinline", playsinline)
-    writer.keyword("loading", loading)
-    writer.boolean("loop", loop)
-    writer.boolean("muted", muted)
-    writer.boolean("controls", controls)
-    writer.integer("width", width)
-    writer.integer("height", height)
-    global.render(into: &writer)
-    resource.renderAttributes(into: &writer)
-    writer.markup(">")
-    resource.render(into: &writer)
-    for child in tracks {
-      child.render(into: &writer)
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let crossorigin: Crossorigin?
+    let poster: URLValue?
+    let preload: Preload?
+    let autoplay: Bool
+    let playsinline: Bool
+    let loading: Loading?
+    let loop: Bool
+    let muted: Bool
+    let controls: Bool
+    let width: Int?
+    let height: Int?
+    let global: GlobalAttributes
+    let site: CallSite
+    let resource: MediaResource
+    let tracks: [Track]
+    let fallback: [any Phrasing]
+
+    init(
+      crossorigin: Crossorigin?,
+      poster: URLValue?,
+      preload: Preload?,
+      autoplay: Bool,
+      playsinline: Bool,
+      loading: Loading?,
+      loop: Bool,
+      muted: Bool,
+      controls: Bool,
+      width: Int?,
+      height: Int?,
+      global: GlobalAttributes,
+      site: CallSite,
+      resource: MediaResource,
+      tracks: [Track],
+      fallback: [any Phrasing]
+    ) {
+      self.crossorigin = crossorigin
+      self.poster = poster
+      self.preload = preload
+      self.autoplay = autoplay
+      self.playsinline = playsinline
+      self.loading = loading
+      self.loop = loop
+      self.muted = muted
+      self.controls = controls
+      self.width = width
+      self.height = height
+      self.global = global
+      self.site = site
+      self.resource = resource
+      self.tracks = tracks
+      self.fallback = fallback
     }
-    for child in fallback {
-      child.render(into: &writer)
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("video")
+      writer.keyword("crossorigin", crossorigin)
+      writer.url("poster", poster)
+      writer.keyword("preload", preload)
+      writer.boolean("autoplay", autoplay)
+      writer.boolean("playsinline", playsinline)
+      writer.keyword("loading", loading)
+      writer.boolean("loop", loop)
+      writer.boolean("muted", muted)
+      writer.boolean("controls", controls)
+      writer.integer("width", width)
+      writer.integer("height", height)
+      global.render(into: &writer)
+      resource.renderAttributes(into: &writer)
+      writer.markup(">")
+      resource.render(into: &writer)
+      for child in tracks {
+        child.render(into: &writer)
+      }
+      for child in fallback {
+        child.render(into: &writer)
+      }
+      writer.endTag("video")
     }
-    writer.endTag("video")
   }
 }
 
 /// `<wbr>`: Line breaking opportunity.
 public struct Wbr: Phrasing {
   static let indexAttributes: Set<String> = []
-  let global: GlobalAttributes
+  let storage: Storage
 
   public init(
     id: ID? = nil,
@@ -11150,40 +15128,67 @@ public struct Wbr: Phrasing {
     aria: ARIA? = nil,
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
-    attributes: [Attribute] = []
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.global = GlobalAttributes(
-      id: id,
-      class: `class`,
-      hidden: hidden,
-      lang: lang,
-      title: title,
-      tabindex: tabindex,
-      dir: dir?.rawValue,
-      autocapitalize: autocapitalize?.rawValue,
-      autofocus: autofocus,
-      contenteditable: contenteditable?.rawValue,
-      draggable: draggable,
-      enterkeyhint: enterkeyhint?.rawValue,
-      inert: inert,
-      inputmode: inputmode?.rawValue,
-      nonce: nonce,
-      popover: popover?.rawValue,
-      spellcheck: spellcheck,
-      translate: translate?.rawValue,
-      role: role,
-      aria: aria,
-      hx: hx,
-      dataset: dataset,
-      attributes: attributes)
+    let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Wbr", typed: Self.indexAttributes,
-      globals: typedGlobalAttributeNames, aria: true)
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site)
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("wbr")
-    global.render(into: &writer)
-    writer.markup(">")
+    storage.render(into: &writer)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite
+    ) {
+      self.global = global
+      self.site = site
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("wbr")
+      global.render(into: &writer)
+      writer.markup(">")
+    }
   }
 }

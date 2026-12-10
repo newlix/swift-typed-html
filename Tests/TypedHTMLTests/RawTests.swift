@@ -52,6 +52,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '</SCRIPT>'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:49: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</script\""), "stderr: \(stderr)")
 }
 
@@ -62,6 +63,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '<!--'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:60: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"<!--\""), "stderr: \(stderr)")
 }
 
@@ -72,5 +74,6 @@ import Testing
     _ = Style(source: "a::after { content: '</Style>' }")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:71: "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</style\""), "stderr: \(stderr)")
 }

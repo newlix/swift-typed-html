@@ -112,17 +112,27 @@ import TypedHTML
 }
 
 @Test func aClassHoldingASpaceTraps() async {
-  await #expect(processExitsWith: .failure) {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
     let classes: [Class] = ["card wide"]
     _ = Div(class: classes).render()
   }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("a Class is one class name"), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:115: "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyIDTraps() async {
-  await #expect(processExitsWith: .failure) {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
     let id: ID = ""
     _ = Div(id: id).render()
   }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:127: "), "stderr: \(stderr)")
 }
 
 @Test func aListOfURLsIsSpaceSeparated() {

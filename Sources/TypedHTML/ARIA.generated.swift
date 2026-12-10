@@ -89,55 +89,10 @@ public enum Role: String, Sendable {
 /// The `aria-*` states and properties of WAI-ARIA 1.2 but the deprecated ones, named without the prefix
 /// (`ARIA(label: "Close", controls: [menu])`). A value the specification marks "(default)" is absence: a
 /// `Bool` whose default is false writes only `true`; one whose default is undefined is a `Bool?` (decision 23).
-/// Which of them a role supports is the page check's (decision 25). A class, so `aria:` is one reference
+/// Which of them a role supports is the page check's (decision 25). Its values are held behind one reference
 /// (decision 23).
-public final class ARIA: Sendable {
-  let activedescendant: ID?
-  let atomic: Bool
-  let autocomplete: ARIAAutocomplete?
-  let busy: Bool
-  let checked: ARIATristate?
-  let colcount: Int?
-  let colindex: Int?
-  let colspan: Int?
-  let controls: [ID]
-  let current: ARIACurrent?
-  let describedby: [ID]
-  let details: ID?
-  let disabled: Bool
-  let errormessage: ID?
-  let expanded: Bool?
-  let flowto: [ID]
-  let haspopup: ARIAHaspopup?
-  let hidden: Bool?
-  let invalid: ARIAInvalid?
-  let keyshortcuts: String?
-  let label: String?
-  let labelledby: [ID]
-  let level: Int?
-  let live: ARIALive?
-  let modal: Bool
-  let multiline: Bool
-  let multiselectable: Bool
-  let orientation: ARIAOrientation?
-  let owns: [ID]
-  let placeholder: String?
-  let posinset: Int?
-  let pressed: ARIATristate?
-  let readonly: Bool
-  let relevant: [ARIARelevant]
-  let required: Bool
-  let roledescription: String?
-  let rowcount: Int?
-  let rowindex: Int?
-  let rowspan: Int?
-  let selected: Bool?
-  let setsize: Int?
-  let sort: ARIASort?
-  let valuemax: String?
-  let valuemin: String?
-  let valuenow: String?
-  let valuetext: String?
+public struct ARIA: Sendable {
+  let storage: Storage
 
   public init(
     activedescendant: ID? = nil,
@@ -185,103 +140,275 @@ public final class ARIA: Sendable {
     valuemax: String? = nil,
     valuemin: String? = nil,
     valuenow: String? = nil,
-    valuetext: String? = nil
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
   ) {
-    self.activedescendant = activedescendant
-    self.atomic = atomic
-    self.autocomplete = autocomplete
-    self.busy = busy
-    self.checked = checked
-    self.colcount = colcount
-    self.colindex = colindex
-    self.colspan = colspan
-    self.controls = controls
-    self.current = current
-    self.describedby = describedby
-    self.details = details
-    self.disabled = disabled
-    self.errormessage = errormessage
-    self.expanded = expanded
-    self.flowto = flowto
-    self.haspopup = haspopup
-    self.hidden = hidden
-    self.invalid = invalid
-    self.keyshortcuts = keyshortcuts
-    self.label = label
-    self.labelledby = labelledby
-    self.level = level
-    self.live = live
-    self.modal = modal
-    self.multiline = multiline
-    self.multiselectable = multiselectable
-    self.orientation = orientation
-    self.owns = owns
-    self.placeholder = placeholder
-    self.posinset = posinset
-    self.pressed = pressed
-    self.readonly = readonly
-    self.relevant = relevant
-    self.required = required
-    self.roledescription = roledescription
-    self.rowcount = rowcount
-    self.rowindex = rowindex
-    self.rowspan = rowspan
-    self.selected = selected
-    self.setsize = setsize
-    self.sort = sort
-    self.valuemax = valuemax
-    self.valuemin = valuemin
-    self.valuenow = valuenow
-    self.valuetext = valuetext
+    let site = CallSite(fileID: fileID, line: line)
+    activedescendant?.check(at: site)
+    for value in controls {
+      value.check(at: site)
+    }
+    for value in describedby {
+      value.check(at: site)
+    }
+    details?.check(at: site)
+    errormessage?.check(at: site)
+    for value in flowto {
+      value.check(at: site)
+    }
+    for value in labelledby {
+      value.check(at: site)
+    }
+    for value in owns {
+      value.check(at: site)
+    }
+    storage = Storage(
+      activedescendant: activedescendant,
+      atomic: atomic,
+      autocomplete: autocomplete,
+      busy: busy,
+      checked: checked,
+      colcount: colcount,
+      colindex: colindex,
+      colspan: colspan,
+      controls: controls,
+      current: current,
+      describedby: describedby,
+      details: details,
+      disabled: disabled,
+      errormessage: errormessage,
+      expanded: expanded,
+      flowto: flowto,
+      haspopup: haspopup,
+      hidden: hidden,
+      invalid: invalid,
+      keyshortcuts: keyshortcuts,
+      label: label,
+      labelledby: labelledby,
+      level: level,
+      live: live,
+      modal: modal,
+      multiline: multiline,
+      multiselectable: multiselectable,
+      orientation: orientation,
+      owns: owns,
+      placeholder: placeholder,
+      posinset: posinset,
+      pressed: pressed,
+      readonly: readonly,
+      relevant: relevant,
+      required: required,
+      roledescription: roledescription,
+      rowcount: rowcount,
+      rowindex: rowindex,
+      rowspan: rowspan,
+      selected: selected,
+      setsize: setsize,
+      sort: sort,
+      valuemax: valuemax,
+      valuemin: valuemin,
+      valuenow: valuenow,
+      valuetext: valuetext)
   }
 
   func render(into writer: inout HTMLWriter) {
-    writer.reference("aria-activedescendant", activedescendant)
-    writer.trueFalse("aria-atomic", atomic ? true : nil)
-    writer.keyword("aria-autocomplete", autocomplete)
-    writer.trueFalse("aria-busy", busy ? true : nil)
-    writer.keyword("aria-checked", checked)
-    writer.integer("aria-colcount", colcount)
-    writer.integer("aria-colindex", colindex)
-    writer.integer("aria-colspan", colspan)
-    writer.references("aria-controls", controls)
-    writer.keyword("aria-current", current)
-    writer.references("aria-describedby", describedby)
-    writer.reference("aria-details", details)
-    writer.trueFalse("aria-disabled", disabled ? true : nil)
-    writer.reference("aria-errormessage", errormessage)
-    writer.trueFalse("aria-expanded", expanded)
-    writer.references("aria-flowto", flowto)
-    writer.keyword("aria-haspopup", haspopup)
-    writer.trueFalse("aria-hidden", hidden)
-    writer.keyword("aria-invalid", invalid)
-    writer.attribute("aria-keyshortcuts", keyshortcuts)
-    writer.attribute("aria-label", label)
-    writer.references("aria-labelledby", labelledby)
-    writer.integer("aria-level", level)
-    writer.keyword("aria-live", live)
-    writer.trueFalse("aria-modal", modal ? true : nil)
-    writer.trueFalse("aria-multiline", multiline ? true : nil)
-    writer.trueFalse("aria-multiselectable", multiselectable ? true : nil)
-    writer.keyword("aria-orientation", orientation)
-    writer.references("aria-owns", owns)
-    writer.attribute("aria-placeholder", placeholder)
-    writer.integer("aria-posinset", posinset)
-    writer.keyword("aria-pressed", pressed)
-    writer.trueFalse("aria-readonly", readonly ? true : nil)
-    writer.keywords("aria-relevant", relevant)
-    writer.trueFalse("aria-required", required ? true : nil)
-    writer.attribute("aria-roledescription", roledescription)
-    writer.integer("aria-rowcount", rowcount)
-    writer.integer("aria-rowindex", rowindex)
-    writer.integer("aria-rowspan", rowspan)
-    writer.trueFalse("aria-selected", selected)
-    writer.integer("aria-setsize", setsize)
-    writer.keyword("aria-sort", sort)
-    writer.attribute("aria-valuemax", valuemax)
-    writer.attribute("aria-valuemin", valuemin)
-    writer.attribute("aria-valuenow", valuenow)
-    writer.attribute("aria-valuetext", valuetext)
+    storage.render(into: &writer)
+  }
+
+  /// What `aria:` holds, behind one reference (decision 23).
+  final class Storage: Sendable {
+    let activedescendant: ID?
+    let atomic: Bool
+    let autocomplete: ARIAAutocomplete?
+    let busy: Bool
+    let checked: ARIATristate?
+    let colcount: Int?
+    let colindex: Int?
+    let colspan: Int?
+    let controls: [ID]
+    let current: ARIACurrent?
+    let describedby: [ID]
+    let details: ID?
+    let disabled: Bool
+    let errormessage: ID?
+    let expanded: Bool?
+    let flowto: [ID]
+    let haspopup: ARIAHaspopup?
+    let hidden: Bool?
+    let invalid: ARIAInvalid?
+    let keyshortcuts: String?
+    let label: String?
+    let labelledby: [ID]
+    let level: Int?
+    let live: ARIALive?
+    let modal: Bool
+    let multiline: Bool
+    let multiselectable: Bool
+    let orientation: ARIAOrientation?
+    let owns: [ID]
+    let placeholder: String?
+    let posinset: Int?
+    let pressed: ARIATristate?
+    let readonly: Bool
+    let relevant: [ARIARelevant]
+    let required: Bool
+    let roledescription: String?
+    let rowcount: Int?
+    let rowindex: Int?
+    let rowspan: Int?
+    let selected: Bool?
+    let setsize: Int?
+    let sort: ARIASort?
+    let valuemax: String?
+    let valuemin: String?
+    let valuenow: String?
+    let valuetext: String?
+
+    init(
+      activedescendant: ID?,
+      atomic: Bool,
+      autocomplete: ARIAAutocomplete?,
+      busy: Bool,
+      checked: ARIATristate?,
+      colcount: Int?,
+      colindex: Int?,
+      colspan: Int?,
+      controls: [ID],
+      current: ARIACurrent?,
+      describedby: [ID],
+      details: ID?,
+      disabled: Bool,
+      errormessage: ID?,
+      expanded: Bool?,
+      flowto: [ID],
+      haspopup: ARIAHaspopup?,
+      hidden: Bool?,
+      invalid: ARIAInvalid?,
+      keyshortcuts: String?,
+      label: String?,
+      labelledby: [ID],
+      level: Int?,
+      live: ARIALive?,
+      modal: Bool,
+      multiline: Bool,
+      multiselectable: Bool,
+      orientation: ARIAOrientation?,
+      owns: [ID],
+      placeholder: String?,
+      posinset: Int?,
+      pressed: ARIATristate?,
+      readonly: Bool,
+      relevant: [ARIARelevant],
+      required: Bool,
+      roledescription: String?,
+      rowcount: Int?,
+      rowindex: Int?,
+      rowspan: Int?,
+      selected: Bool?,
+      setsize: Int?,
+      sort: ARIASort?,
+      valuemax: String?,
+      valuemin: String?,
+      valuenow: String?,
+      valuetext: String?
+    ) {
+      self.activedescendant = activedescendant
+      self.atomic = atomic
+      self.autocomplete = autocomplete
+      self.busy = busy
+      self.checked = checked
+      self.colcount = colcount
+      self.colindex = colindex
+      self.colspan = colspan
+      self.controls = controls
+      self.current = current
+      self.describedby = describedby
+      self.details = details
+      self.disabled = disabled
+      self.errormessage = errormessage
+      self.expanded = expanded
+      self.flowto = flowto
+      self.haspopup = haspopup
+      self.hidden = hidden
+      self.invalid = invalid
+      self.keyshortcuts = keyshortcuts
+      self.label = label
+      self.labelledby = labelledby
+      self.level = level
+      self.live = live
+      self.modal = modal
+      self.multiline = multiline
+      self.multiselectable = multiselectable
+      self.orientation = orientation
+      self.owns = owns
+      self.placeholder = placeholder
+      self.posinset = posinset
+      self.pressed = pressed
+      self.readonly = readonly
+      self.relevant = relevant
+      self.required = required
+      self.roledescription = roledescription
+      self.rowcount = rowcount
+      self.rowindex = rowindex
+      self.rowspan = rowspan
+      self.selected = selected
+      self.setsize = setsize
+      self.sort = sort
+      self.valuemax = valuemax
+      self.valuemin = valuemin
+      self.valuenow = valuenow
+      self.valuetext = valuetext
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.reference("aria-activedescendant", activedescendant)
+      writer.trueFalse("aria-atomic", atomic ? true : nil)
+      writer.keyword("aria-autocomplete", autocomplete)
+      writer.trueFalse("aria-busy", busy ? true : nil)
+      writer.keyword("aria-checked", checked)
+      writer.integer("aria-colcount", colcount)
+      writer.integer("aria-colindex", colindex)
+      writer.integer("aria-colspan", colspan)
+      writer.references("aria-controls", controls)
+      writer.keyword("aria-current", current)
+      writer.references("aria-describedby", describedby)
+      writer.reference("aria-details", details)
+      writer.trueFalse("aria-disabled", disabled ? true : nil)
+      writer.reference("aria-errormessage", errormessage)
+      writer.trueFalse("aria-expanded", expanded)
+      writer.references("aria-flowto", flowto)
+      writer.keyword("aria-haspopup", haspopup)
+      writer.trueFalse("aria-hidden", hidden)
+      writer.keyword("aria-invalid", invalid)
+      writer.attribute("aria-keyshortcuts", keyshortcuts)
+      writer.attribute("aria-label", label)
+      writer.references("aria-labelledby", labelledby)
+      writer.integer("aria-level", level)
+      writer.keyword("aria-live", live)
+      writer.trueFalse("aria-modal", modal ? true : nil)
+      writer.trueFalse("aria-multiline", multiline ? true : nil)
+      writer.trueFalse("aria-multiselectable", multiselectable ? true : nil)
+      writer.keyword("aria-orientation", orientation)
+      writer.references("aria-owns", owns)
+      writer.attribute("aria-placeholder", placeholder)
+      writer.integer("aria-posinset", posinset)
+      writer.keyword("aria-pressed", pressed)
+      writer.trueFalse("aria-readonly", readonly ? true : nil)
+      writer.keywords("aria-relevant", relevant)
+      writer.trueFalse("aria-required", required ? true : nil)
+      writer.attribute("aria-roledescription", roledescription)
+      writer.integer("aria-rowcount", rowcount)
+      writer.integer("aria-rowindex", rowindex)
+      writer.integer("aria-rowspan", rowspan)
+      writer.trueFalse("aria-selected", selected)
+      writer.integer("aria-setsize", setsize)
+      writer.keyword("aria-sort", sort)
+      writer.attribute("aria-valuemax", valuemax)
+      writer.attribute("aria-valuemin", valuemin)
+      writer.attribute("aria-valuenow", valuenow)
+      writer.attribute("aria-valuetext", valuetext)
+    }
   }
 }
 

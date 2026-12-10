@@ -1,16 +1,20 @@
 /// An element's id, and the value an attribute that refers to an element takes (`Label(for:)`, `Input(form:)`), so the
 /// reference and its target are spelled by one value: `static let email: ID = "email"`, `let row: ID = "row-\(job.id)"`.
-/// Made from a literal, interpolated or not, so a `String` variable never stands where an id belongs.
+/// Made from a literal, interpolated or not, so a `String` variable never stands where an id belongs. An empty id or
+/// one holding whitespace, which the specification refuses, traps where an element, `ARIA` or `Hx` takes it, naming
+/// that line (decision 32): a literal's init cannot take its caller's line.
 public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
-  /// Traps on an empty id or one holding whitespace, which the specification refuses: the literal is the bug.
   public init(stringLiteral value: String) {
-    precondition(
+    self.value = value
+  }
+
+  func check(at site: CallSite) {
+    site.require(
       !value.isEmpty && !value.utf8.contains(where: isASCIIWhitespace),
       "ID \"\(value)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
     )
-    self.value = value
   }
 
   public init(stringInterpolation: DefaultStringInterpolation) {
@@ -18,17 +22,20 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   }
 }
 
-/// One class name. Made from a literal only, one class per value: `class: ["card", "wide"]`.
+/// One class name. Made from a literal only, one class per value: `class: ["card", "wide"]`. An empty class or one
+/// holding whitespace traps where an element takes it, naming that line (decision 32).
 public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
   let value: String
 
-  /// Traps on an empty class or one holding whitespace: the literal is the bug.
   public init(stringLiteral value: String) {
-    precondition(
+    self.value = value
+  }
+
+  func check(at site: CallSite) {
+    site.require(
       !value.isEmpty && !value.utf8.contains(where: isASCIIWhitespace),
       "Class \"\(value)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
     )
-    self.value = value
   }
 }
 
