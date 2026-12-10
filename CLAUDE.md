@@ -1,0 +1,11 @@
+# swift-typed-html
+
+Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one takes the next number). Every file but
+`README.md` is written for agents.
+
+## Commands
+
+- `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
+- `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
+- `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with the error its first line
+  names. A new refusal is added there before the code that makes it.
