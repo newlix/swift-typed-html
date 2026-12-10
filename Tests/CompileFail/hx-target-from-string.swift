@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'String' to expected argument type 'HxSelector'
+// error: an HxSelector says its kind: .id("list") for "#list", .closest("…"), .find("…"), .css("…") or .this
 import TypedHTML
 
 let more = Button(hx: Hx(request: .get("/more"), target: "#list"), children: ["More"])

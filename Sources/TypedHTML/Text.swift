@@ -21,3 +21,24 @@ public struct Text: Phrasing {
 
   public func render(into writer: inout HTMLWriter) {}
 }
+
+/// Phrasing, so the compiler names the fix where it would say only that the value is not `any Phrasing` (decision 45).
+@available(
+  *, unavailable, message: "a number is no text: write \"\\(number)\", or the words it counts"
+)
+extension Int: Phrasing {
+  public func render(into writer: inout HTMLWriter) {}
+}
+
+@available(
+  *, unavailable,
+  message: "a number is no text: write \"\\(number)\", formatted as the page shows it"
+)
+extension Double: Phrasing {
+  public func render(into writer: inout HTMLWriter) {}
+}
+
+@available(*, unavailable, message: "a Substring is no text: write String(substring)")
+extension Substring: Phrasing {
+  public func render(into writer: inout HTMLWriter) {}
+}

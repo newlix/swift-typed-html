@@ -1,4 +1,4 @@
-// error: cannot find 'Title' in scope
+// error: Head writes the page's title: give it as Head(title: "…")
 import TypedHTML
 
 let head = Head(title: "Home", children: [Title(text: "Again")])

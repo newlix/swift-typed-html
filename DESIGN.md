@@ -47,7 +47,8 @@ writes the same pages, rendering the same bytes, as parts.
 5. **A refusal names its fix.** Where the compiler's own words do not, an `@available(*, unavailable, message:)`
    overload says it: `P(children:)` given flow content reports "P takes Phrasing children: put a Flow element beside
    the P, or use Span", with the valid calls unaffected. An element that stands only in a parent's field has an
-   unavailable `Flow` conformance saying where it goes (decision 18).
+   unavailable `Flow` conformance saying where it goes (decision 18). Decision 45 makes it a rule for every common
+   mistake.
 6. **Attribute values are typed.** An enumerated attribute is an enum with no string conversion (`InputType.email`);
    an id is `ID`, and an attribute that refers to an element (`for`, `aria-describedby`, `form`, `list`, htmx's
    targets) takes `ID`, never `String`, so a reference and its target are spelled by one value. An element ARIA in
@@ -83,7 +84,8 @@ writes the same pages, rendering the same bytes, as parts.
     shadows the standard library's with no ambiguity, which is `Swift.Span` in a file importing TypedHTML.
 15. **What TypedHTML refuses at compile time is tested**: each `Tests/CompileFail/*.swift` must fail to typecheck
     against the built module with the error its first line names (`scripts/compile-fail.sh`, in the gate). Warnings
-    are errors there, as in a consuming package's build, so a deprecated overload naming its fix is a refusal (42).
+    are errors there, as in a consuming package's build (46), so a deprecated overload naming its fix is a refusal
+    (42).
 16. **An attribute's keywords are one enum per keyword list**, named for the attribute (`Dir`, `Loading`); with its
     element's name in front when another row of the attributes table defines the same name (`InputType` and
     `ButtonType`) or when Foundation has the bare name (`FormMethod`: `Method` is the Objective-C
@@ -102,8 +104,9 @@ writes the same pages, rendering the same bytes, as parts.
     `Elements.generated.swift`. What a field holds that is not an element is hand-written in
     `Sources/TypedHTML/Structure.swift`. An element of no category (`Li`, `Td`, `Option`) conforms to `Node` alone, so
     it stands only in its parent's field, and has an unavailable `Flow` conformance whose message names those parents
-    (decision 5): `Div(children: ["x", Td(…)])` reports "Td is not flow content: put it in Tr", where the compiler
-    alone said "cannot convert value of type 'Td' to expected element type … 'any Flow'". An unavailable
+    and their field (decision 5): `Div(children: ["x", Td(…)])` reports "Td is not flow content: put it in
+    Tr(cells:)", where the compiler alone said "cannot convert value of type 'Td' to expected element type … 'any
+    Flow'". An unavailable
     `Div(children: [Td])` overload would not catch a `Td` in an array of mixed elements; the conformance does.
 19. **The document.** The `html` element is `Document(lang:head:body:)`, which writes `<!DOCTYPE html>` before its
     tag; there is no `Html`, as nothing else holds one. `lang` is required: a page that does not give its language
@@ -212,13 +215,13 @@ writes the same pages, rendering the same bytes, as parts.
     and `height` and a `Line`'s ends are an `SVGLength`, `.number(_:)`, `.em(_:)` or `.percent(_:)`: every Lucide icon
     is `width="1em"`, ciderui's field error glyph `1.171em`, and ciderui's console chart draws its grid as `line`s
     across a box of no `viewBox`, `x2="100%"`. The other shapes' coordinates stay numbers until a site needs one
-    otherwise. No `.px` (a plain number is CSS pixels already). No literal conformance, so `width: 16` does not compile
-    and a size says its unit: measured on `LargePageTests`' 48 SVGs written so, 92,524 constraint scopes to 92,719 and
-    the interactive page 433 to 469 ms (fastest of five, near noise). `SVG(preserveAspectRatio:)` is
-    `.noAlignment` (SVG's `none`, decision 26) or `.align(SVGAlignment, SVGMeetOrSlice)`, the attribute's grammar
-    whole, as decision 16 types a keyword list whole; its need: ciderui's chart stretches its bars with
-    `preserveAspectRatio="none"`. The other presentation attributes (`opacity`, `transform`, `fill-rule`) go through
-    `attributes:`; a shape's own `title` child is not built.
+    otherwise. No `.px` (a plain number is CSS pixels already). No available literal conformance, so `width: 16`
+    does not compile and a size says its unit (an unavailable one names the cases, decision 45): measured on
+    `LargePageTests`' 48 SVGs written so, 92,524 constraint scopes to 92,719 and the interactive page 433 to 469 ms
+    (fastest of five, near noise). `SVG(preserveAspectRatio:)` is `.noAlignment` (SVG's `none`, decision 26) or
+    `.align(SVGAlignment, SVGMeetOrSlice)`, the attribute's grammar whole, as decision 16 types a keyword list whole;
+    its need: ciderui's chart stretches its bars with `preserveAspectRatio="none"`. The other presentation attributes
+    (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title` child is not built.
 
 31. **An element is one reference.** Each element, generated or SVG's (`SVGTitle`, one `String`, aside), and `ARIA` and
     `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value outside,
@@ -523,7 +526,8 @@ writes the same pages, rendering the same bytes, as parts.
     string type cannot satisfy the library's interface; the library's own protocol lets the standard library's type
     conform (not a retroactive conformance). `Text` stays as an unavailable type, itself phrasing so the compiler
     reports it before any conversion, so `Text("x")` written from habit names its fix. A `Substring`, a number or a
-    `Character` is no text, so it does not compile (`P(children: [3])`). Measured against the wrapper (fastest of
+    `Character` is no text, so it does not compile (`P(children: [3])`); `Int`, `Double` and `Substring` have an
+    unavailable `Phrasing` conformance naming the fix (decision 45). Measured against the wrapper (fastest of
     fifteen): `LargePageTests`' large and structured pages, mostly text, typecheck in 71 and 66 ms against 111 and
     107, the interactive page in 403 against 460; debug frames unchanged (a `String` and `Text` are both 16 bytes,
     inside an existential's inline buffer).
@@ -595,3 +599,76 @@ writes the same pages, rendering the same bytes, as parts.
     kit's `cui-` class on an element the site builds itself) cannot be held this way, as the walked tree cannot tell
     a kit's element from a site's (a part passes the site's line to the elements it builds), so such a rule is a
     source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
+
+45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md`
+    lists 114 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
+    a `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out,
+    habits from other libraries), each a `Tests/CompileFail` fixture but the 3 typos, which test Swift. Before, 26
+    first errors named the fix; now 107. The 7 left cannot be: a misspelled type or label (the compiler names no
+    candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public declaration of
+    the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an unavailable default
+    `content` is not taken as the protocol's witness, tried). Each fix is an unavailable declaration, so none is a
+    second way to write anything:
+    - Beside each element's init, generated (`Sources/generate/Refusals.swift`): an init with one parameter typed as
+      the mistake, required, so it matches only a call that makes it. A `String` for an `ID`, `[ID]`, `[Class]`,
+      `Words`, `LanguageTag`, `URLValue` or `FormName` (on `ARIA` too), and a `Double` for an `SVGLength`, which
+      `SVGRefusals.generated.swift` writes beside SVG's hand-written inits, read from `SVG.swift` (30: value
+      refusals only, as SVG's inits are hand-written; a parameter it cannot read stops the generator); a field given
+      another kind of node (`[any Node]` for `[Li]`, `any Node` for `Summary`) and flow content in one of phrasing
+      and headings; an init without each required parameter, naming how one is written (a `String` one excepted: the
+      compiler's "missing argument for parameter 'text'" names it plainly; a type with no phrase stops the
+      generator); and one unlabeled `any Node` or more (not none, which would catch a call of no arguments first),
+      as `P("Hello")` and `Button("Save")` drew "missing argument label 'id:'" and "'command:'", the first defaulted
+      label, which sent the agent the wrong way. A not-flow conformance
+      names the parent's field (`Tr(cells:)`, `Dl(groups: .divs)`).
+    - An enum a literal is written for has an unavailable literal conformance naming its cases: each keyword enum
+      (generated) and `Role`, `Alt`, `Paint`, `PreserveAspectRatio`, `SVGAlignment`, `SVGMeetOrSlice`,
+      `StrokeLinecap`, `StrokeLinejoin`, `SVGLength` (integer and float), `FigureCaption`, the `Hx` enums, `DlGroups`,
+      `TableRows` and `MediaResource` (an array literal). An enum case given the wrong payload has an unavailable
+      static function of its name (`TableRows.rows(_: [any Node])`, `Alt.text(_: String)`, `HxSelector.id(_:
+      String)`). `Attribute` and `DataAttribute` take an unavailable `String` name.
+    - A type of HTML or of habit with no type here is an unavailable type: `Text` (41), `Title`, `Html`. The compiler
+      reports an unavailable type only once its call typechecks, so each takes the calls a habit writes. `Int`,
+      `Double` and `Substring` have an unavailable `Phrasing` conformance.
+
+    Unavailable, not deprecated: an error in every build, where a deprecation is one only under warnings as errors
+    (decision 42's one, which overload resolution would pass over as unavailable, and 46). The compiler ranks an
+    unavailable overload below an available one, so a valid call is unchanged: every test and page compiles as
+    before, and a misspelled label still gets "incorrect argument label … expected 'class:children:'". A call making
+    two of these mistakes matches no refused init and gets the compiler's own error. Not taken: an overload where the
+    compiler's error already says the fix (`Div(children: P(…))`: "… to expected argument type '[any Flow]'").
+
+    Cost, measured against the commit before (alternated, on a machine other sessions loaded): 716 unavailable
+    declarations in `Elements.generated.swift` (67 before; it grows from 16,847 lines to 36,776), 20 in `ARIA`, 30 in
+    SVG's. Constraint scopes barely move (`LargePageTests` 37,197 to 37,266; its one-expression pages 62,461 to
+    63,299); what grows is deserialization, as a file loads every init of each element type it names
+    (`Sema.NumDeclsDeserialized` 7,796 to 15,876 on `LargePageTests`). So a page file pays once, not per call: its
+    parts typecheck in about 34 ms against 30, and the whole file in 138 ms against 130 (`swiftc -typecheck` wall
+    time, fastest of 15), 5 of which an empty file importing TypedHTML pays too (105 against 100; the swiftmodule is
+    6.1 MB against 2.2). The one-expression pages typecheck faster, 573 ms against 665 wall (fastest of 7; why is not
+    known). The library's debug build takes 4.2 s against 2.8 (`-wmo`, fastest of 3), once per clean build. Weighed:
+    about 10% of a page file's own type check, a few milliseconds, against a write-check-fix round for each mistake
+    whose error did not say the fix; taken.
+
+46. **A target the lint plugin builds builds with warnings as errors.** Decision 42 refuses `Words` in a `String`
+    interpolation only by a deprecation (an unavailable overload is passed over for the standard library's generic
+    one), an error only under warnings as errors; a consumer's target without them compiled it with a warning,
+    carrying the words past every check. So the `TypedHTMLLint` plugin passes its package's `Package.swift` and the
+    target's name (`--manifest`, `--target`), and `typedhtml-lint` refuses the target unless the manifest gives it
+    `.treatAllWarnings(as: .error)`, `.treatWarning("DeprecatedDeclaration", as: .error)` or `-warnings-as-errors`:
+    `<path>/Package.swift:<line>: error: target <T> must build with warnings as errors (swiftSettings:
+    [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning`, at the
+    target's `name:`. Read from the manifest's text (`Sources/SourceRules/Manifest.swift`), as SwiftPM's
+    `PackagePlugin` gives a target's compilation conditions and none of its other settings (Swift 6.4.2's plugin
+    API); not from `swift package dump-package`, which a build command cannot run inside the build it is part of. It
+    reads the target's `swiftSettings:` argument (a `.target(name:)` in a `dependencies:` list is not its
+    declaration), each top-level `let` or `var` it names read in its place, and a `<t>.swiftSettings =` that is the
+    whole body of `for <t> in package.targets {`, read as covering every target; a loop with a `where` or a condition
+    before the assignment covers none. What it cannot read it lets pass, as the page check does (36): a target not
+    declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`), settings a function builds. A setting
+    under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused, as the other builds would only
+    warn, and so is one a later `as: .warning` for every warning or the deprecation's undoes. Not read: a
+    `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build
+    command, so an edit to it runs the check again. `scripts/plugin.sh`'s fixture's `Site` target sets none, and its
+    build fails with this line beside its body's, on macOS and in the Linux container; with the setting added, with its
+    body's alone (run by hand).

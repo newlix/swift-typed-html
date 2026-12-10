@@ -1,4 +1,4 @@
-// error: cannot convert value of type '[Td]' to expected argument type '[Tr]'
+// error: Tbody takes rows: [Tr], each Tr(cells: [...])
 import TypedHTML
 
 let body = Tbody(rows: [Td(children: ["cell"])])

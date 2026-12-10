@@ -2,6 +2,8 @@
 struct Emitter {
   let spec: Spec
   let enumNames: [[String]: String]
+  /// What decision 45's field refusal names: the element types and the protocols of a field's elements.
+  let elementKinds: Set<String>
 
   init(spec: Spec) throws {
     self.spec = spec
@@ -23,6 +25,15 @@ struct Emitter {
           "two keyword lists would be named \(duplicated.sorted()): extend decision 16's naming")
     }
     enumNames = names
+    elementKinds = Set(
+      spec.elements.flatMap { element -> [String] in
+        if let structure = element.structure {
+          return [structure.typeName ?? typeName(element.name)]
+        }
+        let name = typeName(element.name)
+        return twoTypes.contains(element.name) ? [name, name + "Block"] : [name]
+      }
+    ).union(["any Heading", "any TableCell", "any SelectOption"])
   }
 
   var source: String {
@@ -183,6 +194,7 @@ struct Emitter {
       out += "  case \(identifier(caseName)) = \"\(keyword)\"\n"
     }
     out += "}\n"
+    out += keywordLiteralRefusal(enumName: name, firstCase: cases[0], firstKeyword: keywords[0])
     return out
   }
 
@@ -242,9 +254,8 @@ struct Emitter {
       }
     }
 
-    let location = ["fileID: StaticString = #fileID", "line: UInt = #line"]
     out += "\n  public init(\n"
-    out += (parameters + location).map { "    \($0)" }.joined(separator: ",\n")
+    out += (parameters + initLocation).map { "    \($0)" }.joined(separator: ",\n")
     out += "\n  ) {\n"
     out += "    let site = CallSite(fileID: fileID, line: line)\n"
     out += "    checkUntyped(\n"
@@ -294,16 +305,29 @@ struct Emitter {
     out += ")\n"
     out += "  }\n"
 
+    var refusals =
+      valueRefusals(parameters) + requiredRefusals(of: typeName, parameters: parameters)
+    var contentParameter = content == .children(.text) ? "text: String" : childParameter
+    if case .fields(let fields) = content {
+      refusals += fieldRefusals(
+        of: typeName, parameters: parameters, fields: fields, elementKinds: elementKinds)
+      contentParameter = fields.count == 1 ? parameters.last : nil
+    }
+    if let unlabeled = unlabeledRefusal(of: typeName, content: contentParameter) {
+      refusals.append(unlabeled)
+    }
     if content == .children(.phrasing), let fix, let childParameter {
-      var refused = parameters.filter { !$0.hasPrefix(childParameter) }
-      refused.append("children: [any Flow]")
-      refused += location
-      let message =
-        "\(typeName) takes Phrasing children: put a Flow element beside the \(typeName), or use \(fix)"
-      out += "\n  @available(*, unavailable, message: \"\(message)\")\n"
-      out += "  public init(\n"
-      out += refused.map { "    \($0)" }.joined(separator: ",\n")
-      out += "\n  ) {\n    fatalError(\"unavailable\")\n  }\n"
+      refusals.append(
+        RefusedInit(
+          parameters: parameters.filter { !$0.hasPrefix(childParameter) } + [
+            "children: [any Flow]"
+          ],
+          message:
+            "\(typeName) takes Phrasing children: put a Flow element beside the \(typeName), or use \(fix)"
+        ))
+    }
+    for refusal in refusals {
+      out += refusedInitSource(refusal)
     }
 
     out += "\n  public func render(into writer: inout HTMLWriter) {\n"
@@ -392,14 +416,29 @@ struct Emitter {
     out += "  }\n}\n"
     if conformances.allSatisfy({ !categoryProtocols.contains($0) }) {
       out +=
-        "\n@available(*, unavailable, message: \"\(notFlowMessage(typeName, parents: element.parents))\")\n"
+        "\n@available(*, unavailable, message: \"\(notFlowMessage(typeName, conformances: conformances, parents: element.parents))\")\n"
       out += "extension \(typeName): Flow {}\n"
     }
     return out
   }
 
-  private func notFlowMessage(_ type: String, parents: [String]) -> String {
-    let names = parents.map { structures[$0]?.first?.typeName ?? typeName($0) }
+  /// Each parent with the field that takes the element, where one does by its type or a protocol it conforms to.
+  private func notFlowMessage(_ type: String, conformances: [String], parents: [String]) -> String {
+    let kinds = Set([type] + conformances.map { "any " + $0 })
+    let names = parents.map { parent in
+      let structure = structures[parent]?.first
+      let name = structure?.typeName ?? typeName(parent)
+      let field = structure?.fields.first {
+        kinds.contains($0.type.trimmingCharacters(in: ["[", "]", "?"]))
+      }
+      if let field { return "\(name)(\(field.label):)" }
+      let wrapped = structure?.fields.lazy.compactMap { field in
+        wrappedElements[field.type.trimmingCharacters(in: ["?"])]?[type].map {
+          "\(field.label): \($0)"
+        }
+      }.first
+      return wrapped.map { "\(name)(\($0))" } ?? name
+    }
     guard let last = names.last else {
       return "\(type) is a whole page, not flow content: render it alone"
     }
@@ -498,6 +537,17 @@ struct Emitter {
     }
   }
 }
+
+/// The elements a field's value type holds, each with the case or init that takes it, for the not-flow message.
+let wrappedElements: [String: [String: String]] = [
+  "TableRows": ["Tbody": ".bodies", "Tr": ".rows"],
+  "DlGroups": [
+    "DlDiv": ".divs", "Dt": ".bare([DlGroup(term:)])", "Dd": ".bare([DlGroup(detail:)])",
+  ],
+  "FigureCaption": ["Figcaption": ".first or .last"],
+  "MediaResource": ["MediaSource": ".sources"],
+  "RubyParentheses": ["Rp": "RubyParentheses(open:close:)"],
+]
 
 let walkedFieldTypes: Set<String> = ["DlGroup", "DlGroups", "TableRows"]
 

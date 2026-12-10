@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'String' to expected argument type 'StaticString'
+// error: an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: "hx-swap-oob", value: …)
 import TypedHTML
 
 let name = "hx-swap-oob"

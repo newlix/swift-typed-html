@@ -21,6 +21,10 @@ enum Generate {
     try readCheckTables(root: root).source.write(
       toFile: root + "/" + checkGeneratedPath, atomically: true, encoding: .utf8)
     print("wrote \(checkGeneratedPath)")
+    let svg = try String(contentsOfFile: root + "/Sources/TypedHTML/SVG.swift", encoding: .utf8)
+    try svgRefusalsSource(svg: svg).write(
+      toFile: root + "/" + svgRefusalsPath, atomically: true, encoding: .utf8)
+    print("wrote \(svgRefusalsPath)")
     let names = try elementNamesSource(root: root, elements: source)
     try names.write(toFile: root + "/" + elementNamesPath, atomically: true, encoding: .utf8)
     print("wrote \(elementNamesPath)")

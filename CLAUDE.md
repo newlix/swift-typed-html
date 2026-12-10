@@ -13,7 +13,8 @@ written for agents.
   `typedhtml-lint` counts, and prints what it leaves out. A change to a generated file is made in `Sources/generate`
   or `spec/` and then this; `GenerateTests` fails while one is stale.
 - `swift run typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]...
-  [--config <path>] <path>...` — decision 40's body size and repeated shape rules; the gate runs it on
+  [--config <path>] [--manifest <path> --target <name>] <path>...` — decision 40's body size and repeated shape
+  rules, and decision 46's warnings-as-errors check of a target in its manifest; the gate runs it on
   `Sources/TypedHTML` and `Tests/TypedHTMLTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on
   every build, configured by a `typedhtml-lint.txt` at its root.
 - `scripts/plugin.sh` — builds `Tests/PluginFixture`, a package using the plugin, and expects its over-limit body

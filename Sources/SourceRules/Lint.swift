@@ -18,6 +18,10 @@ public struct LintArguments: Equatable, Sendable {
   public let partsFrom: [String]
   /// A file of options, `LintConfig`'s, which the build plugin passes.
   public let config: String?
+  /// The path of the package's manifest, which the build plugin passes with `target` (decision 46).
+  public let manifest: String?
+  /// The target the files are, checked in `manifest`.
+  public let target: String?
 
   public init(_ arguments: [String]) throws(LintUsageError) {
     var paths: [String] = []
@@ -26,6 +30,8 @@ public struct LintArguments: Equatable, Sendable {
     var example: String?
     var partsFrom: [String] = []
     var config: String?
+    var manifest: String?
+    var target: String?
     var remaining = arguments[...]
     while let argument = remaining.popFirst() {
       switch argument {
@@ -55,6 +61,17 @@ public struct LintArguments: Equatable, Sendable {
           throw LintUsageError(description: "--config takes the path of a typedhtml-lint.txt")
         }
         config = value
+      case "--manifest":
+        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
+          throw LintUsageError(
+            description: "--manifest takes the path of the package's Package.swift")
+        }
+        manifest = value
+      case "--target":
+        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
+          throw LintUsageError(description: "--target takes the name of the target the files are")
+        }
+        target = value
       case _ where argument.hasPrefix("-"):
         throw LintUsageError(description: "unknown option \(argument)")
       default:
@@ -65,17 +82,22 @@ public struct LintArguments: Equatable, Sendable {
       throw LintUsageError(
         description: usage)
     }
+    guard (manifest == nil) == (target == nil) else {
+      throw LintUsageError(description: "--manifest and --target go together: give both")
+    }
     self.paths = paths
     self.excluded = excluded
     self.counts = counts
     self.example = example
     self.partsFrom = partsFrom
     self.config = config
+    self.manifest = manifest
+    self.target = target
   }
 }
 
 let usage =
-  "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]... [--config <path>] <path>..."
+  "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]... [--config <path>] [--manifest <path> --target <name>] <path>..."
 
 public struct LintResult: Equatable, Sendable {
   public let output: [String]
@@ -134,10 +156,11 @@ private func lineArguments(_ words: [String], at place: String) throws(LintUsage
 }
 
 /// Part names come from every file, the excluded ones and `partSources` too, so a part declared in an excluded file
-/// or a module depended on still counts where it is called (decision 40).
+/// or a module depended on still counts where it is called (decision 40). `manifest` is the file `arguments.manifest`
+/// names, read.
 public func lint(
   _ files: [(path: String, text: String)], _ arguments: LintArguments,
-  partSources: [String], config: LintConfig
+  partSources: [String], config: LintConfig, manifest: (path: String, text: String)?
 ) throws(LintUsageError) -> LintResult {
   let paths = Set(files.map(\.path))
   for path in arguments.excluded.keys.sorted() where !paths.contains(path) {
@@ -156,6 +179,11 @@ public func lint(
     builders.formUnion(partTypeNames(in: lex(source)))
   }
   var findings: [String] = []
+  if let manifest, let target = arguments.target,
+    let refusal = warningsAsErrorsRefusal(manifest: manifest.text, target: target)
+  {
+    findings.append("\(manifest.path):\(refusal.line): error: \(refusal.text)")
+  }
   var sizes: [(file: String, size: BodySize)] = []
   for file in tokens where excluded[file.path] == nil {
     let scanned = SourceRules.findings(

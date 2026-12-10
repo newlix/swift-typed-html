@@ -22,6 +22,16 @@ public struct Attribute: Sendable {
     self.value = value
   }
 
+  /// Decision 45.
+  @available(
+    *, unavailable,
+    message:
+      "an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: \"hx-swap-oob\", value: …)"
+  )
+  public init(name: String, value: String?, fileID: StaticString = #fileID, line: UInt = #line) {
+    fatalError("unavailable")
+  }
+
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     if let value {
       writer.attribute(name, value)
@@ -56,6 +66,16 @@ public struct DataAttribute: Sendable {
   {
     self.init(name: name, value: value.text, fileID: fileID, line: line)
     value.check(at: CallSite(fileID: fileID, line: line))
+  }
+
+  /// Decision 45.
+  @available(
+    *, unavailable,
+    message:
+      "a data attribute's name is a literal (a StaticString): write it in the call, or make the value a type of the kit's own that names it"
+  )
+  public init(name: String, value: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    fatalError("unavailable")
   }
 
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {

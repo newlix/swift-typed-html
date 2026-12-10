@@ -13,6 +13,8 @@ struct ARIAEmitter {
       out += "  case \(identifier(lowerCamel(role))) = \"\(role)\"\n"
     }
     out += "}\n"
+    out += keywordLiteralRefusal(
+      enumName: "Role", firstCase: lowerCamel(roles[0]), firstKeyword: roles[0])
     out +=
       "\n/// A value the specification marks \"(default)\" is absence (decision 23); which states a role supports is the\n"
     out += "/// page check's (decision 25).\n"
@@ -20,7 +22,7 @@ struct ARIAEmitter {
     out += "  let storage: Storage\n"
     out += "\n  public init(\n"
     out += properties.map { "    \(label($0)): \(parameterType($0))" }.joined(separator: ",\n")
-    out += ",\n    fileID: StaticString = #fileID,\n    line: UInt = #line\n  ) {\n"
+    out += ",\n" + initLocation.map { "    \($0)" }.joined(separator: ",\n") + "\n  ) {\n"
     out += "    let site = CallSite(fileID: fileID, line: line)\n"
     for property in properties {
       switch property.kind {
@@ -33,6 +35,10 @@ struct ARIAEmitter {
     out += "    storage = Storage(\n"
     out += properties.map { "      \(label($0)): \(label($0))" }.joined(separator: ",\n")
     out += ")\n  }\n"
+    let parameters = properties.map { "\(label($0)): \(parameterType($0))" }
+    for refusal in valueRefusals(parameters) {
+      out += refusedInitSource(refusal)
+    }
     out +=
       "\n  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {\n    storage.render(into: &writer)\n  }\n"
     out += "\n  /// Decision 31.\n"
@@ -65,6 +71,8 @@ struct ARIAEmitter {
         out += "  case \(identifier(caseName(value, in: name))) = \"\(value)\"\n"
       }
       out += "}\n"
+      out += keywordLiteralRefusal(
+        enumName: name, firstCase: caseName(values[0], in: name), firstKeyword: values[0])
     }
     return out
   }

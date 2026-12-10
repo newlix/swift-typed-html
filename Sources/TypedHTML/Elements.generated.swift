@@ -93,11 +93,25 @@ public enum Autocapitalize: String, Sendable {
   case characters = "characters"
 }
 
+@available(*, unavailable, message: "Autocapitalize is an enum of its keywords, not a String: write the case, as .on for \"on\"")
+extension Autocapitalize: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `type` (`button`).
 public enum ButtonType: String, Sendable {
   case submit = "submit"
   case reset = "reset"
   case button = "button"
+}
+
+@available(*, unavailable, message: "ButtonType is an enum of its keywords, not a String: write the case, as .submit for \"submit\"")
+extension ButtonType: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `contenteditable` (global).
@@ -107,10 +121,24 @@ public enum Contenteditable: String, Sendable {
   case plaintextOnly = "plaintext-only"
 }
 
+@available(*, unavailable, message: "Contenteditable is an enum of its keywords, not a String: write the case, as .true for \"true\"")
+extension Contenteditable: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `crossorigin` (`audio`, `img`, `link`, `script`, `video`).
 public enum Crossorigin: String, Sendable {
   case anonymous = "anonymous"
   case useCredentials = "use-credentials"
+}
+
+@available(*, unavailable, message: "Crossorigin is an enum of its keywords, not a String: write the case, as .anonymous for \"anonymous\"")
+extension Crossorigin: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `dir` (global).
@@ -120,11 +148,25 @@ public enum Dir: String, Sendable {
   case auto = "auto"
 }
 
+@available(*, unavailable, message: "Dir is an enum of its keywords, not a String: write the case, as .ltr for \"ltr\"")
+extension Dir: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `enctype` (`form`); `formenctype` (`button`, `input`).
 public enum Enctype: String, Sendable {
   case applicationXWwwFormUrlencoded = "application/x-www-form-urlencoded"
   case multipartFormData = "multipart/form-data"
   case textPlain = "text/plain"
+}
+
+@available(*, unavailable, message: "Enctype is an enum of its keywords, not a String: write the case, as .applicationXWwwFormUrlencoded for \"application/x-www-form-urlencoded\"")
+extension Enctype: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `enterkeyhint` (global).
@@ -138,11 +180,25 @@ public enum Enterkeyhint: String, Sendable {
   case send = "send"
 }
 
+@available(*, unavailable, message: "Enterkeyhint is an enum of its keywords, not a String: write the case, as .enter for \"enter\"")
+extension Enterkeyhint: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `formmethod` (`button`, `input`); `method` (`form`).
 public enum FormMethod: String, Sendable {
   case get = "get"
   case post = "post"
   case dialog = "dialog"
+}
+
+@available(*, unavailable, message: "FormMethod is an enum of its keywords, not a String: write the case, as .get for \"get\"")
+extension FormMethod: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `http-equiv` (`meta`).
@@ -152,6 +208,13 @@ public enum HttpEquiv: String, Sendable {
   case refresh = "refresh"
   case xUaCompatible = "x-ua-compatible"
   case contentSecurityPolicy = "content-security-policy"
+}
+
+@available(*, unavailable, message: "HttpEquiv is an enum of its keywords, not a String: write the case, as .contentType for \"content-type\"")
+extension HttpEquiv: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `type` (`input`).
@@ -180,6 +243,13 @@ public enum InputType: String, Sendable {
   case button = "button"
 }
 
+@available(*, unavailable, message: "InputType is an enum of its keywords, not a String: write the case, as .hidden for \"hidden\"")
+extension InputType: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `inputmode` (global).
 public enum Inputmode: String, Sendable {
   case noInputmode = "none"
@@ -192,10 +262,24 @@ public enum Inputmode: String, Sendable {
   case search = "search"
 }
 
+@available(*, unavailable, message: "Inputmode is an enum of its keywords, not a String: write the case, as .noInputmode for \"none\"")
+extension Inputmode: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `loading` (`iframe`, `img`, `audio`, `video`).
 public enum Loading: String, Sendable {
   case lazy = "lazy"
   case eager = "eager"
+}
+
+@available(*, unavailable, message: "Loading is an enum of its keywords, not a String: write the case, as .lazy for \"lazy\"")
+extension Loading: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `type` (`ol`).
@@ -207,11 +291,25 @@ public enum OlType: String, Sendable {
   case upperRoman = "I"
 }
 
+@available(*, unavailable, message: "OlType is an enum of its keywords, not a String: write the case, as .decimal for \"1\"")
+extension OlType: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `popover` (global).
 public enum Popover: String, Sendable {
   case auto = "auto"
   case manual = "manual"
   case hint = "hint"
+}
+
+@available(*, unavailable, message: "Popover is an enum of its keywords, not a String: write the case, as .auto for \"auto\"")
+extension Popover: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `popovertargetaction` (`button`, `input`).
@@ -221,11 +319,25 @@ public enum Popovertargetaction: String, Sendable {
   case hide = "hide"
 }
 
+@available(*, unavailable, message: "Popovertargetaction is an enum of its keywords, not a String: write the case, as .toggle for \"toggle\"")
+extension Popovertargetaction: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The keywords of `preload` (`audio`, `video`).
 public enum Preload: String, Sendable {
   case noPreload = "none"
   case metadata = "metadata"
   case auto = "auto"
+}
+
+@available(*, unavailable, message: "Preload is an enum of its keywords, not a String: write the case, as .noPreload for \"none\"")
+extension Preload: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The keywords of `scope` (`th`).
@@ -234,6 +346,13 @@ public enum Scope: String, Sendable {
   case col = "col"
   case rowgroup = "rowgroup"
   case colgroup = "colgroup"
+}
+
+@available(*, unavailable, message: "Scope is an enum of its keywords, not a String: write the case, as .row for \"row\"")
+extension Scope: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// `<a>`: Hyperlink.
@@ -321,6 +440,211 @@ public struct A: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    href: String,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "A takes its children labeled: write A(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "A takes Phrasing children: put a Flow element beside the A, or use ABlock")
@@ -521,6 +845,211 @@ public struct ABlock: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    href: String,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    type: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ABlock takes its children labeled: write ABlock(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -666,6 +1195,148 @@ public struct Abbr: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Abbr takes its children labeled: write Abbr(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Abbr takes Phrasing children: put a Flow element beside the Abbr, or use Span")
@@ -824,6 +1495,148 @@ public struct Address: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Address takes its children labeled: write Address(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -954,6 +1767,196 @@ public struct Area: Phrasing, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    alt: String? = nil,
+    href: String,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    alt: String? = nil,
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    referrerpolicy: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    alt: String? = nil,
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    alt: String? = nil,
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    alt: String? = nil,
+    href: URLValue? = nil,
+    target: String? = nil,
+    download: String? = nil,
+    rel: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -1095,6 +2098,148 @@ public struct Article: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Article takes its children labeled: write Article(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -1216,6 +2361,148 @@ public struct Aside: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Aside takes its children labeled: write Aside(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -1357,6 +2644,257 @@ public struct Audio: Phrasing, WalkedNode {
       resource: resource,
       tracks: tracks,
       fallback: fallback)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Audio requires resource: .src(\"…\"), or .sources([MediaSource(src: \"…\")])")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Audio takes tracks: [Track], each Track(src: \"…\")")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [any Node],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -1523,6 +3061,148 @@ public struct B: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "B takes its children labeled: write B(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "B takes Phrasing children: put a Flow element beside the B, or use Span")
   public init(
     id: ID? = nil,
@@ -1677,6 +3357,161 @@ public struct Base: Metadata, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    href: String,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    href: URLValue? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -1800,6 +3635,186 @@ public struct Blockquote: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Blockquote takes its children labeled: write Blockquote(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -1928,6 +3943,144 @@ public struct Body: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Body takes its children labeled: write Body(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -1976,7 +4129,7 @@ public struct Body: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Body is not flow content: put it in Document")
+@available(*, unavailable, message: "Body is not flow content: put it in Document(body:)")
 extension Body: Flow {}
 
 /// `<br>`: Line break, e.g. in poem or postal address.
@@ -2049,6 +4202,134 @@ public struct Br: Phrasing, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -2196,6 +4477,439 @@ public struct Button: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "commandfor takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    command: String? = nil,
+    commandfor: String,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: String,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "formaction takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: String,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: String,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "popovertarget takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: String,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    command: String? = nil,
+    commandfor: ID? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    name: FormName? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    type: ButtonType? = nil,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Button takes its children labeled: write Button(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Button takes Phrasing children: put a Flow element beside the Button, or use Span")
@@ -2428,6 +5142,156 @@ public struct Canvas: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    width: Int? = nil,
+    height: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Canvas takes its children labeled: write Canvas(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "Canvas takes Phrasing children: put a Flow element beside the Canvas, or use Span")
   public init(
     width: Int? = nil,
@@ -2593,6 +5457,144 @@ public struct Caption: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Caption takes its children labeled: write Caption(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -2641,7 +5643,7 @@ public struct Caption: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Caption is not flow content: put it in Table")
+@available(*, unavailable, message: "Caption is not flow content: put it in Table(caption:)")
 extension Caption: Flow {}
 
 /// `<cite>`: Title of a work.
@@ -2717,6 +5719,148 @@ public struct Cite: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Cite takes its children labeled: write Cite(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Cite takes Phrasing children: put a Flow element beside the Cite, or use Span")
@@ -2875,6 +6019,148 @@ public struct Code: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Code takes its children labeled: write Code(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "Code takes Phrasing children: put a Flow element beside the Code, or use Span")
   public init(
     id: ID? = nil,
@@ -3025,6 +6311,122 @@ public struct Col: Node, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -3065,7 +6467,7 @@ public struct Col: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Col is not flow content: put it in Colgroup")
+@available(*, unavailable, message: "Col is not flow content: put it in Colgroup(cols:)")
 extension Col: Flow {}
 
 /// `<colgroup>`: Group of columns in a table.
@@ -3139,6 +6541,166 @@ public struct Colgroup: Node, WalkedNode {
       cols: cols)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cols: [Col] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cols: [Col] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cols: [Col] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cols: [Col] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Colgroup takes cols: [Col], each Col()")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cols: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Colgroup takes its cols labeled: write Colgroup(cols: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -3187,7 +6749,7 @@ public struct Colgroup: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Colgroup is not flow content: put it in Table")
+@available(*, unavailable, message: "Colgroup is not flow content: put it in Table(colgroups:)")
 extension Colgroup: Flow {}
 
 /// `<data>`: Machine-readable equivalent.
@@ -3265,6 +6827,152 @@ public struct DataElement: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    value: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    value: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "DataElement takes its children labeled: write DataElement(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "DataElement takes Phrasing children: put a Flow element beside the DataElement, or use Span")
@@ -3424,6 +7132,166 @@ public struct Datalist: Phrasing, WalkedNode {
       options: options)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Datalist takes options: [Option], each Option(text: \"…\")")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Datalist takes its options labeled: write Datalist(options: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -3546,6 +7414,144 @@ public struct Dd: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dd takes its children labeled: write Dd(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -3594,7 +7600,7 @@ public struct Dd: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Dd is not flow content: put it in Dl")
+@available(*, unavailable, message: "Dd is not flow content: put it in Dl(groups: .bare([DlGroup(detail:)]))")
 extension Dd: Flow {}
 
 /// `<del>`: A removal from the document.
@@ -3674,6 +7680,191 @@ public struct Del: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Del takes its children labeled: write Del(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Del takes Phrasing children: put a Flow element beside the Del, or use DelBlock")
@@ -3846,6 +8037,191 @@ public struct DelBlock: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "DelBlock takes its children labeled: write DelBlock(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -3982,6 +8358,215 @@ public struct Details: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    summary: Summary,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    summary: Summary,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    summary: Summary,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    summary: Summary,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Details requires summary: Summary(children: [...]), the line that opens it")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Details takes summary: Summary(children: [...]), the line that opens it")
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    summary: any Node,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -4116,6 +8701,148 @@ public struct Dfn: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dfn takes its children labeled: write Dfn(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Dfn takes Phrasing children: put a Flow element beside the Dfn, or use Span")
@@ -4276,6 +9003,152 @@ public struct Dialog: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    open: Bool = false,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    open: Bool = false,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dialog takes its children labeled: write Dialog(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -4403,6 +9276,148 @@ public struct Div: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Div takes its children labeled: write Div(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -4526,6 +9541,180 @@ public struct DlDiv: Node, WalkedNode {
       group: group)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    group: DlGroup,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    group: DlGroup,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    group: DlGroup,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    group: DlGroup,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "DlDiv requires group: DlGroup(term:detail:)")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "DlDiv takes its group labeled: write DlDiv(group: …)")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -4572,7 +9761,7 @@ public struct DlDiv: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "DlDiv is not flow content: put it in Dl")
+@available(*, unavailable, message: "DlDiv is not flow content: put it in Dl(groups: .divs)")
 extension DlDiv: Flow {}
 
 /// `<dl>`: Association list consisting of zero or more name-value groups.
@@ -4647,6 +9836,180 @@ public struct Dl: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       groups: groups)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    groups: DlGroups,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    groups: DlGroups,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    groups: DlGroups,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    groups: DlGroups,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dl requires groups: .bare([DlGroup(term:detail:)]), or .divs([DlDiv(group:)])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dl takes its groups labeled: write Dl(groups: …)")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -4770,6 +10133,148 @@ public struct Dt: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Dt takes its children labeled: write Dt(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -4818,7 +10323,7 @@ public struct Dt: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Dt is not flow content: put it in Dl")
+@available(*, unavailable, message: "Dt is not flow content: put it in Dl(groups: .bare([DlGroup(term:)]))")
 extension Dt: Flow {}
 
 /// `<em>`: Stress emphasis.
@@ -4894,6 +10399,148 @@ public struct Em: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Em takes its children labeled: write Em(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Em takes Phrasing children: put a Flow element beside the Em, or use Span")
@@ -5057,6 +10704,186 @@ public struct Embed: Phrasing, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    src: String,
+    type: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    src: URLValue? = nil,
+    type: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    src: URLValue? = nil,
+    type: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    src: URLValue? = nil,
+    type: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    src: URLValue? = nil,
+    type: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -5196,6 +11023,265 @@ public struct Fieldset: Flow, WalkedNode {
       site: site,
       legend: legend,
       children: children)
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    disabled: Bool = false,
+    form: String,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: Legend? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Fieldset takes legend: Legend(children: [...])")
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    legend: any Node,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -5338,6 +11424,148 @@ public struct Figcaption: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Figcaption takes its children labeled: write Figcaption(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -5386,7 +11614,7 @@ public struct Figcaption: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Figcaption is not flow content: put it in Figure")
+@available(*, unavailable, message: "Figcaption is not flow content: put it in Figure(caption: .first or .last)")
 extension Figcaption: Flow {}
 
 /// `<figure>`: Figure with optional caption.
@@ -5464,6 +11692,142 @@ public struct Figure: Flow, WalkedNode {
       site: site,
       caption: caption,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: FigureCaption? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: FigureCaption? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: FigureCaption? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: FigureCaption? = nil,
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -5594,6 +11958,148 @@ public struct Footer: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Footer takes its children labeled: write Footer(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -5731,6 +12237,216 @@ public struct Form: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "action takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    action: String,
+    autocomplete: Bool? = nil,
+    enctype: Enctype? = nil,
+    method: FormMethod? = nil,
+    name: String? = nil,
+    rel: String? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    action: URLValue? = nil,
+    autocomplete: Bool? = nil,
+    enctype: Enctype? = nil,
+    method: FormMethod? = nil,
+    name: String? = nil,
+    rel: String? = nil,
+    target: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    action: URLValue? = nil,
+    autocomplete: Bool? = nil,
+    enctype: Enctype? = nil,
+    method: FormMethod? = nil,
+    name: String? = nil,
+    rel: String? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    action: URLValue? = nil,
+    autocomplete: Bool? = nil,
+    enctype: Enctype? = nil,
+    method: FormMethod? = nil,
+    name: String? = nil,
+    rel: String? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    action: URLValue? = nil,
+    autocomplete: Bool? = nil,
+    enctype: Enctype? = nil,
+    method: FormMethod? = nil,
+    name: String? = nil,
+    rel: String? = nil,
+    target: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Form takes its children labeled: write Form(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -5882,6 +12598,148 @@ public struct H1: Flow, Heading, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H1 takes its children labeled: write H1(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "H1 takes Phrasing children: put a Flow element beside the H1, or use Span")
@@ -6040,6 +12898,148 @@ public struct H2: Flow, Heading, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H2 takes its children labeled: write H2(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "H2 takes Phrasing children: put a Flow element beside the H2, or use Span")
   public init(
     id: ID? = nil,
@@ -6194,6 +13194,148 @@ public struct H3: Flow, Heading, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H3 takes its children labeled: write H3(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "H3 takes Phrasing children: put a Flow element beside the H3, or use Span")
@@ -6352,6 +13494,148 @@ public struct H4: Flow, Heading, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H4 takes its children labeled: write H4(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "H4 takes Phrasing children: put a Flow element beside the H4, or use Span")
   public init(
     id: ID? = nil,
@@ -6506,6 +13790,148 @@ public struct H5: Flow, Heading, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H5 takes its children labeled: write H5(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "H5 takes Phrasing children: put a Flow element beside the H5, or use Span")
@@ -6664,6 +14090,148 @@ public struct H6: Flow, Heading, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "H6 takes its children labeled: write H6(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "H6 takes Phrasing children: put a Flow element beside the H6, or use Span")
   public init(
     id: ID? = nil,
@@ -6817,6 +14385,155 @@ public struct Head: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    title: Words,
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    title: Words,
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    title: Words,
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    title: String,
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Head requires title: words that name it, as \"Settings\"")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Metadata] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -6876,7 +14593,7 @@ public struct Head: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Head is not flow content: put it in Document")
+@available(*, unavailable, message: "Head is not flow content: put it in Document(head:)")
 extension Head: Flow {}
 
 /// `<header>`: Introductory or navigational aids for a page or section.
@@ -6952,6 +14669,148 @@ public struct Header: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Header takes its children labeled: write Header(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -7078,6 +14937,285 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
       before: before,
       heading: heading,
       after: after)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Heading,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Heading,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Heading,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Heading,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Hgroup requires heading: one of H1 to H6")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Hgroup takes before: [P], each P(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [any Node],
+    heading: any Heading,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Hgroup takes heading: one of H1 to H6")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Node,
+    after: [P] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Hgroup takes after: [P], each P(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    before: [P] = [],
+    heading: any Heading,
+    after: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -7212,6 +15350,134 @@ public struct Hr: Flow, SelectOption, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -7321,6 +15587,243 @@ public struct Document: Node, WalkedNode {
       site: site,
       head: head,
       body: body)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Document requires lang: the language's tag, as \"en\"")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Document requires head: Head(title: \"…\", children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Document requires body: Body(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Document takes head: Head(title: \"…\", children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: any Node,
+    body: Body,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Document takes body: Body(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    head: Head,
+    body: any Node,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -7451,6 +15954,148 @@ public struct I: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "I takes its children labeled: write I(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "I takes Phrasing children: put a Flow element beside the I, or use Span")
@@ -7618,6 +16263,196 @@ public struct Iframe: Phrasing, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    src: String,
+    name: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    src: URLValue? = nil,
+    name: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    src: URLValue? = nil,
+    name: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    src: URLValue? = nil,
+    name: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    src: URLValue? = nil,
+    name: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -7774,6 +16609,257 @@ public struct Img: Phrasing, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    alt: Alt,
+    src: String,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    alt: Alt,
+    src: URLValue? = nil,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    alt: Alt,
+    src: URLValue? = nil,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    alt: Alt,
+    src: URLValue? = nil,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    alt: Alt,
+    src: URLValue? = nil,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Img requires alt: .text(\"what it shows\"), or .decorative for an image that adds nothing")
+  public init(
+    src: URLValue? = nil,
+    srcset: String? = nil,
+    sizes: String? = nil,
+    crossorigin: Crossorigin? = nil,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    referrerpolicy: String? = nil,
+    loading: Loading? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -7991,6 +17077,688 @@ public struct Input: Phrasing, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "alt takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    accept: String? = nil,
+    alt: String,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: String,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "formaction takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: String,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "list takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: String,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: String,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "popovertarget takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: String,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: String,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    accept: String? = nil,
+    alt: Words? = nil,
+    autocomplete: String? = nil,
+    checked: Bool = false,
+    disabled: Bool = false,
+    form: ID? = nil,
+    formaction: URLValue? = nil,
+    formenctype: Enctype? = nil,
+    formmethod: FormMethod? = nil,
+    formnovalidate: Bool = false,
+    formtarget: String? = nil,
+    height: Int? = nil,
+    list: ID? = nil,
+    max: String? = nil,
+    maxlength: Int? = nil,
+    min: String? = nil,
+    minlength: Int? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    pattern: String? = nil,
+    placeholder: String? = nil,
+    popovertarget: ID? = nil,
+    popovertargetaction: Popovertargetaction? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    src: URLValue? = nil,
+    step: String? = nil,
+    type: InputType? = nil,
+    value: String? = nil,
+    width: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -8232,6 +18000,191 @@ public struct Ins: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ins takes its children labeled: write Ins(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "Ins takes Phrasing children: put a Flow element beside the Ins, or use InsBlock")
   public init(
     cite: URLValue? = nil,
@@ -8402,6 +18355,191 @@ public struct InsBlock: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "InsBlock takes its children labeled: write InsBlock(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -8531,6 +18669,148 @@ public struct Kbd: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Kbd takes its children labeled: write Kbd(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Kbd takes Phrasing children: put a Flow element beside the Kbd, or use Span")
@@ -8690,6 +18970,186 @@ public struct Label: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "for takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    for: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    for: ID? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    for: ID? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    for: ID? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    for: ID? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Label takes its children labeled: write Label(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Label takes Phrasing children: put a Flow element beside the Label, or use Span")
@@ -8852,6 +19312,176 @@ public struct Legend: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Legend takes Phrasing and Heading children: put a Flow element beside the Legend, or use Span")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Legend takes its children labeled: write Legend(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -8900,7 +19530,7 @@ public struct Legend: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Legend is not flow content: put it in Fieldset")
+@available(*, unavailable, message: "Legend is not flow content: put it in Fieldset(legend:)")
 extension Legend: Flow {}
 
 /// `<li>`: List item.
@@ -8980,6 +19610,152 @@ public struct Li: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    value: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    value: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    value: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Li takes its children labeled: write Li(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -9032,7 +19808,7 @@ public struct Li: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Li is not flow content: put it in Ol, Ul or Menu")
+@available(*, unavailable, message: "Li is not flow content: put it in Ol(items:), Ul(items:) or Menu(items:)")
 extension Li: Flow {}
 
 /// `<link>`: Link metadata.
@@ -9120,6 +19896,196 @@ public struct Link: Metadata, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "href takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    href: String,
+    crossorigin: Crossorigin? = nil,
+    rel: String? = nil,
+    as: String? = nil,
+    type: String? = nil,
+    sizes: String? = nil,
+    referrerpolicy: String? = nil,
+    integrity: String? = nil,
+    disabled: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    href: URLValue? = nil,
+    crossorigin: Crossorigin? = nil,
+    rel: String? = nil,
+    as: String? = nil,
+    type: String? = nil,
+    sizes: String? = nil,
+    referrerpolicy: String? = nil,
+    integrity: String? = nil,
+    disabled: Bool = false,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    href: URLValue? = nil,
+    crossorigin: Crossorigin? = nil,
+    rel: String? = nil,
+    as: String? = nil,
+    type: String? = nil,
+    sizes: String? = nil,
+    referrerpolicy: String? = nil,
+    integrity: String? = nil,
+    disabled: Bool = false,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    href: URLValue? = nil,
+    crossorigin: Crossorigin? = nil,
+    rel: String? = nil,
+    as: String? = nil,
+    type: String? = nil,
+    sizes: String? = nil,
+    referrerpolicy: String? = nil,
+    integrity: String? = nil,
+    disabled: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    href: URLValue? = nil,
+    crossorigin: Crossorigin? = nil,
+    rel: String? = nil,
+    as: String? = nil,
+    type: String? = nil,
+    sizes: String? = nil,
+    referrerpolicy: String? = nil,
+    integrity: String? = nil,
+    disabled: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -9272,6 +20238,144 @@ public struct Main: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Main takes its children labeled: write Main(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -9393,6 +20497,148 @@ public struct Mark: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Mark takes its children labeled: write Mark(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Mark takes Phrasing children: put a Flow element beside the Mark, or use Span")
@@ -9550,6 +20796,181 @@ public struct Menu: Flow, WalkedNode {
       items: items)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Menu takes items: [Li], each Li(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Menu takes its items labeled: write Menu(items: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -9671,6 +21092,134 @@ public struct Meta: Metadata, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    name: String? = nil,
+    httpEquiv: HttpEquiv? = nil,
+    content: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    name: String? = nil,
+    httpEquiv: HttpEquiv? = nil,
+    content: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    name: String? = nil,
+    httpEquiv: HttpEquiv? = nil,
+    content: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    name: String? = nil,
+    httpEquiv: HttpEquiv? = nil,
+    content: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -9803,6 +21352,156 @@ public struct Meter: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    value: String,
+    min: String? = nil,
+    max: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    value: String,
+    min: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    value: String,
+    min: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: String,
+    min: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Meter takes its children labeled: write Meter(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Meter takes Phrasing children: put a Flow element beside the Meter, or use Span")
@@ -9975,6 +21674,148 @@ public struct Nav: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Nav takes its children labeled: write Nav(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -10093,6 +21934,136 @@ public struct Noscript: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Noscript takes its children labeled: write Noscript(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -10227,6 +22198,206 @@ public struct Object: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: String? = nil,
+    name: String? = nil,
+    form: String,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: String? = nil,
+    name: String? = nil,
+    form: ID? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    type: String? = nil,
+    name: String? = nil,
+    form: ID? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    type: String? = nil,
+    name: String? = nil,
+    form: ID? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: String? = nil,
+    name: String? = nil,
+    form: ID? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Object takes its children labeled: write Object(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Object takes Phrasing children: put a Flow element beside the Object, or use Span")
@@ -10411,6 +22582,186 @@ public struct Ol: Flow, WalkedNode {
       items: items)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: OlType? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    type: OlType? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    type: OlType? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: OlType? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ol takes items: [Li], each Li(children: [...])")
+  public init(
+    type: OlType? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ol takes its items labeled: write Ol(items: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -10541,6 +22892,253 @@ public struct Optgroup: SelectOption, WalkedNode {
       options: options)
   }
 
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    disabled: Bool = false,
+    label: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    disabled: Bool = false,
+    label: Words,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    disabled: Bool = false,
+    label: Words,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    disabled: Bool = false,
+    label: Words,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    disabled: Bool = false,
+    label: Words,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Optgroup requires label: words that name it, as \"Settings\"")
+  public init(
+    disabled: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [Option] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Optgroup takes options: [Option], each Option(text: \"…\")")
+  public init(
+    disabled: Bool = false,
+    label: Words,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Optgroup takes its options labeled: write Optgroup(options: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -10597,7 +23195,7 @@ public struct Optgroup: SelectOption, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Optgroup is not flow content: put it in Select")
+@available(*, unavailable, message: "Optgroup is not flow content: put it in Select(options:)")
 extension Optgroup: Flow {}
 
 /// `<option>`: Option in a list box or combo box control.
@@ -10679,6 +23277,156 @@ public struct Option: SelectOption, WalkedNode {
       text: text)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    disabled: Bool = false,
+    selected: Bool = false,
+    value: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    disabled: Bool = false,
+    selected: Bool = false,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    disabled: Bool = false,
+    selected: Bool = false,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    disabled: Bool = false,
+    selected: Bool = false,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Option takes its text labeled: write Option(text: \"…\")")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -10737,7 +23485,7 @@ public struct Option: SelectOption, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Option is not flow content: put it in Select, Datalist or Optgroup")
+@available(*, unavailable, message: "Option is not flow content: put it in Select(options:), Datalist(options:) or Optgroup(options:)")
 extension Option: Flow {}
 
 /// `<output>`: Calculated output value.
@@ -10824,6 +23572,268 @@ public struct Output: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "for takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    for: [String],
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    for: [ID] = [],
+    form: String,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    for: [ID] = [],
+    form: ID? = nil,
+    name: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    for: [ID] = [],
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    for: [ID] = [],
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    for: [ID] = [],
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    for: [ID] = [],
+    form: ID? = nil,
+    name: FormName? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Output takes its children labeled: write Output(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Output takes Phrasing children: put a Flow element beside the Output, or use Span")
@@ -10997,6 +24007,148 @@ public struct P: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "P takes its children labeled: write P(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "P takes Phrasing children: put a Flow element beside the P, or use Span")
   public init(
     id: ID? = nil,
@@ -11153,6 +24305,236 @@ public struct Picture: Phrasing, WalkedNode {
       img: img)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Picture requires img: Img(alt:src:), shown where no source fits")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Picture takes sources: [ImageSource], each ImageSource(srcset: \"…\")")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [any Node],
+    img: Img,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Picture takes img: Img(alt:src:), shown where no source fits")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    sources: [ImageSource] = [],
+    img: any Node,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -11279,6 +24661,148 @@ public struct Pre: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Pre takes its children labeled: write Pre(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Pre takes Phrasing children: put a Flow element beside the Pre, or use Span")
@@ -11438,6 +24962,152 @@ public struct ProgressElement: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    value: String? = nil,
+    max: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    value: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    value: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    value: String? = nil,
+    max: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "ProgressElement takes its children labeled: write ProgressElement(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "ProgressElement takes Phrasing children: put a Flow element beside the ProgressElement, or use Span")
@@ -11607,6 +25277,186 @@ public struct Q: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "cite takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    cite: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    cite: URLValue? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    cite: URLValue? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Q takes its children labeled: write Q(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "Q takes Phrasing children: put a Flow element beside the Q, or use Span")
   public init(
     cite: URLValue? = nil,
@@ -11767,6 +25617,148 @@ public struct Rp: Node, WalkedNode {
       text: text)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Rp takes its text labeled: write Rp(text: \"…\")")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -11813,7 +25805,7 @@ public struct Rp: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Rp is not flow content: put it in Ruby")
+@available(*, unavailable, message: "Rp is not flow content: put it in Ruby(parentheses: RubyParentheses(open:close:))")
 extension Rp: Flow {}
 
 /// `<rt>`: Ruby annotation text.
@@ -11889,6 +25881,148 @@ public struct Rt: Node, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Rt takes its children labeled: write Rt(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Rt takes Phrasing children: put a Flow element beside the Rt, or use Span")
@@ -11972,7 +26106,7 @@ public struct Rt: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Rt is not flow content: put it in Ruby")
+@available(*, unavailable, message: "Rt is not flow content: put it in Ruby(annotation:)")
 extension Rt: Flow {}
 
 /// `<ruby>`: Ruby annotation(s).
@@ -12052,6 +26186,215 @@ public struct Ruby: Phrasing, WalkedNode {
       base: base,
       parentheses: parentheses,
       annotation: annotation)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: Rt,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: Rt,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: Rt,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: Rt,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ruby requires annotation: Rt(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ruby takes annotation: Rt(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: any Node,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -12187,6 +26530,148 @@ public struct S: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "S takes its children labeled: write S(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "S takes Phrasing children: put a Flow element beside the S, or use Span")
@@ -12343,6 +26828,148 @@ public struct Samp: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Samp takes its children labeled: write Samp(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Samp takes Phrasing children: put a Flow element beside the Samp, or use Span")
@@ -12509,6 +27136,221 @@ public struct Script: Metadata, Phrasing, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    src: String,
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    src: URLValue,
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    src: URLValue,
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    src: URLValue,
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    src: URLValue,
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Script requires src: its URL, as \"/app.js\", or URLValue(text)")
+  public init(
+    type: String? = nil,
+    async: Bool = false,
+    defer: Bool = false,
+    crossorigin: Crossorigin? = nil,
+    integrity: String? = nil,
+    referrerpolicy: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -12656,6 +27498,134 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
       source: source)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    reason: String,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    reason: String,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    reason: String,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    reason: String,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -12783,6 +27753,148 @@ public struct Search: Flow, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Search takes its children labeled: write Search(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -12904,6 +28016,148 @@ public struct Section: Flow, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Section takes its children labeled: write Section(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -13040,6 +28294,289 @@ public struct Select: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       options: options)
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: String,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: String,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any SelectOption] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Select takes options: [any SelectOption], each Option(text: \"…\"), Optgroup(label:options:) or Hr()")
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: FormName? = nil,
+    required: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    options: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Select takes its options labeled: write Select(options: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -13186,6 +28723,140 @@ public struct Slot: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    name: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    name: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    name: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    name: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Slot takes its children labeled: write Slot(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Slot takes Phrasing children: put a Flow element beside the Slot, or use Span")
@@ -13344,6 +29015,148 @@ public struct Small: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Small takes its children labeled: write Small(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Small takes Phrasing children: put a Flow element beside the Small, or use Span")
@@ -13507,6 +29320,142 @@ public struct ImageSource: Node, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: String? = nil,
+    srcset: String,
+    sizes: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    type: String? = nil,
+    srcset: String,
+    sizes: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    type: String? = nil,
+    srcset: String,
+    sizes: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: String? = nil,
+    srcset: String,
+    sizes: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -13567,7 +29516,7 @@ public struct ImageSource: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "ImageSource is not flow content: put it in Picture")
+@available(*, unavailable, message: "ImageSource is not flow content: put it in Picture(sources:)")
 extension ImageSource: Flow {}
 
 /// `<source>`: Image source for img or media source for video or audio.
@@ -13644,6 +29593,191 @@ public struct MediaSource: Node, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    type: String? = nil,
+    src: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    type: String? = nil,
+    src: URLValue,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    type: String? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    type: String? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: String? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "MediaSource requires src: its URL, as \"/app.js\", or URLValue(text)")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -13692,7 +29826,7 @@ public struct MediaSource: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "MediaSource is not flow content: put it in Video or Audio")
+@available(*, unavailable, message: "MediaSource is not flow content: put it in Video(resource: .sources) or Audio(resource: .sources)")
 extension MediaSource: Flow {}
 
 /// `<span>`: Generic phrasing container.
@@ -13768,6 +29902,148 @@ public struct Span: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Span takes its children labeled: write Span(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Span takes Phrasing children: put a Flow element beside the Span, or use Span")
@@ -13926,6 +30202,148 @@ public struct Strong: Phrasing, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Strong takes its children labeled: write Strong(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   @available(*, unavailable, message: "Strong takes Phrasing children: put a Flow element beside the Strong, or use Span")
   public init(
     id: ID? = nil,
@@ -14079,6 +30497,136 @@ public struct Style: Metadata, Flow, WalkedNode {
       source: source)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Style takes its source labeled: write Style(source: \"…\")")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -14197,6 +30745,148 @@ public struct Sub: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Sub takes its children labeled: write Sub(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Sub takes Phrasing children: put a Flow element beside the Sub, or use Span")
@@ -14355,6 +31045,181 @@ public struct Summary: Node, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any PhrasingOrHeading] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Summary takes Phrasing and Heading children: put a Flow element beside the Summary, or use Span")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Summary takes its children labeled: write Summary(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -14403,7 +31268,7 @@ public struct Summary: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Summary is not flow content: put it in Details")
+@available(*, unavailable, message: "Summary is not flow content: put it in Details(summary:)")
 extension Summary: Flow {}
 
 /// `<sup>`: Superscript.
@@ -14479,6 +31344,148 @@ public struct Sup: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Sup takes its children labeled: write Sup(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Sup takes Phrasing children: put a Flow element beside the Sup, or use Span")
@@ -14644,6 +31651,338 @@ public struct Table: Flow, WalkedNode {
       foot: foot)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Table requires rows: .rows([Tr(cells: [...])]), or .bodies([Tbody(rows: [...])])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Table takes caption: Caption(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: any Node,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Table takes colgroups: [Colgroup], each Colgroup(cols: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [any Node],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Table takes head: Thead(rows: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: any Node,
+    rows: TableRows,
+    foot: Tfoot? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Table takes foot: Tfoot(rows: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: any Node,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -14786,6 +32125,181 @@ public struct Tbody: Node, WalkedNode {
       rows: rows)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tbody takes rows: [Tr], each Tr(cells: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tbody takes its rows labeled: write Tbody(rows: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -14834,7 +32348,7 @@ public struct Tbody: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Tbody is not flow content: put it in Table")
+@available(*, unavailable, message: "Tbody is not flow content: put it in Table(rows: .bodies)")
 extension Tbody: Flow {}
 
 /// `<td>`: Table cell.
@@ -14916,6 +32430,156 @@ public struct Td: TableCell, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Td takes its children labeled: write Td(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -14972,7 +32636,7 @@ public struct Td: TableCell, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Td is not flow content: put it in Tr")
+@available(*, unavailable, message: "Td is not flow content: put it in Tr(cells:)")
 extension Td: Flow {}
 
 /// `<template>`: Template.
@@ -15046,6 +32710,140 @@ public struct Template: Metadata, Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    for: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Node] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    for: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Node] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    for: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Node] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    for: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Node] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Template takes its children labeled: write Template(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -15195,6 +32993,274 @@ public struct Textarea: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       text: text)
+  }
+
+  @available(*, unavailable, message: "form takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: String,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: FormName? = nil,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "name takes a FormName, not a String: write FormName(id) for the name an ID spells, or \"\\(text)\"")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: String,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: FormName? = nil,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: FormName? = nil,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: FormName? = nil,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    autocomplete: String? = nil,
+    cols: Int? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    maxlength: Int? = nil,
+    minlength: Int? = nil,
+    name: FormName? = nil,
+    placeholder: String? = nil,
+    readonly: Bool = false,
+    required: Bool = false,
+    rows: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    text: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Textarea takes its text labeled: write Textarea(text: \"…\")")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -15361,6 +33427,181 @@ public struct Tfoot: Node, WalkedNode {
       rows: rows)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tfoot takes rows: [Tr], each Tr(cells: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tfoot takes its rows labeled: write Tfoot(rows: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -15409,7 +33650,7 @@ public struct Tfoot: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Tfoot is not flow content: put it in Table")
+@available(*, unavailable, message: "Tfoot is not flow content: put it in Table(foot:)")
 extension Tfoot: Flow {}
 
 /// `<th>`: Table header cell.
@@ -15493,6 +33734,160 @@ public struct Th: TableCell, WalkedNode {
       children: children)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    scope: Scope? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    scope: Scope? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    scope: Scope? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    scope: Scope? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Flow] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Th takes its children labeled: write Th(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -15553,7 +33948,7 @@ public struct Th: TableCell, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Th is not flow content: put it in Tr")
+@available(*, unavailable, message: "Th is not flow content: put it in Tr(cells:)")
 extension Th: Flow {}
 
 /// `<thead>`: Group of heading rows in a table.
@@ -15630,6 +34025,181 @@ public struct Thead: Node, WalkedNode {
       rows: rows)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [Tr] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Thead takes rows: [Tr], each Tr(cells: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    rows: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Thead takes its rows labeled: write Thead(rows: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -15678,7 +34248,7 @@ public struct Thead: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Thead is not flow content: put it in Table")
+@available(*, unavailable, message: "Thead is not flow content: put it in Table(head:)")
 extension Thead: Flow {}
 
 /// `<time>`: Machine-readable equivalent of date- or time-related data.
@@ -15756,6 +34326,152 @@ public struct Time: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    datetime: String? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    datetime: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Time takes its children labeled: write Time(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Time takes Phrasing children: put a Flow element beside the Time, or use Span")
@@ -15918,6 +34634,181 @@ public struct Tr: Node, WalkedNode {
       cells: cells)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cells: [any TableCell] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cells: [any TableCell] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cells: [any TableCell] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cells: [any TableCell] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tr takes cells: [any TableCell], each Td(children: [...]), or Th(children: [...]) for a header")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    cells: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Tr takes its cells labeled: write Tr(cells: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -15966,7 +34857,7 @@ public struct Tr: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Tr is not flow content: put it in Table, Thead, Tbody or Tfoot")
+@available(*, unavailable, message: "Tr is not flow content: put it in Table(rows: .rows), Thead(rows:), Tbody(rows:) or Tfoot(rows:)")
 extension Tr: Flow {}
 
 /// `<track>`: Timed text track.
@@ -16043,6 +34934,222 @@ public struct Track: Node, WalkedNode {
       site: site)
   }
 
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    label: String,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "src takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    label: Words? = nil,
+    src: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    label: Words? = nil,
+    src: URLValue,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    label: Words? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    label: Words? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    label: Words? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Track requires src: its URL, as \"/app.js\", or URLValue(text)")
+  public init(
+    label: Words? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -16091,7 +35198,7 @@ public struct Track: Node, WalkedNode {
   }
 }
 
-@available(*, unavailable, message: "Track is not flow content: put it in Audio or Video")
+@available(*, unavailable, message: "Track is not flow content: put it in Audio(tracks:) or Video(tracks:)")
 extension Track: Flow {}
 
 /// `<u>`: Unarticulated annotation.
@@ -16167,6 +35274,148 @@ public struct U: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "U takes its children labeled: write U(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "U takes Phrasing children: put a Flow element beside the U, or use Span")
@@ -16324,6 +35573,181 @@ public struct Ul: Flow, WalkedNode {
       items: items)
   }
 
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [Li] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ul takes items: [Li], each Li(children: [...])")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    items: [any Node],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Ul takes its items labeled: write Ul(items: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -16445,6 +35869,148 @@ public struct Var: Phrasing, WalkedNode {
         attributes: attributes),
       site: site,
       children: children)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    children: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Var takes its children labeled: write Var(children: [...])")
+  public init(
+    _ first: any Node,
+    _ rest: any Node...,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   @available(*, unavailable, message: "Var takes Phrasing children: put a Flow element beside the Var, or use Span")
@@ -16629,6 +36195,327 @@ public struct Video: Phrasing, WalkedNode {
       fallback: fallback)
   }
 
+  @available(*, unavailable, message: "poster takes a URLValue, not a String: write URLValue(text) for a URL made at run time")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: String,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Video requires resource: .src(\"…\"), or .sources([MediaSource(src: \"…\")])")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "Video takes tracks: [Track], each Track(src: \"…\")")
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    resource: MediaResource,
+    tracks: [any Node],
+    fallback: [any Phrasing] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
   public func render(into writer: inout HTMLWriter) {
     storage.render(into: &writer)
   }
@@ -16804,6 +36691,134 @@ public struct Wbr: Phrasing, WalkedNode {
         dataset: dataset,
         attributes: attributes),
       site: site)
+  }
+
+  @available(*, unavailable, message: "id takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    id: String,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "class takes [Class], not [String]: write each class as a literal, as [\"card\"]; a class chosen at run time is a switch over literals")
+  public init(
+    id: ID? = nil,
+    class: [String],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "lang takes a LanguageTag, not a String: write it as a literal, as \"en\", or \"\\(text)\" for a String known to be a language tag")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "title takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {

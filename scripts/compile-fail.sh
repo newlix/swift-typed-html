@@ -21,6 +21,12 @@ check() {
 export -f check
 export modules
 failures=$(ls Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {})
+# Decision 45: each refusal is a row of the table of mistakes.
+for snippet in Tests/CompileFail/*.swift; do
+  grep -q "^| $(basename "$snippet" .swift) |" docs/compile-errors.md \
+    || failures+=$'\n'"$snippet: no row in docs/compile-errors.md"
+done
+failures=${failures#$'\n'}
 if [ -n "$failures" ]; then
   echo "$failures" >&2
   exit 1

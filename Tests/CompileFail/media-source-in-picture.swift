@@ -1,4 +1,4 @@
-// error: cannot convert value of type '[MediaSource]' to expected argument type '[ImageSource]'
+// error: Picture takes sources: [ImageSource], each ImageSource(srcset: "…")
 import TypedHTML
 
 let photo = Picture(

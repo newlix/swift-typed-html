@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'Double' to expected argument type 'SVGLength'
+// error: x2 takes an SVGLength, not a Double: write .number(x), .em(x) or .percent(x)
 import TypedHTML
 
 let end = 100.0

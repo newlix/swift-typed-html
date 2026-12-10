@@ -40,9 +40,10 @@ let html = page.render()
 `html` is `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Subscribe</title></head><body><ul>
 <li>One letter a month</li>…</ul><form action="/subscribe" method="post">…</form></body></html>`, on one line. A
 `Div` in the `P` does not compile, and the compiler says why: "P takes Phrasing children: put a Flow element beside the
-P, or use Span". Nor does an `Li` outside a list ("Li is not flow content: put it in Ol, Ul or Menu"), a `Head`
-without its title, or a `Div` among a `Ul`'s items: an element whose children are fixed kinds (a list, a table, a
-`select`, the document) takes them by named fields.
+P, or use Span". Nor does an `Li` outside a list ("Li is not flow content: put it in Ol(items:), Ul(items:) or
+Menu(items:)"), a `Head` without its title, or a `Div` among a `Ul`'s items: an element whose children are fixed kinds
+(a list, a table, a `select`, the document) takes them by named fields. Each common mistake's first error names its
+fix: `docs/compile-errors.md` lists them.
 
 htmx's attributes are typed too (`hx: Hx(request: .post("/subscribe"), target: .id(email))`), as are ARIA's
 (`aria: ARIA(label: "Close")`, only where ARIA in HTML allows them) and the SVG icon sets draw. What TypedHTML
@@ -80,6 +81,7 @@ more than 100 elements, naming its line and the subtree to move into a part:
 It refuses three or more siblings of one shape too, which one part mapped over an array writes once. A
 `typedhtml-lint.txt` at the package's root takes `--example <path>`, a file of the site's that shows a part, named in
 each refusal, and `--exclude <path>=<reason>` per file left out. `swift run typedhtml-lint --counts <path>...` prints
-each body's count.
+each body's count. The plugin also refuses a target that does not build with warnings as errors
+(`swiftSettings: [.treatAllWarnings(as: .error)]`), as `Words` written into a `String` is refused only by a warning.
 
 `DESIGN.md` holds the decisions and their reasons.

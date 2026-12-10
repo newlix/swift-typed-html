@@ -18,6 +18,12 @@ import Testing
   #expect(
     checkGot == checkWant,
     "Sources/TypedHTML/Check.generated.swift is stale: run swift run generate")
+  let svg = try String(
+    contentsOfFile: packageRoot + "/Sources/TypedHTML/SVG.swift", encoding: .utf8)
+  let svgGot = try String(contentsOfFile: packageRoot + "/" + svgRefusalsPath, encoding: .utf8)
+  #expect(
+    svgGot == svgRefusalsSource(svg: svg),
+    "Sources/TypedHTML/SVGRefusals.generated.swift is stale: run swift run generate")
   let namesWant = try elementNamesSource(root: packageRoot, elements: want)
   let namesGot = try String(contentsOfFile: packageRoot + "/" + elementNamesPath, encoding: .utf8)
   #expect(

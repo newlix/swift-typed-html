@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'String' to expected argument type 'FormName'
+// error: name takes a FormName, not a String: write FormName(id) for the name an ID spells, or "\(text)"
 import TypedHTML
 
 let name = "email"

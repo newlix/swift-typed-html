@@ -85,6 +85,13 @@ public enum Role: String, Sendable {
   case treeitem = "treeitem"
 }
 
+@available(*, unavailable, message: "Role is an enum of its keywords, not a String: write the case, as .alert for \"alert\"")
+extension Role: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// A value the specification marks "(default)" is absence (decision 23); which states a role supports is the
 /// page check's (decision 25).
 public struct ARIA: Sendable {
@@ -208,6 +215,546 @@ public struct ARIA: Sendable {
       valuemin: valuemin,
       valuenow: valuenow,
       valuetext: valuetext)
+  }
+
+  @available(*, unavailable, message: "activedescendant takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    activedescendant: String,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "controls takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [String],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "describedby takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [String],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "details takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: String,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "errormessage takes an ID, not a String: pass along the ID the value was made as, or write \"\\(text)\" for a String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: String,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "flowto takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [String],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "label takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: String,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "labelledby takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [String],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "owns takes [ID], not [String]: pass along the IDs the values were made as, or write \"\\(text)\" for each String known to be one token")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [String],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: Words? = nil,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "roledescription takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    activedescendant: ID? = nil,
+    atomic: Bool = false,
+    autocomplete: ARIAAutocomplete? = nil,
+    busy: Bool = false,
+    checked: ARIATristate? = nil,
+    colcount: Int? = nil,
+    colindex: Int? = nil,
+    colspan: Int? = nil,
+    controls: [ID] = [],
+    current: ARIACurrent? = nil,
+    describedby: [ID] = [],
+    details: ID? = nil,
+    disabled: Bool = false,
+    errormessage: ID? = nil,
+    expanded: Bool? = nil,
+    flowto: [ID] = [],
+    haspopup: ARIAHaspopup? = nil,
+    hidden: Bool? = nil,
+    invalid: ARIAInvalid? = nil,
+    keyshortcuts: String? = nil,
+    label: Words? = nil,
+    labelledby: [ID] = [],
+    level: Int? = nil,
+    live: ARIALive? = nil,
+    modal: Bool = false,
+    multiline: Bool = false,
+    multiselectable: Bool = false,
+    orientation: ARIAOrientation? = nil,
+    owns: [ID] = [],
+    placeholder: String? = nil,
+    posinset: Int? = nil,
+    pressed: ARIATristate? = nil,
+    readonly: Bool = false,
+    relevant: [ARIARelevant] = [],
+    required: Bool = false,
+    roledescription: String,
+    rowcount: Int? = nil,
+    rowindex: Int? = nil,
+    rowspan: Int? = nil,
+    selected: Bool? = nil,
+    setsize: Int? = nil,
+    sort: ARIASort? = nil,
+    valuemax: String? = nil,
+    valuemin: String? = nil,
+    valuenow: String? = nil,
+    valuetext: String? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
   }
 
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
@@ -417,11 +964,25 @@ public enum ARIAAutocomplete: String, Sendable {
   case both = "both"
 }
 
+@available(*, unavailable, message: "ARIAAutocomplete is an enum of its keywords, not a String: write the case, as .inline for \"inline\"")
+extension ARIAAutocomplete: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The values of `aria-checked` and `aria-pressed` but the default, which is absence.
 public enum ARIATristate: String, Sendable {
   case `false` = "false"
   case mixed = "mixed"
   case `true` = "true"
+}
+
+@available(*, unavailable, message: "ARIATristate is an enum of its keywords, not a String: write the case, as .false for \"false\"")
+extension ARIATristate: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The values of `aria-current` but the default, which is absence.
@@ -434,6 +995,13 @@ public enum ARIACurrent: String, Sendable {
   case `true` = "true"
 }
 
+@available(*, unavailable, message: "ARIACurrent is an enum of its keywords, not a String: write the case, as .page for \"page\"")
+extension ARIACurrent: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The values of `aria-haspopup` but the default, which is absence.
 public enum ARIAHaspopup: String, Sendable {
   case `true` = "true"
@@ -444,11 +1012,25 @@ public enum ARIAHaspopup: String, Sendable {
   case dialog = "dialog"
 }
 
+@available(*, unavailable, message: "ARIAHaspopup is an enum of its keywords, not a String: write the case, as .true for \"true\"")
+extension ARIAHaspopup: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The values of `aria-invalid` but the default, which is absence.
 public enum ARIAInvalid: String, Sendable {
   case grammar = "grammar"
   case spelling = "spelling"
   case `true` = "true"
+}
+
+@available(*, unavailable, message: "ARIAInvalid is an enum of its keywords, not a String: write the case, as .grammar for \"grammar\"")
+extension ARIAInvalid: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The values of `aria-live` but the default, which is absence.
@@ -457,10 +1039,24 @@ public enum ARIALive: String, Sendable {
   case polite = "polite"
 }
 
+@available(*, unavailable, message: "ARIALive is an enum of its keywords, not a String: write the case, as .assertive for \"assertive\"")
+extension ARIALive: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The values of `aria-orientation` but the default, which is absence.
 public enum ARIAOrientation: String, Sendable {
   case horizontal = "horizontal"
   case vertical = "vertical"
+}
+
+@available(*, unavailable, message: "ARIAOrientation is an enum of its keywords, not a String: write the case, as .horizontal for \"horizontal\"")
+extension ARIAOrientation: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }
 
 /// The values of `aria-relevant` but the default, which is absence.
@@ -471,9 +1067,23 @@ public enum ARIARelevant: String, Sendable {
   case text = "text"
 }
 
+@available(*, unavailable, message: "ARIARelevant is an enum of its keywords, not a String: write the case, as .additions for \"additions\"")
+extension ARIARelevant: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 /// The values of `aria-sort` but the default, which is absence.
 public enum ARIASort: String, Sendable {
   case ascending = "ascending"
   case descending = "descending"
   case other = "other"
+}
+
+@available(*, unavailable, message: "ARIASort is an enum of its keywords, not a String: write the case, as .ascending for \"ascending\"")
+extension ARIASort: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
 }

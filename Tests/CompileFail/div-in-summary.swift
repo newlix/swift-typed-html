@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'Div' to expected element type 'Array<any PhrasingOrHeading>.ArrayLiteralElement' (aka 'any PhrasingOrHeading')
+// error: Summary takes Phrasing and Heading children: put a Flow element beside the Summary, or use Span
 import TypedHTML
 
-let summary = Summary(children: [Div(children: ["More"])])
+let more = Summary(children: [Div(children: ["More"])])

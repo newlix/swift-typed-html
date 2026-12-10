@@ -45,7 +45,11 @@ func run(_ arguments: [String]) throws -> Int32 {
         description: "\(path): \(named): no such file; name it from the file's folder")
     }
   }
-  let result = try lint(files, arguments, partSources: partSources, config: config)
+  let manifest = try arguments.manifest.map {
+    (path: $0, text: try String(contentsOfFile: $0, encoding: .utf8))
+  }
+  let result = try lint(
+    files, arguments, partSources: partSources, config: config, manifest: manifest)
   for line in result.output {
     print(line)
   }

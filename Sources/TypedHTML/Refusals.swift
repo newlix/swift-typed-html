@@ -1,0 +1,289 @@
+// Decision 45: what an agent writes from habit or from another library, refused with its fix. The generated
+// elements' and keyword enums' refusals are Sources/generate/Refusals.swift's.
+
+// The compiler reports an unavailable type only once its call typechecks, so each takes the calls a habit writes.
+
+@available(
+  *, unavailable, message: "the html element is Document(lang:head:body:), which writes it"
+)
+public struct Html: Node {
+  public init(lang: LanguageTag, head: Head, body: Body) {}
+  public init(lang: LanguageTag? = nil, children: [any Node]) {}
+
+  public func render(into writer: inout HTMLWriter) {}
+}
+
+@available(*, unavailable, message: "Head writes the page's title: give it as Head(title: \"…\")")
+public struct Title: Metadata {
+  public init(_ text: String) {}
+  public init(text: String) {}
+  public init(children: [any Phrasing]) {}
+
+  public func render(into writer: inout HTMLWriter) {}
+}
+
+@available(
+  *, unavailable,
+  message: "an Alt is .text(\"what it shows\"), or .decorative for an image that adds nothing"
+)
+extension Alt: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+extension Alt {
+  @available(
+    *, unavailable,
+    message:
+      "Alt.text takes Words, not a String: write .text(\"\\(text)\") for a String known never to be empty"
+  )
+  public static func text(_ text: String) -> Alt {
+    fatalError("unavailable")
+  }
+}
+
+extension HxSelector {
+  @available(
+    *, unavailable,
+    message:
+      "HxSelector.id takes an ID, not a String: pass along the ID the value was made as, or write .id(\"\\(text)\") for a String known to be one token"
+  )
+  public static func id(_ text: String) -> HxSelector {
+    fatalError("unavailable")
+  }
+}
+
+extension Paint {
+  @available(
+    *, unavailable,
+    message:
+      "Paint.url takes an ID, not a String: pass along the ID the value was made as, or write .url(\"\\(text)\") for a String known to be one token"
+  )
+  public static func url(_ text: String) -> Paint {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "an SVGLength says its unit: .number(16), .em(1) or .percent(100)"
+)
+extension SVGLength: ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral {
+  public init(integerLiteral value: Int) {
+    fatalError("unavailable")
+  }
+
+  public init(floatLiteral value: Double) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message: "a Paint is .noPaint for \"none\", .currentColor, .color(\"…\") or .url(id)"
+)
+extension Paint: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message: "a PreserveAspectRatio is .noAlignment for \"none\", or .align(.xMidYMid, .meet)"
+)
+extension PreserveAspectRatio: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "a DlGroups is .bare([DlGroup(term:detail:)]), or .divs([DlDiv(group:)]) for groups each in a div"
+)
+extension DlGroups: ExpressibleByArrayLiteral {
+  public init(arrayLiteral elements: DlGroup...) {
+    fatalError("unavailable")
+  }
+}
+
+extension DlGroups {
+  @available(
+    *, unavailable,
+    message:
+      "a Dl's group is DlGroup(term: Dt(…), detail: Dd(…)): put each term and its details in one"
+  )
+  public static func bare(_ nodes: [any Node]) -> DlGroups {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "a TableRows is .rows([Tr(cells: [...])]), or .bodies([Tbody(rows: [...])]) for row groups"
+)
+extension TableRows: ExpressibleByArrayLiteral {
+  public init(arrayLiteral elements: any Node...) {
+    fatalError("unavailable")
+  }
+}
+
+extension TableRows {
+  @available(
+    *, unavailable, message: "TableRows.rows takes [Tr]: put the cells in Tr(cells: [...])"
+  )
+  public static func rows(_ nodes: [any Node]) -> TableRows {
+    fatalError("unavailable")
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "TableRows.bodies takes [Tbody]: put the rows in Tbody(rows: [...]), or write .rows([...])"
+  )
+  public static func bodies(_ nodes: [any Node]) -> TableRows {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "a MediaResource is .src(\"…\"), or .sources([MediaSource(src: \"…\")]) for several formats"
+)
+extension MediaResource: ExpressibleByStringLiteral, ExpressibleByArrayLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+
+  public init(arrayLiteral elements: any Node...) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "a FigureCaption is .first(Figcaption(…)) or .last(Figcaption(…))"
+)
+extension FigureCaption: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "an HxRequest is its verb and URL: .get(\"/x\"), .post(\"/x\"), …"
+)
+extension HxRequest: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "an HxSelector says its kind: .id(\"list\") for \"#list\", .closest(\"…\"), .find(\"…\"), .css(\"…\") or .this"
+)
+extension HxSelector: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "an HxScroll is .top, .bottom, .topOf(\"…\"), .bottomOf(\"…\"), …"
+)
+extension HxScroll: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message: "an HxEvent is a case, as .click, or .custom(\"…\") for an event of a site's own"
+)
+extension HxEvent: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "an HxTriggerSource is .document, .window or .element(selector)"
+)
+extension HxTriggerSource: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an HxPushURL is .true, .false or .url(\"…\")")
+extension HxPushURL: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "an HxParams is .all for \"*\", .noParams, .only([…]) or .not([…])"
+)
+extension HxParams: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "a StrokeLinecap is a case: .butt, .round or .square")
+extension StrokeLinecap: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable, message: "a StrokeLinejoin is a case, as .round or .miterClip for \"miter-clip\""
+)
+extension StrokeLinejoin: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an SVGAlignment is a case, as .xMidYMid")
+extension SVGAlignment: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an SVGMeetOrSlice is .meet or .slice")
+extension SVGMeetOrSlice: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an HxSwapStyle is a case, as .innerHTML or .outerHTML")
+extension HxSwapStyle: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an HxQueue is .first, .last or .all")
+extension HxQueue: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
+@available(*, unavailable, message: "an HxSyncStrategy is a case, as .drop, .abort or .replace")
+extension HxSyncStrategy: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
