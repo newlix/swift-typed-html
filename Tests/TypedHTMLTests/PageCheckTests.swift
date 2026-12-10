@@ -485,7 +485,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 // MARK: - Whole pages
 
 /// A page as a site writes it: a header with navigation, a form with labelled fields and htmx, a table, a footer.
-private func jobsPage() -> Document {
+func jobsPage() -> Document {
   let search: ID = "search"
   let results: ID = "results"
   let hint: ID = "search-hint"

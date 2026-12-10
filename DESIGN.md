@@ -57,8 +57,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
    `Style`, refused when it would end its element (decision 29). Escaping works on bytes: `&`, `<`,
     `>` in text; `&`, `"` in a double-quoted attribute value. Rendering cannot fail and throws nothing.
 13. **No Foundation, no environment.** The library uses the standard library alone, so its names (`Text`, `Data` is
-    `DataElement`) never collide with a site's imports and it builds fast on Linux; the gate refuses an import of
-    Foundation under `Sources/TypedHTML`.
+    `DataElement`) never collide with a site's imports and it builds fast on Linux; decision 35's source rules refuse
+    any `import` under `Sources/TypedHTML`.
 14. **Elements are generated** from the WHATWG HTML index, ARIA in HTML and WAI-ARIA, pinned with their dates; generated files
     start `// Code generated … DO NOT EDIT.` and a test compares them with what the generator writes. Names are the
     specification's in UpperCamelCase; a name Foundation has takes the suffix `Element`.
@@ -309,6 +309,39 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     there. Nothing differed: the first run on Linux passed every test, the exit tests' traps included. Not run on
     Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's output, and
     `x86_64` tests, as the image runs native.
+
+35. **A value never changes, and a render or a check reads nothing but the node.** So a page writes the same bytes
+    and the same refusals in every run, and a value is safe to share across threads without a lock. Held three
+    ways:
+    - `Tests/SourceRulesTests` reads every file of `Sources/TypedHTML` and refuses, each as `<file>:<line>: <what>:
+      <fix>`: `@unchecked` (a `Sendable` the compiler did not check), `nonisolated(unsafe)`, a stored `var` at file
+      scope or a type's scope (stored properties are `let`), a stored `static var`, a `public` or `open` `class` or
+      `actor`, any `import` (decision 13), and the names `impureNames` lists in one place, each with what it reaches:
+      clocks (`Date`, `ContinuousClock`, `SuspendingClock`, `DispatchTime`, `clock_gettime`, `gettimeofday`,
+      `mach_absolute_time`), randomness (`random`, `randomElement`, `shuffled`, `shuffle`,
+      `SystemRandomNumberGenerator`, `arc4random`, `arc4random_uniform`, `UUID`), the file system (`FileManager`,
+      `FileHandle`, `fopen`, `open(`), the network (`URLSession`) and the environment (`ProcessInfo`, `getenv`,
+      `setenv`). Each is seen refusing a planted line, and the shapes it must leave alone (a computed `var`, a local
+      `var`, one in a closure, a protocol's requirement, a string or a comment holding the words, `open` as a label)
+      passing, in that target's tests; a stored `var` and a `shuffled()` planted in `Raw.swift` were refused by name
+      and line. A small lexer, not swift-syntax (the package's first dependency, for one test): it drops comments,
+      reads a string literal as one token but the code in its `\( )`, and knows which `{` opens a type, so a `var`
+      is judged only where it declares a stored property: a body of `get`/`set` is computed, an initial value, no
+      body, or `willSet`/`didSet` is stored. A compile-time trick was not found: the compiler accepts a stored `var`
+      in a `Sendable` struct. Swift 6 already refuses a stored `static var` ("not concurrency-safe because it is
+      nonisolated global shared mutable state", seen on a plant), so that rule only says why earlier.
+    - The one exception is by shape, not by name: a stored `var` stands in a `~Copyable` struct, whose one owner is
+      the only one to see it change. Those are the accumulators of one pass: `HTMLWriter`'s bytes, and the page
+      check's `PageWalker`, `ElementAttributes` and `PageState`; what they gather comes out as `let`s
+      (`CheckedElement`'s children and `CheckedAttributes` are `let`, where the walker used to append to a class's
+      `var children`).
+    - `Package.swift` makes the compiler's `ExplicitSendable` warning an error for the library: a public type that
+      does not say whether it is `Sendable` does not compile (seen on `HTMLWriter`, now `Sendable`), and the
+      conformance it states is checked, `@unchecked` being refused above.
+    `DeterminismTests` renders and checks each page of the suite twice (the three large pages, README's, a clean
+    page and one with refusals) and compares; a random number planted in `Text`'s render and in each refusal's fix
+    failed both. Within one process: a `Dictionary`'s or `Set`'s order differs between processes, which exact
+    outputs in the tests hold (README's page, each rule's line).
 
 ## Built so far
 

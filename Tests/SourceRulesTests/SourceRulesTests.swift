@@ -1,0 +1,85 @@
+import Foundation
+import Testing
+
+// Decision 35. Each rule is seen refusing a planted line, and each shape it must leave alone is seen passing.
+
+@Test func theLibraryBreaksNoSourceRule() throws {
+  let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent()
+    .deletingLastPathComponent().appendingPathComponent("Sources/TypedHTML")
+  let files = try FileManager.default.contentsOfDirectory(atPath: sources.path).filter {
+    $0.hasSuffix(".swift")
+  }
+  #expect(files.count > 10)
+  var findings: [String] = []
+  for file in files.sorted() {
+    let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+    findings += sourceFindings(source).map { "Sources/TypedHTML/\(file):\($0)" }
+  }
+  #expect(findings == [])
+}
+
+@Test(
+  arguments: [
+    ("struct A {\n  var x: Int\n}", "2: stored var x in A"),
+    ("struct A {\n  var x = 0\n}", "2: stored var x in A"),
+    ("struct A {\n  private(set) var x: Int\n}", "2: stored var x in A"),
+    ("final class A {\n  var x: [Int] = []\n}", "2: stored var x in A"),
+    ("struct A {\n  lazy var x = 0\n}", "2: stored var x in A"),
+    ("struct A {\n  var x: Int {\n    didSet {}\n  }\n}", "2: stored var x in A"),
+    ("struct A {\n  struct B {\n    var y: Int\n  }\n}", "3: stored var y in B"),
+    ("enum A {\n  static var x = 0\n}", "2: static var x in A, state every caller shares"),
+    (
+      "extension A {\n  static var cache: [Int] = []\n}",
+      "2: static var cache in A, state every caller shares"
+    ),
+    (
+      "struct A: ~Copyable {\n  static var x = 0\n}",
+      "2: static var x in A, state every caller shares"
+    ),
+    ("var counter = 0", "1: var counter at file scope, a global that changes"),
+    ("final class A: @unchecked Sendable {}", "1: @unchecked Sendable"),
+    ("nonisolated(unsafe) let shared = 0", "1: nonisolated(unsafe)"),
+    ("public final class A {}", "1: public class A"),
+    ("public class A {}", "1: public class A"),
+    ("open class A {}", "1: public class A"),
+    ("@_spi(Raw) public actor A {}", "1: public actor A"),
+    ("import Foundation", "1: import Foundation"),
+    ("let x = Int.random(in: 0..<2)", "1: random reaches randomness"),
+    ("let fd = open(\"/x\", 0)", "1: open reaches the file system"),
+    ("let s = \"at \\(Date())\"", "1: Date reaches a clock"),
+  ])
+func aPlantedLineIsRefused(source: String, want: String) {
+  let got = sourceFindings(source).map { "\($0.line): \($0.problem)" }
+  #expect(got == [want])
+}
+
+@Test(arguments: impureNames.keys.sorted().filter { $0 != "open" })
+func eachImpureNameIsRefused(name: String) {
+  let got = sourceFindings("func f() {\n  _ = \(name)()\n}").map(\.problem)
+  #expect(got == ["\(name) reaches \(impureNames[name] ?? "")"])
+}
+
+@Test(
+  arguments: [
+    "struct A {\n  var x: Int { 1 }\n}",
+    "struct A {\n  var x: Int {\n    get { 1 }\n    set {}\n  }\n}",
+    "struct A {\n  func f() {\n    var y = 0\n    y += 1\n  }\n}",
+    "struct A {\n  let x = {\n    var y = 0\n    return y\n  }()\n}",
+    "struct A: ~Copyable {\n  var bytes: [UInt8] = []\n}",
+    "struct A: Sendable, ~Copyable {\n  private var bytes: [UInt8] = []\n}",
+    "protocol P {\n  var x: Int { get }\n}",
+    "enum A {\n  static var x: Int { 1 }\n}",
+    "let s = \"var x = Date() // open(\"",
+    "let s = #\"\"var\" \\(Date())\"#",
+    "let s = \"\"\"\n  var x = 0\n  \"\"\"",
+    "// var x = Date()\nlet y = 0",
+    "/* var /* nested */ Date() */\nlet y = 0",
+    "final class Storage: Sendable {\n  let x: Int\n}",
+    "struct B {\n  let `class`: [Int]\n  func f() { walker.visit(open) }\n  init(open: Int) { self.class = [open] }\n}",
+    "public struct A {}\npublic enum B {}\nfinal class C {}",
+    "let randomness = 0",
+  ])
+func aCleanShapeIsNotRefused(source: String) {
+  #expect(sourceFindings(source).map(\.description) == [])
+}

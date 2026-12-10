@@ -1,6 +1,6 @@
 /// The UTF-8 bytes a render writes. Only TypedHTML's own types write to it, so nothing reaches the output unescaped
 /// but through `Raw`.
-public struct HTMLWriter: ~Copyable {
+public struct HTMLWriter: ~Copyable, Sendable {
   private var bytes: [UInt8] = []
 
   init() {}

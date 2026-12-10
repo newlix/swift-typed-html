@@ -28,7 +28,7 @@ extension Node {
   public func check() -> [Refusal] {
     var walker = PageWalker()
     walker.visit(self)
-    return PageCheck(roots: walker.roots, isDocument: self is Document).refusals
+    return checkFragment(walker.finish(), isDocument: self is Document)
   }
 }
 
@@ -54,10 +54,13 @@ extension Array: WalkedNode where Element: Node {
   }
 }
 
-/// Builds the tree the rules read, as each element's `walk` enters and exits it.
-struct PageWalker {
-  private(set) var roots: [CheckedElement] = []
-  private var open: [CheckedElement] = []
+/// Builds the tree the rules read, as each element's `walk` enters and exits it. Noncopyable, as `HTMLWriter` is, so
+/// what it gathers has one owner (decision 35).
+struct PageWalker: ~Copyable {
+  private var roots: [CheckedElement] = []
+  /// The elements entered and not yet exited, outermost first, beside the children each has so far.
+  private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
+  private var openChildren: [[CheckedElement]] = []
 
   mutating func visit(_ node: any Node) {
     if let walked = node as? any WalkedNode {
@@ -75,32 +78,43 @@ struct PageWalker {
     }
   }
 
-  mutating func enter(_ name: StaticString, _ attributes: ElementAttributes, at site: CallSite) {
-    let element = CheckedElement(name: name.description, attributes: attributes, site: site)
-    if let parent = open.last {
-      parent.children.append(element)
-    } else {
-      roots.append(element)
-    }
-    open.append(element)
+  mutating func enter(
+    _ name: StaticString, _ attributes: consuming ElementAttributes, at site: CallSite
+  ) {
+    open.append((name.description, attributes.finish(), site))
+    openChildren.append([])
   }
 
   mutating func exit() {
-    open.removeLast()
+    let entered = open.removeLast()
+    let element = CheckedElement(
+      name: entered.name, attributes: entered.attributes, site: entered.site,
+      children: openChildren.removeLast())
+    if openChildren.isEmpty {
+      roots.append(element)
+    } else {
+      openChildren[openChildren.count - 1].append(element)
+    }
+  }
+
+  /// The elements walked, outermost first.
+  consuming func finish() -> [CheckedElement] {
+    roots
   }
 }
 
 /// An element as the rules read it: its name, its attributes, where it was written and its child elements.
 final class CheckedElement {
   let name: String
-  let attributes: ElementAttributes
+  let attributes: CheckedAttributes
   let site: CallSite
-  var children: [CheckedElement] = []
+  let children: [CheckedElement]
 
-  init(name: String, attributes: ElementAttributes, site: CallSite) {
+  init(name: String, attributes: CheckedAttributes, site: CallSite, children: [CheckedElement]) {
     self.name = name
     self.attributes = attributes
     self.site = site
+    self.children = children
   }
 
   subscript(attribute: String) -> String? {
@@ -119,11 +133,18 @@ final class CheckedElement {
   }
 }
 
-/// The attributes an element's render writes, read by name: a boolean attribute's value is the empty string. The ids
-/// they name are kept apart, each with its attribute's name.
-struct ElementAttributes: AttributeWriter {
-  private(set) var values: [String: String] = [:]
-  private(set) var references: [(attribute: String, id: ID)] = []
+/// The attributes an element's render writes, by name (a boolean attribute's value is the empty string), and apart,
+/// each id they name with its attribute's name.
+struct CheckedAttributes {
+  let values: [String: String]
+  let references: [(attribute: String, id: ID)]
+}
+
+/// Reads the attributes an element's render writes into `CheckedAttributes`: an `AttributeWriter`, so the check judges
+/// what a render writes, and noncopyable, as `HTMLWriter` is (decision 35).
+struct ElementAttributes: AttributeWriter, ~Copyable {
+  private var values: [String: String] = [:]
+  private var references: [(attribute: String, id: ID)] = []
 
   mutating func attribute(_ name: StaticString, _ value: String?) {
     if let value { values[name.description] = value }
@@ -150,60 +171,58 @@ struct ElementAttributes: AttributeWriter {
   mutating func namedIDs(_ name: StaticString, _ ids: [ID]) {
     references += ids.map { (attribute: name.description, id: $0) }
   }
+
+  consuming func finish() -> CheckedAttributes {
+    CheckedAttributes(values: values, references: references)
+  }
 }
 
 /// The rules judged over a walked tree, in document order; a template's contents are judged as a fragment of their
 /// own after the element that holds them, with ids of their own.
-struct PageCheck {
-  private(set) var refusals: [Refusal] = []
-
-  init(roots: [CheckedElement], isDocument: Bool) {
-    check(fragment: roots, isDocument: isDocument)
-  }
-
-  private mutating func check(fragment roots: [CheckedElement], isDocument: Bool) {
-    var visits: [Visit] = []
-    var templates: [CheckedElement] = []
-    let idCounts = Dictionary(
-      (roots + roots.flatMap(\.descendants)).compactMap { $0["id"] }.map { ($0, 1) },
-      uniquingKeysWith: +)
-    func collect(_ siblings: [CheckedElement], ancestors: [CheckedElement], path: String) {
-      for element in siblings {
-        let segment = pathSegment(element, siblings: siblings, idCounts: idCounts)
-        let elementPath = path.isEmpty ? segment : path + " > " + segment
-        visits.append(Visit(element: element, ancestors: ancestors, path: elementPath))
-        if element.name == "template" {
-          templates.append(element)
-        } else {
-          collect(element.children, ancestors: [element] + ancestors, path: elementPath)
-        }
+private func checkFragment(_ roots: [CheckedElement], isDocument: Bool) -> [Refusal] {
+  var visits: [Visit] = []
+  var templates: [CheckedElement] = []
+  let idCounts = Dictionary(
+    (roots + roots.flatMap(\.descendants)).compactMap { $0["id"] }.map { ($0, 1) },
+    uniquingKeysWith: +)
+  func collect(_ siblings: [CheckedElement], ancestors: [CheckedElement], path: String) {
+    for element in siblings {
+      let segment = pathSegment(element, siblings: siblings, idCounts: idCounts)
+      let elementPath = path.isEmpty ? segment : path + " > " + segment
+      visits.append(Visit(element: element, ancestors: ancestors, path: elementPath))
+      if element.name == "template" {
+        templates.append(element)
+      } else {
+        collect(element.children, ancestors: [element] + ancestors, path: elementPath)
       }
     }
-    // A document's path starts at head or body: every path would start with html.
-    if isDocument, let html = roots.first {
-      visits.append(Visit(element: html, ancestors: [], path: "html"))
-      collect(html.children, ancestors: [html], path: "")
-    } else {
-      collect(roots, ancestors: [], path: "")
+  }
+  // A document's path starts at head or body: every path would start with html.
+  if isDocument, let html = roots.first {
+    visits.append(Visit(element: html, ancestors: [], path: "html"))
+    collect(html.children, ancestors: [html], path: "")
+  } else {
+    collect(roots, ancestors: [], path: "")
+  }
+  var refusals: [Refusal] = []
+  var page = PageState()
+  for visit in visits {
+    refusals += pageRules(visit, page: &page, isDocument: isDocument).map {
+      Refusal(visit, $0)
     }
-    var page = PageState()
+  }
+  if isDocument {
+    let ids = Set(idCounts.keys)
     for visit in visits {
-      refusals += pageRules(visit, page: &page, isDocument: isDocument).map {
+      refusals += referenceRule(visit, ids: ids).map {
         Refusal(visit, $0)
       }
     }
-    if isDocument {
-      let ids = Set(idCounts.keys)
-      for visit in visits {
-        refusals += referenceRule(visit, ids: ids).map {
-          Refusal(visit, $0)
-        }
-      }
-    }
-    for template in templates {
-      check(fragment: template.children, isDocument: false)
-    }
   }
+  for template in templates {
+    refusals += checkFragment(template.children, isDocument: false)
+  }
+  return refusals
 }
 
 extension Refusal {
@@ -222,8 +241,9 @@ struct Visit {
   let path: String
 }
 
-/// What the rules count over a fragment as they go: the ids written, the visible `main`s, the `base`s.
-struct PageState {
+/// What the rules count over a fragment as they go: the ids written, the visible `main`s, the `base`s. Noncopyable, as
+/// what it counts has one owner (decision 35).
+struct PageState: ~Copyable {
   var ids: Set<String> = []
   var visibleMains = 0
   var bases = 0
