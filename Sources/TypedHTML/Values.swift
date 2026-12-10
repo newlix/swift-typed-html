@@ -23,18 +23,49 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
 }
 
 /// One class name. Made from a literal only, one class per value: `class: ["card", "wide"]`. An empty class or one
-/// holding whitespace traps where an element takes it, naming that line (decision 32).
+/// holding whitespace traps where an element takes it, naming that line (decision 32). Its `name` is readable, so a
+/// kit can refuse a page's class in the kit's own namespace (decision 39).
 public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
+  public let name: String
+
+  public init(stringLiteral name: String) {
+    self.name = name
+  }
+
+  func check(at site: CallSite) {
+    site.require(
+      !name.isEmpty && !name.utf8.contains(where: isASCIIWhitespace),
+      "Class \"\(name)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
+    )
+  }
+}
+
+/// A language, BCP 47's tag, which `lang` takes (`Document(lang: "en")`, `Span(lang: "zh-Hant-\(region)")`). Made from a
+/// literal, interpolated or not, as `ID` is. A tag BCP 47's syntax refuses traps where an element takes it, naming
+/// that line (decisions 19 and 32): empty, holding whitespace or `_` (`en_US`), a subtag longer than 8. HTML's
+/// `lang=""`, a language unknown, is not written: no site needs it, and on `Document` WCAG 2's 3.1.1 refuses it.
+public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
   public init(stringLiteral value: String) {
     self.value = value
   }
 
+  public init(stringInterpolation: DefaultStringInterpolation) {
+    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+  }
+
+  /// RFC 5646's well-formed shape, short of its registry: subtags of 1 to 8 ASCII letters and digits joined by `-`,
+  /// the first letters alone, 2 to 8 of them or the `x` and `i` of a private or grandfathered tag.
   func check(at site: CallSite) {
+    let subtags = value.utf8.split(separator: 0x2D, omittingEmptySubsequences: false)
+    let first = subtags[0]
     site.require(
-      !value.isEmpty && !value.utf8.contains(where: isASCIIWhitespace),
-      "Class \"\(value)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
+      subtags.allSatisfy { (1...8).contains($0.count) && $0.allSatisfy(isASCIIAlphanumeric) }
+        && first.allSatisfy(isASCIILetter)
+        && (first.count >= 2
+          || ["x", "i", "X", "I"].contains(String(decoding: first, as: UTF8.self))),
+      #"LanguageTag "\#(value)": a language tag is BCP 47's: subtags of 1 to 8 ASCII letters or digits joined by "-", the first of letters, such as "en" or "zh-Hant-TW""#
     )
   }
 }
@@ -68,4 +99,12 @@ public enum Alt: Hashable, Sendable {
 
 private func isASCIIWhitespace(_ byte: UInt8) -> Bool {
   byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
+}
+
+private func isASCIILetter(_ byte: UInt8) -> Bool {
+  (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A)
+}
+
+private func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {
+  isASCIILetter(byte) || (byte >= 0x30 && byte <= 0x39)
 }

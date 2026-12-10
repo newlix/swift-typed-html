@@ -1,10 +1,10 @@
-// error: type 'Wrong' does not conform to protocol 'PhrasingPart'
+// error: cannot convert value of type 'Block' to expected element type 'any Phrasing'
 import TypedHTML
 
 struct Block: FlowPart {
-  var content: Text { Text("x") }
+  var content: [any Flow] { [Div(children: [])] }
 }
 
 struct Wrong: PhrasingPart {
-  var content: Block { Block() }
+  var content: [any Phrasing] { [Block()] }
 }

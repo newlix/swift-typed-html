@@ -45,8 +45,19 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 7. **A choice the markup requires is a required enum**: an `Img`'s `alt` is `.text(String)` or `.decorative`.
 8. **Absence and repetition are `Optional` and `Array`**: each is a node of its element's category, writing nothing
    or its elements in order. They are the one way to leave a child out or repeat one; there is no fragment type.
-9. **A component is a part**: a type conforming to `FlowPart` or `PhrasingPart` gives its `content` and stands where
-   that category does. What the part writes itself is not a parameter of its `init`, so a caller cannot set it.
+9. **A component is a part**: a type conforming to `FlowPart` or `PhrasingPart` gives its `content`, a list
+   (`[any Flow]`, `[any Phrasing]`), and stands where that category does; it writes the list in order, and the page
+   check walks each of it (33). What the part writes itself is not a parameter of its `init`, so a caller cannot set
+   it. Until stage 8 `content` was one associated type, so a part wrote one element: swift-ciderui's field (a label,
+   an input, its help line) and global nav (a skip link, then the nav) could not be parts and wrote their pieces in a
+   `render` the check does not see into, and its pill and message, which choose `<a>` or `<button>`, `<p>` or
+   `<div>` at run time, were generic over the element (`Btn<A>`, `Message<P>`) only because the content's type had to
+   be one. A list holds both, and is the one way: a part of one element gives a list of one, so there is no second
+   protocol and no fragment type (decision 8). Measured (Swift 6.4.2, 2026-12-10): `LargePageTests`' pages, which
+   hold no part, unchanged (92,524 constraint scopes, debug frames 37,568, 20,160 and 18,784 bytes before and after;
+   typecheck 108, 103 and 433 ms against 111, 108 and 453, fastest of five, noise); its 613-node page written as a
+   part's `[any Flow]` of one `Main` against the same `Main` returned by a function, 105 against 107 ms of type check
+   (fastest of five) and 20,160 against 20,144 bytes of debug frame.
 10. **Raw markup is behind SPI**: `Raw(reason:html:)` is visible only to a file that writes `@_spi(Raw) import
     TypedHTML`, and takes its reason, so every use is found by a search and explained where it stands.
 11. **Rules over a whole page are checked in tests**: `Document.check()` walks the typed tree and returns refusals for
@@ -83,7 +94,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     element's attributes in the init, where the other elements take `children`; beside each entry, the pinned section
     it follows. The generator writes every element, its attributes from the index and its fields from that table, so
     each element is in one place, `Elements.generated.swift`. What a field holds that is not an element (`DlGroup`,
-    `TableRows`, `FigureCaption`, `MediaResource`, `RubyParentheses`) and the protocols `TableCell` and
+    `DlGroups`, `TableRows`, `FigureCaption`, `MediaResource`, `RubyParentheses`) and the protocols `TableCell` and
     `SelectOption` are written by hand in `Sources/TypedHTML/Structure.swift`. An element of no category (`Li`, `Td`,
     `Option`) conforms to `Node` alone, so it stands only in its parent's field, and has an unavailable `Flow`
     conformance whose message names those parents (decision 5): `Div(children: [Text("x"), Td(…)])` reports "Td is
@@ -92,7 +103,15 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     in an array of mixed elements; the conformance does.
 19. **The document.** The `html` element is `Document(lang:head:body:)`, which writes `<!DOCTYPE html>` before its
     tag; there is no `Html`, as nothing else holds one. `lang` is required: a page that does not give its language
-    is read aloud in the reader's own (WCAG 2, success criterion 3.1.1). `Head(title:children:)` writes `<meta
+    is read aloud in the reader's own (WCAG 2, success criterion 3.1.1). It is a `LanguageTag`, as every element's
+    `lang` is (the index's "Valid BCP 47 language tag", generated as `ValueKind.languageTag`): made from a literal,
+    interpolated or not, as `ID` is, so a `String` variable does not stand for one, and checked where the element
+    takes it, trapping on that line (32) on what RFC 5646's syntax refuses short of its registry: empty, whitespace,
+    `en_US`, a subtag over 8 characters, a first subtag of digits. A trap and not the page check: a literal's init
+    cannot name its caller's line, the element's can, and an init reports at the first render where the check waits
+    for a page's test. Its need: swift-ciderui's `Page` trapped an empty `lang` itself, as `Document(lang: "")`
+    compiled and wrote `lang=""`. HTML's `lang=""` on an element, a language unknown, is refused too: no site needs
+    it. `Head(title:children:)` writes `<meta
     charset="utf-8">` first, then a `title` from its required `title`: semantics.html requires exactly one title
     outside an iframe's `srcdoc`, and a page without one is announced by its address (WCAG 2, 2.4.2). So there is no
     `Title` type and `Meta` takes no `charset`, each a second way to write what `Head` writes. `Head` and `Body` stay
@@ -109,7 +128,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     a `src` takes no `source`. An element whose requirements differ by parent is one type per parent, named from the
     index's description ("Image source for img or media source for video or audio"): `ImageSource`, in a `Picture`,
     requires `srcset` and takes the attributes embedded-content.html marks "(in picture)"; `MediaSource` requires
-    `src`.
+    `src`. So `div` is two types: `Div`, flow content, and `DlDiv`, one group of a `dl`
+    (grouping-content.html: "one or more dt elements followed by one or more dd elements"), with the global
+    attributes. A `Dl`'s groups are one shape for the whole list, `DlGroups`: `.bare([DlGroup])` or
+    `.divs([DlDiv])`, as the specification allows either form but not both in one `dl`. Its need: swift-ciderui's
+    `SiteDl`, whose rows ciderui's dl.css lays out by `dl > div > dt`, spliced its `div`s in through `Raw` around the
+    `Dt`s and `Dd`s.
 21. **One way where the specification has two.** "One or more" is a required first and a defaulted list of the
     others: `DlGroup(term:otherTerms:detail:otherDetails:)`, so a group lacking a term or a detail does not compile
     and the common group reads `DlGroup(term:detail:)`; an array with a precondition would trap at run time what the
@@ -118,8 +142,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     one annotation (`Ruby(base:parentheses:annotation:)`): text-level-semantics.html writes a ruby of several
     segments and several rubies of one each as the other.
 22. **Where the content models are not followed exactly yet**, each a simplification a later stage may lift:
-    script-supporting elements (`Script`, `Template`) where a list, a table or a `select` takes them; a `dl`'s
-    groups wrapped in `div`; a `select`'s `button`
+    script-supporting elements (`Script`, `Template`) where a list, a table or a `select` takes them; a `select`'s
+    `button`
     (with its `selectedcontent`), `div` and `noscript`, an `optgroup`'s `legend` (so its `label` is required, as the
     specification requires without one), an `option`'s content beyond text, a `datalist`'s phrasing-content form; a
     nested ruby, or several annotations on one base. `video` and `audio`, transparent, take and are `Phrasing`, as
@@ -217,7 +241,17 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     SVG, G or Defs"). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's HTML numbers: each
     is a plain number in SVG's grammar, and an icon's coordinates are numbers in the source it is copied from; path
     data and point lists are `String`; `viewBox` a `ViewBox`; `fill` and `stroke` a `Paint`, whose `.url(ID)`
-    writes `url(#id)`; `stroke-linecap` and `-linejoin` enums. A width or height in percent and the other
+    writes `url(#id)`; `stroke-linecap` and `-linejoin` enums. An `SVG`'s `width` and `height` are an `SVGLength`,
+    `.number(_:)` or `.em(_:)`: every Lucide icon is `width="1em" height="1em"` (ciderui's go/lucide), and ciderui's
+    field error glyph `1.171em` by `0.995em`, which swift-ciderui wrote through `Raw` as a `Double` could not say
+    them, so its icons took no class of the page's and the check did not see inside them. No `.px` (a plain number
+    is CSS pixels already) and no `.percent` (no site sizes an icon so; a class's CSS width does). No literal
+    conformance, so `width: 16` does not compile and a size says its unit, `.number(16)`: measured on
+    `LargePageTests`' 48 SVGs written so (Swift 6.4.2, 2026-12-10), 92,524 constraint scopes to 92,719 and the
+    interactive page 433 to 469 ms of type check (fastest of five, as close to noise as decision 38's runs). Lucide needs
+    nothing else the subset lacks: its files draw with `path`, `circle`, `rect`, `line`, `ellipse`, `polyline` and
+    `polygon` and the attributes the subset types (lucide-static 1.61.0's `icon-nodes.json`, counted 2026-12-10).
+    `Use`'s and `Rect`'s `width` and `height` stay numbers, user units as an icon's coordinates are. The other
     presentation attributes (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title`
     child is not built.
 
@@ -266,10 +300,10 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 32. **Every refusal names the caller's line.** Every element's init, generated or SVG's, and `ARIA`, `Hx`, `HxSwap`,
     `HxTrigger` (with `.every`), `Attribute`, `DataAttribute` and `Raw` end with `fileID: StaticString = #fileID, line: UInt =
     #line`, after the children, and an element keeps them in its `Storage`, so the page check names the line of the
-    element a refusal is about. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
+    element a refusal is about; `ARIA.joined(with:)` (39) takes them too. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
     prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with the caller's place and a crash
-    report points at it. `ID`, `Class` and `CSSSelector` are literals, whose init cannot take its caller's line, so
-    they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
+    report points at it. `ID`, `Class`, `CSSSelector` and `LanguageTag` (19) are literals, whose init cannot take
+    its caller's line, so they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
     runs in a function the macro writes, so `#line` there is the `#expect`'s line, which the tests assert.
 
     The place is kept in release builds too, unlike Flutter's track-widget-creation, Jetpack Compose's source
@@ -450,20 +484,39 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     37,632 bytes to 20,160, 18,784 and 37,568. The rule is taken for what each name rests on, not for size: every
     typed name has a site behind it, and a new one comes with its need.
 
+39. **A kit's part joins its values with the page's.** A part builds its element from the page's attributes and its
+    own (swift-ciderui's decision 4), so it needs to combine and read them; each operation came with that need.
+    - `ARIA.joined(with: ARIA?, fileID:line:)` gives the properties of both, written in the specification's order,
+      and traps, naming the caller's line (32), when both set one: "aria-describedby is set by both ARIA values
+      joined: leave it out of one". A `Bool` that is false and an empty list set nothing, as they write nothing; `nil`
+      joins to the value itself. Its need: swift-ciderui's `Field` sets `aria-describedby` and `aria-invalid` on its
+      input and the page sets `aria-autocomplete` (ciderui's totality writes `aria-autocomplete="none"`), so the
+      `Field` took no `aria:` and dropped it. A trap, as ciderui's Go field panics on a page's `Describedby` or
+      `Invalid` (its `need.Unset`): a value one side writes and the other overwrites, or a list appended to, would
+      let a page silently change what the kit wires (the help line's id). Not taken: a property-by-property shape
+      the compiler checks, which needs a type per set of properties a part owns, and a `var` copy to assign to,
+      which decision 35 refuses and which overwrites silently.
+    - `Class.name` is public: swift-ciderui's kit cannot refuse a site's class in its own namespace (`cui-`, ciderui's
+      rule that thtml's analyzer holds in Go) without reading it. `ID` and `URLValue` stay unreadable: no part needs
+      an id's text, and a URL is compared with `==` (both are `Equatable`), which is all the kit does with one.
+
 ## Built so far
 
 TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
 time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
-page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–38 hold it:
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–39 hold it; stage 8
+answered the six lacks its first consumer, swift-ciderui, recorded (its decision 16): a part's content a list (9), an
+`SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` and `Class.name` (39), `LanguageTag` (19):
 
-- The categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 108 elements of the index in 113
-  generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and `MediaSource`; `script` as `Script`
-  and `InlineScript`; `html` as `Document`), with 19 keyword enums, each element and attribute gomponents' or an
+- The categories, `Text`, parts (their content a list, 9), `Optional` and `Array` as nodes, `HTMLWriter`, and 108
+  elements of the index in 114 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
+  `MediaSource`; `script` as `Script` and `InlineScript`; `div` as `Div` and `DlDiv`; `html` as `Document`), with 19 keyword enums, each element and attribute gomponents' or an
   addition with its need (38); `ol`'s `type` keywords are named for the states
   grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes the global attributes of
   decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`, `aria:` and `hx:` (25,
   27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its 9 value enums; `Hx`
-  and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written. `swift run generate`
+  and its types, `Raw`, `Attribute`, `DataAttribute`, `LanguageTag` and the SVG subset (30) are hand-written; the
+  generator writes `ARIA.joined(with:)` (39). `swift run generate`
   prints the elements and attributes it leaves out.
 - Each element holds its values in one `Storage` (31): the three large pages' debug frames stay under half of musl's
   128 KB thread stack, and they render and check on such a thread; each keeps where it was written, and a trap
@@ -482,7 +535,7 @@ the icon subset (30); the elements and attributes decision 38 does not emit (`bd
 the attributes through `attributes:`) until a site's need adds one; decisions 17's and 22's simplifications (the
 transparent `canvas`, `object`, `slot`,
 `video` and `audio` as phrasing, `link` and `meta` in the body, `hidden="until-found"`, floating-point numbers as
-`String`, a `dl`'s groups in `div`, script-supporting elements in lists, tables and `select`, `noscript` in `head`, a
+`String`, script-supporting elements in lists, tables and `select`, `noscript` in `head`, a
 nested ruby); in the page check, what decision 33 does not judge and decision 36 leaves approximate, and the markup of
 `Raw`, `InlineScript` and `Style` but `Raw`'s ids; a test run as a musl binary (the Static Linux SDK has no Swift
 Testing) and on `x86_64` (compiled only).

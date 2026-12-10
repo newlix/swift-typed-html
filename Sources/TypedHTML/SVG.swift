@@ -65,6 +65,27 @@ public struct ViewBox: Hashable, Sendable {
   }
 }
 
+/// An `svg`'s `width` or `height` (decision 30): a plain number, user units the page's CSS pixels draw, or a number
+/// of ems, so an icon takes its text's size (`.em(1)`, every Lucide icon). `.number` and `.em` alone: no site of the
+/// evidence sizes one otherwise, `px` is what a plain number already is, and a percent size is a class's CSS width.
+public enum SVGLength: Hashable, Sendable {
+  case number(Double)
+  case em(Double)
+
+  var amount: Double {
+    switch self {
+    case .number(let amount), .em(let amount): amount
+    }
+  }
+
+  var text: String {
+    switch self {
+    case .number(let amount): svgNumber(amount)
+    case .em(let amount): svgNumber(amount) + "em"
+    }
+  }
+}
+
 /// What every element of the subset takes beside its own: its id, classes, the presentation attributes that draw a
 /// stroked icon, `data-*` and the escape hatch (decision 28).
 struct SVGCommon: Sendable {
@@ -151,8 +172,8 @@ public struct SVG: Phrasing, WalkedNode {
 
   public init(
     viewBox: ViewBox? = nil,
-    width: Double? = nil,
-    height: Double? = nil,
+    width: SVGLength? = nil,
+    height: SVGLength? = nil,
     fill: Paint? = nil,
     stroke: Paint? = nil,
     strokeWidth: Double? = nil,
@@ -173,7 +194,10 @@ public struct SVG: Phrasing, WalkedNode {
       element: "SVG", typed: ["viewBox", "width", "height"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes, aria: true,
-      numbers: [width, height, viewBox?.minX, viewBox?.minY, viewBox?.width, viewBox?.height],
+      numbers: [
+        width?.amount, height?.amount, viewBox?.minX, viewBox?.minY, viewBox?.width,
+        viewBox?.height,
+      ],
       site: site)
     storage = Storage(
       viewBox: viewBox, width: width, height: height, role: role, aria: aria, common: common,
@@ -191,15 +215,15 @@ public struct SVG: Phrasing, WalkedNode {
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let viewBox: ViewBox?
-    let width: Double?
-    let height: Double?
+    let width: SVGLength?
+    let height: SVGLength?
     let role: Role?
     let aria: ARIA?
     let common: SVGCommon
     let children: [any SVGContent]
 
     init(
-      viewBox: ViewBox?, width: Double?, height: Double?, role: Role?, aria: ARIA?,
+      viewBox: ViewBox?, width: SVGLength?, height: SVGLength?, role: Role?, aria: ARIA?,
       common: SVGCommon, children: [any SVGContent]
     ) {
       self.viewBox = viewBox
@@ -213,8 +237,8 @@ public struct SVG: Phrasing, WalkedNode {
 
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("xmlns", "http://www.w3.org/2000/svg")
-      writer.attribute("width", width.map(svgNumber))
-      writer.attribute("height", height.map(svgNumber))
+      writer.attribute("width", width?.text)
+      writer.attribute("height", height?.text)
       writer.attribute("viewBox", viewBox?.text)
       common.render(into: &writer, role: role, aria: aria)
     }

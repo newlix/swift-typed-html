@@ -4,7 +4,7 @@ import TypedHTML
 struct Greeting: PhrasingPart {
   let name: String
 
-  var content: [Text] {
+  var content: [any Phrasing] {
     [Text("Hello, "), Text(name)]
   }
 }

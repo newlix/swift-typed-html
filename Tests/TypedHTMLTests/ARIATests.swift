@@ -51,3 +51,33 @@ import TypedHTML
   #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:45: "), "stderr: \(stderr)")
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
 }
+
+@Test func aPartsARIAJoinedWithThePagesWritesBothInTheSpecificationsOrder() {
+  let help: ID = "email-help"
+  let page = ARIA(autocomplete: .list, busy: false, controls: [], label: "Email")
+  let aria = ARIA(describedby: [help], invalid: .true).joined(with: page)
+  #expect(
+    Input(type: .email, aria: aria).render()
+      == #"<input type="email" aria-autocomplete="list" aria-describedby="email-help" aria-invalid="true" aria-label="Email">"#
+  )
+}
+
+@Test func anARIAJoinedWithNoneIsItself() {
+  #expect(
+    Div(aria: ARIA(hidden: true).joined(with: nil), children: []).render()
+      == #"<div aria-hidden="true"></div>"#)
+}
+
+@Test func aPropertyBothARIAValuesSetTrapsAtTheJoin() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = ARIA(describedby: ["email-help"]).joined(with: ARIA(describedby: ["note"]))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:72: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "aria-describedby is set by both ARIA values joined: leave it out of one (a part writes its own; the page's ARIA leaves it out)"
+    ), "stderr: \(stderr)")
+}

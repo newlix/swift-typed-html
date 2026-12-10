@@ -42,6 +42,27 @@ struct ARIAEmitter {
     out += "    storage = Storage(\n"
     out += properties.map { "      \(label($0)): \(label($0))" }.joined(separator: ",\n")
     out += ")\n  }\n"
+    out += "\n  private init(storage: Storage) {\n    self.storage = storage\n  }\n"
+    out += """
+
+        /// This value with `other`'s properties added: a part's own ARIA joined with the page's,
+        /// `ARIA(describedby: [help], fileID: fileID, line: line).joined(with: aria, fileID: fileID, line: line)`. A
+        /// property both set traps, naming the caller's line (decisions 32 and 39): each comes from one of them.
+        public func joined(with other: ARIA?, fileID: StaticString = #fileID, line: UInt = #line) -> ARIA {
+          guard let other else { return self }
+          let site = CallSite(fileID: fileID, line: line)
+          let mine = storage
+          let theirs = other.storage
+          return ARIA(
+            storage: Storage(
+
+      """
+    out += properties.map { property in
+      let name = label(property)
+      return
+        "        \(name): joinedARIA(\"\(property.name)\", mine.\(name), theirs.\(name), at: site)"
+    }.joined(separator: ",\n")
+    out += "))\n  }\n"
     out +=
       "\n  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {\n    storage.render(into: &writer)\n  }\n"
     out += "\n  /// What `aria:` holds, behind one reference (decision 23).\n"
@@ -61,6 +82,34 @@ struct ARIAEmitter {
       out += "      \(writeCall(property))\n"
     }
     out += "    }\n  }\n}\n"
+    out += """
+
+      /// One property of two ARIA values joined: the one that sets it, or a trap when both do (decision 39). A `Bool`
+      /// that is false and an empty list set nothing, as they write nothing.
+      private func joinedARIA<Value>(
+        _ name: StaticString, _ mine: Value?, _ theirs: Value?, at site: CallSite
+      ) -> Value? {
+        site.require(mine == nil || theirs == nil, joinMessage(name))
+        return mine ?? theirs
+      }
+
+      private func joinedARIA(_ name: StaticString, _ mine: Bool, _ theirs: Bool, at site: CallSite) -> Bool {
+        site.require(!mine || !theirs, joinMessage(name))
+        return mine || theirs
+      }
+
+      private func joinedARIA<Element>(
+        _ name: StaticString, _ mine: [Element], _ theirs: [Element], at site: CallSite
+      ) -> [Element] {
+        site.require(mine.isEmpty || theirs.isEmpty, joinMessage(name))
+        return mine.isEmpty ? theirs : mine
+      }
+
+      private func joinMessage(_ name: StaticString) -> String {
+        "\\(name) is set by both ARIA values joined: leave it out of one (a part writes its own; the page's ARIA leaves it out)"
+      }
+
+      """
     var written: Set<String> = []
     for property in properties {
       guard let (name, values) = enumeration(property), written.insert(name).inserted else {

@@ -189,3 +189,55 @@ import TypedHTML
     Div(attributes: [Attribute(name: "hx-ext", value: "sse")], children: []).render()
       == #"<div hx-ext="sse"></div>"#)
 }
+
+@Test func aClassReadsAsItsName() {
+  // A kit refuses a page's class in its own namespace by reading it.
+  let page: [Class] = ["card", "cui-btn"]
+  #expect(page.map(\.name).filter { $0.hasPrefix("cui-") } == ["cui-btn"])
+}
+
+@Test func aLanguageTagIsWrittenAsGivenFromALiteralOrAnInterpolation() {
+  let region = "TW"
+  #expect(
+    Span(lang: "zh-Hant-\(region)", children: [Text("你好")]).render()
+      == #"<span lang="zh-Hant-TW">你好</span>"#)
+  #expect(
+    Document(lang: "en", head: Head(title: "x"), body: Body()).render()
+      == #"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>x</title></head><body></body></html>"#
+  )
+}
+
+@Test func everyWellFormedShapeOfALanguageTagIsTaken() {
+  let tags: [LanguageTag] = ["de", "es-419", "sgn-BE-FR", "x-private", "i-klingon", "en-GB-oed"]
+  #expect(
+    tags.map { Span(lang: $0, children: []).render() } == [
+      #"<span lang="de"></span>"#, #"<span lang="es-419"></span>"#,
+      #"<span lang="sgn-BE-FR"></span>"#, #"<span lang="x-private"></span>"#,
+      #"<span lang="i-klingon"></span>"#, #"<span lang="en-GB-oed"></span>"#,
+    ])
+}
+
+@Test func anEmptyLanguageTagTrapsAtTheDocument() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Document(lang: "", head: Head(title: "x"), body: Body())
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:221: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"LanguageTag "": a language tag is BCP 47's: subtags of 1 to 8 ASCII letters or digits joined by "-", the first of letters, such as "en" or "zh-Hant-TW""#
+    ), "stderr: \(stderr)")
+}
+
+@Test func aMalformedLanguageTagTrapsAtTheElement() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = P(lang: "en_US", children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:235: "), "stderr: \(stderr)")
+  #expect(stderr.contains(#"LanguageTag "en_US": a language tag is BCP 47's"#), "stderr: \(stderr)")
+}

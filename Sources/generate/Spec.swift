@@ -13,6 +13,8 @@ enum ValueKind: Equatable {
   case id
   case ids
   case classes
+  /// "Valid BCP 47 language tag" (`lang`, `hreflang`, `srclang`): a `LanguageTag`, checked where the element takes it.
+  case languageTag
   case keyword([String])
   case keywords([String])
 }
@@ -146,10 +148,13 @@ struct Spec {
       !(childCodes.contains($0) && phrasingNames.contains($0))
     }
     let elementKinds = childItems.filter { childCodes.contains($0) || $0.hasSuffix("elements") }
-    // An element of no category stands only in a structured element's field: its other parents (`dl`'s `div`) are
-    // not built.
-    let parents = row[3].items.map { $0.hasSuffix("*") ? String($0.dropLast()) : $0 }.filter {
-      structures[$0] != nil
+    // An element of no category stands only in a structured element's field. A starred parent of several types
+    // (`div*`: a div in a dl, or a select's) holds it only as one of them, which names its own parent (`DlDiv`), so
+    // it is left out.
+    let parents = row[3].items.compactMap { item -> String? in
+      let parent = item.hasSuffix("*") ? String(item.dropLast()) : item
+      guard let variants = structures[parent] else { return nil }
+      return item.hasSuffix("*") && variants.count > 1 ? nil : parent
     }
     if let variants = structures[name] {
       for structure in variants {
@@ -320,6 +325,7 @@ struct Spec {
     if value.hasPrefix("Valid integer") || value.hasPrefix("Valid non-negative integer") {
       return .integer
     }
+    if value.hasPrefix("Valid BCP 47 language tag") { return .languageTag }
     if value.hasPrefix("Valid URL") || value.hasPrefix("Valid non-empty URL") { return .url }
     return .text
   }

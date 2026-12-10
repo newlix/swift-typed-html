@@ -635,68 +635,69 @@ func structuredPage() -> Main {
       Li(children: [A(href: "/i/28", children: [Text("Item 28")])]),
       Li(children: [A(href: "/i/29", children: [Text("Item 29")])]),
     ]),
-    Dl(groups: [
-      DlGroup(
-        term: Dt(children: [Text("Term 0")]),
-        detail: Dd(children: [P(children: [Text("Detail 0")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 1")]),
-        detail: Dd(children: [P(children: [Text("Detail 1")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 2")]),
-        detail: Dd(children: [P(children: [Text("Detail 2")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 3")]),
-        detail: Dd(children: [P(children: [Text("Detail 3")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 4")]),
-        detail: Dd(children: [P(children: [Text("Detail 4")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 5")]),
-        detail: Dd(children: [P(children: [Text("Detail 5")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 6")]),
-        detail: Dd(children: [P(children: [Text("Detail 6")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 7")]),
-        detail: Dd(children: [P(children: [Text("Detail 7")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 8")]),
-        detail: Dd(children: [P(children: [Text("Detail 8")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 9")]),
-        detail: Dd(children: [P(children: [Text("Detail 9")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 10")]),
-        detail: Dd(children: [P(children: [Text("Detail 10")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 11")]),
-        detail: Dd(children: [P(children: [Text("Detail 11")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 12")]),
-        detail: Dd(children: [P(children: [Text("Detail 12")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 13")]),
-        detail: Dd(children: [P(children: [Text("Detail 13")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 14")]),
-        detail: Dd(children: [P(children: [Text("Detail 14")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 15")]),
-        detail: Dd(children: [P(children: [Text("Detail 15")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 16")]),
-        detail: Dd(children: [P(children: [Text("Detail 16")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 17")]),
-        detail: Dd(children: [P(children: [Text("Detail 17")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 18")]),
-        detail: Dd(children: [P(children: [Text("Detail 18")])])),
-      DlGroup(
-        term: Dt(children: [Text("Term 19")]),
-        detail: Dd(children: [P(children: [Text("Detail 19")])])),
-    ]),
+    Dl(
+      groups: .bare([
+        DlGroup(
+          term: Dt(children: [Text("Term 0")]),
+          detail: Dd(children: [P(children: [Text("Detail 0")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 1")]),
+          detail: Dd(children: [P(children: [Text("Detail 1")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 2")]),
+          detail: Dd(children: [P(children: [Text("Detail 2")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 3")]),
+          detail: Dd(children: [P(children: [Text("Detail 3")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 4")]),
+          detail: Dd(children: [P(children: [Text("Detail 4")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 5")]),
+          detail: Dd(children: [P(children: [Text("Detail 5")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 6")]),
+          detail: Dd(children: [P(children: [Text("Detail 6")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 7")]),
+          detail: Dd(children: [P(children: [Text("Detail 7")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 8")]),
+          detail: Dd(children: [P(children: [Text("Detail 8")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 9")]),
+          detail: Dd(children: [P(children: [Text("Detail 9")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 10")]),
+          detail: Dd(children: [P(children: [Text("Detail 10")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 11")]),
+          detail: Dd(children: [P(children: [Text("Detail 11")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 12")]),
+          detail: Dd(children: [P(children: [Text("Detail 12")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 13")]),
+          detail: Dd(children: [P(children: [Text("Detail 13")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 14")]),
+          detail: Dd(children: [P(children: [Text("Detail 14")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 15")]),
+          detail: Dd(children: [P(children: [Text("Detail 15")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 16")]),
+          detail: Dd(children: [P(children: [Text("Detail 16")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 17")]),
+          detail: Dd(children: [P(children: [Text("Detail 17")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 18")]),
+          detail: Dd(children: [P(children: [Text("Detail 18")])])),
+        DlGroup(
+          term: Dt(children: [Text("Term 19")]),
+          detail: Dd(children: [P(children: [Text("Detail 19")])])),
+      ])),
     Details(
       summary: Summary(children: [Text("Pick")]),
       children: [
@@ -803,8 +804,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -825,8 +826,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -854,8 +856,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -876,8 +878,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -905,8 +908,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -927,8 +930,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -956,8 +960,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -978,8 +982,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1007,8 +1012,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1029,8 +1034,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1058,8 +1064,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1080,8 +1086,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1109,8 +1116,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1131,8 +1138,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1160,8 +1168,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1182,8 +1190,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1211,8 +1220,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1233,8 +1242,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1262,8 +1272,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1284,8 +1294,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1313,8 +1324,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1335,8 +1346,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1364,8 +1376,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1386,8 +1398,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1415,8 +1428,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1437,8 +1450,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1466,8 +1480,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1488,8 +1502,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1517,8 +1532,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1539,8 +1554,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1568,8 +1584,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1590,8 +1606,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1619,8 +1636,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1641,8 +1658,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1670,8 +1688,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1692,8 +1710,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1721,8 +1740,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1743,8 +1762,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1772,8 +1792,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1794,8 +1814,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1823,8 +1844,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1845,8 +1866,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1874,8 +1896,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1896,8 +1918,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1925,8 +1948,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1947,8 +1970,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [
@@ -1976,8 +2000,8 @@ func interactivePage() -> Main {
                   indicator: [.closest("article")]),
                 children: [
                   SVG(
-                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                    height: 16,
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(16),
+                    height: .number(16),
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
@@ -1998,8 +2022,9 @@ func interactivePage() -> Main {
                     type: .submit,
                     children: [
                       SVG(
-                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
-                        height: 16,
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24),
+                        width: .number(16),
+                        height: .number(16),
                         fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
                         aria: ARIA(hidden: true),
                         children: [

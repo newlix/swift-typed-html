@@ -16,15 +16,33 @@ import TypedHTML
 }
 
 @Test func aDescriptionListWritesEachGroupsTermsThenDetails() {
-  let html = Dl(groups: [
-    DlGroup(term: Dt(children: [Text("Name")]), detail: Dd(children: [Text("Ann")])),
-    DlGroup(
-      term: Dt(children: [Text("Color")]), otherTerms: [Dt(children: [Text("Colour")])],
-      detail: Dd(children: [Text("Red")]), otherDetails: [Dd(children: [Text("Blue")])]),
-  ]).render()
+  let html = Dl(
+    groups: .bare([
+      DlGroup(term: Dt(children: [Text("Name")]), detail: Dd(children: [Text("Ann")])),
+      DlGroup(
+        term: Dt(children: [Text("Color")]), otherTerms: [Dt(children: [Text("Colour")])],
+        detail: Dd(children: [Text("Red")]), otherDetails: [Dd(children: [Text("Blue")])]),
+    ])
+  ).render()
   #expect(
     html
       == "<dl><dt>Name</dt><dd>Ann</dd><dt>Color</dt><dt>Colour</dt><dd>Red</dd><dd>Blue</dd></dl>")
+}
+
+@Test func aDescriptionListWritesEachGroupInADivWithItsAttributes() {
+  let html = Dl(
+    groups: .divs([
+      DlDiv(
+        class: ["row"],
+        group: DlGroup(term: Dt(children: [Text("Name")]), detail: Dd(children: [Text("Ann")]))),
+      DlDiv(
+        group: DlGroup(term: Dt(children: [Text("Color")]), detail: Dd(children: [Text("Red")]))),
+    ])
+  ).render()
+  #expect(
+    html
+      == #"<dl><div class="row"><dt>Name</dt><dd>Ann</dd></div><div><dt>Color</dt><dd>Red</dd></div></dl>"#
+  )
 }
 
 @Test func aTableWritesCaptionColumnsHeadBodiesAndFootInOrder() {

@@ -1,23 +1,26 @@
-/// A component that stands where flow content does, writing its `content`.
+/// A component that stands where flow content does, writing its `content` in order: one element, or siblings of
+/// different elements (a field's label, input and help line), each chosen at run time (decision 9).
 public protocol FlowPart: Flow {
-  associatedtype Content: Flow
-  var content: Content { get }
+  var content: [any Flow] { get }
 }
 
 extension FlowPart {
   public func render(into writer: inout HTMLWriter) {
-    content.render(into: &writer)
+    for node in content {
+      node.render(into: &writer)
+    }
   }
 }
 
-/// A component that stands where phrasing content does, writing its `content`.
+/// A component that stands where phrasing content does, writing its `content` in order (decision 9).
 public protocol PhrasingPart: Phrasing {
-  associatedtype Content: Phrasing
-  var content: Content { get }
+  var content: [any Phrasing] { get }
 }
 
 extension PhrasingPart {
   public func render(into writer: inout HTMLWriter) {
-    content.render(into: &writer)
+    for node in content {
+      node.render(into: &writer)
+    }
   }
 }

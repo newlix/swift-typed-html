@@ -157,14 +157,29 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aHeaderInsideATermIsRefused() {
-  let page = Dl(groups: [
-    DlGroup(
-      term: Dt(children: [Header(children: [], fileID: "Pages/Jobs.swift", line: 42)]),
-      detail: Dd(children: []))
-  ])
+  let page = Dl(
+    groups: .bare([
+      DlGroup(
+        term: Dt(children: [Header(children: [], fileID: "Pages/Jobs.swift", line: 42)]),
+        detail: Dd(children: []))
+    ]))
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: dl > dt > header: <header> inside <dt>: move the <header> out of the <dt>"
+    ])
+}
+
+@Test func aHeaderInsideATermOfADivGroupIsRefused() {
+  let page = Dl(
+    groups: .divs([
+      DlDiv(
+        group: DlGroup(
+          term: Dt(children: [Header(children: [], fileID: "Pages/Jobs.swift", line: 42)]),
+          detail: Dd(children: [])))
+    ]))
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: dl > div > dt > header: <header> inside <dt>: move the <header> out of the <dt>"
     ])
 }
 

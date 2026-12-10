@@ -49,6 +49,9 @@ htmx's attributes are typed too (`hx: Hx(request: .post("/subscribe"), target: .
 does not type is written through `attributes:`, which refuses what it does type, or through `Raw` and `InlineScript`,
 which a file sees only with `@_spi(Raw) import TypedHTML`.
 
+A component is a part: a type conforming to `FlowPart` or `PhrasingPart` whose `content` is the list of nodes it
+writes, one element or siblings of different ones (a field's label, input and help line), each chosen at run time.
+
 What no type can hold, a page's test checks. `page.check()` walks the typed page, never its text, and returns one
 line per rule the page breaks, naming where the element was written, its path and the fix:
 

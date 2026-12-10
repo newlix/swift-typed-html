@@ -144,7 +144,7 @@ extension AttributeWriter where Self: ~Copyable {
   }
 
   mutating func classes(_ values: [Class]) {
-    tokens("class", values.map(\.value))
+    tokens("class", values.map(\.name))
   }
 
   mutating func tokens(_ name: StaticString, _ values: [String]) {

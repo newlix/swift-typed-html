@@ -78,6 +78,7 @@ struct Emitter {
     case .id: "ID"
     case .ids: "[ID]"
     case .classes: "[Class]"
+    case .languageTag: "LanguageTag"
     case .keyword(let keywords): enumName(keywords)
     case .keywords(let keywords): "[\(enumName(keywords))]"
     }
@@ -129,6 +130,8 @@ struct Emitter {
     case .id: return "writer.reference(\(name), \(value))"
     case .ids: return "writer.references(\(name), \(value))"
     case .classes: return "writer.classes(\(value))"
+    case .languageTag:
+      return "writer.attribute(\(name), \(value)\(attribute.required ? "" : "?").value)"
     case .keyword: return "writer.keyword(\(name), \(value))"
     case .keywords: return "writer.keywords(\(name), \(value))"
     }
@@ -432,7 +435,8 @@ struct Emitter {
   private func valueCheck(_ attribute: Attribute) -> String? {
     let name = identifier(lowerCamel(attribute.name))
     switch attribute.kind {
-    case .id: return attribute.required ? "\(name).check(at: site)" : "\(name)?.check(at: site)"
+    case .id, .languageTag:
+      return attribute.required ? "\(name).check(at: site)" : "\(name)?.check(at: site)"
     case .ids, .classes: return "for value in \(name) {\n      value.check(at: site)\n    }"
     default: return nil
     }
@@ -484,7 +488,7 @@ struct Emitter {
 }
 
 /// The values a field holds that are not nodes (`Sources/TypedHTML/Structure.swift`), each walked by its own `walk`.
-let walkedFieldTypes: Set<String> = ["DlGroup", "TableRows"]
+let walkedFieldTypes: Set<String> = ["DlGroup", "DlGroups", "TableRows"]
 
 /// The protocols of decision 2's content categories: a type conforming to none stands only in its parent's field.
 let categoryProtocols: Set<String> = [

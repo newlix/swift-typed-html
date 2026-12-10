@@ -1,4 +1,4 @@
-// The values decision 3's elements take that are not elements themselves: what the generated `Tr`, `Select`, `Dl`,
+// The values decision 3's elements take that are not elements themselves: what the generated `Tr`, `Select`, `Dl`, `DlDiv`,
 // `Table`, `Figure`, `Video`, `Audio` and `Ruby` hold in their fields (decisions 18 and 20).
 
 /// A cell of a table row: a `Th` or a `Td`, what `Tr(cells:)` takes.
@@ -30,6 +30,37 @@ public struct DlGroup: Sendable {
   func walk(_ walker: inout PageWalker) {
     walker.visit(terms)
     walker.visit(details)
+  }
+}
+
+/// A `Dl`'s groups, in one form for the whole list (grouping-content.html: "Zero or more groups each consisting of
+/// one or more dt elements followed by one or more dd elements", or "One or more div elements"): bare, or each in a
+/// `DlDiv`, which takes the global attributes (a row a stylesheet lays out by `dl > div`; decision 20).
+public enum DlGroups: Sendable {
+  case bare([DlGroup])
+  case divs([DlDiv])
+
+  func render(into writer: inout HTMLWriter) {
+    switch self {
+    case .bare(let groups):
+      for group in groups {
+        group.render(into: &writer)
+      }
+    case .divs(let divs):
+      for div in divs {
+        div.render(into: &writer)
+      }
+    }
+  }
+
+  func walk(_ walker: inout PageWalker) {
+    switch self {
+    case .bare(let groups):
+      for group in groups {
+        group.walk(&walker)
+      }
+    case .divs(let divs): walker.visit(divs)
+    }
   }
 }
 

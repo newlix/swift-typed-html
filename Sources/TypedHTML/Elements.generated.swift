@@ -7,7 +7,7 @@ struct GlobalAttributes: Sendable {
   let id: ID?
   let `class`: [Class]
   let hidden: Bool
-  let lang: String?
+  let lang: LanguageTag?
   let title: String?
   let tabindex: Int?
   let dir: String?
@@ -32,7 +32,7 @@ struct GlobalAttributes: Sendable {
     writer.reference("id", id)
     writer.classes(`class`)
     writer.boolean("hidden", hidden)
-    writer.attribute("lang", lang)
+    writer.attribute("lang", lang?.value)
     writer.attribute("title", title)
     writer.integer("tabindex", tabindex)
     writer.attribute("dir", dir)
@@ -261,7 +261,7 @@ public struct A: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -293,6 +293,7 @@ public struct A: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -339,7 +340,7 @@ public struct A: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -453,7 +454,7 @@ public struct ABlock: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -485,6 +486,7 @@ public struct ABlock: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -601,7 +603,7 @@ public struct Abbr: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -633,6 +635,7 @@ public struct Abbr: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -667,7 +670,7 @@ public struct Abbr: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -751,7 +754,7 @@ public struct Address: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -783,6 +786,7 @@ public struct Address: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -875,7 +879,7 @@ public struct Area: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -906,6 +910,7 @@ public struct Area: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       alt: alt,
       href: href,
@@ -1013,7 +1018,7 @@ public struct Article: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1045,6 +1050,7 @@ public struct Article: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1131,7 +1137,7 @@ public struct Aside: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1163,6 +1169,7 @@ public struct Aside: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1256,7 +1263,7 @@ public struct Audio: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1290,6 +1297,7 @@ public struct Audio: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       crossorigin: crossorigin,
       preload: preload,
@@ -1426,7 +1434,7 @@ public struct B: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1458,6 +1466,7 @@ public struct B: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1492,7 +1501,7 @@ public struct B: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1578,7 +1587,7 @@ public struct Base: Metadata, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1606,6 +1615,7 @@ public struct Base: Metadata, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -1694,7 +1704,7 @@ public struct Blockquote: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1726,6 +1736,7 @@ public struct Blockquote: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       global: GlobalAttributes(
@@ -1817,7 +1828,7 @@ public struct Body: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1848,6 +1859,7 @@ public struct Body: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1937,7 +1949,7 @@ public struct Br: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -1968,6 +1980,7 @@ public struct Br: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2059,7 +2072,7 @@ public struct Button: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2094,6 +2107,7 @@ public struct Button: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       command: command,
       commandfor: commandfor,
@@ -2156,7 +2170,7 @@ public struct Button: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2298,7 +2312,7 @@ public struct Canvas: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2330,6 +2344,7 @@ public struct Canvas: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       width: width,
       height: height,
@@ -2368,7 +2383,7 @@ public struct Canvas: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2460,7 +2475,7 @@ public struct Caption: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2491,6 +2506,7 @@ public struct Caption: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2580,7 +2596,7 @@ public struct Cite: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2612,6 +2628,7 @@ public struct Cite: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2646,7 +2663,7 @@ public struct Cite: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2730,7 +2747,7 @@ public struct Code: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2762,6 +2779,7 @@ public struct Code: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2796,7 +2814,7 @@ public struct Code: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2880,7 +2898,7 @@ public struct Col: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -2908,6 +2926,7 @@ public struct Col: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2988,7 +3007,7 @@ public struct Colgroup: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3017,6 +3036,7 @@ public struct Colgroup: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3107,7 +3127,7 @@ public struct DataElement: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3139,6 +3159,7 @@ public struct DataElement: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       value: value,
       global: GlobalAttributes(
@@ -3175,7 +3196,7 @@ public struct DataElement: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3263,7 +3284,7 @@ public struct Datalist: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3292,6 +3313,7 @@ public struct Datalist: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3378,7 +3400,7 @@ public struct Dd: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3409,6 +3431,7 @@ public struct Dd: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3500,7 +3523,7 @@ public struct Del: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3532,6 +3555,7 @@ public struct Del: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -3570,7 +3594,7 @@ public struct Del: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3664,7 +3688,7 @@ public struct DelBlock: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3696,6 +3720,7 @@ public struct DelBlock: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -3794,7 +3819,7 @@ public struct Details: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3826,6 +3851,7 @@ public struct Details: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       name: name,
       open: open,
@@ -3928,7 +3954,7 @@ public struct Dfn: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -3960,6 +3986,7 @@ public struct Dfn: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3994,7 +4021,7 @@ public struct Dfn: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4079,7 +4106,7 @@ public struct Dialog: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4111,6 +4138,7 @@ public struct Dialog: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       open: open,
       global: GlobalAttributes(
@@ -4202,7 +4230,7 @@ public struct Div: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4234,6 +4262,7 @@ public struct Div: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4311,8 +4340,9 @@ public struct Div: Flow, WalkedNode {
   }
 }
 
-/// `<dl>`: Association list consisting of zero or more name-value groups.
-public struct Dl: Flow, WalkedNode {
+/// `<div>`: Generic flow container, or container for name-value groups in dl elements.
+/// One group of a `Dl`, wrapped: what `Dl(groups: .divs(…))` takes.
+public struct DlDiv: Node, WalkedNode {
   static let refusedAttributes: Set<String> = []
   let storage: Storage
 
@@ -4320,7 +4350,7 @@ public struct Dl: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4340,7 +4370,127 @@ public struct Dl: Flow, WalkedNode {
     hx: Hx? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    groups: [DlGroup] = [],
+    group: DlGroup,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    let site = CallSite(fileID: fileID, line: line)
+    checkUntyped(
+      attributes, dataset: dataset, element: "DlDiv", typed: Self.refusedAttributes,
+      globals: typedGlobalAttributeNames, aria: true, at: site)
+    id?.check(at: site)
+    for value in `class` {
+      value.check(at: site)
+    }
+    lang?.check(at: site)
+    storage = Storage(
+      global: GlobalAttributes(
+        id: id,
+        class: `class`,
+        hidden: hidden,
+        lang: lang,
+        title: title,
+        tabindex: tabindex,
+        dir: dir?.rawValue,
+        autocapitalize: autocapitalize?.rawValue,
+        autofocus: autofocus,
+        contenteditable: contenteditable?.rawValue,
+        draggable: draggable,
+        enterkeyhint: enterkeyhint?.rawValue,
+        inert: inert,
+        inputmode: inputmode?.rawValue,
+        nonce: nonce,
+        popover: popover?.rawValue,
+        spellcheck: spellcheck,
+        translate: translate?.rawValue,
+        role: role,
+        aria: aria,
+        hx: hx,
+        dataset: dataset,
+        attributes: attributes),
+      site: site,
+      group: group)
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    storage.render(into: &writer)
+  }
+
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
+  /// What the element holds, behind one reference (decision 31).
+  final class Storage: Sendable {
+    let global: GlobalAttributes
+    let site: CallSite
+    let group: DlGroup
+
+    init(
+      global: GlobalAttributes,
+      site: CallSite,
+      group: DlGroup
+    ) {
+      self.global = global
+      self.site = site
+      self.group = group
+    }
+
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("div")
+      renderAttributes(into: &writer)
+      writer.markup(">")
+      group.render(into: &writer)
+      writer.endTag("div")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("div", attributes, at: site)
+      group.walk(&walker)
+      walker.exit()
+    }
+  }
+}
+
+@available(*, unavailable, message: "DlDiv is not flow content: put it in Dl")
+extension DlDiv: Flow {}
+
+/// `<dl>`: Association list consisting of zero or more name-value groups.
+public struct Dl: Flow, WalkedNode {
+  static let refusedAttributes: Set<String> = []
+  let storage: Storage
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Translate? = nil,
+    role: Role? = nil,
+    aria: ARIA? = nil,
+    hx: Hx? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
+    groups: DlGroups,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -4352,6 +4502,7 @@ public struct Dl: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4393,12 +4544,12 @@ public struct Dl: Flow, WalkedNode {
   final class Storage: Sendable {
     let global: GlobalAttributes
     let site: CallSite
-    let groups: [DlGroup]
+    let groups: DlGroups
 
     init(
       global: GlobalAttributes,
       site: CallSite,
-      groups: [DlGroup]
+      groups: DlGroups
     ) {
       self.global = global
       self.site = site
@@ -4413,9 +4564,7 @@ public struct Dl: Flow, WalkedNode {
       writer.startTag("dl")
       renderAttributes(into: &writer)
       writer.markup(">")
-      for child in groups {
-        child.render(into: &writer)
-      }
+      groups.render(into: &writer)
       writer.endTag("dl")
     }
 
@@ -4423,9 +4572,7 @@ public struct Dl: Flow, WalkedNode {
       var attributes = ElementAttributes()
       renderAttributes(into: &attributes)
       walker.enter("dl", attributes, at: site)
-      for child in groups {
-        child.walk(&walker)
-      }
+      groups.walk(&walker)
       walker.exit()
     }
   }
@@ -4440,7 +4587,7 @@ public struct Dt: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4472,6 +4619,7 @@ public struct Dt: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4561,7 +4709,7 @@ public struct Em: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4593,6 +4741,7 @@ public struct Em: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4627,7 +4776,7 @@ public struct Em: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4715,7 +4864,7 @@ public struct Embed: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4746,6 +4895,7 @@ public struct Embed: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       src: src,
       type: type,
@@ -4846,7 +4996,7 @@ public struct Fieldset: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -4880,6 +5030,7 @@ public struct Fieldset: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       disabled: disabled,
       form: form,
@@ -4987,7 +5138,7 @@ public struct Figcaption: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5019,6 +5170,7 @@ public struct Figcaption: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5108,7 +5260,7 @@ public struct Figure: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5141,6 +5293,7 @@ public struct Figure: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5235,7 +5388,7 @@ public struct Footer: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5267,6 +5420,7 @@ public struct Footer: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5360,7 +5514,7 @@ public struct Form: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5392,6 +5546,7 @@ public struct Form: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       action: action,
       autocomplete: autocomplete,
@@ -5513,7 +5668,7 @@ public struct H1: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5545,6 +5700,7 @@ public struct H1: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5579,7 +5735,7 @@ public struct H1: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5663,7 +5819,7 @@ public struct H2: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5695,6 +5851,7 @@ public struct H2: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5729,7 +5886,7 @@ public struct H2: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5813,7 +5970,7 @@ public struct H3: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5845,6 +6002,7 @@ public struct H3: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5879,7 +6037,7 @@ public struct H3: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5963,7 +6121,7 @@ public struct H4: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -5995,6 +6153,7 @@ public struct H4: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6029,7 +6188,7 @@ public struct H4: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6113,7 +6272,7 @@ public struct H5: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6145,6 +6304,7 @@ public struct H5: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6179,7 +6339,7 @@ public struct H5: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6263,7 +6423,7 @@ public struct H6: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6295,6 +6455,7 @@ public struct H6: Flow, Heading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6329,7 +6490,7 @@ public struct H6: Flow, Heading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6413,7 +6574,7 @@ public struct Head: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6442,6 +6603,7 @@ public struct Head: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6542,7 +6704,7 @@ public struct Header: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6574,6 +6736,7 @@ public struct Header: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6660,7 +6823,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6694,6 +6857,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6794,7 +6958,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -6825,6 +6989,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6902,7 +7067,7 @@ public struct Document: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String,
+    lang: LanguageTag,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6931,6 +7096,7 @@ public struct Document: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -7025,7 +7191,7 @@ public struct I: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7057,6 +7223,7 @@ public struct I: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -7091,7 +7258,7 @@ public struct I: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7181,7 +7348,7 @@ public struct Iframe: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7212,6 +7379,7 @@ public struct Iframe: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       src: src,
       name: name,
@@ -7330,7 +7498,7 @@ public struct Img: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7361,6 +7529,7 @@ public struct Img: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       alt: alt,
       src: src,
@@ -7518,7 +7687,7 @@ public struct Input: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7552,6 +7721,7 @@ public struct Input: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       accept: accept,
       alt: alt,
@@ -7781,7 +7951,7 @@ public struct Ins: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7813,6 +7983,7 @@ public struct Ins: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -7851,7 +8022,7 @@ public struct Ins: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7945,7 +8116,7 @@ public struct InsBlock: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -7977,6 +8148,7 @@ public struct InsBlock: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -8073,7 +8245,7 @@ public struct Kbd: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8105,6 +8277,7 @@ public struct Kbd: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8139,7 +8312,7 @@ public struct Kbd: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8224,7 +8397,7 @@ public struct Label: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8257,6 +8430,7 @@ public struct Label: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       for: `for`,
       global: GlobalAttributes(
@@ -8293,7 +8467,7 @@ public struct Label: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8381,7 +8555,7 @@ public struct Legend: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8412,6 +8586,7 @@ public struct Legend: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8502,7 +8677,7 @@ public struct Li: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8534,6 +8709,7 @@ public struct Li: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       value: value,
       global: GlobalAttributes(
@@ -8637,7 +8813,7 @@ public struct Link: Metadata, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8665,6 +8841,7 @@ public struct Link: Metadata, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       href: href,
       crossorigin: crossorigin,
@@ -8787,7 +8964,7 @@ public struct Main: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8818,6 +8995,7 @@ public struct Main: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8904,7 +9082,7 @@ public struct Mark: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -8936,6 +9114,7 @@ public struct Mark: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8970,7 +9149,7 @@ public struct Mark: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9054,7 +9233,7 @@ public struct Menu: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9086,6 +9265,7 @@ public struct Menu: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9175,7 +9355,7 @@ public struct Meta: Metadata, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9203,6 +9383,7 @@ public struct Meta: Metadata, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       name: name,
       httpEquiv: httpEquiv,
@@ -9298,7 +9479,7 @@ public struct Meter: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9329,6 +9510,7 @@ public struct Meter: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       value: value,
       min: min,
@@ -9369,7 +9551,7 @@ public struct Meter: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9464,7 +9646,7 @@ public struct Nav: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9496,6 +9678,7 @@ public struct Nav: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9582,7 +9765,7 @@ public struct Noscript: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9611,6 +9794,7 @@ public struct Noscript: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9702,7 +9886,7 @@ public struct Object: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9735,6 +9919,7 @@ public struct Object: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       type: type,
       name: name,
@@ -9779,7 +9964,7 @@ public struct Object: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9884,7 +10069,7 @@ public struct Ol: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -9916,6 +10101,7 @@ public struct Ol: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       type: type,
       global: GlobalAttributes(
@@ -10009,7 +10195,7 @@ public struct Optgroup: SelectOption, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10040,6 +10226,7 @@ public struct Optgroup: SelectOption, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       disabled: disabled,
       label: label,
@@ -10142,7 +10329,7 @@ public struct Option: SelectOption, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10173,6 +10360,7 @@ public struct Option: SelectOption, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       disabled: disabled,
       selected: selected,
@@ -10277,7 +10465,7 @@ public struct Output: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10313,6 +10501,7 @@ public struct Output: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       for: `for`,
       form: form,
@@ -10353,7 +10542,7 @@ public struct Output: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10449,7 +10638,7 @@ public struct P: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10481,6 +10670,7 @@ public struct P: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10515,7 +10705,7 @@ public struct P: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10599,7 +10789,7 @@ public struct Picture: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10631,6 +10821,7 @@ public struct Picture: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10723,7 +10914,7 @@ public struct Pre: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10755,6 +10946,7 @@ public struct Pre: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10789,7 +10981,7 @@ public struct Pre: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10875,7 +11067,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -10906,6 +11098,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       value: value,
       max: max,
@@ -10944,7 +11137,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11036,7 +11229,7 @@ public struct Q: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11068,6 +11261,7 @@ public struct Q: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       cite: cite,
       global: GlobalAttributes(
@@ -11104,7 +11298,7 @@ public struct Q: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11192,7 +11386,7 @@ public struct Rp: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11224,6 +11418,7 @@ public struct Rp: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11310,7 +11505,7 @@ public struct Rt: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11342,6 +11537,7 @@ public struct Rt: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11376,7 +11572,7 @@ public struct Rt: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11463,7 +11659,7 @@ public struct Ruby: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11497,6 +11693,7 @@ public struct Ruby: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11597,7 +11794,7 @@ public struct S: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11629,6 +11826,7 @@ public struct S: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11663,7 +11861,7 @@ public struct S: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11747,7 +11945,7 @@ public struct Samp: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11779,6 +11977,7 @@ public struct Samp: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11813,7 +12012,7 @@ public struct Samp: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11904,7 +12103,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -11932,6 +12131,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       src: src,
       type: type,
@@ -12048,7 +12248,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12078,6 +12278,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     checkRawText(source, element: "script", at: site)
     storage = Storage(
       type: type,
@@ -12171,7 +12372,7 @@ public struct Search: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12203,6 +12404,7 @@ public struct Search: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12289,7 +12491,7 @@ public struct Section: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12321,6 +12523,7 @@ public struct Section: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12413,7 +12616,7 @@ public struct Select: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12446,6 +12649,7 @@ public struct Select: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       autocomplete: autocomplete,
       disabled: disabled,
@@ -12563,7 +12767,7 @@ public struct Slot: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12592,6 +12796,7 @@ public struct Slot: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       name: name,
       global: GlobalAttributes(
@@ -12628,7 +12833,7 @@ public struct Slot: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12713,7 +12918,7 @@ public struct Small: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12745,6 +12950,7 @@ public struct Small: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12779,7 +12985,7 @@ public struct Small: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12869,7 +13075,7 @@ public struct ImageSource: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -12897,6 +13103,7 @@ public struct ImageSource: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       type: type,
       srcset: srcset,
@@ -13005,7 +13212,7 @@ public struct MediaSource: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13033,6 +13240,7 @@ public struct MediaSource: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       type: type,
       src: src,
@@ -13123,7 +13331,7 @@ public struct Span: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13155,6 +13363,7 @@ public struct Span: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13189,7 +13398,7 @@ public struct Span: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13273,7 +13482,7 @@ public struct Strong: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13305,6 +13514,7 @@ public struct Strong: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13339,7 +13549,7 @@ public struct Strong: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13423,7 +13633,7 @@ public struct Style: Metadata, Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13452,6 +13662,7 @@ public struct Style: Metadata, Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     checkRawText(source, element: "style", at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -13536,7 +13747,7 @@ public struct Sub: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13568,6 +13779,7 @@ public struct Sub: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13602,7 +13814,7 @@ public struct Sub: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13686,7 +13898,7 @@ public struct Summary: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13718,6 +13930,7 @@ public struct Summary: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13807,7 +14020,7 @@ public struct Sup: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13839,6 +14052,7 @@ public struct Sup: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13873,7 +14087,7 @@ public struct Sup: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13957,7 +14171,7 @@ public struct Table: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -13993,6 +14207,7 @@ public struct Table: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14103,7 +14318,7 @@ public struct Tbody: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14135,6 +14350,7 @@ public struct Tbody: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14226,7 +14442,7 @@ public struct Td: TableCell, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14258,6 +14474,7 @@ public struct Td: TableCell, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       colspan: colspan,
       rowspan: rowspan,
@@ -14358,7 +14575,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14387,6 +14604,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       for: `for`,
       global: GlobalAttributes(
@@ -14489,7 +14707,7 @@ public struct Textarea: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14521,6 +14739,7 @@ public struct Textarea: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       autocomplete: autocomplete,
       cols: cols,
@@ -14659,7 +14878,7 @@ public struct Tfoot: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14691,6 +14910,7 @@ public struct Tfoot: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14783,7 +15003,7 @@ public struct Th: TableCell, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14815,6 +15035,7 @@ public struct Th: TableCell, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       colspan: colspan,
       rowspan: rowspan,
@@ -14919,7 +15140,7 @@ public struct Thead: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -14951,6 +15172,7 @@ public struct Thead: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15041,7 +15263,7 @@ public struct Time: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15073,6 +15295,7 @@ public struct Time: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       datetime: datetime,
       global: GlobalAttributes(
@@ -15109,7 +15332,7 @@ public struct Time: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15197,7 +15420,7 @@ public struct Tr: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15229,6 +15452,7 @@ public struct Tr: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15320,7 +15544,7 @@ public struct Track: Node, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15348,6 +15572,7 @@ public struct Track: Node, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       label: label,
       src: src,
@@ -15438,7 +15663,7 @@ public struct U: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15470,6 +15695,7 @@ public struct U: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15504,7 +15730,7 @@ public struct U: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15588,7 +15814,7 @@ public struct Ul: Flow, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15620,6 +15846,7 @@ public struct Ul: Flow, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15706,7 +15933,7 @@ public struct Var: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15738,6 +15965,7 @@ public struct Var: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15772,7 +16000,7 @@ public struct Var: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15867,7 +16095,7 @@ public struct Video: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -15901,6 +16129,7 @@ public struct Video: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       crossorigin: crossorigin,
       poster: poster,
@@ -16057,7 +16286,7 @@ public struct Wbr: Phrasing, WalkedNode {
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
-    lang: String? = nil,
+    lang: LanguageTag? = nil,
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
@@ -16088,6 +16317,7 @@ public struct Wbr: Phrasing, WalkedNode {
     for value in `class` {
       value.check(at: site)
     }
+    lang?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,

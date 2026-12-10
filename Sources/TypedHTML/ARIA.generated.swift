@@ -212,6 +212,68 @@ public struct ARIA: Sendable {
       valuetext: valuetext)
   }
 
+  private init(storage: Storage) {
+    self.storage = storage
+  }
+
+  /// This value with `other`'s properties added: a part's own ARIA joined with the page's,
+  /// `ARIA(describedby: [help], fileID: fileID, line: line).joined(with: aria, fileID: fileID, line: line)`. A
+  /// property both set traps, naming the caller's line (decisions 32 and 39): each comes from one of them.
+  public func joined(with other: ARIA?, fileID: StaticString = #fileID, line: UInt = #line) -> ARIA {
+    guard let other else { return self }
+    let site = CallSite(fileID: fileID, line: line)
+    let mine = storage
+    let theirs = other.storage
+    return ARIA(
+      storage: Storage(
+        activedescendant: joinedARIA("aria-activedescendant", mine.activedescendant, theirs.activedescendant, at: site),
+        atomic: joinedARIA("aria-atomic", mine.atomic, theirs.atomic, at: site),
+        autocomplete: joinedARIA("aria-autocomplete", mine.autocomplete, theirs.autocomplete, at: site),
+        busy: joinedARIA("aria-busy", mine.busy, theirs.busy, at: site),
+        checked: joinedARIA("aria-checked", mine.checked, theirs.checked, at: site),
+        colcount: joinedARIA("aria-colcount", mine.colcount, theirs.colcount, at: site),
+        colindex: joinedARIA("aria-colindex", mine.colindex, theirs.colindex, at: site),
+        colspan: joinedARIA("aria-colspan", mine.colspan, theirs.colspan, at: site),
+        controls: joinedARIA("aria-controls", mine.controls, theirs.controls, at: site),
+        current: joinedARIA("aria-current", mine.current, theirs.current, at: site),
+        describedby: joinedARIA("aria-describedby", mine.describedby, theirs.describedby, at: site),
+        details: joinedARIA("aria-details", mine.details, theirs.details, at: site),
+        disabled: joinedARIA("aria-disabled", mine.disabled, theirs.disabled, at: site),
+        errormessage: joinedARIA("aria-errormessage", mine.errormessage, theirs.errormessage, at: site),
+        expanded: joinedARIA("aria-expanded", mine.expanded, theirs.expanded, at: site),
+        flowto: joinedARIA("aria-flowto", mine.flowto, theirs.flowto, at: site),
+        haspopup: joinedARIA("aria-haspopup", mine.haspopup, theirs.haspopup, at: site),
+        hidden: joinedARIA("aria-hidden", mine.hidden, theirs.hidden, at: site),
+        invalid: joinedARIA("aria-invalid", mine.invalid, theirs.invalid, at: site),
+        keyshortcuts: joinedARIA("aria-keyshortcuts", mine.keyshortcuts, theirs.keyshortcuts, at: site),
+        label: joinedARIA("aria-label", mine.label, theirs.label, at: site),
+        labelledby: joinedARIA("aria-labelledby", mine.labelledby, theirs.labelledby, at: site),
+        level: joinedARIA("aria-level", mine.level, theirs.level, at: site),
+        live: joinedARIA("aria-live", mine.live, theirs.live, at: site),
+        modal: joinedARIA("aria-modal", mine.modal, theirs.modal, at: site),
+        multiline: joinedARIA("aria-multiline", mine.multiline, theirs.multiline, at: site),
+        multiselectable: joinedARIA("aria-multiselectable", mine.multiselectable, theirs.multiselectable, at: site),
+        orientation: joinedARIA("aria-orientation", mine.orientation, theirs.orientation, at: site),
+        owns: joinedARIA("aria-owns", mine.owns, theirs.owns, at: site),
+        placeholder: joinedARIA("aria-placeholder", mine.placeholder, theirs.placeholder, at: site),
+        posinset: joinedARIA("aria-posinset", mine.posinset, theirs.posinset, at: site),
+        pressed: joinedARIA("aria-pressed", mine.pressed, theirs.pressed, at: site),
+        readonly: joinedARIA("aria-readonly", mine.readonly, theirs.readonly, at: site),
+        relevant: joinedARIA("aria-relevant", mine.relevant, theirs.relevant, at: site),
+        required: joinedARIA("aria-required", mine.required, theirs.required, at: site),
+        roledescription: joinedARIA("aria-roledescription", mine.roledescription, theirs.roledescription, at: site),
+        rowcount: joinedARIA("aria-rowcount", mine.rowcount, theirs.rowcount, at: site),
+        rowindex: joinedARIA("aria-rowindex", mine.rowindex, theirs.rowindex, at: site),
+        rowspan: joinedARIA("aria-rowspan", mine.rowspan, theirs.rowspan, at: site),
+        selected: joinedARIA("aria-selected", mine.selected, theirs.selected, at: site),
+        setsize: joinedARIA("aria-setsize", mine.setsize, theirs.setsize, at: site),
+        sort: joinedARIA("aria-sort", mine.sort, theirs.sort, at: site),
+        valuemax: joinedARIA("aria-valuemax", mine.valuemax, theirs.valuemax, at: site),
+        valuemin: joinedARIA("aria-valuemin", mine.valuemin, theirs.valuemin, at: site),
+        valuenow: joinedARIA("aria-valuenow", mine.valuenow, theirs.valuenow, at: site),
+        valuetext: joinedARIA("aria-valuetext", mine.valuetext, theirs.valuetext, at: site)))
+  }
+
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     storage.render(into: &writer)
   }
@@ -410,6 +472,31 @@ public struct ARIA: Sendable {
       writer.attribute("aria-valuetext", valuetext)
     }
   }
+}
+
+/// One property of two ARIA values joined: the one that sets it, or a trap when both do (decision 39). A `Bool`
+/// that is false and an empty list set nothing, as they write nothing.
+private func joinedARIA<Value>(
+  _ name: StaticString, _ mine: Value?, _ theirs: Value?, at site: CallSite
+) -> Value? {
+  site.require(mine == nil || theirs == nil, joinMessage(name))
+  return mine ?? theirs
+}
+
+private func joinedARIA(_ name: StaticString, _ mine: Bool, _ theirs: Bool, at site: CallSite) -> Bool {
+  site.require(!mine || !theirs, joinMessage(name))
+  return mine || theirs
+}
+
+private func joinedARIA<Element>(
+  _ name: StaticString, _ mine: [Element], _ theirs: [Element], at site: CallSite
+) -> [Element] {
+  site.require(mine.isEmpty || theirs.isEmpty, joinMessage(name))
+  return mine.isEmpty ? theirs : mine
+}
+
+private func joinMessage(_ name: StaticString) -> String {
+  "\(name) is set by both ARIA values joined: leave it out of one (a part writes its own; the page's ARIA leaves it out)"
 }
 
 /// The values of `aria-autocomplete` but the default, which is absence.

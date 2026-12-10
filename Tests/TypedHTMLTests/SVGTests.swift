@@ -3,7 +3,8 @@ import TypedHTML
 
 @Test func aStrokedIconIsWrittenAsIconSetsWriteIt() {
   let icon = SVG(
-    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 24, height: 24,
+    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .number(24),
+    height: .number(24),
     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
     strokeLinejoin: .round, class: ["icon"], aria: ARIA(hidden: true),
     children: [
@@ -34,6 +35,33 @@ import TypedHTML
   )
 }
 
+@Test func anIconSizedInEmTakesItsTextsSize() {
+  // Lucide's icons as ciderui writes them, 1em square, and its field's alert glyph, 1.171em by 0.995em.
+  let icon = SVG(
+    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .em(1), height: .em(1),
+    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+    strokeLinejoin: .round, class: ["inline"], aria: ARIA(hidden: true),
+    children: [Circle(cx: 12, cy: 12, r: 10, fill: .currentColor)])
+  #expect(
+    icon.render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" class="inline" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>"#
+  )
+  #expect(
+    SVG(width: .em(1.171), height: .em(0.995)).render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" width="1.171em" height="0.995em"></svg>"#)
+}
+
+@Test func aLengthThatIsNotFiniteTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = SVG(width: .em(.nan))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:55: "), "stderr: \(stderr)")
+  #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
+}
+
 @Test func aNumberThatIsNotFiniteTraps() async {
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
@@ -41,7 +69,7 @@ import TypedHTML
     _ = Circle(r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:38: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:66: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -52,6 +80,6 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:49: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:77: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
 }

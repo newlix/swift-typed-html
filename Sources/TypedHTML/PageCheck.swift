@@ -67,9 +67,13 @@ struct PageWalker: ~Copyable {
     if let walked = node as? any WalkedNode {
       walked.walk(&self)
     } else if let part = node as? any FlowPart {
-      visit(part.content)
+      for child in part.content {
+        visit(child)
+      }
     } else if let part = node as? any PhrasingPart {
-      visit(part.content)
+      for child in part.content {
+        visit(child)
+      }
     }
   }
 

@@ -61,8 +61,17 @@ let structures: [String: [Structure]] = [
   "ul": [Structure(conformances: ["Flow"], fields: [Field(label: "items", type: "[Li]")])],
   "ol": [Structure(conformances: ["Flow"], fields: [Field(label: "items", type: "[Li]")])],
   "menu": [Structure(conformances: ["Flow"], fields: [Field(label: "items", type: "[Li]")])],
-  // Groups of one or more dt then one or more dd (DlGroup); the div-wrapped groups are not built (decision 22).
-  "dl": [Structure(conformances: ["Flow"], fields: [Field(label: "groups", type: "[DlGroup]")])],
+  // "Zero or more groups each consisting of one or more dt elements followed by one or more dd elements", or "one
+  // or more div elements": either form for the whole list, `DlGroups` (decision 20).
+  "dl": [Structure(conformances: ["Flow"], fields: [Field(label: "groups", type: "DlGroups")])],
+  // A div is a flow container, or, as a dl's child, one group: "one or more dt elements followed by one or more dd
+  // elements". One type per parent (decision 20): `DlDiv` stands only in `Dl(groups: .divs(…))`.
+  "div": [
+    Structure(conformances: ["Flow"], fields: [Field(label: "children", type: "[any Flow]")]),
+    Structure(
+      typeName: "DlDiv", fields: [Field(label: "group", type: "DlGroup")],
+      note: "One group of a `Dl`, wrapped: what `Dl(groups: .divs(…))` takes.", parents: ["dl"]),
+  ],
   // "figcaption followed by flow content", "flow content followed by figcaption", or flow content.
   "figure": [
     Structure(
