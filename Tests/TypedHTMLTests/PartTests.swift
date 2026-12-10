@@ -4,18 +4,19 @@ import TypedHTML
 // A part's content is a list (decision 9): siblings of different elements, written in order and walked by the page
 // check, and an element chosen at run time with no type parameter.
 
-/// A form field as a kit writes one: its label, its input, and the help line the input refers to.
+/// A form field as a kit writes one: its label, its input, and the help line the input refers to. The page gives one
+/// `ID`, the input's id and, as a `FormName`, its name (decision 43).
 private struct Field: FlowPart {
-  let name: String
+  let id: ID
+  let label: Words
   let help: String
 
   var content: [any Flow] {
-    let input: ID = "\(name)"
-    let helpID: ID = "\(name)-help"
+    let helpID = id.extended(by: "-help")
     return [
-      Label(for: input, children: [name], fileID: "Kit/Field.swift", line: 7),
+      Label(for: id, children: [label], fileID: "Kit/Field.swift", line: 7),
       Input(
-        name: name, type: .text, id: input, aria: ARIA(describedby: [helpID]),
+        name: FormName(id), type: .text, id: id, aria: ARIA(describedby: [helpID]),
         fileID: "Kit/Field.swift", line: 8),
       P(id: helpID, children: [help], fileID: "Kit/Field.swift", line: 9),
     ]
@@ -37,7 +38,7 @@ private struct Pill: PhrasingPart {
 
 @Test func aPartWritesSiblingsOfDifferentElementsInOrder() {
   #expect(
-    Field(name: "email", help: "We write once a month.").render()
+    Field(id: "email", label: "email", help: "We write once a month.").render()
       == #"<label for="email">email</label><input name="email" type="text" id="email" aria-describedby="email-help"><p id="email-help">We write once a month.</p>"#
   )
 }
@@ -46,8 +47,8 @@ private struct Pill: PhrasingPart {
   let page = Document(
     lang: "en", head: Head(title: "Join"),
     body: Body(children: [
-      Field(name: "email", help: "Once a month."),
-      Field(name: "email", help: "Twice."),
+      Field(id: "email", label: "email", help: "Once a month."),
+      Field(id: "email", label: "email", help: "Twice."),
     ]))
   #expect(
     page.check().map(\.description) == [
@@ -60,7 +61,7 @@ private struct Pill: PhrasingPart {
   let page = Document(
     lang: "en", head: Head(title: "Join"),
     body: Body(children: [
-      Field(name: "email", help: "Once a month."),
+      Field(id: "email", label: "email", help: "Once a month."),
       P(aria: ARIA(describedby: ["email-help"]), children: ["See above."]),
     ]))
   #expect(page.check().isEmpty)

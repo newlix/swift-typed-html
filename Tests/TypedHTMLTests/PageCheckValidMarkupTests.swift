@@ -132,8 +132,8 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 
 @Test func aLinkToTheTopOrToAPercentEncodedIDPasses() {
   let page = document([
-    A(href: "#TOP", children: []), A(href: "#Top", children: []),
-    H2(id: "café", children: []), A(href: "#caf%C3%A9", children: []),
+    A(href: "#TOP", children: ["Top"]), A(href: "#Top", children: ["Top"]),
+    H2(id: "café", children: []), A(href: "#caf%C3%A9", children: ["Café"]),
   ])
   #expect(lines(page) == [])
 }

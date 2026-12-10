@@ -53,10 +53,10 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 9. **A component is a part**: a type conforming to `FlowPart` or `PhrasingPart` gives its `content`, a list
    (`[any Flow]`, `[any Phrasing]`), and stands where that category does; it writes the list in order, and the page
    check walks each of it (33). What the part writes itself is not a parameter of its `init`, so a caller cannot set
-   it. Until stage 8 `content` was one associated type, so a part wrote one element: swift-ciderui's field (a label,
-   an input, its help line) and global nav (a skip link, then the nav) could not be parts and wrote their pieces in a
-   `render` the check does not see into, and its pill and message, which choose `<a>` or `<button>`, `<p>` or
-   `<div>` at run time, were generic over the element (`Btn<A>`, `Message<P>`) only because the content's type had to
+   it. Until stage 8 `content` was one associated type, so a part wrote one element: swift-ciderui's `TextField` (a
+   label, an input, its help line) and `GlobalNav` (a skip link, then the nav) could not be parts and wrote their
+   pieces in a `render` the check does not see into, and its `PillButton` and `Message`, which choose `<a>` or
+   `<button>`, `<p>` or `<div>` at run time, were generic over the element only because the content's type had to
    be one. A list holds both, and is the one way: a part of one element gives a list of one, so there is no second
    protocol and no fragment type (decision 8). Measured (Swift 6.4.2, 2026-12-10): `LargePageTests`' pages, which
    hold no part, unchanged (92,524 constraint scopes, debug frames 37,568, 20,160 and 18,784 bytes before and after;
@@ -137,7 +137,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     (grouping-content.html: "one or more dt elements followed by one or more dd elements"), with the global
     attributes. A `Dl`'s groups are one shape for the whole list, `DlGroups`: `.bare([DlGroup])` or
     `.divs([DlDiv])`, as the specification allows either form but not both in one `dl`. Its need: swift-ciderui's
-    `SiteDl`, whose rows ciderui's dl.css lays out by `dl > div > dt`, spliced its `div`s in through `Raw` around the
+    `DescriptionList`, whose rows ciderui's dl.css lays out by `dl > div > dt`, spliced its `div`s in through `Raw` around the
     `Dt`s and `Dd`s.
 21. **One way where the specification has two.** "One or more" is a required first and a defaulted list of the
     others: `DlGroup(term:otherTerms:detail:otherDetails:)`, so a group lacking a term or a detail does not compile
@@ -319,7 +319,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 32. **Every refusal names the caller's line.** Every element's init, generated or SVG's, and `ARIA`, `Hx`, `HxSwap`,
     `HxTrigger` (with `.every`), `Attribute`, `DataAttribute` and `Raw` end with `fileID: StaticString = #fileID, line: UInt =
     #line`, after the children, and an element keeps them in its `Storage`, so the page check names the line of the
-    element a refusal is about; `ARIA.joined(with:)` (39) takes them too. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
+    element a refusal is about; `ID.extended(by:)` (39) takes them too. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
     prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with the caller's place and a crash
     report points at it. `ID`, `Class`, `CSSSelector` and `LanguageTag` (19) are literals, whose init cannot take
     its caller's line, so they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
@@ -504,29 +504,35 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     37,632 bytes to 20,160, 18,784 and 37,568. The rule is taken for what each name rests on, not for size: every
     typed name has a site behind it, and a new one comes with its need.
 
-39. **A kit's part joins its values with the page's.** A part builds its element from the page's attributes and its
-    own (swift-ciderui's decision 4), so it needs to combine and read them; each operation came with that need.
-    - `ARIA.joined(with: ARIA?, fileID:line:)` gives the properties of both, written in the specification's order,
-      and traps, naming the caller's line (32), when both set one: "aria-describedby is set by both ARIA values
-      joined: leave it out of one". A `Bool` that is false and an empty list set nothing, as they write nothing; `nil`
-      joins to the value itself. Its need: swift-ciderui's `Field` sets `aria-describedby` and `aria-invalid` on its
-      input and the page sets `aria-autocomplete` (ciderui's totality writes `aria-autocomplete="none"`), so the
-      `Field` took no `aria:` and dropped it. A trap: a value one side writes and the other overwrites, or a list appended to, would
-      let a page silently change what the kit wires (the help line's id). Not taken: a property-by-property shape
-      the compiler checks, which needs a type per set of properties a part owns, and a `var` copy to assign to,
-      which decision 35 refuses and which overwrites silently.
+39. **A kit's part derives its values from the page's.** A part builds its element from the page's attributes and its
+    own (swift-ciderui's decision 4), so it may need to read or extend them; each operation came with that need, and
+    goes when the need does.
+    - `ARIA.joined(with:)`, stage 8 to 11, gave the properties of a part's ARIA and the page's, trapping when both set
+      one. Its need was swift-ciderui's `TextField` (then `Field`), which wired `aria-describedby` and
+      `aria-invalid` and took the page's `aria:`; since its stage D (its decision 19) no part that wires ARIA takes
+      the page's, so a conflict does not compile, and `PillButton`, `ConsoleButton` and `ConsoleCheckbox`, which
+      wire none, take the page's whole `ARIA`. With no consumer it was deleted at stage 11 (38's rule: a name with no
+      need is not offered), with its tests. A part that needs the page's ARIA beside its own takes the properties
+      it does not wire as parameters of its own.
     - `Class.name` is public: swift-ciderui's kit cannot refuse a site's class in its own namespace (`cui-`, ciderui's
       rule for its classes) without reading it. `URLValue` stays unreadable: a URL is compared with
       `==` (it is `Equatable`), which is all the kit does with one.
     - `ID.extended(by: ID, fileID:line:) -> ID` is the page's id followed by the kit's suffix: `email` and `"-error"`
       give `email-error`, an `"-option-\(place)"` interpolated as any `ID` is. It traps, naming the caller's line (32),
       when either part is not an id's one token, as an empty page's id would leave the suffix alone an id. Its need:
-      swift-ciderui's `ConsoleDialog` and `ConsoleField` (and its site set's `Field` and `OptionGroup`) build their
+      swift-ciderui's `ConsoleDialog` and `ConsoleField` (and its site set's `TextField` and `OptionGroup`) build their
       lines' ids from the page's, so they took a `String` held to an id's rule by a check of their own, as an `ID`
       could not be extended; with this they take the page's `ID`, the one value its `Label(for:)` and references
       spell. Not a public getter, as `Class.name` is: the text would come back as an `ID` only by interpolation,
       `"\(id.value)-error"`, a second way to build one, and the suffix would go unchecked at the kit's line; nothing
-      the kit does needs to read an id, only to derive one, and `ID` is `Equatable` for a comparison.
+      the kit does needs to read an id, only to derive one, and `ID` is `Equatable` for a comparison. A control's
+      name from the same `ID` is `FormName(id)` (43).
+    - `DataAttribute` stays unreadable (stage 11, swift-ciderui's decision 20). A part that writes `data-*` takes no
+      `dataset:`; the one page data a kit needed (totality's confirmation data on a console button) is a type of the
+      kit's own, `ConsoleButton.ScriptData(name:value:)`, which reads its name where it is made and refuses one the
+      button writes on that value's line, then builds the `DataAttribute`. A getter here would serve only the shape
+      that type replaced, the kit reading the page's attributes after the fact and refusing at the part's line, not
+      the value's; and `dataset:` already traps on a name given twice, at the element's line.
 
 40. **One body builds at most 100 elements**, held by `typedhtml-lint`, an executable this package exports, so a
     consuming package's gate runs `swift run typedhtml-lint <paths>` (with Swift alone: no plugin, which macOS
@@ -598,17 +604,82 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     92,815 constraint scopes to 92,761; the debug frames unchanged, 37,568, 20,160 and 18,784 bytes (a `String` and
     `Text` are both 16 bytes, inside an existential's inline buffer).
 
+42. **Text a name requires is `Words`; a link or button with no name is refused.** `Words` is text that names or
+    stands for something: made from a literal, interpolated or not, as `ID` is (`Words(text)` is unavailable, naming
+    `"\(text)"`), and trapping where an element or `ARIA` takes it, naming that line (32), when it is empty or ASCII
+    whitespace alone. It is the type of each parameter whose specification gives the text no meaning empty:
+    `ARIA(label:)` (accname-1.2.html skips an aria-label that is empty "when trimmed of whitespace") and
+    `roledescription:` (wai-aria-1.2.html: not exposed when "empty or contains only whitespace characters"), `Alt.text`
+    (`alt=""` is `.decorative`, so an empty `.text` was its second spelling), `Head(title:)` (semantics.html: "Text
+    that is not inter-element whitespace"), `SVGTitle(text:)`, `input`'s `alt` ("must contain a non-empty string"),
+    `track`'s `label` ("must not be the empty string"), `optgroup`'s `label` (the group's name), and every element's
+    `title`. dom.html gives `title=""` a meaning, "no advisory information", hiding an ancestor's; it is not written,
+    as decision 19 does not write `lang=""`: no site needs it. `Words` is `Phrasing` too, written escaped as a
+    `String` is, so a kit's label stands as a child (`Button(children: [label])`), and every element's init checks
+    the `Words` among its children; a `String` child stays text that may be empty. The rest of the strings stay
+    `String`: their empty value is no name (`aria-placeholder`, `aria-valuetext`, `value`, `placeholder`).
+
+    Its need: swift-ciderui built its own `Words` (its decision 18), as `ARIA(label: "")`, an empty title and
+    `.text("")` compiled and wrote a nameless control; with TypedHTML's, its `Words` and the one function that read
+    it (`CallSite.text(of:_:)`) go. Not checked: `Words` standing bare in a part's content, outside any element, as no
+    init takes it there and a part has no line; the page check below catches its usual harm.
+
+    A name can also come out empty from parts that are each fine: a link of an icon alone. So the page check refuses
+    an `a` with `href` and a `button` whose accessible name computes empty: wai-aria-1.2.html gives the link and
+    button roles "Accessible Name Required: True", and html-aam-1.0.html computes their name from `aria-label` or
+    `aria-labelledby`, a button's associated `label`s, the subtree (accname-1.2.html's Name From Content: text, an
+    `img`'s alt, a descendant's aria-label, aria-labelledby or title, an SVG's `title`; nothing hidden), then
+    `title`. Under decision 36, what it cannot read passes: a `Raw` or a site's own node in the subtree, the text an
+    `aria-labelledby` names (not computed), CSS generated content (a name only there fails WCAG 2's F87 anyway). Not
+    judged: an element not rendered when the page loads, which a script may fill before it is shown (in or under
+    `hidden`, `inert`, `aria-hidden="true"` or `popover`, in a `dialog` without `open`, in a closed `details`
+    outside its `summary`, in a `template`), as swift-ciderui's `ConsoleButton(action:id:)` is written empty for the
+    page's script to name before its dialog opens; an `input` button, whose `value` names it; other roles that require a name. The pinned
+    pages: `accname-1.2.html` and `html-aam-1.0.html`, W3C Working Drafts of 4 November and 4 December 2026.
+
+    Measured (Swift 6.4.2, 2026-12-10, decision 37's command, alternated with the commit before, fastest of five):
+    `LargePageTests`' large, structured and interactive pages typecheck in 72, 67 and 374 ms against 71, 65 and 397;
+    the debug frames unchanged (37,568, 20,160, 18,784 bytes).
+
+43. **A form control's name is a `FormName`, one value with its id.** `name` on `button`, `fieldset`, `input`,
+    `output`, `select` and `textarea` (the index's row "Name of the element to use for form submission", which the
+    generator reads) is a `FormName`: a literal, interpolated or not, or `FormName(id)`, the name an `ID` spells;
+    `FormName(text)` is unavailable, naming both. It traps where the element takes it, naming that line (32), on the
+    empty string and `isindex`, which form-control-infrastructure.html refuses. A name may hold what an id may not
+    (`user[first name]`), so the conversion runs one way, `ID` to `FormName`; `ID` still has no getter (39). Its
+    need: swift-ciderui's `TextField`, `OptionGroup`, `ConsoleField` and `ConsoleCheckbox` take a `String` name, from
+    which `TextField` and `OptionGroup` make their id (`"\(name)"`), so the page cannot give the `ID` its `Label(for:)`
+    and references spell; with this a part takes the page's `ID` and writes `Input(name: FormName(id), id: id)`. Not
+    taken: `ID.formName`, a property on the id for one consumer of it (the API guidelines make a value-preserving
+    conversion the target's unlabeled init); an `Input(nameAndID:)`, a second way to write `id`. The other `name`s
+    (a `form`'s, a `details` group's, an `iframe`'s, `meta`'s) mean other things and stay `String`, no site having
+    needed more.
+
+44. **A kit's rule is its part's init, not the page check's.** swift-ciderui asked whether `check()` should take a
+    kit's rules (two tabs of one `href`) and report them in its `file:line: path: problem: fix` line. It does not:
+    a rule over what one part is given belongs in that part's init, which sees all of it (the tabs are one call's
+    arguments), runs at every render rather than when a test calls `check()`, and traps naming the caller's line
+    (32), the same place a refusal names. Rules passed to `check()` would be a check that runs only when a test
+    remembers to pass them, and a protocol a kit conforms to would make the walk's internal tree public API. The
+    rules only a whole page shows are the specifications', which `check()` judges. What a kit cannot hold this way
+    is a rule over the site's own markup (ciderui's `CheckMarkup`: a kit's `cui-` class on an element the site
+    builds itself); the walked tree cannot tell a kit's element from a site's, as a part passes the site's line to
+    the elements it builds, so such a rule is a source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
+
 ## Built so far
 
 TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
 time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
-page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–41 hold it; stage 8
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–44 hold it; stage 8
 answered the six lacks its first consumer, swift-ciderui, recorded (its decision 16): a part's content a list (9), an
-`SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` and `Class.name` (39), `LanguageTag` (19); stage 9 the lacks of
+`SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` (deleted at stage 11) and `Class.name` (39), `LanguageTag`
+(19); stage 9 the lacks of
 its console set: `SVG(preserveAspectRatio:)` and a `Line`'s ends as `SVGLength`, `.percent` among them (30), the
 SVG case of `attributes:` (28), `ID.extended(by:)` (39), and `typedhtml-lint`, the body size rule (40); stage 10 audited every shape for one taken from the Go libraries
 beside it rather than from Swift (`docs/go-audit.md`): a `String` is text (41), and decision 1 records why children
-are arrays, not a result builder:
+are arrays, not a result builder; stage 11 answered the gaps of swift-ciderui's redesign (its decisions 18–23):
+`Words` and the accessible name rule (42), `FormName` (43), no kit rules in the page check (44), `DataAttribute`
+unread (39):
 
 - The categories, `String` as text (41), parts (their content a list, 9), `Optional` and `Array` as nodes, `HTMLWriter`, and 108
   elements of the index in 114 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
@@ -617,15 +688,15 @@ are arrays, not a result builder:
   grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes the global attributes of
   decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`, `aria:` and `hx:` (25,
   27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its 9 value enums; `Hx`
-  and its types, `Raw`, `Attribute`, `DataAttribute`, `LanguageTag` and the SVG subset (30) are hand-written; the
-  generator writes `ARIA.joined(with:)` (39). `swift run generate`
+  and its types, `Raw`, `Attribute`, `DataAttribute`, `LanguageTag`, `Words`, `FormName` and the SVG subset (30) are
+  hand-written. `swift run generate`
   prints the elements and attributes it leaves out.
 - Each element holds its values in one `Storage` (31): the three large pages' debug frames stay under half of musl's
   128 KB thread stack, and they render and check on such a thread; each keeps where it was written, and a trap
   names that line (32).
-- The page check (11, 33, 36): `check()` on any node, 39 refusals hand-written in `PageRules.swift` over the tables
+- The page check (11, 33, 36): `check()` on any node, 41 refusals hand-written in `PageRules.swift` over the tables
   `Check.generated.swift` holds (139 rows of ARIA in HTML, 81 roles' states and properties, the index's content
-  categories), 67 tests of it, 12 of them on markup it once refused wrongly.
+  categories), 75 tests of it, 12 of them on markup it once refused wrongly.
 - Values never change and a render reads nothing but its node (35); an absent optional parameter defaults to `nil`,
   whose cost to a one-expression page's type check decision 37 measures, with parts as the remedy, which
   `typedhtml-lint` holds for a consumer's sources: at most 100 elements in one body (40).

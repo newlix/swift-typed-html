@@ -80,6 +80,79 @@ public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 }
 
+/// Text that names or stands for something, so is never empty (decision 42): `ARIA(label:)` and `roledescription:`,
+/// the `title` attribute, `Alt.text`, `Head`'s title, `SVGTitle`, an `input`'s and a `track`'s `alt` and `label`, an
+/// `optgroup`'s `label`; and a child that is text, as a `String` is, for a kit's label. Made from a literal,
+/// interpolated or not, as `ID` is: a `String` known never to be empty is given as `"\(text)"`. Empty or ASCII
+/// whitespace alone, it traps where an element or `ARIA` takes it, naming that line (decision 32).
+public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
+  let text: String
+
+  public init(stringLiteral text: String) {
+    self.text = text
+  }
+
+  public init(stringInterpolation: DefaultStringInterpolation) {
+    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+  }
+
+  @available(
+    *, unavailable,
+    message: "Words are a literal: write \"\\(text)\" for a String known never to be empty"
+  )
+  public init(_ text: String) {
+    self.text = text
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.text(text)
+  }
+
+  func check(at site: CallSite) {
+    site.require(
+      text.utf8.contains { !isASCIIWhitespace($0) },
+      "Words \(text.debugDescription) are empty or whitespace: words name something, so write them, or leave out the parameter or child they stand in"
+    )
+  }
+}
+
+/// A form control's name, as its form submits it (`name` on `input`, `button`, `select`, `textarea`, `fieldset`,
+/// `output`; decision 43). Made from a literal, interpolated or not, or from the `ID` the control is given, so a kit
+/// writes the page's one value as both: `Input(name: FormName(email), id: email)`. Empty or `isindex`, which
+/// form-control-infrastructure.html refuses, it traps where an element takes it, naming that line (decision 32).
+public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
+  let value: String
+
+  public init(stringLiteral value: String) {
+    self.value = value
+  }
+
+  public init(stringInterpolation: DefaultStringInterpolation) {
+    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+  }
+
+  /// The name an id spells: a control whose name is its id.
+  public init(_ id: ID) {
+    value = id.value
+  }
+
+  @available(
+    *, unavailable,
+    message:
+      "a FormName is a literal: write \"\\(text)\", or FormName(id) for the name an ID spells"
+  )
+  public init(_ text: String) {
+    value = text
+  }
+
+  func check(at site: CallSite) {
+    site.require(
+      !value.isEmpty && value != "isindex",
+      "FormName \(value.debugDescription): a form control's name is not empty and not isindex; write the name its form submits, such as \"email\""
+    )
+  }
+}
+
 /// A URL an attribute takes (`href`, `src`, `action`). A literal or a computed `String`; written escaped.
 public struct URLValue: Hashable, Sendable, ExpressibleByStringLiteral {
   let value: String
@@ -93,21 +166,28 @@ public struct URLValue: Hashable, Sendable, ExpressibleByStringLiteral {
   }
 }
 
-/// An image's text alternative (decision 7): the text that stands for it, or `decorative` for an image that adds
-/// nothing to the text around it, written `alt=""`.
+/// An image's text alternative (decision 7): the text that stands for it, never empty (decision 42), or
+/// `decorative` for an image that adds nothing to the text around it, written `alt=""`.
 public enum Alt: Hashable, Sendable {
-  case text(String)
+  case text(Words)
   case decorative
 
   var value: String {
     switch self {
-    case .text(let text): text
+    case .text(let words): words.text
     case .decorative: ""
+    }
+  }
+
+  func check(at site: CallSite) {
+    if case .text(let words) = self {
+      words.check(at: site)
     }
   }
 }
 
-private func isASCIIWhitespace(_ byte: UInt8) -> Bool {
+/// infra's ASCII whitespace: tab, line feed, form feed, carriage return, space.
+func isASCIIWhitespace(_ byte: UInt8) -> Bool {
   byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }
 

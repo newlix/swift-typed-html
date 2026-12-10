@@ -60,6 +60,7 @@ func pageRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Brok
   broken += mainRules(visit, page: &page, isDocument: isDocument)
   broken += structureRules(visit, page: &page)
   broken += ariaRules(visit)
+  broken += nameRules(visit, page: page)
   // dom.html, "The id attribute": "must be unique amongst all the IDs in the element's tree".
   for id in visit.element.ids where !page.ids.insert(id).inserted {
     broken.append(
@@ -536,6 +537,77 @@ private func isDisabled(_ visit: Visit) -> Bool {
   return false
 }
 
+// MARK: - Accessible names (decision 42)
+
+/// wai-aria-1.2.html: the link and button roles' "Accessible Name Required: True"; html-aam-1.0.html computes an
+/// `a`'s name from its aria-label or aria-labelledby, its subtree, then its title, and a `button`'s from those and
+/// its associated labels: "If none of the above yield a usable text string there is no accessible name". Judged on an
+/// `a` with `href` and a `button` rendered when the page loads, as a script may write the words of one that is not
+/// before it is shown; what the walk cannot read passes (decision 36).
+private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
+  let element = visit.element
+  let isLink = element.name == "a" && element.has("href")
+  guard page.judgesNames, isLink || element.name == "button", isRenderedAtLoad(visit) else {
+    return []
+  }
+  if element.has("aria-label") || element.has("aria-labelledby") || element.has("title")
+    || namesFromContent(element)
+  {
+    return []
+  }
+  if element.name == "button"
+    && (visit.ancestors.contains { $0.name == "label" }
+      || element["id"].map(page.labelledIDs.contains) == true)
+  {
+    return []
+  }
+  return [
+    (
+      "<\(isLink ? "a href" : "button")> with no accessible name",
+      "give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)"
+    )
+  ]
+}
+
+/// accname-1.2.html's Name From Content: the element's text, or a child that gives some.
+private func namesFromContent(_ element: CheckedElement) -> Bool {
+  element.content.text || element.content.opaque || element.children.contains(where: givesName)
+}
+
+/// Whether a descendant adds to its ancestor's name, by accname-1.2.html's steps: none when hidden ("Hidden Not
+/// Referenced"; a template's contents are not rendered), its aria-label or aria-labelledby (the text an id names is
+/// not computed: a missed refusal at worst), an `img`'s alt (alt="" is presentational), its content, its title
+/// ("Tooltip"). A `Raw` may hold text the walk cannot read, so it does.
+private func givesName(_ node: CheckedElement) -> Bool {
+  if node.name == CheckedElement.raw { return true }
+  if node.name == "template" || node.has("hidden") || node["aria-hidden"] == "true" {
+    return false
+  }
+  if node.has("aria-label") || node.has("aria-labelledby") || node.has("title") { return true }
+  if node.name == "img" { return (node["alt"] ?? "") != "" }
+  return namesFromContent(node)
+}
+
+/// Whether the element is rendered and exposed when the page loads: not in or under `hidden`, `inert`,
+/// `aria-hidden="true"` or a `popover` (interaction.html, popover.html: hidden until shown), nor in a `dialog`
+/// without `open`, nor in a `details` without `open` outside its `summary` (interactive-elements.html).
+private func isRenderedAtLoad(_ visit: Visit) -> Bool {
+  let path = [visit.element] + visit.ancestors
+  if path.contains(where: {
+    $0.has("hidden") || $0.has("inert") || $0.has("popover") || $0["aria-hidden"] == "true"
+  }) {
+    return false
+  }
+  for index in path.indices.dropFirst() where !path[index].has("open") {
+    switch path[index].name {
+    case "dialog": return false
+    case "details" where path[index - 1].name != "summary": return false
+    default: continue
+    }
+  }
+  return true
+}
+
 // MARK: - References to ids (whole document)
 
 /// dom.html: an attribute that names an element by its id (`for`, `form`, `list`, `headers`, `popovertarget`, the ARIA
@@ -584,8 +656,4 @@ private func percentDecoded(_ text: String) -> String {
     }
   }
   return String(decoding: out, as: UTF8.self)
-}
-
-private func isASCIIWhitespace(_ byte: UInt8) -> Bool {
-  byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }

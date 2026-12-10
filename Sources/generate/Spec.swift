@@ -15,6 +15,10 @@ enum ValueKind: Equatable {
   case classes
   /// "Valid BCP 47 language tag" (`lang`, `hreflang`, `srclang`): a `LanguageTag`, checked where the element takes it.
   case languageTag
+  /// Text a name requires (decision 42): `Words`, checked where the element takes it.
+  case words
+  /// A form control's `name` (decision 43): `FormName`, checked where the element takes it.
+  case formName
   case keyword([String])
   case keywords([String])
 }
@@ -248,9 +252,11 @@ struct Spec {
         attributes.append(Attribute(name: attribute, kind: .text, required: required, enumName: ""))
         continue
       }
+      let kind =
+        wordsAttributes.contains { $0.element == name && $0.attribute == attribute }
+        ? .words : found.kind
       attributes.append(
-        Attribute(
-          name: attribute, kind: found.kind, required: required, enumName: enumName(for: found)))
+        Attribute(name: attribute, kind: kind, required: required, enumName: enumName(for: found)))
     }
     return attributes
   }
@@ -258,10 +264,12 @@ struct Spec {
   private func globalOverrides(of name: String) -> [String: Attribute] {
     var overrides: [String: Attribute] = [:]
     for global in globalAttributes {
+      let shared = globalAttribute(global.name).kind
+      // `link`'s, `abbr`'s and `dfn`'s title rows say what their title means, not another value set.
       if let own = attributeRows.first(where: {
         $0.name == global.name && $0.elements.contains(name)
       }),
-        own.kind != globalAttribute(global.name).kind
+        own.kind != shared && !(shared == .words && own.kind == .text)
       {
         overrides[global.name] = Attribute(
           name: global.name, kind: own.kind, required: false, enumName: enumName(for: own))
@@ -292,10 +300,14 @@ struct Spec {
 
   private static func attributeRow(_ row: [Cell], inputTypes: [String]) -> AttributeRow {
     let value = row[3].text
+    // form-control-infrastructure.html, the name attribute: "its value must not be the empty string or isindex".
+    let isFormControlName =
+      row[0].text == "name"
+      && row[2].text.hasPrefix("Name of the element to use for form submission")
     return AttributeRow(
       name: row[0].text, elements: row[1].codes, global: row[1].text.contains("HTML elements"),
       value: value,
-      kind: valueKind(value, inputTypes: inputTypes))
+      kind: isFormControlName ? .formName : valueKind(value, inputTypes: inputTypes))
   }
 
   static func valueKind(_ value: String, inputTypes: [String]) -> ValueKind {
@@ -340,9 +352,10 @@ struct Spec {
 
 /// The global attributes TypedHTML types, in the order an init takes and an element writes them. A kind of nil is
 /// the attributes table's; the others differ from it: `id` is an `ID` (the table says text), `class` a list of
-/// `Class`, `hidden` a `Bool` (the table's `until-found` is not typed yet).
+/// `Class`, `hidden` a `Bool` (the table's `until-found` is not typed yet), `title` `Words` (decision 42: dom.html's
+/// empty title, "no advisory information", is not written, as `lang=""` is not).
 let globalAttributes: [(name: String, kind: ValueKind?)] = [
-  ("id", .id), ("class", .classes), ("hidden", .boolean), ("lang", nil), ("title", nil),
+  ("id", .id), ("class", .classes), ("hidden", .boolean), ("lang", nil), ("title", .words),
   ("tabindex", nil), ("dir", nil), ("autocapitalize", nil), ("autofocus", nil),
   ("contenteditable", nil), ("draggable", nil), ("enterkeyhint", nil), ("inert", nil),
   ("inputmode", nil), ("nonce", nil), ("popover", nil), ("spellcheck", nil), ("translate", nil),
@@ -382,6 +395,14 @@ let twoTypes: Set<String> = ["a", "ins", "del"]
 /// elements are their `Structure`'s.
 let requiredAttributes: [(element: String, attribute: String)] = [
   ("img", "alt"), ("meter", "value"), ("track", "src"),
+]
+
+/// The attributes whose text names or stands for something, so is never empty: `Words` (decision 42). input.html, the
+/// image button's alt: "must contain a non-empty string giving the label"; media.html, the track's label: "if the
+/// attribute is present, must not be the empty string"; form-elements.html, the optgroup's label: "gives the name of
+/// the group". The global `title` is `globalAttributes`'.
+let wordsAttributes: [(element: String, attribute: String)] = [
+  ("input", "alt"), ("optgroup", "label"), ("track", "label"),
 ]
 
 /// Elements of the index not built, each with its reason.

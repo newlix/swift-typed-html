@@ -49,6 +49,10 @@ htmx's attributes are typed too (`hx: Hx(request: .post("/subscribe"), target: .
 does not type is written through `attributes:`, which refuses what it does type, or through `Raw` and `InlineScript`,
 which a file sees only with `@_spi(Raw) import TypedHTML`.
 
+Text that names something is `Words` (an `aria-label`, a `title`, an image's alt text, the page's title, a kit's
+label), never empty: `ARIA(label: "")` traps naming its line. A form control's `name` is a `FormName`, from a literal
+or from its id, `Input(name: FormName(email), id: email)`.
+
 A component is a part: a type conforming to `FlowPart` or `PhrasingPart` whose `content` is the list of nodes it
 writes, one element or siblings of different ones (a field's label, input and help line), each chosen at run time.
 
@@ -60,7 +64,7 @@ Pages/Jobs.swift:42: body > main > form > button > a: interactive content inside
 ```
 
 It judges content models a type cannot hold (an `a` in a `button`), ids written twice and references to an id no
-element has, and the roles and `aria-*` ARIA in HTML allows; for this page it returns `[]`. A trap names its
+element has, the roles and `aria-*` ARIA in HTML allows, and a link or button with no accessible name; for this page it returns `[]`. A trap names its
 caller's line the same way.
 
 A page built in one function body costs a debug stack frame and a type check that grow with it, so a page is written

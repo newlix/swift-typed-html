@@ -79,6 +79,8 @@ struct Emitter {
     case .ids: "[ID]"
     case .classes: "[Class]"
     case .languageTag: "LanguageTag"
+    case .words: "Words"
+    case .formName: "FormName"
     case .keyword(let keywords): enumName(keywords)
     case .keywords(let keywords): "[\(enumName(keywords))]"
     }
@@ -130,8 +132,10 @@ struct Emitter {
     case .id: return "writer.reference(\(name), \(value))"
     case .ids: return "writer.references(\(name), \(value))"
     case .classes: return "writer.classes(\(value))"
-    case .languageTag:
+    case .languageTag, .formName:
       return "writer.attribute(\(name), \(value)\(attribute.required ? "" : "?").value)"
+    case .words:
+      return "writer.attribute(\(name), \(value)\(attribute.required ? "" : "?").text)"
     case .keyword: return "writer.keyword(\(name), \(value))"
     case .keywords: return "writer.keywords(\(name), \(value))"
     }
@@ -254,13 +258,24 @@ struct Emitter {
       "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.refusedAttributes,\n"
     out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria), at: site)\n"
     for attribute in element.attributes + globals {
-      if let check = valueCheck(attribute) { out += "    \(check)\n" }
+      if let check = valueCheck(attribute, element: element.name) { out += "    \(check)\n" }
     }
-    if case .fields(let fields) = content {
-      for field in fields where field.write == .rawText {
-        out +=
-          "    checkRawText(\(identifier(field.label)), element: \"\(element.name)\", at: site)\n"
+    switch content {
+    case .children(.flow), .children(.phrasing), .children(.transparent):
+      out += "    checkWords(children, at: site)\n"
+    case .fields(let fields):
+      for field in fields {
+        let name = identifier(field.label)
+        if field.write == .rawText {
+          out += "    checkRawText(\(name), element: \"\(element.name)\", at: site)\n"
+        } else if field.type == "Words" {
+          out += "    \(name).check(at: site)\n"
+        } else if textChildTypes.contains(field.type) {
+          out += "    checkWords(\(name), at: site)\n"
+        }
       }
+    default:
+      break
     }
     let globalArguments = globalAttributes.map { global in
       let label = lowerCamel(global.name)
@@ -344,7 +359,9 @@ struct Emitter {
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
       walk += "    walker.visitAll(children)\n"
-    case .children(.text), .children(.nothing):
+    case .children(.text):
+      walk += "    walker.text(text)\n"
+    case .children(.nothing):
       break
     case .fields(let fields):
       walk += fieldWalks(fields)
@@ -420,7 +437,8 @@ struct Emitter {
         break
       case .element(let tag):
         out += "    writer.startTag(\"\(tag)\")\n    writer.markup(\">\")\n"
-        out += "    writer.text(\(name))\n    writer.endTag(\"\(tag)\")\n"
+        out += "    writer.text(\(name)\(field.type == "Words" ? ".text" : ""))\n"
+        out += "    writer.endTag(\"\(tag)\")\n"
       }
       if let pending = after {
         out += pending
@@ -430,12 +448,14 @@ struct Emitter {
     return out
   }
 
-  /// The statement that traps, naming the caller's line, on an id or a class the specification refuses (decision 32):
-  /// `ID` and `Class` are literals, whose init cannot take the caller's line, so the element checks them.
-  private func valueCheck(_ attribute: Attribute) -> String? {
+  /// The statement that traps, naming the caller's line, on a value the specification refuses (decision 32): `ID`,
+  /// `Class`, `LanguageTag`, `Words` and `FormName` are literals, whose init cannot take the caller's line, so the
+  /// element checks them; `img`'s `Alt` holds `Words`.
+  private func valueCheck(_ attribute: Attribute, element: String) -> String? {
     let name = identifier(lowerCamel(attribute.name))
+    if element == "img" && attribute.name == "alt" { return "\(name).check(at: site)" }
     switch attribute.kind {
-    case .id, .languageTag:
+    case .id, .languageTag, .words, .formName:
       return attribute.required ? "\(name).check(at: site)" : "\(name)?.check(at: site)"
     case .ids, .classes: return "for value in \(name) {\n      value.check(at: site)\n    }"
     default: return nil
@@ -443,7 +463,7 @@ struct Emitter {
   }
 
   /// The statements that walk a structured element's fields in document order for the page check (decision 33):
-  /// each element a field holds, as `fieldWrites` writes it; text and raw text are not walked.
+  /// each element a field holds, as `fieldWrites` writes it, and its text (the accessible name rule reads it); raw text is not.
   private func fieldWalks(_ fields: [Field]) -> String {
     var out = ""
     var after: String?
@@ -465,8 +485,12 @@ struct Emitter {
       case .attributesAndContent:
         out += "    \(name).walk(&walker)\n"
       case .element(let tag):
-        out += "    walker.enter(\"\(tag)\", ElementAttributes(), at: site)\n    walker.exit()\n"
-      case .text, .rawText, .notWritten:
+        out += "    walker.enter(\"\(tag)\", ElementAttributes(), at: site)\n"
+        out +=
+          "    walker.text(\(name)\(field.type == "Words" ? ".text" : ""))\n    walker.exit()\n"
+      case .text:
+        out += "    walker.text(\(name))\n"
+      case .rawText, .notWritten:
         break
       }
       if let pending = after {
@@ -489,6 +513,9 @@ struct Emitter {
 
 /// The values a field holds that are not nodes (`Sources/TypedHTML/Structure.swift`), each walked by its own `walk`.
 let walkedFieldTypes: Set<String> = ["DlGroup", "DlGroups", "TableRows"]
+
+/// The children lists that may hold text, so `Words` an element's init checks (decision 42).
+let textChildTypes: Set<String> = ["[any Flow]", "[any Phrasing]", "[any PhrasingOrHeading]"]
 
 /// The protocols of decision 2's content categories: a type conforming to none stands only in its parent's field.
 let categoryProtocols: Set<String> = [

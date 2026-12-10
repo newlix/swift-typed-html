@@ -32,6 +32,9 @@ build).
 - `wai-aria-1.2.html` (https://www.w3.org/TR/wai-aria-1.2/, the W3C Recommendation of 6 June 2023): the roles and
   the states and properties, with their value types and values, which the generator reads for `Role` and `ARIA`
   (decision 23), and each role's supported and prohibited states and properties, for the page check (decision 33).
+- `accname-1.2.html` (https://www.w3.org/TR/accname-1.2/, the W3C Working Draft of 4 November 2026) and
+  `html-aam-1.0.html` (https://www.w3.org/TR/html-aam-1.0/, the W3C Working Draft of 4 December 2026): how a link's
+  and a button's accessible name is computed, which the page check's name rule follows (decision 42).
 - `syntax.html` and `parsing.html` (https://html.spec.whatwg.org/multipage/syntax.html, …/parsing.html): the raw
   text elements and the tokenizer, which the page check's reading of `Raw`'s ids approximates (decision 36).
 - `browsing-the-web.html` (https://html.spec.whatwg.org/multipage/browsing-the-web.html): a URL's indicated part,

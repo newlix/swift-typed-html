@@ -15,6 +15,8 @@ enum ARIAKind: Equatable {
   /// A number: `String`, as decision 17 types every floating-point number.
   case number
   case string
+  /// A string that names, so is never empty: `Words` (decision 42).
+  case words
   case token([String])
   case tokenList([String])
 }
@@ -24,6 +26,12 @@ struct ARIAProperty {
   let name: String
   let kind: ARIAKind
 }
+
+/// The string properties that name, so are `Words` (decision 42). accname-1.2.html's AriaLabel step takes
+/// `aria-label` only when its value is "not the empty string, nor, when trimmed of whitespace, is not the empty
+/// string"; wai-aria-1.2.html: user agents "MUST NOT expose the aria-roledescription property if ... The value of
+/// aria-roledescription is empty or contains only whitespace characters".
+let wordsProperties: Set<String> = ["aria-label", "aria-roledescription"]
 
 /// The states and properties of the pinned WAI-ARIA 1.2, in its order, but the deprecated ones (`aria-grabbed`,
 /// `aria-dropeffect`, "[Deprecated in ARIA 1.1]").
@@ -47,7 +55,7 @@ func ariaProperties(in page: String) throws -> [ARIAProperty] {
     case "ID reference list": kind = .idReferenceList
     case "integer": kind = .integer
     case "number": kind = .number
-    case "string": kind = .string
+    case "string": kind = wordsProperties.contains(section.id) ? .words : .string
     case "token": kind = .token(values)
     case "token list": kind = .tokenList(values)
     default:

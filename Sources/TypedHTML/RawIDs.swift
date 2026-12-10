@@ -32,7 +32,7 @@ func markupIDs(_ html: String) -> [String] {
     return Array(bytes[start..<position])
   }
   func skipSpace() {
-    while let byte = at(0), isHTMLSpace(byte) { position += 1 }
+    while let byte = at(0), isASCIIWhitespace(byte) { position += 1 }
   }
   while position < bytes.count {
     guard bytes[position] == UInt8(ascii: "<") else {
@@ -54,17 +54,18 @@ func markupIDs(_ html: String) -> [String] {
     } else if starts("</") {
       position += 2
       let name = word(until: {
-        isHTMLSpace($0) || $0 == UInt8(ascii: ">") || $0 == UInt8(ascii: "/")
+        isASCIIWhitespace($0) || $0 == UInt8(ascii: ">") || $0 == UInt8(ascii: "/")
       })
       if asciiLowercasedString(name) == "template" { templateDepth = max(0, templateDepth - 1) }
       skip(past: ">")
     } else if let next = at(1), isASCIILetter(next) {
       position += 1
       let name = asciiLowercasedString(
-        word(until: { isHTMLSpace($0) || $0 == UInt8(ascii: ">") || $0 == UInt8(ascii: "/") }))
+        word(until: { isASCIIWhitespace($0) || $0 == UInt8(ascii: ">") || $0 == UInt8(ascii: "/") })
+      )
       var id: String?
       while let byte = at(0), byte != UInt8(ascii: ">") {
-        if isHTMLSpace(byte) || byte == UInt8(ascii: "/") {
+        if isASCIIWhitespace(byte) || byte == UInt8(ascii: "/") {
           position += 1
           continue
         }
@@ -72,7 +73,7 @@ func markupIDs(_ html: String) -> [String] {
         let first = bytes[position]
         position += 1
         let attribute =
-          [first] + word(until: { isHTMLSpace($0) || [0x2F, 0x3E, 0x3D].contains($0) })
+          [first] + word(until: { isASCIIWhitespace($0) || [0x2F, 0x3E, 0x3D].contains($0) })
         skipSpace()
         var value: [UInt8] = []
         if at(0) == UInt8(ascii: "=") {
@@ -83,7 +84,7 @@ func markupIDs(_ html: String) -> [String] {
             value = word(until: { $0 == quote })
             position += 1
           } else {
-            value = word(until: { isHTMLSpace($0) || $0 == UInt8(ascii: ">") })
+            value = word(until: { isASCIIWhitespace($0) || $0 == UInt8(ascii: ">") })
           }
         }
         if id == nil && asciiLowercasedString(attribute) == "id" {
@@ -113,10 +114,6 @@ func markupIDs(_ html: String) -> [String] {
 private let rawTextElements: Set<String> = [
   "script", "style", "textarea", "title", "iframe", "noembed", "noframes", "xmp",
 ]
-
-private func isHTMLSpace(_ byte: UInt8) -> Bool {
-  byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
-}
 
 private func isASCIILetter(_ byte: UInt8) -> Bool {
   (byte | 0x20) >= 0x61 && (byte | 0x20) <= 0x7A

@@ -435,27 +435,29 @@ public struct Defs: SVGContent, WalkedNode {
   }
 }
 
-/// `<title>` in SVG: the accessible name of the drawing or group it stands in. Named apart from HTML's `title`,
-/// which `Head` writes.
+/// `<title>` in SVG: the accessible name of the drawing or group it stands in, so `Words` (decision 42). Named apart
+/// from HTML's `title`, which `Head` writes.
 public struct SVGTitle: SVGContent, WalkedNode {
-  let text: String
+  let text: Words
   /// Where the element was written (decision 32).
   let site: CallSite
 
-  public init(text: String, fileID: StaticString = #fileID, line: UInt = #line) {
-    self.text = text
+  public init(text: Words, fileID: StaticString = #fileID, line: UInt = #line) {
     site = CallSite(fileID: fileID, line: line)
+    text.check(at: site)
+    self.text = text
   }
 
   public func render(into writer: inout HTMLWriter) {
     writer.startTag("title")
     writer.markup(">")
-    writer.text(text)
+    writer.text(text.text)
     writer.endTag("title")
   }
 
   func walk(_ walker: inout PageWalker) {
     walker.enter("title", ElementAttributes(), at: site)
+    walker.text(text.text)
     walker.exit()
   }
 }

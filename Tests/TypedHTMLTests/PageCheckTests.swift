@@ -1,5 +1,5 @@
 import Testing
-import TypedHTML
+@_spi(Raw) import TypedHTML
 
 // One test per rule of the page check (decision 33), each the smallest page that breaks it, asserting the whole line.
 // The element a refusal is about is given the place `Pages/Jobs.swift:42`, as a site's page would be (decision 32).
@@ -17,14 +17,15 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func aLinkInsideALinkIsRefused() {
   let page = A(
-    href: "/jobs", children: [A(href: "/job", children: [], fileID: "Pages/Jobs.swift", line: 42)])
+    href: "/jobs",
+    children: [A(href: "/job", children: ["Job"], fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
     lines(page) == ["Pages/Jobs.swift:42: a > a: <a> inside <a>: move the <a> out of the <a>"])
 }
 
 @Test func interactiveContentInsideALinkIsRefused() {
   let page = A(
-    href: "/jobs", children: [Button(children: [], fileID: "Pages/Jobs.swift", line: 42)])
+    href: "/jobs", children: [Button(children: ["Apply"], fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: a > button: interactive content inside <a>: move the <button> out of the <a>"
@@ -33,8 +34,8 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func anElementWithTabindexInsideALinkIsRefused() {
   let page = A(
-    href: "/jobs", children: [Span(tabindex: 0, children: [], fileID: "Pages/Jobs.swift", line: 42)]
-  )
+    href: "/jobs",
+    children: [Span(tabindex: 0, children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: a > span: an element with tabindex inside <a>: move the <span> out of the <a>"
@@ -42,7 +43,8 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aLinkWithoutHrefInsideALinkIsStillALink() {
-  let page = A(href: "/jobs", children: [A(children: [], fileID: "Pages/Jobs.swift", line: 42)])
+  let page = A(
+    href: "/jobs", children: [A(children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
     lines(page) == ["Pages/Jobs.swift:42: a > a: <a> inside <a>: move the <a> out of the <a>"])
 }
@@ -62,12 +64,12 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aHiddenInputInsideAButtonIsNotInteractive() {
-  #expect(lines(Button(children: [Input(name: "id", type: .hidden, value: "7")])) == [])
+  #expect(lines(Button(children: ["Delete", Input(name: "id", type: .hidden, value: "7")])) == [])
 }
 
 @Test func anElementWithTabindexInsideAButtonIsRefused() {
   let page = Button(children: [
-    Span(tabindex: -1, children: [], fileID: "Pages/Jobs.swift", line: 42)
+    Span(tabindex: -1, children: ["Save"], fileID: "Pages/Jobs.swift", line: 42)
   ])
   #expect(
     lines(page) == [
@@ -309,7 +311,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func anHtmxTargetToAMissingIDIsRefused() {
   let page = document([
-    Button(hx: Hx(target: .id("list")), children: [], fileID: "Pages/Jobs.swift", line: 42)
+    Button(hx: Hx(target: .id("list")), children: ["Load"], fileID: "Pages/Jobs.swift", line: 42)
   ])
   #expect(
     lines(page) == [
@@ -319,8 +321,8 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func aFragmentLinkToAMissingIDIsRefused() {
   let page = document([
-    A(href: "#", children: []), A(href: "#top", children: []),
-    A(href: "#pricing", children: [], fileID: "Pages/Jobs.swift", line: 42),
+    A(href: "#", children: ["Top"]), A(href: "#top", children: ["Top"]),
+    A(href: "#pricing", children: ["Pricing"], fileID: "Pages/Jobs.swift", line: 42),
   ])
   #expect(
     lines(page) == [
@@ -443,7 +445,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aRoleTheElementDoesNotAllowIsRefused() {
-  let page = Button(role: .heading, children: [], fileID: "Pages/Jobs.swift", line: 42)
+  let page = Button(role: .heading, children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: button: role=heading on <button>: ARIA in HTML allows <button> only button, checkbox, combobox, gridcell, link, menuitem, menuitemcheckbox, menuitemradio, option, radio, separator, slider, switch, tab, treeitem: use one, or another element"
@@ -475,7 +477,8 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func anARIAAttributeTheRoleDoesNotSupportIsRefused() {
-  let page = Button(aria: ARIA(checked: .true), children: [], fileID: "Pages/Jobs.swift", line: 42)
+  let page = Button(
+    aria: ARIA(checked: .true), children: ["Save"], fileID: "Pages/Jobs.swift", line: 42)
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: button: aria-checked on <button> of role button: role button does not support it: drop it, or give the element a role that does"
@@ -503,6 +506,101 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
   #expect(
     lines(page) == [
       "Pages/Jobs.swift:42: code: aria-label on <code> of role code: WAI-ARIA prohibits it on role code: drop it, or give the element a role that takes it"
+    ])
+}
+
+// MARK: - Accessible names (decision 42)
+
+private let unnamedLink =
+  "Pages/Jobs.swift:42: a: <a href> with no accessible name: give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)"
+
+@Test func aLinkWithNoAccessibleNameIsRefused() {
+  let page = A(href: "/jobs", children: [], fileID: "Pages/Jobs.swift", line: 42)
+  #expect(lines(page) == [unnamedLink])
+}
+
+@Test func aButtonOfAnIconAloneIsRefused() {
+  let page = Button(
+    children: [
+      SVG(
+        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), children: [Path(d: "M5 12h14")])
+    ],
+    fileID: "Pages/Jobs.swift", line: 42)
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: button: <button> with no accessible name: give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)"
+    ])
+}
+
+@Test func whitespaceADecorativeImageAndHiddenTextNameNoLink() {
+  let page = A(
+    href: "/jobs",
+    children: [
+      " ", Img(alt: .decorative, src: "/i.png"), Span(hidden: true, children: ["Jobs"]),
+      Span(aria: ARIA(hidden: true), children: ["Jobs"]),
+    ], fileID: "Pages/Jobs.swift", line: 42)
+  #expect(lines(page) == [unnamedLink])
+}
+
+/// Each names its link or button by one of accname 1.2's steps (or html-aam's label of a button).
+@Test func aLinkOrButtonNamedAnyWayPasses() {
+  let help: ID = "help"
+  let page = Div(children: [
+    A(href: "/a", children: [Span(children: [Em(children: ["Jobs"])])]),
+    A(href: "/b", children: [Img(alt: .text("Jobs"), src: "/i.png")]),
+    A(href: "/c", aria: ARIA(label: "Jobs"), children: []),
+    A(href: "/d", aria: ARIA(labelledby: [help]), children: []),
+    A(href: "/e", title: "Jobs", children: []),
+    A(href: "/f", children: [Span(title: "Jobs", children: [])]),
+    A(href: "/g", children: [Span(role: .img, aria: ARIA(label: "Jobs"), children: [])]),
+    A(href: "/h", children: [SVG(children: [SVGTitle(text: "Jobs")])]),
+    Label(for: "save", children: ["Save"]),
+    Button(id: "save", children: []),
+    Label(children: ["Save", Button(children: [])]),
+    P(id: help, children: ["Help"]),
+    A(children: []),
+  ])
+  #expect(lines(page) == [])
+}
+
+private struct Badge: Phrasing {
+  func render(into writer: inout HTMLWriter) {}
+}
+
+/// What the walk cannot read (`Raw`, a node of a site's own) may hold the name, so it passes (decision 36).
+@Test func aLinkHoldingWhatTheCheckCannotReadPasses() {
+  let page = Div(children: [
+    A(href: "/a", children: [Raw(reason: "a test", html: "Jobs")]),
+    A(href: "/b", children: [Badge()]),
+  ])
+  #expect(lines(page) == [])
+}
+
+/// Not rendered when the page loads, so a script may write its words before it is shown.
+@Test func aButtonNotRenderedAtLoadPasses() {
+  let page = Div(children: [
+    Dialog(children: [Button(children: [])]),
+    Div(hidden: true, children: [Button(children: [])]),
+    Div(popover: .auto, children: [Button(children: [])]),
+    Details(summary: Summary(children: ["More"]), children: [Button(children: [])]),
+    Template(children: [Button(children: [])]),
+  ])
+  #expect(lines(page) == [])
+}
+
+@Test func aButtonInAnOpenDialogOrDetailsSummaryIsJudged() {
+  let page = Div(children: [
+    Dialog(open: true, children: [Button(children: [], fileID: "Pages/Jobs.swift", line: 42)]),
+    Details(
+      summary: Summary(children: [
+        "More", Button(children: [], fileID: "Pages/Jobs.swift", line: 43),
+      ])
+    ),
+  ])
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: div > dialog > button: <button> with no accessible name: give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)",
+      "Pages/Jobs.swift:43: div > details > summary > button: <button> with no accessible name: give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)",
     ])
 }
 

@@ -8,7 +8,7 @@ struct GlobalAttributes: Sendable {
   let `class`: [Class]
   let hidden: Bool
   let lang: LanguageTag?
-  let title: String?
+  let title: Words?
   let tabindex: Int?
   let dir: String?
   let autocapitalize: String?
@@ -33,7 +33,7 @@ struct GlobalAttributes: Sendable {
     writer.classes(`class`)
     writer.boolean("hidden", hidden)
     writer.attribute("lang", lang?.value)
-    writer.attribute("title", title)
+    writer.attribute("title", title?.text)
     writer.integer("tabindex", tabindex)
     writer.attribute("dir", dir)
     writer.attribute("autocapitalize", autocapitalize)
@@ -262,7 +262,7 @@ public struct A: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -294,6 +294,8 @@ public struct A: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -341,7 +343,7 @@ public struct A: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -455,7 +457,7 @@ public struct ABlock: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -487,6 +489,8 @@ public struct ABlock: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -604,7 +608,7 @@ public struct Abbr: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -636,6 +640,8 @@ public struct Abbr: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -671,7 +677,7 @@ public struct Abbr: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -755,7 +761,7 @@ public struct Address: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -787,6 +793,8 @@ public struct Address: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -880,7 +888,7 @@ public struct Area: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -911,6 +919,7 @@ public struct Area: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       alt: alt,
       href: href,
@@ -1019,7 +1028,7 @@ public struct Article: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1051,6 +1060,8 @@ public struct Article: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1138,7 +1149,7 @@ public struct Aside: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1170,6 +1181,8 @@ public struct Aside: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1264,7 +1277,7 @@ public struct Audio: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1298,6 +1311,8 @@ public struct Audio: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(fallback, at: site)
     storage = Storage(
       crossorigin: crossorigin,
       preload: preload,
@@ -1435,7 +1450,7 @@ public struct B: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1467,6 +1482,8 @@ public struct B: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1502,7 +1519,7 @@ public struct B: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1588,7 +1605,7 @@ public struct Base: Metadata, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1616,6 +1633,7 @@ public struct Base: Metadata, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       href: href,
       target: target,
@@ -1705,7 +1723,7 @@ public struct Blockquote: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1737,6 +1755,8 @@ public struct Blockquote: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       global: GlobalAttributes(
@@ -1829,7 +1849,7 @@ public struct Body: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1860,6 +1880,8 @@ public struct Body: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -1950,7 +1972,7 @@ public struct Br: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -1981,6 +2003,7 @@ public struct Br: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2064,7 +2087,7 @@ public struct Button: Phrasing, WalkedNode {
     formmethod: FormMethod? = nil,
     formnovalidate: Bool = false,
     formtarget: String? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     popovertarget: ID? = nil,
     popovertargetaction: Popovertargetaction? = nil,
     type: ButtonType? = nil,
@@ -2073,7 +2096,7 @@ public struct Button: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2102,12 +2125,15 @@ public struct Button: Phrasing, WalkedNode {
       globals: typedGlobalAttributeNames, aria: true, at: site)
     commandfor?.check(at: site)
     form?.check(at: site)
+    name?.check(at: site)
     popovertarget?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       command: command,
       commandfor: commandfor,
@@ -2162,7 +2188,7 @@ public struct Button: Phrasing, WalkedNode {
     formmethod: FormMethod? = nil,
     formnovalidate: Bool = false,
     formtarget: String? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     popovertarget: ID? = nil,
     popovertargetaction: Popovertargetaction? = nil,
     type: ButtonType? = nil,
@@ -2171,7 +2197,7 @@ public struct Button: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2216,7 +2242,7 @@ public struct Button: Phrasing, WalkedNode {
     let formmethod: FormMethod?
     let formnovalidate: Bool
     let formtarget: String?
-    let name: String?
+    let name: FormName?
     let popovertarget: ID?
     let popovertargetaction: Popovertargetaction?
     let type: ButtonType?
@@ -2235,7 +2261,7 @@ public struct Button: Phrasing, WalkedNode {
       formmethod: FormMethod?,
       formnovalidate: Bool,
       formtarget: String?,
-      name: String?,
+      name: FormName?,
       popovertarget: ID?,
       popovertargetaction: Popovertargetaction?,
       type: ButtonType?,
@@ -2273,7 +2299,7 @@ public struct Button: Phrasing, WalkedNode {
       writer.keyword("formmethod", formmethod)
       writer.boolean("formnovalidate", formnovalidate)
       writer.attribute("formtarget", formtarget)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       writer.reference("popovertarget", popovertarget)
       writer.keyword("popovertargetaction", popovertargetaction)
       writer.keyword("type", type)
@@ -2313,7 +2339,7 @@ public struct Canvas: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2345,6 +2371,8 @@ public struct Canvas: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       width: width,
       height: height,
@@ -2384,7 +2412,7 @@ public struct Canvas: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2476,7 +2504,7 @@ public struct Caption: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2507,6 +2535,8 @@ public struct Caption: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2597,7 +2627,7 @@ public struct Cite: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2629,6 +2659,8 @@ public struct Cite: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2664,7 +2696,7 @@ public struct Cite: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2748,7 +2780,7 @@ public struct Code: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2780,6 +2812,8 @@ public struct Code: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -2815,7 +2849,7 @@ public struct Code: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2899,7 +2933,7 @@ public struct Col: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -2927,6 +2961,7 @@ public struct Col: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3008,7 +3043,7 @@ public struct Colgroup: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3037,6 +3072,7 @@ public struct Colgroup: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3128,7 +3164,7 @@ public struct DataElement: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3160,6 +3196,8 @@ public struct DataElement: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       value: value,
       global: GlobalAttributes(
@@ -3197,7 +3235,7 @@ public struct DataElement: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3285,7 +3323,7 @@ public struct Datalist: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3314,6 +3352,7 @@ public struct Datalist: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3401,7 +3440,7 @@ public struct Dd: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3432,6 +3471,8 @@ public struct Dd: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -3524,7 +3565,7 @@ public struct Del: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3556,6 +3597,8 @@ public struct Del: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -3595,7 +3638,7 @@ public struct Del: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3689,7 +3732,7 @@ public struct DelBlock: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3721,6 +3764,8 @@ public struct DelBlock: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -3820,7 +3865,7 @@ public struct Details: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3852,6 +3897,8 @@ public struct Details: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       name: name,
       open: open,
@@ -3955,7 +4002,7 @@ public struct Dfn: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -3987,6 +4034,8 @@ public struct Dfn: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4022,7 +4071,7 @@ public struct Dfn: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4107,7 +4156,7 @@ public struct Dialog: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4139,6 +4188,8 @@ public struct Dialog: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       open: open,
       global: GlobalAttributes(
@@ -4231,7 +4282,7 @@ public struct Div: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4263,6 +4314,8 @@ public struct Div: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4351,7 +4404,7 @@ public struct DlDiv: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4383,6 +4436,7 @@ public struct DlDiv: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4471,7 +4525,7 @@ public struct Dl: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4503,6 +4557,7 @@ public struct Dl: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4588,7 +4643,7 @@ public struct Dt: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4620,6 +4675,8 @@ public struct Dt: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4710,7 +4767,7 @@ public struct Em: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4742,6 +4799,8 @@ public struct Em: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4777,7 +4836,7 @@ public struct Em: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4865,7 +4924,7 @@ public struct Embed: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -4896,6 +4955,7 @@ public struct Embed: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       src: src,
       type: type,
@@ -4992,12 +5052,12 @@ public struct Fieldset: Flow, WalkedNode {
   public init(
     disabled: Bool = false,
     form: ID? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5026,11 +5086,14 @@ public struct Fieldset: Flow, WalkedNode {
       attributes, dataset: dataset, element: "Fieldset", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
     form?.check(at: site)
+    name?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       disabled: disabled,
       form: form,
@@ -5076,7 +5139,7 @@ public struct Fieldset: Flow, WalkedNode {
   final class Storage: Sendable {
     let disabled: Bool
     let form: ID?
-    let name: String?
+    let name: FormName?
     let global: GlobalAttributes
     let site: CallSite
     let legend: Legend?
@@ -5085,7 +5148,7 @@ public struct Fieldset: Flow, WalkedNode {
     init(
       disabled: Bool,
       form: ID?,
-      name: String?,
+      name: FormName?,
       global: GlobalAttributes,
       site: CallSite,
       legend: Legend?,
@@ -5103,7 +5166,7 @@ public struct Fieldset: Flow, WalkedNode {
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("disabled", disabled)
       writer.reference("form", form)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       global.render(into: &writer)
     }
 
@@ -5139,7 +5202,7 @@ public struct Figcaption: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5171,6 +5234,8 @@ public struct Figcaption: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5261,7 +5326,7 @@ public struct Figure: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5294,6 +5359,8 @@ public struct Figure: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5389,7 +5456,7 @@ public struct Footer: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5421,6 +5488,8 @@ public struct Footer: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5515,7 +5584,7 @@ public struct Form: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5547,6 +5616,8 @@ public struct Form: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       action: action,
       autocomplete: autocomplete,
@@ -5669,7 +5740,7 @@ public struct H1: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5701,6 +5772,8 @@ public struct H1: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5736,7 +5809,7 @@ public struct H1: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5820,7 +5893,7 @@ public struct H2: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5852,6 +5925,8 @@ public struct H2: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -5887,7 +5962,7 @@ public struct H2: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -5971,7 +6046,7 @@ public struct H3: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6003,6 +6078,8 @@ public struct H3: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6038,7 +6115,7 @@ public struct H3: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6122,7 +6199,7 @@ public struct H4: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6154,6 +6231,8 @@ public struct H4: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6189,7 +6268,7 @@ public struct H4: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6273,7 +6352,7 @@ public struct H5: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6305,6 +6384,8 @@ public struct H5: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6340,7 +6421,7 @@ public struct H5: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6424,7 +6505,7 @@ public struct H6: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6456,6 +6537,8 @@ public struct H6: Flow, Heading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6491,7 +6574,7 @@ public struct H6: Flow, Heading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6590,7 +6673,7 @@ public struct Head: Node, WalkedNode {
     translate: Translate? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    title: String,
+    title: Words,
     children: [any Metadata] = [],
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -6604,6 +6687,7 @@ public struct Head: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6646,13 +6730,13 @@ public struct Head: Node, WalkedNode {
   final class Storage: Sendable {
     let global: GlobalAttributes
     let site: CallSite
-    let title: String
+    let title: Words
     let children: [any Metadata]
 
     init(
       global: GlobalAttributes,
       site: CallSite,
-      title: String,
+      title: Words,
       children: [any Metadata]
     ) {
       self.global = global
@@ -6672,7 +6756,7 @@ public struct Head: Node, WalkedNode {
       writer.markup("<meta charset=\"utf-8\">")
       writer.startTag("title")
       writer.markup(">")
-      writer.text(title)
+      writer.text(title.text)
       writer.endTag("title")
       for child in children {
         child.render(into: &writer)
@@ -6685,6 +6769,7 @@ public struct Head: Node, WalkedNode {
       renderAttributes(into: &attributes)
       walker.enter("head", attributes, at: site)
       walker.enter("title", ElementAttributes(), at: site)
+      walker.text(title.text)
       walker.exit()
       walker.visitAll(children)
       walker.exit()
@@ -6705,7 +6790,7 @@ public struct Header: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6737,6 +6822,8 @@ public struct Header: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6824,7 +6911,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6858,6 +6945,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -6959,7 +7047,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -6990,6 +7078,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -7192,7 +7281,7 @@ public struct I: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7224,6 +7313,8 @@ public struct I: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -7259,7 +7350,7 @@ public struct I: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7349,7 +7440,7 @@ public struct Iframe: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7380,6 +7471,7 @@ public struct Iframe: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       src: src,
       name: name,
@@ -7499,7 +7591,7 @@ public struct Img: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7525,11 +7617,13 @@ public struct Img: Phrasing, WalkedNode {
     checkUntyped(
       attributes, dataset: dataset, element: "Img", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
+    alt.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       alt: alt,
       src: src,
@@ -7655,7 +7749,7 @@ public struct Input: Phrasing, WalkedNode {
 
   public init(
     accept: String? = nil,
-    alt: String? = nil,
+    alt: Words? = nil,
     autocomplete: String? = nil,
     checked: Bool = false,
     disabled: Bool = false,
@@ -7672,7 +7766,7 @@ public struct Input: Phrasing, WalkedNode {
     min: String? = nil,
     minlength: Int? = nil,
     multiple: Bool = false,
-    name: String? = nil,
+    name: FormName? = nil,
     pattern: String? = nil,
     placeholder: String? = nil,
     popovertarget: ID? = nil,
@@ -7688,7 +7782,7 @@ public struct Input: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7714,14 +7808,17 @@ public struct Input: Phrasing, WalkedNode {
     checkUntyped(
       attributes, dataset: dataset, element: "Input", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
+    alt?.check(at: site)
     form?.check(at: site)
     list?.check(at: site)
+    name?.check(at: site)
     popovertarget?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       accept: accept,
       alt: alt,
@@ -7791,7 +7888,7 @@ public struct Input: Phrasing, WalkedNode {
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let accept: String?
-    let alt: String?
+    let alt: Words?
     let autocomplete: String?
     let checked: Bool
     let disabled: Bool
@@ -7808,7 +7905,7 @@ public struct Input: Phrasing, WalkedNode {
     let min: String?
     let minlength: Int?
     let multiple: Bool
-    let name: String?
+    let name: FormName?
     let pattern: String?
     let placeholder: String?
     let popovertarget: ID?
@@ -7825,7 +7922,7 @@ public struct Input: Phrasing, WalkedNode {
 
     init(
       accept: String?,
-      alt: String?,
+      alt: Words?,
       autocomplete: String?,
       checked: Bool,
       disabled: Bool,
@@ -7842,7 +7939,7 @@ public struct Input: Phrasing, WalkedNode {
       min: String?,
       minlength: Int?,
       multiple: Bool,
-      name: String?,
+      name: FormName?,
       pattern: String?,
       placeholder: String?,
       popovertarget: ID?,
@@ -7893,7 +7990,7 @@ public struct Input: Phrasing, WalkedNode {
 
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("accept", accept)
-      writer.attribute("alt", alt)
+      writer.attribute("alt", alt?.text)
       writer.attribute("autocomplete", autocomplete)
       writer.boolean("checked", checked)
       writer.boolean("disabled", disabled)
@@ -7910,7 +8007,7 @@ public struct Input: Phrasing, WalkedNode {
       writer.attribute("min", min)
       writer.integer("minlength", minlength)
       writer.boolean("multiple", multiple)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       writer.attribute("pattern", pattern)
       writer.attribute("placeholder", placeholder)
       writer.reference("popovertarget", popovertarget)
@@ -7952,7 +8049,7 @@ public struct Ins: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -7984,6 +8081,8 @@ public struct Ins: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -8023,7 +8122,7 @@ public struct Ins: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8117,7 +8216,7 @@ public struct InsBlock: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8149,6 +8248,8 @@ public struct InsBlock: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       datetime: datetime,
@@ -8246,7 +8347,7 @@ public struct Kbd: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8278,6 +8379,8 @@ public struct Kbd: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8313,7 +8416,7 @@ public struct Kbd: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8398,7 +8501,7 @@ public struct Label: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8431,6 +8534,8 @@ public struct Label: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       for: `for`,
       global: GlobalAttributes(
@@ -8468,7 +8573,7 @@ public struct Label: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8556,7 +8661,7 @@ public struct Legend: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8587,6 +8692,8 @@ public struct Legend: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -8678,7 +8785,7 @@ public struct Li: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8710,6 +8817,8 @@ public struct Li: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       value: value,
       global: GlobalAttributes(
@@ -8814,7 +8923,7 @@ public struct Link: Metadata, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8842,6 +8951,7 @@ public struct Link: Metadata, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       href: href,
       crossorigin: crossorigin,
@@ -8965,7 +9075,7 @@ public struct Main: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -8996,6 +9106,8 @@ public struct Main: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9083,7 +9195,7 @@ public struct Mark: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9115,6 +9227,8 @@ public struct Mark: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9150,7 +9264,7 @@ public struct Mark: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9234,7 +9348,7 @@ public struct Menu: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9266,6 +9380,7 @@ public struct Menu: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9356,7 +9471,7 @@ public struct Meta: Metadata, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9384,6 +9499,7 @@ public struct Meta: Metadata, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       name: name,
       httpEquiv: httpEquiv,
@@ -9480,7 +9596,7 @@ public struct Meter: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9511,6 +9627,8 @@ public struct Meter: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       value: value,
       min: min,
@@ -9552,7 +9670,7 @@ public struct Meter: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9647,7 +9765,7 @@ public struct Nav: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9679,6 +9797,8 @@ public struct Nav: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9766,7 +9886,7 @@ public struct Noscript: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9795,6 +9915,8 @@ public struct Noscript: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9887,7 +10009,7 @@ public struct Object: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -9920,6 +10042,8 @@ public struct Object: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       type: type,
       name: name,
@@ -9965,7 +10089,7 @@ public struct Object: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10070,7 +10194,7 @@ public struct Ol: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10102,6 +10226,7 @@ public struct Ol: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       type: type,
       global: GlobalAttributes(
@@ -10191,12 +10316,12 @@ public struct Optgroup: SelectOption, WalkedNode {
 
   public init(
     disabled: Bool = false,
-    label: String,
+    label: Words,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10222,11 +10347,13 @@ public struct Optgroup: SelectOption, WalkedNode {
     checkUntyped(
       attributes, dataset: dataset, element: "Optgroup", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
+    label.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       disabled: disabled,
       label: label,
@@ -10269,14 +10396,14 @@ public struct Optgroup: SelectOption, WalkedNode {
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let disabled: Bool
-    let label: String
+    let label: Words
     let global: GlobalAttributes
     let site: CallSite
     let options: [Option]
 
     init(
       disabled: Bool,
-      label: String,
+      label: Words,
       global: GlobalAttributes,
       site: CallSite,
       options: [Option]
@@ -10290,7 +10417,7 @@ public struct Optgroup: SelectOption, WalkedNode {
 
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("disabled", disabled)
-      writer.attribute("label", label)
+      writer.attribute("label", label.text)
       global.render(into: &writer)
     }
 
@@ -10330,7 +10457,7 @@ public struct Option: SelectOption, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10361,6 +10488,7 @@ public struct Option: SelectOption, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       disabled: disabled,
       selected: selected,
@@ -10445,6 +10573,7 @@ public struct Option: SelectOption, WalkedNode {
       var attributes = ElementAttributes()
       renderAttributes(into: &attributes)
       walker.enter("option", attributes, at: site)
+      walker.text(text)
       walker.exit()
     }
   }
@@ -10461,12 +10590,12 @@ public struct Output: Phrasing, WalkedNode {
   public init(
     for: [ID] = [],
     form: ID? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10497,11 +10626,14 @@ public struct Output: Phrasing, WalkedNode {
       value.check(at: site)
     }
     form?.check(at: site)
+    name?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       for: `for`,
       form: form,
@@ -10538,12 +10670,12 @@ public struct Output: Phrasing, WalkedNode {
   public init(
     for: [ID] = [],
     form: ID? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10581,7 +10713,7 @@ public struct Output: Phrasing, WalkedNode {
   final class Storage: Sendable {
     let `for`: [ID]
     let form: ID?
-    let name: String?
+    let name: FormName?
     let global: GlobalAttributes
     let site: CallSite
     let children: [any Phrasing]
@@ -10589,7 +10721,7 @@ public struct Output: Phrasing, WalkedNode {
     init(
       `for`: [ID],
       form: ID?,
-      name: String?,
+      name: FormName?,
       global: GlobalAttributes,
       site: CallSite,
       children: [any Phrasing]
@@ -10605,7 +10737,7 @@ public struct Output: Phrasing, WalkedNode {
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.references("for", `for`)
       writer.reference("form", form)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       global.render(into: &writer)
     }
 
@@ -10639,7 +10771,7 @@ public struct P: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10671,6 +10803,8 @@ public struct P: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10706,7 +10840,7 @@ public struct P: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10790,7 +10924,7 @@ public struct Picture: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10822,6 +10956,7 @@ public struct Picture: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10915,7 +11050,7 @@ public struct Pre: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -10947,6 +11082,8 @@ public struct Pre: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -10982,7 +11119,7 @@ public struct Pre: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11068,7 +11205,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11099,6 +11236,8 @@ public struct ProgressElement: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       value: value,
       max: max,
@@ -11138,7 +11277,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11230,7 +11369,7 @@ public struct Q: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11262,6 +11401,8 @@ public struct Q: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       cite: cite,
       global: GlobalAttributes(
@@ -11299,7 +11440,7 @@ public struct Q: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11387,7 +11528,7 @@ public struct Rp: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11419,6 +11560,7 @@ public struct Rp: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11488,6 +11630,7 @@ public struct Rp: Node, WalkedNode {
       var attributes = ElementAttributes()
       renderAttributes(into: &attributes)
       walker.enter("rp", attributes, at: site)
+      walker.text(text)
       walker.exit()
     }
   }
@@ -11506,7 +11649,7 @@ public struct Rt: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11538,6 +11681,8 @@ public struct Rt: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11573,7 +11718,7 @@ public struct Rt: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11660,7 +11805,7 @@ public struct Ruby: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11694,6 +11839,8 @@ public struct Ruby: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(base, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11795,7 +11942,7 @@ public struct S: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11827,6 +11974,8 @@ public struct S: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -11862,7 +12011,7 @@ public struct S: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11946,7 +12095,7 @@ public struct Samp: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -11978,6 +12127,8 @@ public struct Samp: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12013,7 +12164,7 @@ public struct Samp: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12104,7 +12255,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12132,6 +12283,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       src: src,
       type: type,
@@ -12249,7 +12401,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12279,6 +12431,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     checkRawText(source, element: "script", at: site)
     storage = Storage(
       type: type,
@@ -12373,7 +12526,7 @@ public struct Search: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12405,6 +12558,8 @@ public struct Search: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12492,7 +12647,7 @@ public struct Section: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12524,6 +12679,8 @@ public struct Section: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12611,13 +12768,13 @@ public struct Select: Phrasing, WalkedNode {
     disabled: Bool = false,
     form: ID? = nil,
     multiple: Bool = false,
-    name: String? = nil,
+    name: FormName? = nil,
     required: Bool = false,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12645,11 +12802,13 @@ public struct Select: Phrasing, WalkedNode {
       attributes, dataset: dataset, element: "Select", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
     form?.check(at: site)
+    name?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       autocomplete: autocomplete,
       disabled: disabled,
@@ -12699,7 +12858,7 @@ public struct Select: Phrasing, WalkedNode {
     let disabled: Bool
     let form: ID?
     let multiple: Bool
-    let name: String?
+    let name: FormName?
     let required: Bool
     let global: GlobalAttributes
     let site: CallSite
@@ -12710,7 +12869,7 @@ public struct Select: Phrasing, WalkedNode {
       disabled: Bool,
       form: ID?,
       multiple: Bool,
-      name: String?,
+      name: FormName?,
       required: Bool,
       global: GlobalAttributes,
       site: CallSite,
@@ -12732,7 +12891,7 @@ public struct Select: Phrasing, WalkedNode {
       writer.boolean("disabled", disabled)
       writer.reference("form", form)
       writer.boolean("multiple", multiple)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       writer.boolean("required", required)
       global.render(into: &writer)
     }
@@ -12768,7 +12927,7 @@ public struct Slot: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12797,6 +12956,8 @@ public struct Slot: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       name: name,
       global: GlobalAttributes(
@@ -12834,7 +12995,7 @@ public struct Slot: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12919,7 +13080,7 @@ public struct Small: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -12951,6 +13112,8 @@ public struct Small: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -12986,7 +13149,7 @@ public struct Small: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13076,7 +13239,7 @@ public struct ImageSource: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13104,6 +13267,7 @@ public struct ImageSource: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       type: type,
       srcset: srcset,
@@ -13213,7 +13377,7 @@ public struct MediaSource: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13241,6 +13405,7 @@ public struct MediaSource: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       type: type,
       src: src,
@@ -13332,7 +13497,7 @@ public struct Span: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13364,6 +13529,8 @@ public struct Span: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13399,7 +13566,7 @@ public struct Span: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13483,7 +13650,7 @@ public struct Strong: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13515,6 +13682,8 @@ public struct Strong: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13550,7 +13719,7 @@ public struct Strong: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13634,7 +13803,7 @@ public struct Style: Metadata, Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13663,6 +13832,7 @@ public struct Style: Metadata, Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     checkRawText(source, element: "style", at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -13748,7 +13918,7 @@ public struct Sub: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13780,6 +13950,8 @@ public struct Sub: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -13815,7 +13987,7 @@ public struct Sub: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13899,7 +14071,7 @@ public struct Summary: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -13931,6 +14103,8 @@ public struct Summary: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14021,7 +14195,7 @@ public struct Sup: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14053,6 +14227,8 @@ public struct Sup: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14088,7 +14264,7 @@ public struct Sup: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14172,7 +14348,7 @@ public struct Table: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14208,6 +14384,7 @@ public struct Table: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14319,7 +14496,7 @@ public struct Tbody: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14351,6 +14528,7 @@ public struct Tbody: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -14443,7 +14621,7 @@ public struct Td: TableCell, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14475,6 +14653,8 @@ public struct Td: TableCell, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       colspan: colspan,
       rowspan: rowspan,
@@ -14576,7 +14756,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14605,6 +14785,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       for: `for`,
       global: GlobalAttributes(
@@ -14699,7 +14880,7 @@ public struct Textarea: Phrasing, WalkedNode {
     form: ID? = nil,
     maxlength: Int? = nil,
     minlength: Int? = nil,
-    name: String? = nil,
+    name: FormName? = nil,
     placeholder: String? = nil,
     readonly: Bool = false,
     required: Bool = false,
@@ -14708,7 +14889,7 @@ public struct Textarea: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14735,11 +14916,13 @@ public struct Textarea: Phrasing, WalkedNode {
       attributes, dataset: dataset, element: "Textarea", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: true, at: site)
     form?.check(at: site)
+    name?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       autocomplete: autocomplete,
       cols: cols,
@@ -14796,7 +14979,7 @@ public struct Textarea: Phrasing, WalkedNode {
     let form: ID?
     let maxlength: Int?
     let minlength: Int?
-    let name: String?
+    let name: FormName?
     let placeholder: String?
     let readonly: Bool
     let required: Bool
@@ -14812,7 +14995,7 @@ public struct Textarea: Phrasing, WalkedNode {
       form: ID?,
       maxlength: Int?,
       minlength: Int?,
-      name: String?,
+      name: FormName?,
       placeholder: String?,
       readonly: Bool,
       required: Bool,
@@ -14844,7 +15027,7 @@ public struct Textarea: Phrasing, WalkedNode {
       writer.reference("form", form)
       writer.integer("maxlength", maxlength)
       writer.integer("minlength", minlength)
-      writer.attribute("name", name)
+      writer.attribute("name", name?.value)
       writer.attribute("placeholder", placeholder)
       writer.boolean("readonly", readonly)
       writer.boolean("required", required)
@@ -14864,6 +15047,7 @@ public struct Textarea: Phrasing, WalkedNode {
       var attributes = ElementAttributes()
       renderAttributes(into: &attributes)
       walker.enter("textarea", attributes, at: site)
+      walker.text(text)
       walker.exit()
     }
   }
@@ -14879,7 +15063,7 @@ public struct Tfoot: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -14911,6 +15095,7 @@ public struct Tfoot: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15004,7 +15189,7 @@ public struct Th: TableCell, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15036,6 +15221,8 @@ public struct Th: TableCell, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       colspan: colspan,
       rowspan: rowspan,
@@ -15141,7 +15328,7 @@ public struct Thead: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15173,6 +15360,7 @@ public struct Thead: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15264,7 +15452,7 @@ public struct Time: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15296,6 +15484,8 @@ public struct Time: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       datetime: datetime,
       global: GlobalAttributes(
@@ -15333,7 +15523,7 @@ public struct Time: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15421,7 +15611,7 @@ public struct Tr: Node, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15453,6 +15643,7 @@ public struct Tr: Node, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15539,13 +15730,13 @@ public struct Track: Node, WalkedNode {
   let storage: Storage
 
   public init(
-    label: String? = nil,
+    label: Words? = nil,
     src: URLValue,
     id: ID? = nil,
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15568,11 +15759,13 @@ public struct Track: Node, WalkedNode {
     checkUntyped(
       attributes, dataset: dataset, element: "Track", typed: Self.refusedAttributes,
       globals: typedGlobalAttributeNames, aria: false, at: site)
+    label?.check(at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       label: label,
       src: src,
@@ -15613,13 +15806,13 @@ public struct Track: Node, WalkedNode {
 
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
-    let label: String?
+    let label: Words?
     let src: URLValue
     let global: GlobalAttributes
     let site: CallSite
 
     init(
-      label: String?,
+      label: Words?,
       src: URLValue,
       global: GlobalAttributes,
       site: CallSite
@@ -15631,7 +15824,7 @@ public struct Track: Node, WalkedNode {
     }
 
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
-      writer.attribute("label", label)
+      writer.attribute("label", label?.text)
       writer.url("src", src)
       global.render(into: &writer)
     }
@@ -15664,7 +15857,7 @@ public struct U: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15696,6 +15889,8 @@ public struct U: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15731,7 +15926,7 @@ public struct U: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15815,7 +16010,7 @@ public struct Ul: Flow, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15847,6 +16042,7 @@ public struct Ul: Flow, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15934,7 +16130,7 @@ public struct Var: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -15966,6 +16162,8 @@ public struct Var: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -16001,7 +16199,7 @@ public struct Var: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -16096,7 +16294,7 @@ public struct Video: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -16130,6 +16328,8 @@ public struct Video: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
+    checkWords(fallback, at: site)
     storage = Storage(
       crossorigin: crossorigin,
       poster: poster,
@@ -16287,7 +16487,7 @@ public struct Wbr: Phrasing, WalkedNode {
     class: [Class] = [],
     hidden: Bool = false,
     lang: LanguageTag? = nil,
-    title: String? = nil,
+    title: Words? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
     autocapitalize: Autocapitalize? = nil,
@@ -16318,6 +16518,7 @@ public struct Wbr: Phrasing, WalkedNode {
       value.check(at: site)
     }
     lang?.check(at: site)
+    title?.check(at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,

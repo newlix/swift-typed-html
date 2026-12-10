@@ -33,8 +33,9 @@ extension Node {
 }
 
 /// What the page check walks: each element, and `Optional` and `Array` of nodes. A part is walked through its
-/// `content`; a `String` holds no element; `Raw`'s markup is opaque but for the ids it writes (decision 36), and a node
-/// type of a site's own that is not a part is opaque.
+/// `content`; a `String` or `Words` is text, which the element holding it records; `Raw`'s markup is opaque but for
+/// the ids it writes (decision 36), and a node type of a site's own that is not a part is opaque, which the element
+/// holding it records too.
 protocol WalkedNode {
   func walk(_ walker: inout PageWalker)
 }
@@ -59,9 +60,11 @@ extension Array: WalkedNode where Element: Node {
 /// what it gathers has one owner (decision 35).
 struct PageWalker: ~Copyable {
   private var roots: [CheckedElement] = []
-  /// The elements entered and not yet exited, outermost first, beside the children each has so far.
+  /// The elements entered and not yet exited, outermost first, beside the children each has so far and what it
+  /// holds besides elements.
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
+  private var openContent: [(text: Bool, opaque: Bool)] = []
 
   mutating func visit(_ node: any Node) {
     if let walked = node as? any WalkedNode {
@@ -74,7 +77,21 @@ struct PageWalker: ~Copyable {
       for child in part.content {
         visit(child)
       }
+    } else if let text = node as? String {
+      self.text(text)
+    } else if let words = node as? Words {
+      text(words.text)
+    } else if !openContent.isEmpty {
+      openContent[openContent.count - 1].opaque = true
     }
+  }
+
+  /// Text the innermost open element holds; ASCII whitespace alone is none (accname 1.2 trims a name).
+  mutating func text(_ value: String) {
+    guard !openContent.isEmpty, value.utf8.contains(where: { !isASCIIWhitespace($0) }) else {
+      return
+    }
+    openContent[openContent.count - 1].text = true
   }
 
   mutating func visitAll(_ nodes: [any Node]) {
@@ -88,13 +105,16 @@ struct PageWalker: ~Copyable {
   ) {
     open.append((name.description, attributes.finish(), site))
     openChildren.append([])
+    openContent.append((text: false, opaque: false))
   }
 
   mutating func exit() {
     let entered = open.removeLast()
+    let content = openContent.removeLast()
     let element = CheckedElement(
       name: entered.name, attributes: entered.attributes, site: entered.site,
-      children: openChildren.removeLast())
+      children: openChildren.removeLast(),
+      content: CheckedContent(text: content.text, opaque: content.opaque))
     if openChildren.isEmpty {
       roots.append(element)
     } else {
@@ -130,17 +150,19 @@ final class CheckedElement {
   let attributes: CheckedAttributes
   let site: CallSite
   let children: [CheckedElement]
+  let content: CheckedContent
   /// The ids a `Raw`'s markup writes.
   let rawIDs: [String]
 
   init(
     name: String, attributes: CheckedAttributes, site: CallSite, children: [CheckedElement],
-    rawIDs: [String] = []
+    content: CheckedContent = CheckedContent(text: false, opaque: false), rawIDs: [String] = []
   ) {
     self.name = name
     self.attributes = attributes
     self.site = site
     self.children = children
+    self.content = content
     self.rawIDs = rawIDs
   }
 
@@ -163,6 +185,13 @@ final class CheckedElement {
       child.name == "template" ? [child] : [child] + child.descendants
     }
   }
+}
+
+/// What an element holds besides its child elements, as the accessible name rule reads it (decision 42): text that
+/// is not ASCII whitespace alone, and a node the walk cannot read.
+struct CheckedContent {
+  let text: Bool
+  let opaque: Bool
 }
 
 /// The attributes an element's render writes, by name (a boolean attribute's value is the empty string), and apart,
@@ -211,7 +240,9 @@ struct ElementAttributes: AttributeWriter, ~Copyable {
 
 /// The rules judged over a walked tree, in document order; a template's contents are judged as a fragment of their
 /// own after the element that holds them, with ids of their own.
-private func checkFragment(_ roots: [CheckedElement], isDocument: Bool) -> [Refusal] {
+private func checkFragment(
+  _ roots: [CheckedElement], isDocument: Bool, isTemplate: Bool = false
+) -> [Refusal] {
   var visits: [Visit] = []
   var templates: [CheckedElement] = []
   let idCounts = Dictionary(
@@ -237,7 +268,9 @@ private func checkFragment(_ roots: [CheckedElement], isDocument: Bool) -> [Refu
     collect(roots, ancestors: [], path: "")
   }
   var refusals: [Refusal] = []
-  var page = PageState()
+  // forms.html, the label element: its for "must be the ID of a labelable element", which it labels.
+  let labelledIDs = Set(visits.compactMap { $0.element.name == "label" ? $0.element["for"] : nil })
+  var page = PageState(labelledIDs: labelledIDs, judgesNames: !isTemplate)
   for visit in visits {
     refusals += pageRules(visit, page: &page, isDocument: isDocument).map {
       Refusal(visit, $0)
@@ -252,7 +285,7 @@ private func checkFragment(_ roots: [CheckedElement], isDocument: Bool) -> [Refu
     }
   }
   for template in templates {
-    refusals += checkFragment(template.children, isDocument: false)
+    refusals += checkFragment(template.children, isDocument: false, isTemplate: true)
   }
   return refusals
 }
@@ -273,9 +306,12 @@ struct Visit {
   let path: String
 }
 
-/// What the rules count over a fragment as they go: the ids written, the visible `main`s, the `base`s. Noncopyable, as
-/// what it counts has one owner (decision 35).
+/// What the rules count over a fragment as they go: the ids written, the visible `main`s, the `base`s; and what they
+/// read of the whole fragment: the ids a `label` names, and whether names are judged (not in a template's contents,
+/// which a script fills before they are shown). Noncopyable, as what it counts has one owner (decision 35).
 struct PageState: ~Copyable {
+  let labelledIDs: Set<String>
+  let judgesNames: Bool
   var ids: Set<String> = []
   var visibleMains = 0
   var bases = 0

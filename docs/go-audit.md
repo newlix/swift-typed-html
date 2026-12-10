@@ -40,7 +40,7 @@ decision's text argued from Go and no longer does). "Swift limit" marks a workar
 | 32. `fileID:line:` on every init, traps not throws | No | Swift's `#fileID` default arguments; a programmer's literal is a bug, so a trap at the caller's line (style decision 3); typed throws would put `try` on every element for errors only a literal causes | keep |
 | 34, 35. Linux, values never change | No | Swift toolchains and Sendable | keep |
 | 38. The emitted set: gomponents' list plus additions | The set, by the owner's choice; not a shape | A curated set many real sites use, the evidence of need. Its text called the additions "thtml's" and told thtml's own cut; both arguments from Go are gone, the needs and TypedHTML's measurements stay | **reworded** |
-| 39. `ARIA.joined(with:)`, `Class.name`, `ID.extended(by:)` | Text argued from ciderui's Go | The trap's reason is that a value one side writes and the other overwrites changes what the kit wires silently; it said "as ciderui's Go field panics". `Class.name`'s cited "thtml's analyzer" | **reworded** |
+| 39. `ARIA.joined(with:)` (deleted at stage 11, no consumer left), `Class.name`, `ID.extended(by:)` | Text argued from ciderui's Go | The trap's reason is that a value one side writes and the other overwrites changes what the kit wires silently; it said "as ciderui's Go field panics". `Class.name`'s cited "thtml's analyzer" | **reworded** |
 | "Evidence that shaped it" (the Go sites' 13 markup fixes, 119 untyped attributes) | No | Evidence of mistakes and use, not a shape | keep |
 
 ## Changes made at stage 10

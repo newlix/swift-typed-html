@@ -238,7 +238,7 @@ let structures: [String: [Structure]] = [
     Structure(
       omittedGlobals: ["title"],
       fields: [
-        Field(label: "title", type: "String", write: .element("title")),
+        Field(label: "title", type: "Words", write: .element("title")),
         Field(label: "children", type: "[any Metadata]"),
       ],
       firstContent: "<meta charset=\"utf-8\">")
