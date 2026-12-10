@@ -163,7 +163,7 @@ writes the same pages, rendering the same bytes, as parts.
     enums, the on/off list would be one enum for the form's `autocomplete` and every element's `autocorrect` (16),
     named for one and read wrong at the other; a `Bool` belongs to neither, and reads as `spellcheck:` beside it.
     `autocorrect` is typed for totality's serial number field (`autocorrect="off"` beside `spellcheck` and
-    `autocapitalize`, its store page), which swift-ciderui's `TextField` wrote through `attributes:`.
+    `autocapitalize`, its store page), which ciderui's Swift kit's `TextField` wrote through `attributes:`.
 25. **`role` is one `Role` enum and the page check judges it per element.** `Role` holds WAI-ARIA 1.2's roles an
     author may write (not abstract, not deprecated). An element takes `role:` when a row of ARIA in HTML's table
     allows a role other than its implicit one, and `aria:` and `hx:` when a row allows any `aria-*`; an element with
@@ -411,21 +411,21 @@ writes the same pages, rendering the same bytes, as parts.
     typed name has a site behind it, and a new one comes with its need.
 
 39. **A kit's part derives its values from the page's.** A part builds its element from the page's attributes and its
-    own (swift-ciderui's decision 4), so it may need to read or extend them; each operation comes with that need, and
+    own (ciderui's decision 80), so it may need to read or extend them; each operation comes with that need, and
     goes when the need does.
     - No `ARIA.joined(with:)`: no part takes the page's `ARIA` beside ARIA it wires itself; one that would takes the
       properties it does not wire as parameters of its own, so a conflict does not compile.
-    - `Class.name` is public: swift-ciderui's kit cannot refuse a site's class in its own namespace (`cui-`) without
+    - `Class.name` is public: ciderui's Swift kit cannot refuse a site's class in its own namespace (`cui-`) without
       reading it. `URLValue` stays unreadable: a URL is compared with `==`, which is all the kit does with one.
     - `ID.extended(by:)` is the page's id followed by the kit's suffix (`email` and `"-error"` give `email-error`),
-      trapping at the caller's line (32) when either part is not an id's one token. Its need: swift-ciderui's parts
+      trapping at the caller's line (32) when either part is not an id's one token. Its need: ciderui's Swift parts
       build their lines' ids from the page's, so they take the page's `ID`, the one value its `Label(for:)` and
       references spell. Not a public getter, as `Class.name` is: the text would come back as an `ID` only by
       interpolation, `"\(id.value)-error"`, a second way to build one, with the suffix unchecked at the kit's line;
       nothing the kit does needs to read an id, only to derive one, and `ID` is `Equatable`. A control's name from the
       same `ID` is `FormName(id)` (43).
     - `DataAttribute` stays unreadable. A part that writes `data-*` takes no `dataset:`; page data a kit needs is a
-      type of the kit's own (swift-ciderui's `ConsoleButton.ScriptData(name:value:)`), which refuses a name the part
+      type of the kit's own (ciderui's Swift kit's `ConsoleButton.ScriptData(name:value:)`), which refuses a name the part
       writes on that value's line. A getter here would let the kit read the page's attributes after the fact and
       refuse at the part's line, not the value's; and `dataset:` already traps on a name given twice.
 
@@ -557,7 +557,7 @@ writes the same pages, rendering the same bytes, as parts.
     carries the words past every check, and without the overload it wrote `Words(text: …)`. Not unavailable: overload
     resolution passes an unavailable overload over the standard library's generic `appendInterpolation`, so the
     interpolation compiled with no error. An `ID` or `URLValue` in `Words`' own interpolation is unavailable, naming
-    the fix, as there it is the one overload that fits. Its need: swift-ciderui's
+    the fix, as there it is the one overload that fits. Its need: ciderui's Swift kit's
     `ConsolePage` writes `<title>` as the content's title and the sidebar's wordmark ("Jobs - Acme"), and its stacked
     table cell repeats the column's label in `data-label`; each took a `String` it made `Words` of, so a `String`
     variable compiled where the kit's other words do not. Not taken: a public `text`, as `Class.name` is, nor `Words:
@@ -574,7 +574,7 @@ writes the same pages, rendering the same bytes, as parts.
     `aria-labelledby` names (not computed), CSS generated content (a name only there fails WCAG 2's F87 anyway). Not
     judged: an element not rendered when the page loads, which a script may fill before it is shown (in or under
     `hidden`, `inert`, `aria-hidden="true"` or `popover`, in a `dialog` without `open`, in a closed `details` outside
-    its `summary`, in a `template`), as swift-ciderui's `ConsoleButton(action:id:)` is written empty for the page's
+    its `summary`, in a `template`), as ciderui's Swift kit's `ConsoleButton(action:id:)` is written empty for the page's
     script to name before its dialog opens; an `input` button, whose `value` names it; other roles that require a
     name. Measured against the commit before it (fastest of five): `LargePageTests`' pages typecheck in 72, 67 and 374
     ms against 71, 65 and 397, debug frames unchanged.
