@@ -4,12 +4,11 @@ cd "$(dirname "$0")/.."
 scripts/swift-format.sh lint
 swift build
 swift test
-swift run typedhtml-lint \
-  --exclude "Tests/TypedHTMLTests/LargePageTests.swift=decisions 31 and 37 measure its one-expression pages" \
-  Sources/TypedHTML Tests/TypedHTMLTests
-# Decision 31: a debug page's frame within half of musl's 128 KB thread stack, the other half for the render loop
-# and the handler below it; the fields back in the element's struct (129,280 to 155,440 bytes) fail here.
-scripts/frame-sizes.sh --check interactivePage=64000 largePage=64000 structuredPage=64000
+swift run typedhtml-lint Sources/TypedHTML Tests/TypedHTMLTests
+# Decision 31: LargePageTests' largest parts' debug frames, about twice what they take; an element's fields back in
+# its struct, some 260 bytes a node, fail here.
+scripts/frame-sizes.sh --check productCard=6500 largePart=4200 totalsTable=2200
 scripts/compile-fail.sh
+scripts/plugin.sh
 scripts/linux.sh
 echo "GATE PASS"

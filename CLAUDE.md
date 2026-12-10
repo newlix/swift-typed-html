@@ -12,11 +12,14 @@ written for agents.
   `Check.generated.swift` from `spec/`, and `Sources/SourceRules/ElementNames.generated.swift`, the names
   `typedhtml-lint` counts, and prints what it leaves out. A change to a generated file is made in `Sources/generate`
   or `spec/` and then this; `GenerateTests` fails while one is stale.
-- `swift run typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... <path>...` — decision 40's
-  body size and repeated shape rules; the gate runs it on `Sources/TypedHTML` and `Tests/TypedHTMLTests`, and a
-  consuming package's gate on its own sources.
+- `swift run typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]...
+  [--config <path>] <path>...` — decision 40's body size and repeated shape rules; the gate runs it on
+  `Sources/TypedHTML` and `Tests/TypedHTMLTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on
+  every build, configured by a `typedhtml-lint.txt` at its root.
+- `scripts/plugin.sh` — builds `Tests/PluginFixture`, a package using the plugin, and expects its over-limit body
+  refused as a compiler error; the gate runs it, and `scripts/linux.sh` in the container.
 - `scripts/frame-sizes.sh` — the debug test binary's largest stack frames; the gate runs it with `--check` and each
-  `LargePageTests` page's budget (decision 31).
+  budget of `LargePageTests`' largest parts (decision 31).
 - `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift` image
   (decision 34); it needs the swift.org toolchain and the SDK it names, and Docker running.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with an error holding the text

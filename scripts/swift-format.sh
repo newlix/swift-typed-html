@@ -6,7 +6,7 @@ mode=${1:-}
 files=()
 while IFS= read -r f; do
   head -n 1 "$f" | grep -q 'Code generated .* DO NOT EDIT' || files+=("$f")
-done < <(find Package.swift Sources Tests -name '*.swift' -not -path '*/.build/*' | sort)
+done < <(find Package.swift Plugins Sources Tests -name '*.swift' -not -path '*/.build/*' | sort)
 case $mode in
   lint) xcrun swift-format lint --strict --parallel "${files[@]}" ;;
   format) xcrun swift-format format --in-place --parallel "${files[@]}" ;;

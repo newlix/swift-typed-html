@@ -52,6 +52,8 @@ struct PageWalker: ~Copyable {
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
   private var openContent: [(text: Bool, opaque: Bool)] = []
+  /// Each part whose content is being walked, with how many elements were open around it.
+  private var openParts: [(part: any Node, elements: Int)] = []
   private var stack: [Step] = []
   /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
   private var deferredFrom = 0
@@ -60,6 +62,7 @@ struct PageWalker: ~Copyable {
     case node(any Node)
     case enter(name: String, attributes: CheckedAttributes, site: CallSite)
     case exit
+    case partEnd
     case text(String)
     case raw(ids: [String], site: CallSite)
   }
@@ -78,6 +81,7 @@ struct PageWalker: ~Copyable {
         stack.reverseSuffix(from: deferredFrom)
       case .enter(let name, let attributes, let site): enter(name, attributes, at: site)
       case .exit: exit()
+      case .partEnd: openParts.removeLast()
       case .text(let value): text(value)
       case .raw(let ids, let site): raw(ids: ids, at: site)
       }
@@ -88,9 +92,9 @@ struct PageWalker: ~Copyable {
     if let walked = node as? any WalkedNode {
       walked.walk(&self)
     } else if let part = node as? any FlowPart {
-      visitAll(part.content)
+      enter(part, part.content)
     } else if let part = node as? any PhrasingPart {
-      visitAll(part.content)
+      enter(part, part.content)
     } else if let text = node as? String {
       self.text(text)
     } else if let words = node as? Words {
@@ -108,6 +112,14 @@ struct PageWalker: ~Copyable {
     for node in nodes {
       visit(node)
     }
+  }
+
+  private mutating func enter(_ part: any Node, _ content: [any Node]) {
+    guard !content.isEmpty else { return }
+    visitAll(content)
+    stack.append(.partEnd)
+    openParts.append((part, open.count))
+    checkNesting()
   }
 
   /// ASCII whitespace alone is no text: accname 1.2 trims a name.
@@ -132,6 +144,39 @@ struct PageWalker: ~Copyable {
     open.append((name, attributes, site))
     openChildren.append([])
     openContent.append((text: false, opaque: false))
+    checkNesting()
+  }
+
+  /// Decision 31's cap. The trap is at the deepest open element's line: a part records none.
+  private func checkNesting() {
+    guard open.count + openParts.count > nestingLimit else { return }
+    var levels: [String] = []
+    var parts = openParts[...]
+    for (index, element) in open.enumerated() {
+      while let part = parts.first, part.elements == index {
+        levels.append(String(describing: type(of: part.part)))
+        parts = parts.dropFirst()
+      }
+      levels.append("\(element.name) (\(element.site))")
+    }
+    levels += parts.map { String(describing: type(of: $0.part)) }
+    var repeated: [String] = []
+    let partNames = openParts.map { String(describing: type(of: $0.part)) }
+    for name in partNames
+    where !repeated.contains(name) && partNames.count(where: { $0 == name }) > 1 {
+      repeated.append(name)
+    }
+    let fix =
+      switch repeated.count {
+      case 0: nestingFix
+      case 1: "\(repeated[0]) contains itself; give its content a case that holds no \(repeated[0])"
+      default:
+        "\(repeated.joined(separator: " and ")) contain each other; give one's content a case that holds none of them"
+      }
+    let path = (levels.prefix(3) + ["…"] + levels.suffix(4)).joined(separator: " > ")
+    let message = "nested deeper than \(nestingLimit) elements and parts at \(path): \(fix)"
+    guard let site = open.last?.site else { preconditionFailure(message) }
+    site.fail(message)
   }
 
   mutating func exit() {

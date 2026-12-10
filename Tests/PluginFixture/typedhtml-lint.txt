@@ -1,0 +1,2 @@
+--example Sources/Kit/Card.swift
+--exclude Sources/Site/Measured.swift=the plugin leaves it out

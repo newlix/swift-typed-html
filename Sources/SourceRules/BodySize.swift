@@ -55,7 +55,7 @@ func scan(_ tokens: [Token], builders: Set<String>) -> (
   return counter.finish()
 }
 
-/// One refusal of a file, its line apart so a file's refusals sort by it.
+/// One refusal of a file: `text` follows its line.
 struct Finding {
   enum Rule {
     case bodySize
@@ -65,6 +65,10 @@ struct Finding {
   let rule: Rule
   let line: Int
   let text: String
+
+  var lineAndText: String {
+    "\(line): \(text)"
+  }
 }
 
 /// Both rules over one scan of a file, and the sizes `--counts` prints.
@@ -76,7 +80,7 @@ func findings(
   var found: [Finding] = []
   for (body, size) in scanned.sizes.enumerated() where size.elements > limit {
     let over =
-      "\(size.line): \(size.name) builds \(size.elements) elements in one body (limit \(limit))"
+      "\(size.name) builds \(size.elements) elements in one body (limit \(limit))"
     guard let cut = tree.cut(body: body, elements: size.elements, limit: limit) else {
       found.append(
         Finding(
@@ -104,7 +108,7 @@ func findings(
       Finding(
         rule: .repeatedShape, line: first.line,
         text:
-          "\(first.line): \(run.count) siblings at \(lines) have one shape (\(tree.shape(run[0]))): write one part and map an array of their values"
+          "\(run.count) siblings at \(lines) have one shape (\(tree.shape(run[0]))): write one part and map an array of their values"
           + see(example)))
   }
   let ordered = found.enumerated().sorted {
@@ -118,7 +122,7 @@ public func bodySizeFindings(
   _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String? = nil
 ) -> [String] {
   findings(tokens, builders: builders, limit: limit, example: example).findings
-    .filter { $0.rule == .bodySize }.map(\.text)
+    .filter { $0.rule == .bodySize }.map(\.lineAndText)
 }
 
 /// Runs of `repeatedShapeMinimum.siblings` or more calls side by side in one list whose element trees match.
@@ -126,7 +130,7 @@ public func repeatedShapeFindings(
   _ tokens: [Token], builders: Set<String>, example: String? = nil
 ) -> [String] {
   findings(tokens, builders: builders, example: example).findings
-    .filter { $0.rule == .repeatedShape }.map(\.text)
+    .filter { $0.rule == .repeatedShape }.map(\.lineAndText)
 }
 
 /// At least 3 siblings of at least 2 elements each: a list of single elements (cells, items of text) differs in its

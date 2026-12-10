@@ -4,11 +4,11 @@ import PackageDescription
 let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 // Decision 35: the compiler requires each public type of the library to say whether it is Sendable.
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
-// Decision 40's backstop: an expression whose type check takes over 2 s is an error. Time varies with the machine's
+// Decision 40's backstop: an expression whose type check takes over 500 ms is an error. Time varies with the machine's
 // load, so this catches only what the body size rule misses by an order of magnitude; it stays on the targets no
 // product holds, as a package that depends on this one by URL refuses unsafe flags in what it builds. It is here, not
 // in the scripts, so every build has one set of flags and none rebuilds another's.
-let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=2000"])]
+let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
 
 let package = Package(
   name: "swift-typed-html",
@@ -16,15 +16,18 @@ let package = Package(
   platforms: [.macOS(.v13)],
   products: [
     .library(name: "TypedHTML", targets: ["TypedHTML"]),
-    // Decision 40: a consuming package's gate runs `swift run typedhtml-lint <paths>`.
+    // Decision 35's rules, which a consumer's tests apply to its own library, and the lexer they share.
+    .library(name: "SourceRules", targets: ["SourceRules"]),
     .executable(name: "typedhtml-lint", targets: ["typedhtml-lint"]),
+    .plugin(name: "TypedHTMLLint", targets: ["TypedHTMLLint"]),
   ],
   targets: [
     .target(name: "TypedHTML", swiftSettings: library),
     .executableTarget(name: "generate", swiftSettings: gated),
-    // The lexer decision 35's rules and decision 40's body size rule share, and that rule.
+    // Decision 35's rules and decision 40's body size rule, and the lexer they share.
     .target(name: "SourceRules", swiftSettings: strict),
     .executableTarget(name: "typedhtml-lint", dependencies: ["SourceRules"], swiftSettings: strict),
+    .plugin(name: "TypedHTMLLint", capability: .buildTool(), dependencies: ["typedhtml-lint"]),
     .testTarget(name: "TypedHTMLTests", dependencies: ["TypedHTML"], swiftSettings: gated),
     .testTarget(name: "GenerateTests", dependencies: ["generate"], swiftSettings: gated),
     .testTarget(name: "SourceRulesTests", dependencies: ["SourceRules"], swiftSettings: gated),

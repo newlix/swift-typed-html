@@ -6,7 +6,7 @@ check=
 if [ "${1:-}" = --check ]; then
   shift
   check=1
-  [ $# -gt 0 ] || { echo "usage: scripts/frame-sizes.sh [--check <page>=<bytes>...]" >&2; exit 2; }
+  [ $# -gt 0 ] || { echo "usage: scripts/frame-sizes.sh [--check <function>=<bytes>...]" >&2; exit 2; }
 fi
 swift build --build-tests >/dev/null
 binary=$(swift build --show-bin-path)/TypedHTMLTests.xctest/Contents/MacOS/TypedHTMLTests
@@ -23,24 +23,24 @@ frames=$(xcrun objdump -d --no-show-raw-insn "$binary" | awk '
     sub(/[^0-9a-fx].*/, "", value)
     frame[name] += hex(value)
   }
-  END { for (name in frame) print frame[name], name }' | sort -rn)
+  END { for (name in frame) print frame[name], name }' | sort -rn | xcrun swift-demangle --simplified)
 if [ -z "$check" ]; then
-  head -n 15 <<<"$frames" | xcrun swift-demangle --simplified
+  head -n 15 <<<"$frames"
   exit 0
 fi
 failed=0
 for budget in "$@"; do
-  page=${budget%%=*}
+  function=${budget%%=*}
   bytes=${budget#*=}
-  frame=$(awk -v symbol="_\$s14TypedHTMLTests${#page}${page}0A4HTML4MainVyF" '$2 == symbol { print $1 }' <<<"$frames")
+  frame=$(awk -v prefix="$function(" 'index($2, prefix) == 1 { print $1; exit }' <<<"$frames")
   if [ -z "$frame" ]; then
-    echo "frame-sizes: no function $page() in TypedHTMLTests" >&2
+    echo "frame-sizes: no function $function() in TypedHTMLTests" >&2
     failed=1
   elif [ "$frame" -gt "$bytes" ]; then
-    echo "frame-sizes: $page() takes $frame bytes of stack, over its budget of $bytes: an element holds one reference, and a part's content is its own function (decision 31)" >&2
+    echo "frame-sizes: $function() takes $frame bytes of stack, over its budget of $bytes: an element holds one reference, and a part's content is its own function (decision 31)" >&2
     failed=1
   else
-    echo "$page(): $frame bytes of stack, budget $bytes"
+    echo "$function(): $frame bytes of stack, budget $bytes"
   fi
 done
 exit "$failed"

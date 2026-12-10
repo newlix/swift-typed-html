@@ -28,11 +28,12 @@ out=$(docker run --rm -v "$PWD":/src:ro -v swift-typed-html-linux-build:/build/.
   tar -C /src --exclude=./.build -cf - . | tar -C /build -xf -
   cd /build
   swift test 2>&1
-  swift run typedhtml-lint Sources/TypedHTML 2>&1' 2>&1) || {
+  swift run typedhtml-lint Sources/TypedHTML 2>&1
+  scripts/plugin.sh 2>&1' 2>&1) || {
   grep -vE '^(◇|↳|✔)' <<<"$out" >&2
-  echo "linux: swift test or typedhtml-lint failed in $image" >&2
+  echo "linux: swift test, typedhtml-lint or the plugin failed in $image" >&2
   exit 1
 }
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
-grep '^typedhtml-lint: ' <<<"$out" | sed 's/^/linux: /'
+grep -E '^(typedhtml-lint|plugin): ' <<<"$out" | sed 's/^/linux: /'

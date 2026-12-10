@@ -36,10 +36,6 @@ private func nested(_ depth: Int) -> any Flow {
   return node
 }
 
-/// A global, built on first use and never freed: freeing a node frees its children inside its own release, so a tree
-/// that deep is freed only on a large stack (decision 31).
-private let tenThousandLevels = nested(10_000)
-
 @Test func theLargePagesRenderAndCheckOnMuslsThreadStack() {
   let got = onThread(stackSize: muslThreadStack) {
     [largePage(), structuredPage(), interactivePage()].map {
@@ -50,21 +46,136 @@ private let tenThousandLevels = nested(10_000)
   #expect(got == want)
 }
 
-@Test func tenThousandNestedElementsRenderAndCheckOnMuslsThreadStack() {
+/// Freeing is what still recurses: a tree at the nesting cap is built, rendered, checked and freed there.
+@Test func aTreeAtTheNestingCapIsBuiltRenderedCheckedAndFreedOnMuslsThreadStack() {
   let (rendered, refusals) = onThread(stackSize: muslThreadStack) {
-    (tenThousandLevels.render(), tenThousandLevels.check().map(\.description))
+    let tree = nested(128)
+    return (tree.render(), tree.check().map(\.description))
   }
   #expect(
-    rendered == String(repeating: "<div>", count: 10_000) + "leaf"
-      + String(repeating: "</div>", count: 10_000))
+    rendered == String(repeating: "<div>", count: 128) + "leaf"
+      + String(repeating: "</div>", count: 128))
   #expect(refusals == [])
 }
 
-/// Freeing is what still recurses (decision 31): 200 levels were freed in debug on a 128 KB thread and 400 were not.
-@Test func aTreeOneHundredFiftyDeepIsBuiltAndFreedOnMuslsThreadStack() {
-  let rendered = onThread(stackSize: muslThreadStack) { () -> Int in
-    let tree = nested(150)
-    return tree.render().count + tree.check().count
+@Test func aTreeOneLevelPastTheCapTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = nested(129).render()
   }
-  #expect(rendered == 150 * "<div></div>".count + "leaf".count)
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(
+      "nested deeper than 128 elements and parts at div (TypedHTMLTests/StackTests.swift:"),
+    "stderr: \(stderr)")
+  #expect(stderr.contains("build the deep levels as a list of siblings"), "stderr: \(stderr)")
+}
+
+private struct Comments: FlowPart {
+  var content: [any Flow] {
+    [Div(children: [Comments()])]
+  }
+}
+
+@Test(arguments: ["render", "check"])
+func aPartThatContainsItselfTraps(walk: String) async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) { [walk = walk as String] in
+    let page = Main(children: [Comments()])
+    _ = walk == "render" ? page.render() : page.check().description
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Comments contains itself; give its content a case that holds no Comments"),
+    "stderr: \(stderr)")
+  #expect(stderr.contains("main (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
+}
+
+private struct Replies: FlowPart {
+  var content: [any Flow] {
+    [Replies()]
+  }
+}
+
+@Test func aPartWhoseContentIsItselfTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Replies().render()
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(
+      "at Replies > Replies > Replies > … > Replies > Replies > Replies > Replies: Replies contains itself"
+    ),
+    "stderr: \(stderr)")
+}
+
+private struct Topic: FlowPart {
+  var content: [any Flow] {
+    [Article(children: [Reply()])]
+  }
+}
+
+private struct Reply: FlowPart {
+  var content: [any Flow] {
+    [P(children: ["Re"]), Topic()]
+  }
+}
+
+@Test func twoPartsThatContainEachOtherTrapNamingBoth() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Topic().render()
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(
+      "Topic and Reply contain each other; give one's content a case that holds none of them"),
+    "stderr: \(stderr)")
+}
+
+/// A node of a site's own renders what the check cannot see, so the render traps without the check's path.
+private struct Opaque: Flow {
+  func render(into writer: inout HTMLWriter) {
+    nested(129).render(into: &writer)
+  }
+}
+
+@Test func aDeepTreeTheCheckCannotSeeTrapsInRender() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(children: [Opaque()]).render()
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(
+      "nested deeper than 128 elements and parts: a page nests tens of elements: build the deep levels as a list of siblings"
+    ), "stderr: \(stderr)")
+}
+
+/// The check counts an element as it enters it, the render one whose end tag waits on its children: an empty
+/// element at level 129 is refused by the check alone.
+@Test func anEmptyElementPastTheCapIsRefusedByTheCheckAlone() async {
+  var tree: any Flow = Br()
+  for _ in 0..<128 {
+    tree = Div(children: [tree])
+  }
+  #expect(tree.render().contains("<div><br></div>"))
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    var tree: any Flow = Br()
+    for _ in 0..<128 {
+      tree = Div(children: [tree])
+    }
+    _ = tree.check()
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("> div (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
+  #expect(stderr.contains("> br (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
 }

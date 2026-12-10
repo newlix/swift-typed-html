@@ -140,12 +140,13 @@ private func brs(_ count: Int) -> String {
         ])
       }
       """
-  let lines = bodySizeFindings(lex(source), builders: elementTypeNames).map {
-    "Sources/Site/Jobs.swift:\($0)"
-  }
+  let lines = try lint(
+    [(path: "/work/site/Sources/Site/Jobs.swift", text: source)], LintArguments(["."]),
+    partSources: [], config: .empty
+  ).findings
   #expect(
     lines == [
-      "Sources/Site/Jobs.swift:12: jobsPage builds 141 elements in one body (limit 100): move the Section at line 15 (88 elements, class \"job-list\") into a part, e.g. JobList"
+      "/work/site/Sources/Site/Jobs.swift:12: error: jobsPage builds 141 elements in one body (limit 100): move the Section at line 15 (88 elements, class \"job-list\") into a part, e.g. JobList"
     ])
   #expect(readme.contains("```\n" + lines.joined(separator: "\n") + "\n```"))
 }
@@ -275,9 +276,13 @@ func aRepeatedShapeNeedsThreeSiblingsOfTwoElementsSideBySide(body: String) {
   (["--limit", "200", "Sources"], "unknown option --limit"),
   (["--example", "Sources/Site/Card.swift", "Sources"], nil),
   (["Sources", "--example"], "--example takes the path of a file that shows a part"),
+  (["--parts-from", "Sources/Kit", "Tests"], nil),
+  (["Tests", "--parts-from"], "--parts-from takes the path of a file or folder whose parts count"),
+  (["--config", "typedhtml-lint.txt", "Sources"], nil),
+  (["Sources", "--config"], "--config takes the path of a typedhtml-lint.txt"),
   (
     ["--counts"],
-    "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... <path>..."
+    "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]... [--config <path>] <path>..."
   ),
 ])
 func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
@@ -297,21 +302,23 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
     (path: "Big.swift", text: big),
     (path: "Card.swift", text: "struct Card: FlowPart {\n  init() {}\n}\n"),
   ]
-  let refused = try lint(files, LintArguments(["."]))
+  let refused = try lint(files, LintArguments(["."]), partSources: [], config: .empty)
   #expect(
     refused.findings == [
-      "Big.swift:1: page builds 101 elements in one body (limit 100): split it into parts, each its own function"
+      "Big.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function"
     ])
   #expect(refused.output == [])
   let excluded = try lint(
-    files, LintArguments(["--counts", "--exclude", "Big.swift=a fixture", "."]))
+    files, LintArguments(["--counts", "--exclude", "Big.swift=a fixture", "."]), partSources: [],
+    config: .empty)
   #expect(excluded.findings == [])
   #expect(excluded.output == ["typedhtml-lint: 1 files, largest body none, limit 100"])
   #expect(
     throws: LintUsageError(
       description: "--exclude Gone.swift: no file scanned has that path; remove it")
   ) {
-    try lint(files, LintArguments(["--exclude", "Gone.swift=moved", "."]))
+    try lint(
+      files, LintArguments(["--exclude", "Gone.swift=moved", "."]), partSources: [], config: .empty)
   }
 }
 
@@ -324,9 +331,84 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
     }
     """
   let result = try lint(
-    [(path: "Nav.swift", text: nav)], LintArguments(["--example", "Examples/Card.swift", "."]))
+    [(path: "Nav.swift", text: nav)], LintArguments(["--example", "Examples/Card.swift", "."]),
+    partSources: [], config: .empty)
   #expect(
     result.findings == [
-      "Nav.swift:3: 3 siblings at line 3 have one shape (Li(A)): write one part and map an array of their values (see Examples/Card.swift)"
+      "Nav.swift:3: error: 3 siblings at line 3 have one shape (Li(A)): write one part and map an array of their values (see Examples/Card.swift)"
     ])
+}
+
+@Test func aPartOfAModuleDependedOnCountsWhereItIsCalled() throws {
+  let page =
+    "func page() -> Div {\n  Div(children: ["
+    + Array(repeating: "Card()", count: 100).joined(separator: ", ") + "])\n}\n"
+  let files = [(path: "Page.swift", text: page)]
+  #expect(try lint(files, LintArguments(["."]), partSources: [], config: .empty).findings == [])
+  let card = "public struct Card: FlowPart {\n  public init() {}\n}\n"
+  #expect(
+    try lint(files, LintArguments(["."]), partSources: [card], config: .empty).findings == [
+      "Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function"
+    ])
+}
+
+@Test(arguments: [
+  (
+    "--example Kit/Card.swift\n\n--exclude Site/Big.swift=a measurement, kept\n",
+    ConfigRead.options(
+      example: "/p/Kit/Card.swift", excluded: ["/p/Site/Big.swift": "a measurement, kept"])
+  ),
+  (
+    "--counts\n",
+    .refusal("/p/typedhtml-lint.txt:1: write --example <path> or --exclude <path>=<reason>")
+  ),
+  (
+    "\n--exclude Site/Big.swift\n",
+    .refusal(
+      "/p/typedhtml-lint.txt:2: --exclude takes <path>=<reason>: say why the file is left out")
+  ),
+  (
+    "--example A.swift\n--example B.swift\n",
+    .refusal("/p/typedhtml-lint.txt:2: a second --example; keep one")
+  ),
+  ("--limit 200\n", .refusal("/p/typedhtml-lint.txt:1: unknown option --limit")),
+])
+func aConfigFileIsReadOrRefused(text: String, want: ConfigRead) {
+  do {
+    let config = try LintConfig(text, file: "/p/typedhtml-lint.txt", root: "/p")
+    #expect(want == .options(example: config.example, excluded: config.excluded))
+  } catch {
+    #expect(want == .refusal(error.description))
+  }
+}
+
+@Test func aConfigExcludeLeavesOutAFileWhereScannedAndPassesElsewhere() throws {
+  let big =
+    "func page() -> P {\n  P(children: ["
+    + Array(repeating: "Br()", count: 100).joined(separator: ", ") + "])\n}\n"
+  let config = try LintConfig(
+    "--exclude Site/Big.swift=a fixture\n--example Kit/Card.swift", file: "t.txt", root: "/p")
+  let excluded = try lint(
+    [(path: "/p/Site/Big.swift", text: big)], LintArguments(["."]), partSources: [],
+    config: config)
+  #expect(excluded.findings == [])
+  let elsewhere = try lint(
+    [(path: "/p/Site/Other.swift", text: big)], LintArguments(["."]), partSources: [],
+    config: config)
+  #expect(
+    elsewhere.findings == [
+      "/p/Site/Other.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see /p/Kit/Card.swift)"
+    ])
+  #expect(
+    throws: LintUsageError(description: "--example is in the config too; give it in one place")
+  ) {
+    try lint(
+      [(path: "/p/Site/Other.swift", text: big)], LintArguments(["--example", "A.swift", "."]),
+      partSources: [], config: config)
+  }
+}
+
+enum ConfigRead: Equatable, Sendable {
+  case options(example: String?, excluded: [String: String])
+  case refusal(String)
 }

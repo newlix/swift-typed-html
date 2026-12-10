@@ -5,9 +5,7 @@ public protocol FlowPart: Flow {
 
 extension FlowPart {
   public func render(into writer: inout HTMLWriter) {
-    for node in content {
-      writer.child(node)
-    }
+    writer.part(content)
   }
 }
 
@@ -17,8 +15,6 @@ public protocol PhrasingPart: Phrasing {
 
 extension PhrasingPart {
   public func render(into writer: inout HTMLWriter) {
-    for node in content {
-      writer.child(node)
-    }
+    writer.part(content)
   }
 }

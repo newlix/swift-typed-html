@@ -19,7 +19,9 @@ check time is `xcrun swiftc -swift-version 6 -typecheck -I <the build's Modules>
 Developer/Library/Frameworks> -plugin-path <the toolchain's lib/swift/host/plugins/testing> -Xfrontend
 -debug-time-function-bodies` on the page the decision names, the fastest of several runs, alternated with a worktree
 of the commit compared where it compares two; constraint scopes are `-stats-output-dir`'s `Sema.NumConstraintScopes`;
-a debug frame is `scripts/frame-sizes.sh`'s.
+a debug frame is `scripts/frame-sizes.sh`'s. A measurement of `LargePageTests`' pages is of each written as one
+expression (interactive 393 elements, large 361, structured 322), a body decision 40's limit refuses; the file now
+writes the same pages, rendering the same bytes, as parts.
 
 ## Decisions
 
@@ -228,8 +230,10 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     sp, sp, #…` in `objdump -d` of the debug test binary), the interactive, large and structured pages of
     `LargePageTests`: with elements holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the
     frames 155,440, 133,664 and 129,280 bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the frames
-    38,752, 19,552 and 18,880. The gate fails a page's frame over 64,000 bytes, half of musl's 128 KB thread stack
-    below, the other half left to the render loop beneath it and the site's handler below that. Rendering each page
+    38,752, 19,552 and 18,880. Decision 40's limit now refuses such a body; `LargePageTests` writes the same pages as
+    parts of 20 elements at most, whose debug frames are 3,248 bytes (a product card), 2,080 (a section) and 1,072 (a
+    table), and the gate fails each over about twice that, as an element's fields back in its struct would put some
+    260 bytes a node there. Rendering each page
     1,000 times in release, the best of two runs of three: 22.3, 14.5 and 87.1 ms with fields, 22.4, 16.0 and 78.0 ms
     with `Storage`. Not taken, for performance alone: children held in the struct beside an attributes `Storage` that is
     `nil` when every attribute is at its default, so a bare element fits an existential's 24-byte inline buffer and
@@ -258,21 +262,42 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     once, gives each child to `child` or `visit`, and what it writes after its first child (its end tag, a field after
     its children) waits on that stack behind them. The check's tree holds each child unowned, all its elements owned by
     one array, and its rules run in one pass over the elements in document order, the ancestors and the path's segments
-    kept on stacks and a path's text joined only for a refusal. `StackTests` renders and checks 10,000 nested elements
-    on a 128 KB thread in debug; each recursed once per element before, holding 250 (render) and 100 (check) levels
-    there on macOS, 200 and 75 under glibc. Release, each page of `LargePageTests` (interactive, large, structured)
-    1,000 renders and 100 checks, the best of three runs alternated with the recursive walk: render 80.1, 22.4 and 14.5
-    ms recursive, 106.3, 42.8 and 28.8 as a loop (each element a step and its end tag another); check 104.2, 66.9 and
-    63.0 ms recursive, 71.5, 42.0 and 34.0 as a loop (a visit had copied its ancestors and its path's text). Taken for
-    correctness, which the priorities above put before performance: a page however deep no longer kills a handler's
-    thread while it renders or is checked.
+    kept on stacks and a path's text joined only for a refusal. Each recursed once per element before, holding 250
+    (render) and 100 (check) levels on a 128 KB thread in debug on macOS, 200 and 75 under glibc. Release, each page of
+    `LargePageTests` (interactive, large, structured) 1,000 renders and 100 checks, the best of three runs alternated
+    with the recursive walk: render 80.1, 22.4 and 14.5 ms recursive, 106.3, 42.8 and 28.8 as a loop (each element a
+    step and its end tag another); check 104.2, 66.9 and 63.0 ms recursive, 71.5, 42.0 and 34.0 as a loop (a visit had
+    copied its ancestors and its path's text). Taken for correctness, which the priorities above put before
+    performance: a deep page no longer kills a handler's thread while it renders or is checked.
 
     What stays bounded by the stack: freeing a tree. A `Storage`'s release frees its children within it, one nesting per
-    level; in debug on a 128 KB thread a tree 200 elements deep was freed and one 400 deep died of SIGBUS; `StackTests`
-    builds, renders, checks and frees one 150 deep there. Freeing children in a loop needs a `deinit` that takes them
-    out of a stored `var`, which decision 35 refuses in a class, or a queue of releases outside the node; so the
-    10,000-level tree is a global, never freed, and a site whose tree is hundreds of elements deep raises its threads'
-    stack at link time as above. 32. **Every refusal names the caller's line.** Every init that can trap, and every
+    level. In debug on a 128 KB thread, a `Div` chain built, rendered and dropped: on macOS 295 levels freed and 300
+    died of SIGBUS; under glibc in the `swift:6.4.2` image 205 freed and 210 died of SIGSEGV; under musl (the Static
+    Linux SDK's binary on its own default thread in `alpine:3`) 210 freed in 10 runs of 10, 215 died in 6 of 10, and
+    past that a run sometimes passed, the overflow landing in memory that was mapped. Freeing children in a loop needs a
+    `deinit` that takes them out of a stored `var`, which decision 35 refuses in a class, or a queue of releases outside
+    the node; neither is taken, as real HTML is tens of levels deep.
+
+    **So the render and the check trap past 128 levels**, an element and a part each a level (`nestingLimit`). Real
+    pages are far below: ciderui's 74 example fragments nest at most 8 deep (console-table/selected, footer/directory),
+    so a whole page is some 15 to 20; and the deepest tree accepted is one a 128 KB thread frees with about 40% of the
+    stack left to the handler's own frames below it (128 of musl's 210). Without the cap, a part that contains itself
+    grew the walk's heap until the process was killed, and a part whose content is itself looped forever. The trap is
+    at the recorded line of the deepest open element, and names the levels' first three and last four, each element
+    with its line, and the parts met more than once on the path: `<site>: nested deeper than 128 elements and parts at
+    main (Site.swift:9) > Comments > div (Comments.swift:4) > … > Comments > div (Comments.swift:4): Comments contains
+    itself; give its content a case that holds no Comments`, or `A and B contain each other` for two. A part records
+    no line (it is a site's own type), so a part whose content is itself, with no element between, traps at
+    TypedHTML's line, naming the part. The render counts an element whose end tag waits on its children and a part
+    with content; reaching the cap it runs the check's walk, which counts every element it enters and traps with the
+    path, so an empty element one level past the cap is refused by the check alone, and a site's own node that
+    renders elements the walk cannot see traps in the render without a path. `StackTests` builds, renders, checks and
+    frees a tree at the cap on a 128 KB thread, and traps one level past it, on parts that contain themselves or each
+    other, and in those two cases. The count cost nothing measured: 1,000 renders 103.9, 41.5 and 28.3 ms against
+    105.9, 41.8 and 27.7, 100 checks 71.7, 43.2 and 34.5 against 74.3, 43.6 and 34.1 (best of two runs of three,
+    alternated).
+
+32. **Every refusal names the caller's line.** Every init that can trap, and every
     element's, ends with `fileID: StaticString = #fileID, line: UInt = #line`, after the children; an element keeps them
     in its `Storage`, so the page check names the line of the element a refusal is about. A trap passes them to
     `precondition(_:_:file:line:)`, which prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with
@@ -318,11 +343,13 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     and the same refusals in every run, and a value is safe to share across threads without a lock. Held three
     ways:
     - `Tests/SourceRulesTests` reads every file of `Sources/TypedHTML` and refuses what can change a value or reach
-      outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a public class, any `import`, and the
-      names `impureNames` lists with what each reaches). A small lexer (the `SourceRules` target, which decision 40's
-      tool shares), not swift-syntax, the package's first dependency for one test. No compile-time check was found:
-      the compiler accepts a stored `var` in a `Sendable` struct. Swift 6 already refuses a stored `static var`, so
-      that rule only says why earlier.
+      outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a public class, any `import`, and the names
+      `impureNames` lists with what each reaches). The rules are `sourceFindings` in the `SourceRules` product, with the
+      small lexer decision 40's tool shares (not swift-syntax, which a consumer would download and build for one test),
+      so a package building parts on TypedHTML applies them to its own library from its tests, naming the modules it may
+      import and adding its own rules over the same tokens (a string token keeps its literal's text). No compile-time
+      check was found: the compiler accepts a stored `var` in a `Sendable` struct. Swift 6 already refuses a stored
+      `static var`, so that rule only says why earlier.
     - The one exception is by shape, not by name: a stored `var` stands in a `~Copyable` struct, whose one owner is
       the only one to see it change. Those are the accumulators of one pass (`HTMLWriter`, the page check's walker);
       what they gather comes out as `let`s.
@@ -399,13 +426,13 @@ a debug frame is `scripts/frame-sizes.sh`'s.
       writes on that value's line. A getter here would let the kit read the page's attributes after the fact and
       refuse at the part's line, not the value's; and `dataset:` already traps on a name given twice.
 
-40. **One body builds at most 100 elements**, held by `typedhtml-lint`, an executable this package exports, so a
-    consuming package's gate runs `swift run typedhtml-lint <paths>` (with Swift alone: no plugin, which macOS
-    sandboxes and asks permission for, and no swift-syntax, which a consumer would download and build). It counts, in
-    each body, the inits it calls of TypedHTML's elements (`ElementNames.generated.swift`) and of the types the scanned
-    files declare `FlowPart` or `PhrasingPart` (a part's init builds its content where it is called). A closure is a
-    body of its own, as it is its own frame. Part names are gathered over all the paths of one run, so a part of a
-    test target counts in another target's same name: a run is given the paths of the modules that build pages.
+40. **One body builds at most 100 elements**, held by `typedhtml-lint`, which a consuming package runs as the
+    `TypedHTMLLint` build plugin on each target that builds pages, so the build itself refuses (no swift-syntax,
+    which a consumer would download and build). It counts, in each body, the inits it calls of TypedHTML's elements
+    (`ElementNames.generated.swift`) and of the types the scanned files declare `FlowPart` or `PhrasingPart` (a part's
+    init builds its content where it is called). A closure is a body of its own, as it is its own frame. Part names
+    are gathered over all the paths of one run and the files of `--parts-from`, so a part a target calls from a module
+    it depends on counts too.
 
     Its need: decisions 31 and 37 measured that a one-expression page costs a debug frame and a type check that grow
     with its size, the type check faster than linearly, and that parts are the remedy; nothing refused the large
@@ -437,36 +464,55 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     fix says, and a page of closures each under the limit is left to the backstop below.
 
     The backstop: the targets no product holds (the tests and `generate`) build with `-Xfrontend
-    -warn-long-expression-type-checking=2000`, an error as every warning is: seen refusing `LargePageTests`' pages
-    at 100 ms, each 105 to 640 ms there. A time depends on the machine's load (the interactive page took 421 to 441
-    ms alone and 628 to 640 ms in the gate's parallel build), so it is no rule, only a catch for an expression
-    some ten times over the limit's that the count misses (closures, or no elements at all). A consumer adds it the
-    same way to its own targets no product holds, as a package used by URL refuses unsafe flags in what it builds.
+    -warn-long-expression-type-checking=500`, an error as every warning is. A time depends on the machine's load
+    (`LargePageTests`' interactive page took 421 to 441 ms alone and 628 to 640 ms in the gate's parallel build), so it
+    is no rule, only a catch for an expression some ten times over the limit's that the count misses (closures, or no
+    elements at all): the limit's 100 elements cost at most about 45 ms, and the slowest expression of the gated targets
+    takes 31 ms (`-debug-time-expression-type-checking`), their slowest part 21. A consumer adds it the same way to its
+    own targets no product holds, as a package used by URL refuses unsafe flags in what it builds.
 
     **A refusal names the cut.** The tool builds each body's tree of calls from how their argument lists nest, and an
-    over-limit body's refusal names the subtree to move: `<file>:<line>: <name> builds <n> elements in one body (limit
-    <m>): move the <Element> at line <l> (<k> elements, class "<c>") into a part, e.g. <PartName>`. Only an element of a
-    `children:` list is named: a typed field (`items: [Li]`, `summary:`) takes no part. Moving k elements leaves the
-    part's one call, so the subtree named brings the body to the limit (n - k + 1 <= m) and is itself within it; of
-    those, the one nearest the body's top, then the smaller. When none is enough, the largest within the limit, which
-    shrinks the body most, and the next run names the next. A single element is no cut, its part's call counting as
-    much, so a body of single elements keeps "split it into parts, each its own function". The name comes from the first
-    class literal inside the subtree (a class names a kind, as a part does), else the first id, in UpperCamelCase, with
-    `Part` after it when an element or a counted part has that name (class "header" gives HeaderPart); `class` and
+    over-limit body's refusal names the subtree to move: `<file>:<line>: error: <name> builds <n> elements in one body
+    (limit <m>): move the <Element> at line <l> (<k> elements, class "<c>") into a part, e.g. <PartName>`. Only an
+    element of a `children:` list is named: a typed field (`items: [Li]`, `summary:`) takes no part. Moving k elements
+    leaves the part's one call, so the subtree named brings the body to the limit (n - k + 1 <= m) and is itself within
+    it; of those, the one nearest the body's top, then the smaller. When none is enough, the largest within the limit,
+    which shrinks the body most, and the next run names the next. A single element is no cut, its part's call counting
+    as much, so a body of single elements keeps "split it into parts, each its own function". The name comes from the
+    first class literal inside the subtree (a class names a kind, as a part does), else the first id, in UpperCamelCase,
+    with `Part` after it when an element or a counted part has that name (class "header" gives HeaderPart); `class` and
     `e.g.` are left out when there is none. On `LargePageTests`' pages it names a `Section` (class "part"), an `Article`
     (class "card") and a `Ul`.
 
     **Siblings of one shape are refused**: three or more calls side by side in one list whose trees of element names
-    match, each of two elements or more: `<file>:<line>: <k> siblings at lines <a>–<b> have one shape (<shape>): write
-    one part and map an array of their values`, the shape written `Li(A)`, and `at line <a>` for a run on one line. A
-    refusal, not a note, as nothing it names was valid to leave: on TypedHTML's sources and tests (but `LargePageTests`)
-    and swift-ciderui's at af7c919 it names nothing, and on `LargePageTests` five runs, each a list written out by hand
-    for the measurements (18 sections, 30 rows, 30 links, 4 groups of options, 24 cards). Counting single elements would
+    match, each of two elements or more: `<file>:<line>: error: <k> siblings at lines <a>–<b> have one shape (<shape>):
+    write one part and map an array of their values`, the shape written `Li(A)`, and `at line <a>` for a run on one
+    line. A refusal, not a note, as nothing it names was valid to leave: on TypedHTML's sources and tests and
+    swift-ciderui's at af7c919 it names nothing, and on `LargePageTests` five runs, each a list written out by hand for
+    the measurements (18 sections, 30 rows, 30 links, 4 groups of options, 24 cards). Counting single elements would
     name 9 runs here and 1,225 in swift-ciderui (icons' paths, a row's cells, a list of badges), which differ in their
     text alone; so two elements at least.
 
     `--example <path>` names a file of the consumer's that shows a part, written at the end of every refusal as
     `(see <path>)`; the tool refuses a path with no file. TypedHTML ships none: a part's shape is the consumer's kit's.
+
+    **The plugin.** A SwiftPM build tool plugin runs `typedhtml-lint` over the target's Swift files as one build
+    command, every module it depends on given with `--parts-from`; each refusal is a line `<file>:<line>: error:
+    <message>`, which the build prints as the compiler's errors are, and its exit status fails the build. The command's
+    inputs are those files, so it runs again when one changes and not on a build that changed none (seen: no run on a
+    second `swift build`, one after a `touch`). A build tool plugin on the command line asks no permission; macOS runs
+    it in a sandbox that may read the package. Its options are a file, `typedhtml-lint.txt` at the package's root, a
+    line each: `--example <path>` and `--exclude <path>=<reason>`, paths from the root, the command line's words so one
+    spelling serves both; the plugin passes it as `--config`, and the tool reads it (`LintConfig`, one parser for both).
+    A file and not the manifest, as a build tool plugin takes no arguments from its use site. A path with no file is
+    refused; an excluded file the run does not scan is left to the run that does, as the plugin runs once a target, so
+    an exclude naming a file no target lints is not refused. On a failure SwiftPM also prints the command line it ran,
+    the sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a package
+    depending on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its `Kit` target
+    declares, so it is over the limit only as the plugin reads `Kit`; another file of 120 is excluded, and `Kit`'s part
+    is the example. The build fails with the first's line and `(see …)`, and not the second's, on macOS and in the Linux
+    container. The executable stays, for the gates that run it on paths (this package's own, as its library target holds
+    no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
     is 31 elements and swift-ciderui's 20, and a lower limit has no measured harm behind it.

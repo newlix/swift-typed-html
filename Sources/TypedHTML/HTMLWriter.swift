@@ -6,11 +6,15 @@ public struct HTMLWriter: ~Copyable, Sendable {
   private var stack: [Step] = []
   /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
   private var deferredFrom = 0
+  /// The elements and parts open around the step being run (decision 31's nesting cap).
+  private var depth = 0
+  private var root: (any Node)?
 
   enum Step {
     case node(any Node)
     case markup(StaticString)
     case endTag(StaticString)
+    case partEnd
     case text(String)
     case attributeValue(String)
     case raw(String)
@@ -27,6 +31,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
   }
 
   mutating func run(_ root: any Node) {
+    self.root = root
     stack.append(.node(root))
     while let step = stack.popLast() {
       deferredFrom = stack.count
@@ -35,7 +40,10 @@ public struct HTMLWriter: ~Copyable, Sendable {
         node.render(into: &self)
         stack.reverseSuffix(from: deferredFrom)
       case .markup(let value): markup(value)
-      case .endTag(let name): endTag(name)
+      case .endTag(let name):
+        depth -= 1
+        endTag(name)
+      case .partEnd: depth -= 1
       case .text(let value): text(value)
       case .attributeValue(let value): attributeValue(value)
       case .raw(let value): raw(value)
@@ -45,6 +53,29 @@ public struct HTMLWriter: ~Copyable, Sendable {
 
   mutating func child(_ node: any Node) {
     stack.append(.node(node))
+  }
+
+  /// A part's content, a level of the nesting the cap counts.
+  mutating func part(_ content: [any Node]) {
+    guard !content.isEmpty else { return }
+    for node in content {
+      child(node)
+    }
+    stack.append(.partEnd)
+    enterLevel()
+  }
+
+  private mutating func enterLevel() {
+    depth += 1
+    guard depth > nestingLimit else { return }
+    // The walker counts the same levels and names them; a node of a site's own that renders elements the walker
+    // cannot see is the one way it may not trap.
+    if let root {
+      var walker = PageWalker()
+      walker.run(root)
+    }
+    preconditionFailure(
+      "nested deeper than \(nestingLimit) elements and parts: \(nestingFix)")
   }
 
   mutating func text(_ value: String) {
@@ -93,7 +124,10 @@ extension HTMLWriter {
   }
 
   mutating func endTag(_ name: StaticString) {
-    guard !isDeferring else { return stack.append(.endTag(name)) }
+    guard !isDeferring else {
+      stack.append(.endTag(name))
+      return enterLevel()
+    }
     markup("</")
     markup(name)
     markup(">")
@@ -199,3 +233,8 @@ extension Array {
     }
   }
 }
+
+/// Decision 31.
+let nestingLimit = 128
+
+let nestingFix = "a page nests tens of elements: build the deep levels as a list of siblings"

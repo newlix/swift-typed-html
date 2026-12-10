@@ -1,4 +1,5 @@
 import Foundation
+import SourceRules
 import Testing
 
 // Decision 35.
@@ -14,7 +15,7 @@ import Testing
   var findings: [String] = []
   for file in files.sorted() {
     let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
-    findings += sourceFindings(source).map { "Sources/TypedHTML/\(file):\($0)" }
+    findings += sourceFindings(lex(source)).map { "Sources/TypedHTML/\(file):\($0)" }
   }
   #expect(findings == [])
 }
@@ -51,15 +52,16 @@ import Testing
     ("func f(a: Int? = .none, b: Int) {}", "1: a parameter defaulted to .none"),
     ("init(\n  a: Int,\n  b: ARIA? = Optional.none\n) {}", "3: a parameter defaulted to .none"),
     ("func f(a: Int? = Int?.none) {}", "1: a parameter defaulted to .none"),
+    ("@_spi(Raw) import Foundation", "1: import Foundation"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
-  let got = sourceFindings(source).map { "\($0.line): \($0.problem)" }
+  let got = sourceFindings(lex(source)).map { "\($0.line): \($0.problem)" }
   #expect(got == [want])
 }
 
 @Test(arguments: impureNames.keys.sorted().filter { $0 != "open" })
 func eachImpureNameIsRefused(name: String) {
-  let got = sourceFindings("func f() {\n  _ = \(name)()\n}").map(\.problem)
+  let got = sourceFindings(lex("func f() {\n  _ = \(name)()\n}")).map(\.problem)
   #expect(got == ["\(name) reaches \(impureNames[name] ?? "")"])
 }
 
@@ -82,8 +84,19 @@ func eachImpureNameIsRefused(name: String) {
     "struct B {\n  let `class`: [Int]\n  func f() { walker.visit(open) }\n  init(open: Int) { self.class = [open] }\n}",
     "public struct A {}\npublic enum B {}\nfinal class C {}",
     "let randomness = 0",
+    "extension Icons {\n  public static func shuffle() -> SVG { svg }\n}",
     "func f(a: Int? = nil) {\n  let b: Int? = .none\n  g(x: .none, y: b)\n  if case .none = a {}\n}",
   ])
 func aCleanShapeIsNotRefused(source: String) {
-  #expect(sourceFindings(source).map(\.description) == [])
+  #expect(sourceFindings(lex(source)).map(\.description) == [])
+}
+
+@Test func anAllowedImportPassesAndTheFixNamesTheAllowed() {
+  let got = sourceFindings(
+    lex("import TypedHTML\n@_spi(Raw) import TypedHTML\nimport Foundation"),
+    allowedImports: ["TypedHTML", "CiderKit"])
+  #expect(
+    got.map(\.description) == [
+      "3: import Foundation: the library uses the standard library, CiderKit, TypedHTML alone, so a render reads nothing but the node (TypedHTML's decision 13)"
+    ])
 }

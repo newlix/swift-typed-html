@@ -31,7 +31,21 @@ func run(_ arguments: [String]) throws -> Int32 {
   let files = try arguments.paths.flatMap(swiftFiles(under:)).map {
     (path: $0, text: try String(contentsOfFile: $0, encoding: .utf8))
   }
-  let result = try lint(files, arguments)
+  let partSources = try arguments.partsFrom.flatMap(swiftFiles(under:)).map {
+    try String(contentsOfFile: $0, encoding: .utf8)
+  }
+  var config = LintConfig.empty
+  if let path = arguments.config {
+    let root = (path as NSString).deletingLastPathComponent
+    config = try LintConfig(
+      String(contentsOfFile: path, encoding: .utf8), file: path, root: root.isEmpty ? "." : root)
+    for named in [config.example].compactMap(\.self) + config.excluded.keys.sorted()
+    where !FileManager.default.fileExists(atPath: named) {
+      throw LintUsageError(
+        description: "\(path): \(named): no such file; name it from the file's folder")
+    }
+  }
+  let result = try lint(files, arguments, partSources: partSources, config: config)
   for line in result.output {
     print(line)
   }
