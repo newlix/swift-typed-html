@@ -71,6 +71,7 @@ struct Emitter {
     switch attribute.kind {
     case .text: "String"
     case .boolean: "Bool"
+    case .trueFalse: "Bool"
     case .integer: "Int"
     case .url: "URLValue"
     case .urls: "[URLValue]"
@@ -121,6 +122,7 @@ struct Emitter {
     switch attribute.kind {
     case .text: return "writer.attribute(\(name), \(value))"
     case .boolean: return "writer.boolean(\(name), \(value))"
+    case .trueFalse: return "writer.trueFalse(\(name), \(value))"
     case .integer: return "writer.integer(\(name), \(value))"
     case .url: return "writer.url(\(name), \(value))"
     case .urls: return "writer.urls(\(name), \(value))"
@@ -135,23 +137,35 @@ struct Emitter {
   private func globalAttributesStruct() -> String {
     let globals = globalAttributes.map { spec.globalAttribute($0.name) }
     var out =
-      "\n/// The global attributes this stage types, as every element writes them: keywords by their raw value, so an\n"
+      "\n/// The global attributes TypedHTML types, as every element writes them: keywords by their raw value, so an\n"
     out += "/// element that narrows a global's keywords (`Bdo`'s `dir`) passes its own.\n"
     out += "struct GlobalAttributes: Sendable {\n"
     for global in globals {
       let type = global.kind.keywordList == nil ? storedType(global, element: "") : "String?"
-      out += "  let \(identifier(global.name)): \(type)\n"
+      out += "  let \(identifier(lowerCamel(global.name))): \(type)\n"
     }
+    out += "  let role: Role?\n  let aria: ARIA?\n  let hx: Hx?\n  let dataset: [DataAttribute]\n"
+    out += "  let attributes: [Attribute]\n"
     out += "\n  func render(into writer: inout HTMLWriter) {\n"
     for global in globals {
-      let value = identifier(global.name)
+      let value = identifier(lowerCamel(global.name))
       if global.kind.keywordList != nil {
         out += "    writer.attribute(\"\(global.name)\", \(value))\n"
       } else {
         out += "    \(writeCall(global, value: value, element: ""))\n"
       }
     }
+    out += "    writer.keyword(\"role\", role)\n"
+    out += "    aria?.render(into: &writer)\n"
+    out += "    hx?.render(into: &writer)\n"
+    out += "    for attribute in dataset {\n      attribute.render(into: &writer)\n    }\n"
+    out += "    for attribute in attributes {\n      attribute.render(into: &writer)\n    }\n"
     out += "  }\n}\n"
+    out +=
+      "\n/// The global attributes TypedHTML types, which `attributes:` refuses on every element (decision 28).\n"
+    out += "let typedGlobalAttributeNames: Set<String> = [\n"
+    out += globals.map { "  \"\($0.name)\"," }.joined(separator: "\n")
+    out += "\n]\n"
     return out
   }
 
@@ -161,7 +175,7 @@ struct Emitter {
     }
     var out = "\n/// The keywords of \(Array(Set(users)).sorted().joined(separator: "; ")).\n"
     out += "public enum \(name): String, Sendable {\n"
-    let cases = spec.caseNames[keywords] ?? keywords.map(lowerCamel)
+    let cases = spec.caseNames[keywords] ?? keywords.map { caseName($0, in: name) }
     for (keyword, caseName) in zip(keywords, cases) {
       out += "  case \(identifier(caseName)) = \"\(keyword)\"\n"
     }
@@ -185,7 +199,11 @@ struct Emitter {
     let protocols = conformances.isEmpty ? "Node" : conformances.joined(separator: ", ")
     var out = "\n/// `<\(element.name)>`: \(element.description).\n"
     if let note = structure?.note { out += "/// \(note)\n" }
+    if let spi = structure?.spi { out += "@_spi(\(spi))\n" }
     out += "public struct \(typeName): \(protocols) {\n"
+    out += "  static let indexAttributes: Set<String> = ["
+    out += element.indexAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
+    out += "]\n"
     for attribute in element.attributes {
       out +=
         "  let \(identifier(lowerCamel(attribute.name))): \(storedType(attribute, element: element.name))\n"
@@ -193,6 +211,9 @@ struct Emitter {
     out += "  let global: GlobalAttributes\n"
     var parameters = element.attributes.map { parameter($0, element: element.name) }
     parameters += globals.map { parameter($0, element: element.name) }
+    if element.allowance.role { parameters.append("role: Role? = nil") }
+    if element.allowance.aria { parameters += ["aria: ARIA? = nil", "hx: Hx? = nil"] }
+    parameters += ["dataset: [DataAttribute] = []", "attributes: [Attribute] = []"]
     let childParameter: String?
     switch content {
     case .children(.flow):
@@ -232,7 +253,18 @@ struct Emitter {
       }
       return attribute.kind.keywordList == nil ? "\(label): \(name)" : "\(label): \(name)?.rawValue"
     }
-    out += "    self.global = GlobalAttributes(\(globalArguments.joined(separator: ", ")))\n"
+    let shared = [
+      "role: \(element.allowance.role ? "role" : "nil")",
+      "aria: \(element.allowance.aria ? "aria" : "nil")",
+      "hx: \(element.allowance.aria ? "hx" : "nil")", "dataset: dataset", "attributes: attributes",
+    ]
+    out += "    self.global = GlobalAttributes(\n"
+    out += (globalArguments + shared).map { "      \($0)" }.joined(separator: ",\n")
+    out += ")\n"
+    out += "    checkUntyped(\n"
+    out +=
+      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.indexAttributes,\n"
+    out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria))\n"
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
       out += "    self.children = children\n"
@@ -242,6 +274,9 @@ struct Emitter {
       for field in fields {
         let name = identifier(field.label)
         out += "    self.\(name) = \(name)\n"
+        if field.write == .rawText {
+          out += "    checkRawText(\(name), element: \"\(element.name)\")\n"
+        }
       }
     }
     out += "  }\n"
@@ -326,6 +361,10 @@ struct Emitter {
         out += "    \(name)\(optional).render(into: &writer)\n"
       case .text:
         out += "    writer.text(\(name))\n"
+      case .rawText:
+        out += "    writer.rawText(\(name))\n"
+      case .notWritten:
+        break
       case .element(let tag):
         out += "    writer.startTag(\"\(tag)\")\n    writer.markup(\">\")\n"
         out += "    writer.text(\(name))\n    writer.endTag(\"\(tag)\")\n"
@@ -388,6 +427,12 @@ extension ValueKind {
 /// typechecking `import Foundation` and a use of the bare name (Swift 6.4.2, macOS 27.2). A standard-library name
 /// (`Span`) takes none: an imported module's type shadows the standard library's with no ambiguity.
 let suffixedNames: Set<String> = ["data", "progress"]
+
+/// A keyword's Swift case: its name in lowerCamelCase, but `none` is `no` and the enum's name (decision 26): `.none`
+/// given where an optional of the enum is taken is `Optional.none`, which writes nothing (Swift 6.4.2 only warns).
+func caseName(_ keyword: String, in enumName: String) -> String {
+  keyword == "none" ? "no" + enumName : lowerCamel(keyword)
+}
 
 func typeName(_ element: String) -> String {
   suffixedNames.contains(element) ? upperCamel(element) + "Element" : upperCamel(element)

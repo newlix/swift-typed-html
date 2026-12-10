@@ -4,6 +4,9 @@ import Foundation
 enum ValueKind: Equatable {
   case text
   case boolean
+  /// A keyword list of exactly `"true"` and `"false"` (`draggable`, `spellcheck`): a `Bool?`, written as the keyword,
+  /// as absent and false differ (decision 24).
+  case trueFalse
   case integer
   case url
   case urls
@@ -51,6 +54,10 @@ struct Element {
   let structure: Structure?
   /// The structured elements the index's Parents column names: where an element of no category may stand.
   let parents: [String]
+  /// What ARIA in HTML allows it: `aria:` (and `hx:`, decision 27) and `role:` (decision 25).
+  let allowance: ARIAAllowance
+  /// Every attribute the index lists on it, taken or left out by a decision: none goes through `attributes:`.
+  let indexAttributes: [String]
 }
 
 /// An element the generator leaves out, and why.
@@ -73,7 +80,14 @@ struct Spec {
   /// The Swift case names of a keyword list whose keywords are no names of their own (`ol`'s `type`: `1`, `a`, `A`).
   var caseNames: [[String]: [String]] = [:]
 
-  init(indices page: String, input inputPage: String, groupingContent groupingPage: String) throws {
+  /// ARIA in HTML's rows, read for each element's `allowance`.
+  let ariaRows: [(id: String, allowance: ARIAAllowance)]
+
+  init(
+    indices page: String, input inputPage: String, groupingContent groupingPage: String,
+    htmlARIA htmlARIAPage: String
+  ) throws {
+    ariaRows = try ariaAllowances(in: htmlARIAPage)
     let inputTypes = try inputTypeKeywords(in: inputPage)
     let olTypes = try olTypeStates(in: groupingPage)
     caseNames[olTypes.map(\.keyword)] = olTypes.map { lowerCamel($0.state) }
@@ -90,7 +104,7 @@ struct Spec {
         continue
       }
       for name in names {
-        classify(name: name, row: row, phrasingNames: phrasingNames)
+        try classify(name: name, row: row, phrasingNames: phrasingNames)
       }
     }
     let built = Set(elements.map(\.name))
@@ -102,7 +116,7 @@ struct Spec {
     }
   }
 
-  private mutating func classify(name: String, row: [Cell], phrasingNames: Set<String>) {
+  private mutating func classify(name: String, row: [Cell], phrasingNames: Set<String>) throws {
     if let reason = handSkipped[name] {
       unmapped.append(Skipped(name: name, reason: reason))
       return
@@ -129,7 +143,9 @@ struct Spec {
             name: name, description: row[1].text, categories: categories, children: .nothing,
             attributes: attributes(names, of: name, required: structure.required),
             globalOverrides: globalOverrides(of: name), structure: structure,
-            parents: structure.parents ?? parents))
+            parents: structure.parents ?? parents,
+            allowance: try ariaAllowance(for: name, rows: ariaRows),
+            indexAttributes: row[5].codes.filter { !$0.hasPrefix("on") }))
       }
       return
     }
@@ -156,7 +172,9 @@ struct Spec {
       Element(
         name: name, description: row[1].text, categories: categories, children: children,
         attributes: attributes(taken(row[5].codes, of: name), of: name, required: []),
-        globalOverrides: globalOverrides(of: name), structure: nil, parents: parents))
+        globalOverrides: globalOverrides(of: name), structure: nil, parents: parents,
+        allowance: try ariaAllowance(for: name, rows: ariaRows),
+        indexAttributes: row[5].codes.filter { !$0.hasPrefix("on") }))
   }
 
   /// The row's attributes but the omitted ones and the event handlers, which are recorded.
@@ -258,7 +276,8 @@ struct Spec {
       guard items.allSatisfy({ $0.hasPrefix("\"") && $0.hasSuffix("\"") && $0.count > 2 }) else {
         return .text
       }
-      return .keyword(items.map { String($0.dropFirst().dropLast()) })
+      let keywords = items.map { String($0.dropFirst().dropLast()) }
+      return keywords == ["true", "false"] ? .trueFalse : .keyword(keywords)
     }
     if value.hasPrefix("Valid integer") || value.hasPrefix("Valid non-negative integer") {
       return .integer
@@ -275,13 +294,35 @@ struct Spec {
   }
 }
 
-/// The global attributes this stage types, in the order an init takes and an element writes them. A kind of nil is
+/// The global attributes TypedHTML types, in the order an init takes and an element writes them. A kind of nil is
 /// the attributes table's; the others differ from it: `id` is an `ID` (the table says text), `class` a list of
 /// `Class`, `hidden` a `Bool` (the table's `until-found` is not typed yet).
 let globalAttributes: [(name: String, kind: ValueKind?)] = [
   ("id", .id), ("class", .classes), ("hidden", .boolean), ("lang", nil), ("title", nil),
-  ("tabindex", nil),
-  ("dir", nil),
+  ("tabindex", nil), ("dir", nil), ("autocapitalize", nil), ("autofocus", nil),
+  ("contenteditable", nil), ("draggable", nil), ("enterkeyhint", nil), ("inert", nil),
+  ("inputmode", nil), ("nonce", nil), ("popover", nil), ("spellcheck", nil), ("translate", nil),
+]
+
+/// The global attributes of the attributes table TypedHTML does not type, each with its reason (decision 24): a site
+/// writes one through `attributes:`.
+let omittedGlobalAttributes: [String: String] = [
+  "accesskey":
+    "its shortcuts collide with those of the browser and of screen readers, and no site of the evidence uses one",
+  "autocorrect":
+    "its list (on, off) is form autocomplete's, whose enum decision 16 would rename after it; no site uses it",
+  "customelementregistry": "custom elements are not built",
+  "headingoffset": "new to the specification; no site uses it",
+  "headingreset": "new to the specification; no site uses it",
+  "is": "customized built-in elements are not built",
+  "itemid": "microdata: a site gives structured data as JSON-LD in an InlineScript",
+  "itemprop": "microdata: a site gives structured data as JSON-LD in an InlineScript",
+  "itemref": "microdata: a site gives structured data as JSON-LD in an InlineScript",
+  "itemscope": "microdata: a site gives structured data as JSON-LD in an InlineScript",
+  "itemtype": "microdata: a site gives structured data as JSON-LD in an InlineScript",
+  "slot": "shadow trees are not built",
+  "style": "styles belong in the stylesheet, where a class names them",
+  "writingsuggestions": "new to the specification; no site uses it",
 ]
 
 /// Enum names an attribute would take that Foundation declares (`Method`, the Objective-C runtime's, which Foundation
@@ -304,10 +345,7 @@ let handSkipped: [String: String] = [
   "title": "Head writes it from its required title (decision 19)",
   "selectedcontent":
     "a button in a select, where the button and its selectedcontent are not built (decision 22)",
-  "style":
-    "raw text: its text is written unescaped, which needs a writer of its own (`</style` refused)",
-  "template":
-    "the index lists its children as empty: its contents are a document fragment of their own",
+  "svg": "written by hand with the subset of SVG sites draw (decision 30)",
 ]
 
 /// The elements that have no end tag: the HTML syntax's void elements (https://html.spec.whatwg.org/multipage/syntax.html#void-elements,

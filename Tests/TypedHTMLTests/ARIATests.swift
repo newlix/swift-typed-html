@@ -1,0 +1,42 @@
+import Testing
+import TypedHTML
+
+@Test func ariaIsWrittenAfterRoleInTheSpecificationsOrder() {
+  let menu: ID = "menu"
+  let hint: ID = "hint"
+  #expect(
+    Button(
+      type: .button,
+      aria: ARIA(controls: [menu], describedby: [hint], expanded: false, haspopup: .menu),
+      children: [Text("Menu")]
+    ).render()
+      == #"<button type="button" aria-controls="menu" aria-describedby="hint" aria-expanded="false" aria-haspopup="menu">Menu</button>"#
+  )
+}
+
+@Test func aRoleIsWrittenAsItsKeyword() {
+  #expect(
+    Div(role: .tablist, aria: ARIA(label: "Plans"), children: []).render()
+      == #"<div role="tablist" aria-label="Plans"></div>"#)
+}
+
+@Test func aTrueFalseStateWritesOnlyTrue() {
+  #expect(
+    Div(aria: ARIA(busy: true, modal: false), children: []).render()
+      == #"<div aria-busy="true"></div>"#)
+}
+
+@Test func aTristateWritesItsKeyword() {
+  #expect(
+    Div(role: .checkbox, aria: ARIA(checked: .mixed), children: []).render()
+      == #"<div role="checkbox" aria-checked="mixed"></div>"#)
+}
+
+@Test func theCurrentPageAndALiveRegionAreKeywords() {
+  #expect(
+    A(href: "/", aria: ARIA(current: .page), children: [Text("Home")]).render()
+      == #"<a href="/" aria-current="page">Home</a>"#)
+  #expect(
+    P(aria: ARIA(live: .polite, relevant: [.additions, .text]), children: []).render()
+      == #"<p aria-live="polite" aria-relevant="additions text"></p>"#)
+}

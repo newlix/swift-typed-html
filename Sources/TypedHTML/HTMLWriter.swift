@@ -36,6 +36,17 @@ public struct HTMLWriter: ~Copyable {
   mutating func markup(_ value: StaticString) {
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
+
+  /// A caller's markup, unescaped: `Raw`'s html (decision 10).
+  mutating func raw(_ value: String) {
+    bytes.append(contentsOf: value.utf8)
+  }
+
+  /// A raw text element's text (`script`, `style`), unescaped: its init has refused what would end the element
+  /// (decision 29).
+  mutating func rawText(_ value: String) {
+    bytes.append(contentsOf: value.utf8)
+  }
 }
 
 // What the generated elements write: one method per kind of value, so each call names its kind and no overload is
@@ -66,6 +77,11 @@ extension HTMLWriter {
     guard value else { return }
     markup(" ")
     markup(name)
+  }
+
+  /// `"true"` or `"false"`, for an attribute whose absence means neither (`draggable`, `aria-expanded`).
+  mutating func trueFalse(_ name: StaticString, _ value: Bool?) {
+    attribute(name, value.map { $0 ? "true" : "false" })
   }
 
   mutating func integer(_ name: StaticString, _ value: Int?) {

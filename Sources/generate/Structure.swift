@@ -12,6 +12,11 @@ enum FieldWrite: Equatable {
   /// The value's `renderAttributes(into:)` in the start tag, then its `render(into:)` here (`MediaResource`: a `src`
   /// attribute or `source` children).
   case attributesAndContent
+  /// The `String` unescaped, as the text of a raw text element (`script`, `style`), which the init has checked holds
+  /// nothing that would end the element (decision 29).
+  case rawText
+  /// Not written: an `InlineScript`'s `reason`, held for the reader of the code (decision 10).
+  case notWritten
 }
 
 /// A named child of a structured element: the init's parameter `label: type`, defaulted only when the type is an
@@ -45,6 +50,8 @@ struct Structure {
   var note: String?
   /// The parents this type stands in, where they are fewer than the index's Parents column says.
   var parents: [String]?
+  /// The SPI the type is visible through (`Raw`, decision 10), or nil for a type every importer sees.
+  var spi: String?
 }
 
 /// Decision 3's elements, each with the sections of the pinned pages its fields follow. An element of no category
@@ -180,6 +187,44 @@ let structures: [String: [Structure]] = [
   ],
   // "exactly one is a title element": the title is a required field, the charset meta written first (decision 19).
   // Head's title attribute would read as that title, so it is not taken.
+  // scripting.html: a script with a src and an inline one require different things (decision 29): `Script` fetches
+  // one (its content may only be "script documentation", which is not taken), `InlineScript` holds its source, which
+  // runs code, so it is behind the Raw SPI as `Raw` is.
+  "script": [
+    Structure(
+      typeName: "Script", conformances: ["Metadata", "Phrasing"],
+      attributes: [
+        "src", "type", "nomodule", "async", "defer", "crossorigin", "integrity", "referrerpolicy",
+        "blocking", "fetchpriority",
+      ],
+      required: ["src"], fields: []),
+    Structure(
+      typeName: "InlineScript", conformances: ["Metadata", "Phrasing"], attributes: ["type"],
+      fields: [
+        Field(label: "reason", type: "String", write: .notWritten),
+        Field(label: "source", type: "String", write: .rawText),
+      ],
+      note:
+        "Code that runs where it stands, so it is behind the Raw SPI with a reason, as `Raw` is (decision 29).",
+      spi: "Raw"),
+  ],
+  // "text that gives a conformant style sheet": raw text, which must not hold "</style".
+  "style": [
+    Structure(
+      conformances: ["Metadata", "Flow"],
+      fields: [Field(label: "source", type: "String", write: .rawText)])
+  ],
+  // "the template contents": a document fragment, of any node (decision 29).
+  "template": [
+    Structure(
+      conformances: ["Metadata", "Phrasing"],
+      fields: [Field(label: "children", type: "[any Node]")])
+  ],
+  // In the body, "transparent, but there must be no noscript element descendants": taken as flow, the place a page
+  // gives its fallback; noscript in head is not built (decision 29).
+  "noscript": [
+    Structure(conformances: ["Flow"], fields: [Field(label: "children", type: "[any Flow]")])
+  ],
   "head": [
     Structure(
       omittedGlobals: ["title"],

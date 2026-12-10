@@ -44,4 +44,9 @@ P, or use Span". Nor does an `Li` outside a list ("Li is not flow content: put i
 without its title, or a `Div` among a `Ul`'s items: an element whose children are fixed kinds (a list, a table, a
 `select`, the document) takes them by named fields.
 
+htmx's attributes are typed too (`hx: Hx(request: .post("/subscribe"), target: .id(email))`), as are ARIA's
+(`aria: ARIA(label: "Close")`, only where ARIA in HTML allows them) and the SVG icon sets draw. What TypedHTML
+does not type is written through `attributes:`, which refuses what it does type, or through `Raw` and `InlineScript`,
+which a file sees only with `@_spi(Raw) import TypedHTML`.
+
 `DESIGN.md` holds the decisions and their reasons.

@@ -5,6 +5,8 @@ let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 
 let package = Package(
   name: "swift-typed-html",
+  // Hx's timings are the standard library's Duration, which macOS has from 13 (DESIGN.md decision 27).
+  platforms: [.macOS(.v13)],
   products: [
     .library(name: "TypedHTML", targets: ["TypedHTML"])
   ],

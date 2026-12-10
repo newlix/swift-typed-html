@@ -37,8 +37,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
    parent's field has an unavailable `Flow` conformance saying where it goes (decision 18).
 6. **Attribute values are typed.** An enumerated attribute is an enum with no string conversion (`InputType.email`);
    an id is `ID`, and an attribute that refers to an element (`for`, `aria-describedby`, `form`, `list`, htmx's
-   targets) takes `ID`, never `String`, so a reference and its target are spelled by one value. Each element takes
-   only the ARIA attributes ARIA in HTML allows it.
+   targets) takes `ID`, never `String`, so a reference and its target are spelled by one value. An element ARIA in
+   HTML allows no `aria-*` attribute takes no `aria:`; which ones an element and its role allow is decision 25.
 7. **A choice the markup requires is a required enum**: an `Img`'s `alt` is `.text(String)` or `.decorative`.
 8. **Absence and repetition are `Optional` and `Array`**: each is a node of its element's category, writing nothing
    or its elements in order. They are the one way to leave a child out or repeat one; there is no fragment type.
@@ -50,12 +50,13 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     what no type can hold (an interactive element inside `a` or `button`, a `form` inside a `form`, an id written
     twice, a reference to an id the document lacks), each with the node's path and its fix.
 12. **Output is UTF-8 bytes** written by `HTMLWriter`, whose initializer and methods are internal: only TypedHTML's
-    own types write, so nothing reaches the output unescaped but through `Raw`. Escaping works on bytes: `&`, `<`,
+    own types write, so nothing reaches the output unescaped but through `Raw` and the raw text of `InlineScript` and
+   `Style`, refused when it would end its element (decision 29). Escaping works on bytes: `&`, `<`,
     `>` in text; `&`, `"` in a double-quoted attribute value. Rendering cannot fail and throws nothing.
 13. **No Foundation, no environment.** The library uses the standard library alone, so its names (`Text`, `Data` is
     `DataElement`) never collide with a site's imports and it builds fast on Linux; the gate refuses an import of
     Foundation under `Sources/TypedHTML`.
-14. **Elements are generated** from the WHATWG HTML index and ARIA in HTML, pinned with their dates; generated files
+14. **Elements are generated** from the WHATWG HTML index, ARIA in HTML and WAI-ARIA, pinned with their dates; generated files
     start `// Code generated … DO NOT EDIT.` and a test compares them with what the generator writes. Names are the
     specification's in UpperCamelCase; a name Foundation has takes the suffix `Element`.
 15. **What TypedHTML refuses at compile time is tested**: each `Tests/CompileFail/*.swift` must fail to typecheck
@@ -114,7 +115,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     one annotation (`Ruby(base:parentheses:annotation:)`): text-level-semantics.html writes a ruby of several
     segments and several rubies of one each as the other.
 22. **Where the content models are not followed exactly yet**, each a simplification a later stage may lift:
-    script-supporting elements, which nothing takes yet; a `dl`'s groups wrapped in `div`; a `select`'s `button`
+    script-supporting elements (`Script`, `Template`) where a list, a table or a `select` takes them; a `dl`'s
+    groups wrapped in `div`; a `select`'s `button`
     (with its `selectedcontent`), `div` and `noscript`, an `optgroup`'s `legend` (so its `label` is required, as the
     specification requires without one), an `option`'s content beyond text, a `datalist`'s phrasing-content form; a
     nested ruby, or several annotations on one base. `video` and `audio`, transparent, take and are `Phrasing`, as
@@ -124,23 +126,118 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `srclang` when its kind is subtitles, two default `track`s of one kind, a `th`'s `scope` naming a group it is not
     in, one `base` per head.
 
+23. **ARIA is one `ARIA` struct, generated** from the pinned WAI-ARIA 1.2 (`spec/wai-aria-1.2.html`): a field per
+    state and property, named without the prefix (`ARIA(label:)`, `describedby: [ID]`), in the specification's
+    order, typed from its "Value:" row: true/false a `Bool` whose false writes nothing; true/false/undefined a
+    `Bool?` (`expanded: false` writes `aria-expanded="false"`, a collapsed control); tristate `ARIATristate?`; an ID
+    reference `ID?`, a list `[ID]`; integer `Int?`; number `String?` (decision 17); string `String?`; a token an enum
+    named `ARIA` and the attribute (`ARIACurrent`), a token list an array of one. The value marked "(default)" is
+    absence, so it is no case (`aria-current`'s `false`, `aria-live`'s `off`). The deprecated `aria-grabbed` and
+    `aria-dropeffect` are not taken. One struct, not a struct per role: which states a role supports depends on the
+    `role` an element is given at run time, and the role's implicit one on the element and its attributes (`a`
+    with or without `href`), so per-role types would make the caller name the role twice; that check is the page
+    check's (decision 25). `ARIA` (and `Hx`, decision 27) is a final class of `let`s: with `ARIA` a 46-field struct,
+    the debug test run crashed with signal 10 (Swift 6.4.2; `LargePageTests`' pages are one expression each, and an
+    element's init takes `aria:` by value), and with it a class, one reference, every test passes.
+24. **The global attributes** typed are the index's but those recorded in `Sources/generate/Spec.swift`'s
+    `omittedGlobalAttributes`, each with its reason, which a site writes through `attributes:` (decision 28):
+    `accesskey` (its shortcuts collide with the browser's and screen readers'), microdata's `item*` (structured data
+    is JSON-LD in an `InlineScript`), `style` (styles belong in the stylesheet, where a class names them; a
+    custom property a page computes goes through `attributes:`), `slot`, `is` and `customelementregistry` (shadow
+    trees and custom elements are not built), and `autocorrect` (its on/off list is a form's `autocomplete`'s, whose
+    enum decision 16 would rename after it), `headingoffset`, `headingreset` and `writingsuggestions` (new; no site
+    of the evidence uses one). Event handler attributes (`onclick`) are not taken: they run inline script; htmx and a
+    `Script` file take their place, and `attributes:` refuses them. A keyword list of exactly `"true"` and `"false"`
+    (`draggable`, `spellcheck`) is a `Bool?` written as the keyword, as absent and false differ.
+25. **`role` is one `Role` enum and the page check judges it per element.** `Role` holds WAI-ARIA 1.2's roles an
+    author may write (not abstract, not deprecated). ARIA in HTML's table (`spec/html-aria.html`) gives each
+    element `role:` when a row of it allows a role other than its implicit one, and `aria:` and `hx:` when a row
+    allows any `aria-*`; an element with several rows (`a` with and without `href`, `input` by type) takes what any
+    row allows, as which row holds is a value set at run time. So `Meta`, `Script`, `Head`, `Document`,
+    `Datalist`, `Template` take neither, `Body`, `Main`, `Legend`, `Picture` no `role:`. A role enum per element
+    was not generated: the table's allowed roles hang on conditions (an `a`'s `href`, an `input`'s `type`, a
+    `td`'s table's role, an `li`'s list's), so a per-element enum would be wrong for some rows; what a row allows
+    beyond that (`picture` only `aria-hidden`, a role's supported states, NOT RECOMMENDED roles) is decision 11's.
+26. **A keyword `none` is never a case named `none`**: Swift reads `.none` given where an optional is taken as
+    `Optional.none` and only warns (Swift 6.4.2), so `Video(preload: .none)` wrote nothing. Its case is `no` and the
+    enum's name (`Preload.noPreload`, `Inputmode.noInputmode`); a hand-written enum the same way (`Paint.noPaint`,
+    `HxSwapStyle.noSwap`). `Role` has no `none`: it is `presentation`'s synonym, which `Role` has.
+27. **htmx is `Hx`**, the `hx:` of every element that takes `aria:` (the elements a page shows; not `Head`'s
+    children, `Script` or `Template`), from htmx's pinned pages (`spec/htmx/`, htmx 2.0.11). One request at most,
+    so the verb and URL are one value, `request: .post("/x")`. An element named by htmx's extended selector is an
+    `HxSelector`: `.id(ID)` writes `#id` escaped as `CSS.escape` does, `.closest`, `.find`, `.next`, `.previous`
+    take a `CSSSelector` (a literal, as `ID` is); htmx's bare `next` and `previous` are `.nextSibling` and
+    `.previousSibling`, as Swift refuses `case next` beside `case next(_:)` ("invalid redeclaration"). A `.css`
+    that is one id or starts with htmx's keyword traps, naming the case to use. `swap` is `HxSwap(style, …)` with
+    each modifier of hx-swap.html a parameter; `trigger` a list of `HxTrigger(event, …)` with hx-trigger.html's
+    modifiers, `.every(_:)` for a poll and `.raw(_:)` for an event filter (JavaScript htmx evaluates) and what
+    the parameters lack (`intersect`'s `root:`, `threshold:`); timings are the standard library's `Duration`, which
+    is why the package needs macOS 13. `vals` and `headers` are `[String: String]` written as JSON in key order, so
+    no value is spliced into JSON by hand; `pushURL` is `.true`, `.false` or `.url(…)`; `params`, `sync` enums of
+    their pages' values; `confirm` a `String`. What the pages leave open stays `String`: a `CSSSelector`'s text, a
+    `Paint.color`, an event filter. `hx-on*` is not taken (inline script) and `attributes:` refuses it; the htmx
+    attributes `Hx` lacks (`hx-swap-oob`, `hx-ext`, `hx-select-oob`, `hx-replace-url`, `hx-preserve`, …) go through
+    `attributes:`.
+28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not
+    type, after the typed ones: `Attribute(name:value:)`, its name a `StaticString`, so a literal, its value
+    escaped, nil writing the bare name. Every element takes it, and its init traps on a name the index lists on
+    that element (typed, or left out by a decision: `Option`'s `label`, `Video`'s `src`), a typed global, any
+    `aria-*` or `role` (naming `aria:` or saying ARIA in HTML allows none), a name `Hx` writes, any `data-*`, an
+    event handler, a name given twice, or a name with a capital or a character a name cannot hold. `dataset:
+    [DataAttribute]` writes `data-*`: `DataAttribute(name:value:)`, the name a literal without the prefix, in
+    lowercase letters, digits, `-`, `_`, `.`; not `data:`, which `Object`'s own `data` attribute takes, and refused
+    when htmx would read it as an `Hx` attribute (`data-hx-post`). A runtime trap, not a compile error: the name
+    is a literal, so the trap fires on the first render of the page, in its test. `Raw` (decision 10) stays the
+    one way to write markup.
+29. **Raw text elements.** A `script` with a `src` and one with its source require different things
+    (scripting.html), so they are two types (decision 20): `Script(src:…)`, `src` required, with the index's
+    attributes; `InlineScript(type:…, reason:, source:)`, behind the Raw SPI with a reason as `Raw` is, because its
+    source runs as code, as dangerous as raw markup; a `<script src>` needs no SPI. `Style(source:)` is public: CSS
+    runs no code. Each init traps on what would end or change its element, ASCII case-insensitively: in a script
+    `<!--`, `<script` and `</script`, which scripting.html's "Restrictions for contents of script elements" says to
+    escape (the message names `\x3C`); in a style `</style`. `Template(children: [any Node])` takes any node, an
+    `Li` or a `Tr` included, as its contents are a fragment of their own. `Noscript(children: [any Flow])` is flow
+    content: in the body it is transparent, and its use is a block of fallback; in `head`, where it holds
+    metadata, it is not built (a page's styles do not depend on scripting being off).
+30. **SVG is a hand-written subset** in `Sources/TypedHTML/SVG.swift`, as no pinned index lists SVG's elements:
+    what sites draw and icon sets use (Lucide's elements and attributes): `SVG` (phrasing, writing `xmlns`; any
+    `role:` and `aria:`, as ARIA in HTML allows), `G`, `Defs`, `SVGTitle`, `Path`, `Circle`, `Ellipse`, `Rect`,
+    `Line`, `Polyline`, `Polygon`, `Use`. Each but `SVG` conforms to `SVGContent`, which only `SVG`, `G` and
+    `Defs` take, and has an unavailable `Flow` conformance naming where it goes ("Path is SVG content: put it in
+    SVG, G or Defs"). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's HTML numbers: each
+    is a plain number in SVG's grammar, and an icon's coordinates are numbers in the source it is copied from; path
+    data and point lists are `String`; `viewBox` a `ViewBox`; `fill` and `stroke` a `Paint`, whose `.url(ID)`
+    writes `url(#id)`; `stroke-linecap` and `-linejoin` enums. A width or height in percent and the other
+    presentation attributes (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title`
+    child is not built.
+
 ## Built so far
 
-Decisions 1–9 and 12–22: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 107 elements
-of the index in 111 types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and `MediaSource`; `html` as
-`Document`), with 21 keyword enums; `ol`'s `type` keywords are named for the states grouping-content.html gives them
-(`OlType.upperRoman` is `I`). `swift run generate` prints the elements and attributes it leaves out. Not built: `script`
-and `style` (raw text, needing a writer of their own), `template`, `noscript`, `math`, `svg` and `selectedcontent`;
-`Raw` (10); the page check (11); the ARIA attributes (6, 14); the global attributes beyond `id`, `class`, `hidden`,
-`lang`, `title`, `tabindex` and `dir`.
+Decisions 1–10 and 12–30: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
+elements of the index in 116 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
+`MediaSource`; `script` as `Script` and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type`
+keywords are named for the states grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes
+the global attributes of decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`,
+`aria:` and `hx:` (25, 27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its
+9 value enums; `Hx` and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written.
+`swift run generate` prints the elements and attributes it leaves out. Not built: `math` and `selectedcontent`; the
+page check (11).
 
 Decision 14's suffix falls on `DataElement` and `ProgressElement`, the names Foundation declares, found by
-typechecking each public name's bare use beside `import Foundation` (Swift 6.4.2). A standard-library name takes none: TypedHTML's
-`Span` shadows the standard library's `Span` in a file importing TypedHTML, with no ambiguity (seen on Swift 6.4.2,
-with Foundation imported too); that file names the standard library's as `Swift.Span`. `InputType`'s 22 keywords are
-read from the pinned input.html's keyword table. `form`'s `rel` has no row of the attributes table and is `String`.
+typechecking each public name's bare use beside `import Foundation` (Swift 6.4.2); the names stage 4 added (`Attribute`,
+`Role`, `Path`, `Rect`, `Line`, `Use`, `Style`, `Template`, …) were checked the same way and collide with none. A
+standard-library name takes none: TypedHTML's `Span` shadows the standard library's `Span` in a file importing
+TypedHTML, with no ambiguity (seen on Swift 6.4.2, with Foundation imported too); that file names the standard
+library's as `Swift.Span`. `InputType`'s 22 keywords are read from the pinned input.html's keyword table. `form`'s
+`rel` has no row of the attributes table and is `String`; `script`'s `type` is an open list ("a valid MIME type string
+that is not a JavaScript MIME type essence"), so `String` (decision 16).
 
-Measured on this Mac (Swift 6.4.2, 2026-12-10), each the fastest of three runs after a first: `swift build --product
-TypedHTML` into an empty scratch path takes 2.2 s (the generated file is 5,221 lines). With
-`-debug-time-function-bodies` on `LargePageTests.swift`, its 613-node page of category elements, one expression,
-typechecks in 19 ms, and its 490-node page of decision 3's elements in 6 ms.
+Measured on this Mac (Swift 6.4.2, 2026-12-10), each the fastest of three runs after a first, beside the commit
+before stage 4 measured the same way in a worktree. `swift build --product TypedHTML` into an empty scratch path:
+2.75 s, from 2.16 s (the generated files are 11,543 lines, from 5,221). The page functions of `LargePageTests.swift`,
+each one expression, timed by `xcrun swiftc -swift-version 6 -typecheck -I <the build's Modules> -F <the platform's
+Developer/Library/Frameworks> -plugin-path <the toolchain's lib/swift/host/plugins/testing> -Xfrontend
+-debug-time-function-bodies`: the 613-node page of category elements 107 ms, from 78 ms; the 490-node page of
+decision 3's elements 104 ms, from 72 ms; the 540-node page with htmx, ARIA and SVG on most elements 428 ms, of which
+its 48 `SVG`s take about 170 ms (258 ms with each replaced by an empty `Span`). Stage 3 recorded 19 ms and 6 ms for
+the first two by a method it did not write down; this command gives 78 ms and 72 ms for that same commit.

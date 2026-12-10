@@ -9,6 +9,10 @@ import Testing
   let got = try String(contentsOfFile: packageRoot + "/" + generatedPath, encoding: .utf8)
   #expect(
     got == want, "Sources/TypedHTML/Elements.generated.swift is stale: run swift run generate")
+  let ariaWant = try readARIA(root: packageRoot).source
+  let ariaGot = try String(contentsOfFile: packageRoot + "/" + ariaGeneratedPath, encoding: .utf8)
+  #expect(
+    ariaGot == ariaWant, "Sources/TypedHTML/ARIA.generated.swift is stale: run swift run generate")
 }
 
 @Test(arguments: [
@@ -24,6 +28,7 @@ import Testing
   ),
   ("\"close\"; \"show-modal\"; a custom command keyword", .text),
   ("Valid floating-point number*", .text),
+  ("\"true\"; \"false\"; the empty string", .trueFalse),
   (
     "Unordered set of unique space-separated tokens, ASCII case-insensitive, consisting of \"allow-forms\"\"allow-popups\"",
     .keywords(["allow-forms", "allow-popups"])
@@ -56,8 +61,52 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
   let spec = try readSpec(root: packageRoot)
   #expect(
     Set(spec.unmapped.map(\.name))
-      == [
-        "math", "noscript", "script", "selectedcontent", "style", "svg", "template", "title",
-        "autonomous custom elements",
-      ])
+      == ["math", "selectedcontent", "svg", "title", "autonomous custom elements"])
+}
+
+// A global attribute the index adds is typed or named here with its reason (decision 24).
+@Test func everyGlobalAttributeIsTypedOrLeftOutWithAReason() throws {
+  let spec = try readSpec(root: packageRoot)
+  let rows = Set(spec.attributeRows.filter(\.global).map(\.name))
+  let decided = Set(globalAttributes.map(\.name)).union(omittedGlobalAttributes.keys)
+  #expect(rows == decided)
+}
+
+@Test func aKeywordNoneIsNamedForItsEnum() {
+  #expect(caseName("none", in: "Preload") == "noPreload")
+  #expect(caseName("plaintext-only", in: "Contenteditable") == "plaintextOnly")
+}
+
+@Test func theRolesAreThoseAnAuthorMayWrite() throws {
+  let roles = try readARIA(root: packageRoot).roles
+  #expect(roles.contains("tablist"))
+  #expect(!roles.contains("widget"), "abstract")
+  #expect(!roles.contains("directory"), "deprecated in ARIA 1.2")
+  #expect(!roles.contains("none"), "presentation's synonym, which no case can be named")
+}
+
+@Test func ariaValueTypesMapToTheirKinds() throws {
+  let properties = try readARIA(root: packageRoot).properties
+  let kinds = Dictionary(uniqueKeysWithValues: properties.map { ($0.name, $0.kind) })
+  #expect(kinds["aria-busy"] == .trueFalse)
+  #expect(kinds["aria-expanded"] == .trueFalseUndefined)
+  #expect(kinds["aria-pressed"] == .tristate)
+  #expect(kinds["aria-describedby"] == .idReferenceList)
+  #expect(kinds["aria-current"] == .token(["page", "step", "location", "date", "time", "true"]))
+  #expect(kinds["aria-grabbed"] == nil, "deprecated in ARIA 1.1")
+}
+
+@Test(arguments: [
+  ("meta", ARIAAllowance(aria: false, role: false)),
+  ("html", ARIAAllowance(aria: false, role: false)),
+  ("button", ARIAAllowance(aria: true, role: true)),
+  ("body", ARIAAllowance(aria: true, role: false)),
+  ("input", ARIAAllowance(aria: true, role: true)),
+  ("h3", ARIAAllowance(aria: true, role: true)),
+  ("picture", ARIAAllowance(aria: true, role: false)),
+  ("form", ARIAAllowance(aria: true, role: true)),
+])
+func ariaInHTMLGivesEachElementItsAllowance(element: String, want: ARIAAllowance) throws {
+  let spec = try readSpec(root: packageRoot)
+  #expect(try ariaAllowance(for: element, rows: spec.ariaRows) == want)
 }

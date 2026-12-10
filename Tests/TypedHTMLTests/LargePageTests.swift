@@ -766,3 +766,1261 @@ func structuredPage() -> Main {
   #expect(html.components(separatedBy: "<dt>").count - 1 == 20)
   #expect(html.components(separatedBy: "<option ").count - 1 == 24)
 }
+
+// A page of 540 nodes using htmx, ARIA and SVG on most elements, as a shop's card grid does: typechecked by hand beside
+// `largePage` (DESIGN.md, "Built so far").
+func interactivePage() -> Main {
+  Main(
+    hx: Hx(boost: true),
+    children: [
+      Nav(
+        aria: ARIA(label: "Sections"),
+        children: [
+          Ul(
+            role: .tablist,
+            items: [
+              Li(children: [
+                A(href: "/", aria: ARIA(current: .page), children: [Text("All")])
+              ]),
+              Li(children: [A(href: "/new", children: [Text("New")])]),
+            ]),
+          Div(id: "cart", aria: ARIA(atomic: true, live: .polite), children: [Text("Cart empty")]),
+        ]),
+      Section(
+        class: ["grid"], aria: ARIA(busy: false, label: "Products"),
+        children: [
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-0-title"]),
+            children: [
+              H3(id: "card-0-title", children: [Text("Product 0")]),
+              P(children: [Text("A short line about product 0.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-0-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/0/more"), target: .id("card-0-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-0-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "0"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-0", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-0", aria: ARIA(describedby: ["qty-0-help"])
+                  ),
+                  Small(id: "qty-0-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-1-title"]),
+            children: [
+              H3(id: "card-1-title", children: [Text("Product 1")]),
+              P(children: [Text("A short line about product 1.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-1-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/1/more"), target: .id("card-1-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-1-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "1"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-1", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-1", aria: ARIA(describedby: ["qty-1-help"])
+                  ),
+                  Small(id: "qty-1-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-2-title"]),
+            children: [
+              H3(id: "card-2-title", children: [Text("Product 2")]),
+              P(children: [Text("A short line about product 2.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-2-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/2/more"), target: .id("card-2-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-2-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "2"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-2", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-2", aria: ARIA(describedby: ["qty-2-help"])
+                  ),
+                  Small(id: "qty-2-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-3-title"]),
+            children: [
+              H3(id: "card-3-title", children: [Text("Product 3")]),
+              P(children: [Text("A short line about product 3.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-3-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/3/more"), target: .id("card-3-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-3-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "3"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-3", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-3", aria: ARIA(describedby: ["qty-3-help"])
+                  ),
+                  Small(id: "qty-3-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-4-title"]),
+            children: [
+              H3(id: "card-4-title", children: [Text("Product 4")]),
+              P(children: [Text("A short line about product 4.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-4-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/4/more"), target: .id("card-4-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-4-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "4"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-4", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-4", aria: ARIA(describedby: ["qty-4-help"])
+                  ),
+                  Small(id: "qty-4-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-5-title"]),
+            children: [
+              H3(id: "card-5-title", children: [Text("Product 5")]),
+              P(children: [Text("A short line about product 5.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-5-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/5/more"), target: .id("card-5-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-5-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "5"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-5", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-5", aria: ARIA(describedby: ["qty-5-help"])
+                  ),
+                  Small(id: "qty-5-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-6-title"]),
+            children: [
+              H3(id: "card-6-title", children: [Text("Product 6")]),
+              P(children: [Text("A short line about product 6.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-6-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/6/more"), target: .id("card-6-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-6-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "6"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-6", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-6", aria: ARIA(describedby: ["qty-6-help"])
+                  ),
+                  Small(id: "qty-6-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-7-title"]),
+            children: [
+              H3(id: "card-7-title", children: [Text("Product 7")]),
+              P(children: [Text("A short line about product 7.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-7-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/7/more"), target: .id("card-7-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-7-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "7"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-7", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-7", aria: ARIA(describedby: ["qty-7-help"])
+                  ),
+                  Small(id: "qty-7-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-8-title"]),
+            children: [
+              H3(id: "card-8-title", children: [Text("Product 8")]),
+              P(children: [Text("A short line about product 8.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-8-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/8/more"), target: .id("card-8-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-8-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "8"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-8", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-8", aria: ARIA(describedby: ["qty-8-help"])
+                  ),
+                  Small(id: "qty-8-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-9-title"]),
+            children: [
+              H3(id: "card-9-title", children: [Text("Product 9")]),
+              P(children: [Text("A short line about product 9.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-9-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/9/more"), target: .id("card-9-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-9-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "9"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-9", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-9", aria: ARIA(describedby: ["qty-9-help"])
+                  ),
+                  Small(id: "qty-9-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-10-title"]),
+            children: [
+              H3(id: "card-10-title", children: [Text("Product 10")]),
+              P(children: [Text("A short line about product 10.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-10-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/10/more"), target: .id("card-10-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-10-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "10"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-10", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-10",
+                    aria: ARIA(describedby: ["qty-10-help"])),
+                  Small(id: "qty-10-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-11-title"]),
+            children: [
+              H3(id: "card-11-title", children: [Text("Product 11")]),
+              P(children: [Text("A short line about product 11.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-11-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/11/more"), target: .id("card-11-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-11-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "11"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-11", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-11",
+                    aria: ARIA(describedby: ["qty-11-help"])),
+                  Small(id: "qty-11-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-12-title"]),
+            children: [
+              H3(id: "card-12-title", children: [Text("Product 12")]),
+              P(children: [Text("A short line about product 12.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-12-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/12/more"), target: .id("card-12-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-12-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "12"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-12", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-12",
+                    aria: ARIA(describedby: ["qty-12-help"])),
+                  Small(id: "qty-12-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-13-title"]),
+            children: [
+              H3(id: "card-13-title", children: [Text("Product 13")]),
+              P(children: [Text("A short line about product 13.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-13-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/13/more"), target: .id("card-13-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-13-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "13"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-13", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-13",
+                    aria: ARIA(describedby: ["qty-13-help"])),
+                  Small(id: "qty-13-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-14-title"]),
+            children: [
+              H3(id: "card-14-title", children: [Text("Product 14")]),
+              P(children: [Text("A short line about product 14.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-14-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/14/more"), target: .id("card-14-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-14-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "14"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-14", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-14",
+                    aria: ARIA(describedby: ["qty-14-help"])),
+                  Small(id: "qty-14-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-15-title"]),
+            children: [
+              H3(id: "card-15-title", children: [Text("Product 15")]),
+              P(children: [Text("A short line about product 15.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-15-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/15/more"), target: .id("card-15-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-15-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "15"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-15", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-15",
+                    aria: ARIA(describedby: ["qty-15-help"])),
+                  Small(id: "qty-15-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-16-title"]),
+            children: [
+              H3(id: "card-16-title", children: [Text("Product 16")]),
+              P(children: [Text("A short line about product 16.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-16-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/16/more"), target: .id("card-16-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-16-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "16"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-16", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-16",
+                    aria: ARIA(describedby: ["qty-16-help"])),
+                  Small(id: "qty-16-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-17-title"]),
+            children: [
+              H3(id: "card-17-title", children: [Text("Product 17")]),
+              P(children: [Text("A short line about product 17.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-17-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/17/more"), target: .id("card-17-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-17-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "17"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-17", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-17",
+                    aria: ARIA(describedby: ["qty-17-help"])),
+                  Small(id: "qty-17-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-18-title"]),
+            children: [
+              H3(id: "card-18-title", children: [Text("Product 18")]),
+              P(children: [Text("A short line about product 18.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-18-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/18/more"), target: .id("card-18-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-18-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "18"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-18", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-18",
+                    aria: ARIA(describedby: ["qty-18-help"])),
+                  Small(id: "qty-18-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-19-title"]),
+            children: [
+              H3(id: "card-19-title", children: [Text("Product 19")]),
+              P(children: [Text("A short line about product 19.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-19-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/19/more"), target: .id("card-19-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-19-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "19"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-19", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-19",
+                    aria: ARIA(describedby: ["qty-19-help"])),
+                  Small(id: "qty-19-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-20-title"]),
+            children: [
+              H3(id: "card-20-title", children: [Text("Product 20")]),
+              P(children: [Text("A short line about product 20.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-20-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/20/more"), target: .id("card-20-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-20-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "20"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-20", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-20",
+                    aria: ARIA(describedby: ["qty-20-help"])),
+                  Small(id: "qty-20-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-21-title"]),
+            children: [
+              H3(id: "card-21-title", children: [Text("Product 21")]),
+              P(children: [Text("A short line about product 21.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-21-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/21/more"), target: .id("card-21-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-21-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "21"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-21", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-21",
+                    aria: ARIA(describedby: ["qty-21-help"])),
+                  Small(id: "qty-21-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-22-title"]),
+            children: [
+              H3(id: "card-22-title", children: [Text("Product 22")]),
+              P(children: [Text("A short line about product 22.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-22-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/22/more"), target: .id("card-22-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-22-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "22"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-22", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-22",
+                    aria: ARIA(describedby: ["qty-22-help"])),
+                  Small(id: "qty-22-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+          Article(
+            class: ["card"], aria: ARIA(labelledby: ["card-23-title"]),
+            children: [
+              H3(id: "card-23-title", children: [Text("Product 23")]),
+              P(children: [Text("A short line about product 23.")]),
+              Button(
+                type: .button,
+                aria: ARIA(controls: ["card-23-more"], expanded: false),
+                hx: Hx(
+                  request: .get("/cards/23/more"), target: .id("card-23-more"),
+                  swap: HxSwap(.innerHTML, settleDelay: .milliseconds(200)),
+                  indicator: [.closest("article")]),
+                children: [
+                  SVG(
+                    viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                    height: 16,
+                    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+                    strokeLinejoin: .round, aria: ARIA(hidden: true),
+                    children: [Path(d: "m6 9 6 6 6-6")]),
+                  Text("More"),
+                ]),
+              Div(id: "card-23-more", role: .region, aria: ARIA(live: .polite), children: []),
+              Form(
+                hx: Hx(
+                  request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
+                  vals: ["product": "23"], disabledElt: [.find("button")]),
+                children: [
+                  Label(for: "qty-23", children: [Text("Quantity")]),
+                  Input(
+                    name: "qty", type: .number, id: "qty-23",
+                    aria: ARIA(describedby: ["qty-23-help"])),
+                  Small(id: "qty-23-help", children: [Text("Up to 9")]),
+                  Button(
+                    type: .submit,
+                    children: [
+                      SVG(
+                        viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: 16,
+                        height: 16,
+                        fill: .noPaint, stroke: .currentColor, strokeWidth: 2,
+                        aria: ARIA(hidden: true),
+                        children: [
+                          Circle(cx: 8, cy: 21, r: 1), Circle(cx: 19, cy: 21, r: 1),
+                          Path(
+                            d:
+                              "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
+                          ),
+                        ]),
+                      Text("Add"),
+                    ]),
+                ]),
+            ]),
+        ]),
+    ])
+}
+
+@Test func anInteractivePageWritesEveryCard() {
+  let html = interactivePage().render()
+  #expect(html.components(separatedBy: "<article").count - 1 == 24)
+  #expect(html.components(separatedBy: "<svg").count - 1 == 48)
+  #expect(html.components(separatedBy: "hx-target=\"#cart\"").count - 1 == 24)
+  #expect(html.hasSuffix("</form></article></section></main>"))
+}
