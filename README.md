@@ -49,8 +49,15 @@ htmx's attributes are typed too (`hx: Hx(request: .post("/subscribe"), target: .
 does not type is written through `attributes:`, which refuses what it does type, or through `Raw` and `InlineScript`,
 which a file sees only with `@_spi(Raw) import TypedHTML`.
 
-What no type can hold, a page's test checks: `page.check()` gives one line per refusal, naming where the element was
-written, its path and the fix (`Pages/Jobs.swift:42: body > main > form > button > a: interactive content inside
-<button>: move the <a> out of the <button>`), and `[]` for this page. A trap names its caller's line the same way.
+What no type can hold, a page's test checks. `page.check()` walks the typed page, never its text, and returns one
+line per rule the page breaks, naming where the element was written, its path and the fix:
+
+```
+Pages/Jobs.swift:42: body > main > form > button > a: interactive content inside <button>: move the <a> out of the <button>
+```
+
+It judges content models a type cannot hold (an `a` in a `button`), ids written twice and references to an id no
+element has, and the roles and `aria-*` ARIA in HTML allows; for this page it returns `[]`. A trap names its
+caller's line the same way.
 
 `DESIGN.md` holds the decisions and their reasons.

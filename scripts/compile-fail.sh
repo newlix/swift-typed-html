@@ -9,15 +9,23 @@ swift build --product TypedHTML >/dev/null
 bin=$(swift build --show-bin-path)
 modules=$bin/Modules
 [ -d "$modules" ] || modules=$bin
-failed=0
-for snippet in Tests/CompileFail/*.swift; do
+# One snippet: prints why it fails the check, if it does. The snippets are independent, so they run in parallel.
+check() {
+  snippet=$1
   want=$(head -n 1 "$snippet" | sed -n 's|^// error: ||p')
-  if [ -z "$want" ]; then echo "$snippet: first line is not // error: <text>" >&2; failed=1; continue; fi
+  if [ -z "$want" ]; then echo "$snippet: first line is not // error: <text>"; return; fi
   if got=$(xcrun swiftc -swift-version 6 -typecheck -I "$modules" "$snippet" 2>&1); then
-    echo "$snippet: compiled, want error: $want" >&2; failed=1
+    echo "$snippet: compiled, want error: $want"
   elif ! grep 'error: ' <<<"$got" | grep -qF -- "$want"; then
-    echo "$snippet: want error: $want; got:" >&2; grep 'error:' <<<"$got" | sort -u >&2; failed=1
+    echo "$snippet: want error: $want; got:"
+    grep 'error:' <<<"$got" | sort -u
   fi
-done
-[ "$failed" = 0 ] && echo "compile-fail: $(ls Tests/CompileFail/*.swift | wc -l | tr -d ' ') refusals held"
-exit "$failed"
+}
+export -f check
+export modules
+failures=$(ls Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {})
+if [ -n "$failures" ]; then
+  echo "$failures" >&2
+  exit 1
+fi
+echo "compile-fail: $(ls Tests/CompileFail/*.swift | wc -l | tr -d ' ') refusals held"

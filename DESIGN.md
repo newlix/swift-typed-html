@@ -304,7 +304,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `.build/static-linux`, apart from the Xcode toolchain's `.build`; a missing toolchain or SDK fails naming how to
     install it. It then runs the whole suite in Docker's official `swift:6.4.2` image (Ubuntu 26.04, arm64 on this
     Mac), the checkout mounted read-only and copied but its `.build` into the container, which builds and tests
-    there. Nothing differed: the first run on Linux passed every test, the exit tests' traps included. Not run on
+    there; the container's `.build` is the named volume `swift-typed-html-linux-build`, so the Linux build is
+    incremental (the step took 11.4 s building afresh, about 4 s after; a test planted failing was still caught). Nothing differed: the first run on Linux passed every test, the exit tests' traps included. Not run on
     Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's output, and
     `x86_64` tests, as the image runs native.
 
@@ -375,23 +376,64 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     Kept, and not an approximation of the specification: `InlineScript` traps on any `<!--` (decision 29), which
     scripting.html allows when a `-->` follows; it is the escape the section itself recommends as "the easiest and
     safest way", and the trap names it.
+37. **An absent optional parameter defaults to `nil`, though `.none` typechecks faster.** Measured with
+    `-stats-output-dir`'s `Sema.NumConstraintScopes` (Swift 6.4.2, 2026-12-10): a call to an init of 40 `Int?`
+    parameters defaulted to `nil`, given one argument, costs the caller's type check about 83 solver scopes, the same
+    when left out; `= .none` 7, `= Int?.none` 4; 40 parameters `= 0`, `= false` or `= []` about 5 in all. So a bare
+    `ARIA(hidden: true)` costs 66 scopes and a `Div` about 40 (6 and 6 with `.none`). Written `.none` everywhere,
+    `LargePageTests.swift` fell from 93,036 scopes to 45,826 and its pages typechecked in 394, 96 and 97 ms from 455,
+    113 and 106 (interactive, large, structured; the fastest of five runs, alternated with the commit before in a
+    worktree). Not taken: the debug frames grew fourfold, the interactive page's from 37,632 bytes to 151,344, the
+    large and structured pages' to 61,024 and 57,936, and `StackTests`' 128 KB thread died of SIGBUS (signal 10).
+    A `nil` default is the compiler's nil-literal default, made inline at the call; any other default is a value
+    the call keeps a debug stack slot for, one per parameter of every element (decision 31's cause again). The
+    mechanism of the scopes is the compiler's (a `nil` default seems to enter each call's constraint system as a
+    literal; a guess, not read in its source). Correctness ranks above how fast an error is reported, so
+    `SourceRulesTests` refuses a parameter defaulted to `.none`, `Optional.none` or `T?.none`, naming this decision.
+
+    Why the interactive page took four times the others: a one-expression page is one constraint system, and its
+    cost grows faster than its size. The same page with 6, 12 and 24 of its cards typechecks in 38, 110 and 394 ms
+    (with `.none` defaults; the scopes grow linearly, the time per scope with the system), and its cards carry more
+    arguments than the other pages' elements: an `ARIA`, an `Hx`, two `SVG`s with a `ViewBox`, numbers and paints,
+    each argument more type variables in the one system. 48 `SVG`s left empty took 213 ms, with their arguments but
+    no children 361. Number literals were not it (`16.0` for `16`: 378 ms), nor the implicit members (`Paint.noPaint`
+    for `.noPaint`: 432). Written as decision 31's parts, each card its own function, the page and its 24 cards
+    typecheck in 87 ms in all, against 455 as one expression: a site that writes a page as parts gets its type
+    errors five times sooner, beside the smaller frames.
 
 ## Built so far
 
-Decisions 1–33: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
-elements of the index in 116 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
-`MediaSource`; `script` as `Script` and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type`
-keywords are named for the states grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes
-the global attributes of decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`,
-`aria:` and `hx:` (25, 27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its
-9 value enums; `Hx` and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written.
-Each element holds its values in one `Storage` (31), and the gate holds the three pages' debug frames under their
-budgets; each keeps where it was written, and a trap names that line (32). `swift run generate` prints the
-elements and attributes it leaves out. Not built: `math` and `selectedcontent`.
+TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
+time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–37 hold it:
 
-The page check (11, 33): `check()` on any node, 39 refusals hand-written in `PageRules.swift` over the tables
-`Check.generated.swift` holds (139 rows of ARIA in HTML, 81 roles' states and properties, the index's content
-categories), 55 tests of it.
+- The categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111 elements of the index in 116
+  generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and `MediaSource`; `script` as `Script`
+  and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type` keywords are named for the states
+  grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes the global attributes of
+  decision 24, `dataset:` and `attributes:` (28), and where ARIA in HTML allows them `role:`, `aria:` and `hx:` (25,
+  27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its 9 value enums; `Hx`
+  and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written. `swift run generate`
+  prints the elements and attributes it leaves out.
+- Each element holds its values in one `Storage` (31): the three large pages' debug frames stay under half of musl's
+  128 KB thread stack, and they render and check on such a thread; each keeps where it was written, and a trap
+  names that line (32).
+- The page check (11, 33, 36): `check()` on any node, 39 refusals hand-written in `PageRules.swift` over the tables
+  `Check.generated.swift` holds (139 rows of ARIA in HTML, 81 roles' states and properties, the index's content
+  categories), 67 tests of it, 12 of them on markup it once refused wrongly.
+- Values never change and a render reads nothing but its node (35); an absent optional parameter defaults to `nil`,
+  whose cost to a one-expression page's type check decision 37 measures, with parts as the remedy.
+
+Out of scope, each by a decision or as not built: MathML (`math`) and the customizable `select` (`selectedcontent`, a
+`select`'s `button`, an `option`'s content beyond text); custom elements and shadow trees (`slot`, `is`,
+`customelementregistry`); event handler attributes and `accesskey`, microdata, `style`, `autocorrect`,
+`headingoffset`, `headingreset`, `writingsuggestions` (24, through `attributes:` where a site needs one); SVG beyond
+the icon subset (30); decisions 17's and 22's simplifications (the transparent `canvas`, `map`, `object`, `slot`,
+`video` and `audio` as phrasing, `link` and `meta` in the body, `hidden="until-found"`, floating-point numbers as
+`String`, a `dl`'s groups in `div`, script-supporting elements in lists, tables and `select`, `noscript` in `head`, a
+nested ruby); in the page check, what decision 33 does not judge and decision 36 leaves approximate, and the markup of
+`Raw`, `InlineScript` and `Style` but `Raw`'s ids; a test run as a musl binary (the Static Linux SDK has no Swift
+Testing) and on `x86_64` (compiled only).
 
 Decision 14's suffix falls on `DataElement` and `ProgressElement`, the names Foundation declares, found by
 typechecking each public name's bare use beside `import Foundation` (Swift 6.4.2); the names stage 4 added (`Attribute`,
@@ -405,10 +447,11 @@ that is not a JavaScript MIME type essence"), so `String` (decision 16).
 Measured on this Mac (Swift 6.4.2, 2026-12-10), each the fastest of three runs after a first, beside the commit
 before stage 4 measured the same way in a worktree. `swift build --product TypedHTML` into an empty scratch path:
 2.75 s, from 2.16 s (the generated files are 11,543 lines, from 5,221); 2.59 s after decision 31's `Storage`
-(13,809 lines in `Elements.generated.swift`; 15,194 with decision 32's call sites, not timed again). The page functions of `LargePageTests.swift`,
-each one expression, timed by `xcrun swiftc -swift-version 6 -typecheck -I <the build's Modules> -F <the platform's
-Developer/Library/Frameworks> -plugin-path <the toolchain's lib/swift/host/plugins/testing> -Xfrontend
--debug-time-function-bodies`: the 613-node page of category elements 107 ms, from 78 ms; the 490-node page of
-decision 3's elements 104 ms, from 72 ms; the 540-node page with htmx, ARIA and SVG on most elements 428 ms, of which
-its 48 `SVG`s take about 170 ms (258 ms with each replaced by an empty `Span`). Stage 3 recorded 19 ms and 6 ms for
-the first two by a method it did not write down; this command gives 78 ms and 72 ms for that same commit.
+(13,809 lines in `Elements.generated.swift`; 15,194 with decision 32's call sites, not timed again). The page
+functions of `LargePageTests.swift`, each one expression, timed by `xcrun swiftc -swift-version 6 -typecheck -I <the
+build's Modules> -F <the platform's Developer/Library/Frameworks> -plugin-path <the toolchain's
+lib/swift/host/plugins/testing> -Xfrontend -debug-time-function-bodies`: at stage 4, the 613-node page of category
+elements 107 ms, from 78 ms; the 490-node page of decision 3's elements 104 ms, from 72 ms; the 540-node page with
+htmx, ARIA and SVG on most elements 428 ms (113, 106 and 455 ms at stage 6, in runs alternated with a worktree);
+decision 37 says why the last takes four times the others. Stage 3 recorded 19 ms and 6 ms for the first two by a method it did not write
+down; this command gives 78 ms and 72 ms for that same commit.

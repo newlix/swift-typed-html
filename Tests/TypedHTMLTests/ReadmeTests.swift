@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import TypedHTML
 
 // README.md's Swift block is ReadmeExample.swift, so the example compiles with the tests and its output is checked.
 
@@ -23,4 +24,29 @@ import Testing
       + #"<p><label for="email">Email</label><input name="email" required type="email" id="email"></p>"#
       + #"<p>Read the <a href="/privacy">privacy note</a> first.</p><button type="submit">Subscribe</button>"#
       + #"</form></body></html>"#)
+}
+
+@Test func readmesRefusalLineIsWhatTheCheckWrites() throws {
+  let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    .deletingLastPathComponent().path
+  let readme = try String(contentsOfFile: root + "/README.md", encoding: .utf8)
+  let page = Document(
+    lang: "en", head: Head(title: "Jobs"),
+    body: Body(children: [
+      Main(children: [
+        Form(children: [
+          Button(
+            type: .submit,
+            children: [
+              A(href: "/jobs", children: [Text("Jobs")], fileID: "Pages/Jobs.swift", line: 42)
+            ])
+        ])
+      ])
+    ]))
+  let lines = page.check().map(\.description)
+  #expect(
+    lines == [
+      "Pages/Jobs.swift:42: body > main > form > button > a: interactive content inside <button>: move the <a> out of the <button>"
+    ])
+  #expect(readme.contains("```\n" + lines.joined(separator: "\n") + "\n```"))
 }

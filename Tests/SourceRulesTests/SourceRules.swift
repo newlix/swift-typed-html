@@ -1,6 +1,6 @@
 // Decision 35's source rules over Sources/TypedHTML: a value, once made, never changes, and nothing a render or a check
-// does reaches outside the process. Read by a small lexer rather than swift-syntax, which would be the package's first
-// dependency: comments are dropped, a string literal is one token (the code inside its `\( )` is read), and each `{`
+// does reaches outside the process; and decision 37's, no parameter defaulted to `.none`. Read by a small lexer rather
+// than swift-syntax, which would be the package's first dependency: comments are dropped, a string literal is one token (the code inside its `\( )` is read), and each `{`
 // is known to open a type's body or a block, so a `var` is judged only where it declares a stored property.
 
 /// The names a render or a check never uses, each with what it would bring in: the same node must write the same
@@ -90,6 +90,16 @@ func sourceFindings(_ source: String) -> [Finding] {
         Finding(
           line: token.line, problem: "nonisolated(unsafe)",
           fix: "make the value a let of a Sendable type, which needs no exemption"))
+    case "none"
+    where [",", ")"].contains(next?.text ?? "") && index >= 3
+      && tokens[index - 1].text.hasSuffix(".")
+      && (tokens[index - 2].text == "=" || tokens[index - 3].text == "="):
+      findings.append(
+        Finding(
+          line: token.line, problem: "a parameter defaulted to .none",
+          fix:
+            "write = nil: a .none default is a value each debug frame of each call keeps a slot for (decision 37)"
+        ))
     case "import" where index == 0 || tokens[index - 1].text != ".":
       findings.append(
         Finding(

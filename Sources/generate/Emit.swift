@@ -498,7 +498,7 @@ enum Content: Equatable {
 }
 
 extension Field {
-  /// ` = nil` for an optional, ` = []` for an array, nothing for a value that must be given (decision 1).
+  /// ` = nil` for an optional (decision 37), ` = []` for an array, nothing for a value that must be given (decision 1).
   var defaultValue: String {
     if type.hasSuffix("?") { return " = nil" }
     if type.hasPrefix("[") { return " = []" }

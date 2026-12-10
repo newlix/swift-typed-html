@@ -48,6 +48,9 @@ import Testing
     ("let x = Int.random(in: 0..<2)", "1: random reaches randomness"),
     ("let fd = open(\"/x\", 0)", "1: open reaches the file system"),
     ("let s = \"at \\(Date())\"", "1: Date reaches a clock"),
+    ("func f(a: Int? = .none, b: Int) {}", "1: a parameter defaulted to .none"),
+    ("init(\n  a: Int,\n  b: ARIA? = Optional.none\n) {}", "3: a parameter defaulted to .none"),
+    ("func f(a: Int? = Int?.none) {}", "1: a parameter defaulted to .none"),
   ])
 func aPlantedLineIsRefused(source: String, want: String) {
   let got = sourceFindings(source).map { "\($0.line): \($0.problem)" }
@@ -79,6 +82,7 @@ func eachImpureNameIsRefused(name: String) {
     "struct B {\n  let `class`: [Int]\n  func f() { walker.visit(open) }\n  init(open: Int) { self.class = [open] }\n}",
     "public struct A {}\npublic enum B {}\nfinal class C {}",
     "let randomness = 0",
+    "func f(a: Int? = nil) {\n  let b: Int? = .none\n  g(x: .none, y: b)\n  if case .none = a {}\n}",
   ])
 func aCleanShapeIsNotRefused(source: String) {
   #expect(sourceFindings(source).map(\.description) == [])

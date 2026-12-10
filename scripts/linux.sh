@@ -24,9 +24,10 @@ for arch in x86_64 aarch64; do
   echo "linux: TypedHTML builds for $arch-swift-linux-musl"
 done
 # The checkout is mounted read-only and copied, but its .build, into the container, which builds there and is removed.
-out=$(docker run --rm -v "$PWD":/src:ro "$image" bash -c '
+# The container's .build is a named volume, kept between runs so the Linux build is incremental (a fresh one took 9 s
+# of the step's 11); `docker volume rm swift-typed-html-linux-build` starts it over.
+out=$(docker run --rm -v "$PWD":/src:ro -v swift-typed-html-linux-build:/build/.build "$image" bash -c '
   set -euo pipefail
-  mkdir /build
   tar -C /src --exclude=./.build -cf - . | tar -C /build -xf -
   cd /build
   swift test 2>&1' 2>&1) || {
