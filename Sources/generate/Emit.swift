@@ -263,9 +263,10 @@ extension ValueKind {
   }
 }
 
-/// Element names that take the suffix `Element` (decision 14): each is a type the standard library or Foundation
-/// declares, found by typechecking `import Foundation` and a use of the bare name (Swift 6.4.2, macOS 27.2).
-let suffixedNames: Set<String> = ["data", "progress", "span"]
+/// Element names that take the suffix `Element` (decision 14): each is a type Foundation declares, found by
+/// typechecking `import Foundation` and a use of the bare name (Swift 6.4.2, macOS 27.2). A standard-library name
+/// (`Span`) takes none: an imported module's type shadows the standard library's with no ambiguity.
+let suffixedNames: Set<String> = ["data", "progress"]
 
 func typeName(_ element: String) -> String {
   suffixedNames.contains(element) ? upperCamel(element) + "Element" : upperCamel(element)

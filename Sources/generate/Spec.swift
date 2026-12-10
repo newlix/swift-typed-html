@@ -66,8 +66,11 @@ struct Spec {
   /// Attributes the elements table lists with no row of the attributes table for that element: typed `String`.
   var rowless: [String] = []
 
-  init(indices page: String) throws {
-    attributeRows = try tableRows(captioned: "List of attributes", in: page).map(Self.attributeRow)
+  init(indices page: String, input inputPage: String) throws {
+    let inputTypes = try inputTypeKeywords(in: inputPage)
+    attributeRows = try tableRows(captioned: "List of attributes", in: page).map {
+      Self.attributeRow($0, inputTypes: inputTypes)
+    }
     let elementRows = try tableRows(captioned: "List of elements", in: page)
     let phrasingNames = Set(
       elementRows.filter { $0[2].items.contains("phrasing") }.flatMap { $0[0].codes })
@@ -174,15 +177,15 @@ struct Spec {
     return upperCamel(row.name)
   }
 
-  private static func attributeRow(_ row: [Cell]) -> AttributeRow {
+  private static func attributeRow(_ row: [Cell], inputTypes: [String]) -> AttributeRow {
     let value = row[3].text
     return AttributeRow(
       name: row[0].text, elements: row[1].codes, global: row[1].text.contains("HTML elements"),
       value: value,
-      kind: valueKind(value))
+      kind: valueKind(value, inputTypes: inputTypes))
   }
 
-  static func valueKind(_ value: String) -> ValueKind {
+  static func valueKind(_ value: String, inputTypes: [String]) -> ValueKind {
     let value = value.hasSuffix("*") ? String(value.dropLast()) : value
     if value == "Boolean attribute" { return .boolean }
     if value == "ID" { return .id }
@@ -258,11 +261,22 @@ let voidElements: Set<String> = [
   "wbr",
 ]
 
-/// The `input` element's `type` keywords. The index says only "input type keyword"; the table that lists them is in
-/// input.html, which is not pinned. All but `range`, `reset` and `button` are named by the pinned pages' links
-/// (`input.html#…-state-(type=…)`); those three are from input.html as remembered, not checked here.
-let inputTypes = [
-  "hidden", "text", "search", "tel", "url", "email", "password", "date", "month", "week", "time",
-  "datetime-local",
-  "number", "range", "color", "checkbox", "radio", "file", "submit", "image", "reset", "button",
-]
+/// The `input` element's `type` keywords, in the order of input.html's keyword table: the index says only "input type
+/// keyword".
+func inputTypeKeywords(in page: String) throws -> [String] {
+  guard let table = page.range(of: "id=attr-input-type-keywords"),
+    let end = page.range(of: "</table>", range: table.upperBound..<page.endIndex)
+  else {
+    throw SpecError(description: "spec: input.html has no table with id attr-input-type-keywords")
+  }
+  var keywords: [String] = []
+  var rest = page[table.upperBound..<end.lowerBound]
+  while let anchor = rest.range(of: "attr-input-type-") {
+    rest = rest[anchor.upperBound...]
+    guard let suffix = rest.range(of: "-keyword") else { break }
+    let keyword = String(rest[..<suffix.lowerBound])
+    if !keywords.contains(keyword) { keywords.append(keyword) }
+    rest = rest[suffix.upperBound...]
+  }
+  return keywords
+}

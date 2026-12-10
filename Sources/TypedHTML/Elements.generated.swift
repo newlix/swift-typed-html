@@ -338,7 +338,7 @@ public struct Abbr: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Abbr takes Phrasing children: put a Flow element beside the Abbr, or use SpanElement")
+  @available(*, unavailable, message: "Abbr takes Phrasing children: put a Flow element beside the Abbr, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -531,7 +531,7 @@ public struct B: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "B takes Phrasing children: put a Flow element beside the B, or use SpanElement")
+  @available(*, unavailable, message: "B takes Phrasing children: put a Flow element beside the B, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -606,7 +606,7 @@ public struct Bdi: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Bdi takes Phrasing children: put a Flow element beside the Bdi, or use SpanElement")
+  @available(*, unavailable, message: "Bdi takes Phrasing children: put a Flow element beside the Bdi, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -650,7 +650,7 @@ public struct Bdo: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Bdo takes Phrasing children: put a Flow element beside the Bdo, or use SpanElement")
+  @available(*, unavailable, message: "Bdo takes Phrasing children: put a Flow element beside the Bdo, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -793,7 +793,7 @@ public struct Button: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Button takes Phrasing children: put a Flow element beside the Button, or use SpanElement")
+  @available(*, unavailable, message: "Button takes Phrasing children: put a Flow element beside the Button, or use Span")
   public init(
     command: String? = nil,
     commandfor: ID? = nil,
@@ -871,7 +871,7 @@ public struct Canvas: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Canvas takes Phrasing children: put a Flow element beside the Canvas, or use SpanElement")
+  @available(*, unavailable, message: "Canvas takes Phrasing children: put a Flow element beside the Canvas, or use Span")
   public init(
     width: Int? = nil,
     height: Int? = nil,
@@ -919,7 +919,7 @@ public struct Cite: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Cite takes Phrasing children: put a Flow element beside the Cite, or use SpanElement")
+  @available(*, unavailable, message: "Cite takes Phrasing children: put a Flow element beside the Cite, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -963,7 +963,7 @@ public struct Code: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Code takes Phrasing children: put a Flow element beside the Code, or use SpanElement")
+  @available(*, unavailable, message: "Code takes Phrasing children: put a Flow element beside the Code, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1010,7 +1010,7 @@ public struct DataElement: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "DataElement takes Phrasing children: put a Flow element beside the DataElement, or use SpanElement")
+  @available(*, unavailable, message: "DataElement takes Phrasing children: put a Flow element beside the DataElement, or use Span")
   public init(
     value: String? = nil,
     id: ID? = nil,
@@ -1148,7 +1148,7 @@ public struct Dfn: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Dfn takes Phrasing children: put a Flow element beside the Dfn, or use SpanElement")
+  @available(*, unavailable, message: "Dfn takes Phrasing children: put a Flow element beside the Dfn, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1256,7 +1256,7 @@ public struct Em: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Em takes Phrasing children: put a Flow element beside the Em, or use SpanElement")
+  @available(*, unavailable, message: "Em takes Phrasing children: put a Flow element beside the Em, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1435,7 +1435,7 @@ public struct H1: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H1 takes Phrasing children: put a Flow element beside the H1, or use SpanElement")
+  @available(*, unavailable, message: "H1 takes Phrasing children: put a Flow element beside the H1, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1479,7 +1479,7 @@ public struct H2: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H2 takes Phrasing children: put a Flow element beside the H2, or use SpanElement")
+  @available(*, unavailable, message: "H2 takes Phrasing children: put a Flow element beside the H2, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1523,7 +1523,7 @@ public struct H3: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H3 takes Phrasing children: put a Flow element beside the H3, or use SpanElement")
+  @available(*, unavailable, message: "H3 takes Phrasing children: put a Flow element beside the H3, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1567,7 +1567,7 @@ public struct H4: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H4 takes Phrasing children: put a Flow element beside the H4, or use SpanElement")
+  @available(*, unavailable, message: "H4 takes Phrasing children: put a Flow element beside the H4, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1611,7 +1611,7 @@ public struct H5: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H5 takes Phrasing children: put a Flow element beside the H5, or use SpanElement")
+  @available(*, unavailable, message: "H5 takes Phrasing children: put a Flow element beside the H5, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1655,7 +1655,7 @@ public struct H6: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "H6 takes Phrasing children: put a Flow element beside the H6, or use SpanElement")
+  @available(*, unavailable, message: "H6 takes Phrasing children: put a Flow element beside the H6, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -1752,7 +1752,7 @@ public struct I: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "I takes Phrasing children: put a Flow element beside the I, or use SpanElement")
+  @available(*, unavailable, message: "I takes Phrasing children: put a Flow element beside the I, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -2194,7 +2194,7 @@ public struct Kbd: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Kbd takes Phrasing children: put a Flow element beside the Kbd, or use SpanElement")
+  @available(*, unavailable, message: "Kbd takes Phrasing children: put a Flow element beside the Kbd, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -2241,7 +2241,7 @@ public struct Label: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Label takes Phrasing children: put a Flow element beside the Label, or use SpanElement")
+  @available(*, unavailable, message: "Label takes Phrasing children: put a Flow element beside the Label, or use Span")
   public init(
     for: ID? = nil,
     id: ID? = nil,
@@ -2407,7 +2407,7 @@ public struct Map: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Map takes Phrasing children: put a Flow element beside the Map, or use SpanElement")
+  @available(*, unavailable, message: "Map takes Phrasing children: put a Flow element beside the Map, or use Span")
   public init(
     name: String? = nil,
     id: ID? = nil,
@@ -2453,7 +2453,7 @@ public struct Mark: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Mark takes Phrasing children: put a Flow element beside the Mark, or use SpanElement")
+  @available(*, unavailable, message: "Mark takes Phrasing children: put a Flow element beside the Mark, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -2558,7 +2558,7 @@ public struct Meter: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Meter takes Phrasing children: put a Flow element beside the Meter, or use SpanElement")
+  @available(*, unavailable, message: "Meter takes Phrasing children: put a Flow element beside the Meter, or use Span")
   public init(
     value: String,
     min: String? = nil,
@@ -2662,7 +2662,7 @@ public struct Object: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Object takes Phrasing children: put a Flow element beside the Object, or use SpanElement")
+  @available(*, unavailable, message: "Object takes Phrasing children: put a Flow element beside the Object, or use Span")
   public init(
     data: URLValue? = nil,
     type: String? = nil,
@@ -2727,7 +2727,7 @@ public struct Output: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Output takes Phrasing children: put a Flow element beside the Output, or use SpanElement")
+  @available(*, unavailable, message: "Output takes Phrasing children: put a Flow element beside the Output, or use Span")
   public init(
     for: [ID] = [],
     form: ID? = nil,
@@ -2777,7 +2777,7 @@ public struct P: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "P takes Phrasing children: put a Flow element beside the P, or use SpanElement")
+  @available(*, unavailable, message: "P takes Phrasing children: put a Flow element beside the P, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -2821,7 +2821,7 @@ public struct Pre: Flow {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Pre takes Phrasing children: put a Flow element beside the Pre, or use SpanElement")
+  @available(*, unavailable, message: "Pre takes Phrasing children: put a Flow element beside the Pre, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -2871,7 +2871,7 @@ public struct ProgressElement: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "ProgressElement takes Phrasing children: put a Flow element beside the ProgressElement, or use SpanElement")
+  @available(*, unavailable, message: "ProgressElement takes Phrasing children: put a Flow element beside the ProgressElement, or use Span")
   public init(
     value: String? = nil,
     max: String? = nil,
@@ -2922,7 +2922,7 @@ public struct Q: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Q takes Phrasing children: put a Flow element beside the Q, or use SpanElement")
+  @available(*, unavailable, message: "Q takes Phrasing children: put a Flow element beside the Q, or use Span")
   public init(
     cite: URLValue? = nil,
     id: ID? = nil,
@@ -2968,7 +2968,7 @@ public struct S: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "S takes Phrasing children: put a Flow element beside the S, or use SpanElement")
+  @available(*, unavailable, message: "S takes Phrasing children: put a Flow element beside the S, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3012,7 +3012,7 @@ public struct Samp: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Samp takes Phrasing children: put a Flow element beside the Samp, or use SpanElement")
+  @available(*, unavailable, message: "Samp takes Phrasing children: put a Flow element beside the Samp, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3119,7 +3119,7 @@ public struct Slot: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Slot takes Phrasing children: put a Flow element beside the Slot, or use SpanElement")
+  @available(*, unavailable, message: "Slot takes Phrasing children: put a Flow element beside the Slot, or use Span")
   public init(
     name: String? = nil,
     id: ID? = nil,
@@ -3165,7 +3165,7 @@ public struct Small: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Small takes Phrasing children: put a Flow element beside the Small, or use SpanElement")
+  @available(*, unavailable, message: "Small takes Phrasing children: put a Flow element beside the Small, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3191,7 +3191,7 @@ public struct Small: Phrasing {
 }
 
 /// `<span>`: Generic phrasing container.
-public struct SpanElement: Phrasing {
+public struct Span: Phrasing {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -3209,7 +3209,7 @@ public struct SpanElement: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "SpanElement takes Phrasing children: put a Flow element beside the SpanElement, or use SpanElement")
+  @available(*, unavailable, message: "Span takes Phrasing children: put a Flow element beside the Span, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3253,7 +3253,7 @@ public struct Strong: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Strong takes Phrasing children: put a Flow element beside the Strong, or use SpanElement")
+  @available(*, unavailable, message: "Strong takes Phrasing children: put a Flow element beside the Strong, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3297,7 +3297,7 @@ public struct Sub: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Sub takes Phrasing children: put a Flow element beside the Sub, or use SpanElement")
+  @available(*, unavailable, message: "Sub takes Phrasing children: put a Flow element beside the Sub, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3341,7 +3341,7 @@ public struct Sup: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Sup takes Phrasing children: put a Flow element beside the Sup, or use SpanElement")
+  @available(*, unavailable, message: "Sup takes Phrasing children: put a Flow element beside the Sup, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3468,7 +3468,7 @@ public struct Time: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Time takes Phrasing children: put a Flow element beside the Time, or use SpanElement")
+  @available(*, unavailable, message: "Time takes Phrasing children: put a Flow element beside the Time, or use Span")
   public init(
     datetime: String? = nil,
     id: ID? = nil,
@@ -3542,7 +3542,7 @@ public struct U: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "U takes Phrasing children: put a Flow element beside the U, or use SpanElement")
+  @available(*, unavailable, message: "U takes Phrasing children: put a Flow element beside the U, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],
@@ -3586,7 +3586,7 @@ public struct Var: Phrasing {
     self.children = children
   }
 
-  @available(*, unavailable, message: "Var takes Phrasing children: put a Flow element beside the Var, or use SpanElement")
+  @available(*, unavailable, message: "Var takes Phrasing children: put a Flow element beside the Var, or use Span")
   public init(
     id: ID? = nil,
     class: [Class] = [],

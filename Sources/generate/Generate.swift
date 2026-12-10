@@ -32,5 +32,7 @@ let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .deletingLastPathComponent().path
 
 func readSpec(root: String) throws -> Spec {
-  try Spec(indices: String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8))
+  try Spec(
+    indices: String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8),
+    input: String(contentsOfFile: root + "/spec/input.html", encoding: .utf8))
 }

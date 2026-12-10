@@ -30,7 +30,7 @@ import Testing
   ),
 ])
 func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
-  #expect(Spec.valueKind(value) == want)
+  #expect(Spec.valueKind(value, inputTypes: []) == want)
 }
 
 @Test func keywordEnumsAreNamedAsDecision16Says() throws {

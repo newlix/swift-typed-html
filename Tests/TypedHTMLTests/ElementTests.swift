@@ -41,6 +41,12 @@ import TypedHTML
   )
 }
 
+@Test func anInterpolatedIDIsWrittenAsItsText() {
+  let job = 7
+  let row: ID = "job-\(job)"
+  #expect(Label(for: row, children: []).render() == #"<label for="job-7"></label>"#)
+}
+
 @Test func aListOfIDsIsSpaceSeparated() {
   #expect(Output(for: ["a", "b"]).render() == #"<output for="a b"></output>"#)
 }
@@ -69,7 +75,7 @@ import TypedHTML
 @Test func phrasingNestsInAParagraph() {
   let html = P(children: [
     Text("See "),
-    A(href: "/guide", children: [SpanElement(class: ["key"], children: [Text("the guide")])]),
+    A(href: "/guide", children: [Span(class: ["key"], children: [Text("the guide")])]),
     Text("."),
   ]).render()
   #expect(html == #"<p>See <a href="/guide"><span class="key">the guide</span></a>.</p>"#)

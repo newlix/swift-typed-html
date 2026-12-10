@@ -1,7 +1,7 @@
 /// An element's id, and the value an attribute that refers to an element takes (`Label(for:)`, `Input(form:)`), so the
-/// reference and its target are spelled by one value: `static let email: ID = "email"`. Made from a literal only, so a
-/// `String` never stands where an id belongs.
-public struct ID: Hashable, Sendable, ExpressibleByStringLiteral {
+/// reference and its target are spelled by one value: `static let email: ID = "email"`, `let row: ID = "row-\(job.id)"`.
+/// Made from a literal, interpolated or not, so a `String` variable never stands where an id belongs.
+public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
   /// Traps on an empty id or one holding whitespace, which the specification refuses: the literal is the bug.
@@ -11,6 +11,10 @@ public struct ID: Hashable, Sendable, ExpressibleByStringLiteral {
       "ID \"\(value)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
     )
     self.value = value
+  }
+
+  public init(stringInterpolation: DefaultStringInterpolation) {
+    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
   }
 }
 

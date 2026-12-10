@@ -30,7 +30,7 @@ let html = form.render()
 
 `html` is `<form action="/subscribe" method="post"><p><label for="email">Email</label><input name="email" required
 type="email" id="email"></p>…</form>`, on one line. A `Div` in the `P` does not compile, and the compiler says why: "P
-takes Phrasing children: put a Flow element beside the P, or use SpanElement". The elements whose children are fixed
+takes Phrasing children: put a Flow element beside the P, or use Span". The elements whose children are fixed
 kinds (lists, tables, `select`, `html`) are not generated yet (`DESIGN.md`, "Built so far").
 
 `DESIGN.md` holds the decisions and their reasons.

@@ -54,7 +54,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     Foundation under `Sources/TypedHTML`.
 14. **Elements are generated** from the WHATWG HTML index and ARIA in HTML, pinned with their dates; generated files
     start `// Code generated … DO NOT EDIT.` and a test compares them with what the generator writes. Names are the
-    specification's in UpperCamelCase; a name the standard library or Foundation has takes the suffix `Element`.
+    specification's in UpperCamelCase; a name Foundation has takes the suffix `Element`.
 15. **What TypedHTML refuses at compile time is tested**: each `Tests/CompileFail/*.swift` must fail to typecheck
     against the built module with the error its first line names (`scripts/compile-fail.sh`, in the gate).
 
@@ -82,10 +82,11 @@ of decision 3 (those of no category, as `li` and `td`, and those whose children 
 `math` and `svg`; `Raw` (10); the page check (11); the ARIA attributes (6, 14); the global attributes beyond `id`,
 `class`, `hidden`, `lang`, `title`, `tabindex` and `dir`.
 
-Decision 14's suffix falls on `DataElement`, `ProgressElement` (Foundation's `Progress`) and `SpanElement` (the
-standard library's `Span`), found by typechecking each generated name's bare use beside `import Foundation` (Swift
-6.4.2): decision 5's message therefore ends "or use SpanElement". The pinned pages name 19 of `InputType`'s 22
-keywords; `range`, `reset` and `button` are from input.html as remembered, not checked. `form`'s `rel` has no row of
+Decision 14's suffix falls on `DataElement` and `ProgressElement`, the names Foundation declares, found by
+typechecking each generated name's bare use beside `import Foundation` (Swift 6.4.2). A standard-library name takes
+none: TypedHTML's `Span` shadows the standard library's `Span` in a file importing TypedHTML, with no ambiguity (seen
+on Swift 6.4.2, with Foundation imported too); that file names the standard library's as `Swift.Span`. `InputType`'s
+22 keywords are read from the pinned input.html's keyword table. `form`'s `rel` has no row of
 the attributes table and is `String`.
 
 Measured on this Mac (Swift 6.4.2, 2026-12-10): `swift build --product TypedHTML` from an empty `.build` takes 3.0 s
