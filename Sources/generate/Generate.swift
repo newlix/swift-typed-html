@@ -1,7 +1,8 @@
 import Foundation
 
-/// `swift run generate`: writes Sources/TypedHTML/Elements.generated.swift from the pinned index and ARIA in HTML, and
-/// Sources/TypedHTML/ARIA.generated.swift from WAI-ARIA (decision 14), and prints what it leaves out.
+/// `swift run generate`: writes Sources/TypedHTML/Elements.generated.swift from the pinned index and ARIA in HTML,
+/// Sources/TypedHTML/ARIA.generated.swift from WAI-ARIA (decision 14), and Sources/TypedHTML/Check.generated.swift, the
+/// page check's tables, from all three (decision 33), and prints what it leaves out.
 @main
 enum Generate {
   static func main() throws {
@@ -15,6 +16,9 @@ enum Generate {
     print(
       "wrote \(ariaGeneratedPath): \(aria.properties.count) states and properties, \(aria.roles.count) roles"
     )
+    try readCheckTables(root: root).source.write(
+      toFile: root + "/" + checkGeneratedPath, atomically: true, encoding: .utf8)
+    print("wrote \(checkGeneratedPath)")
     for skipped in spec.unmapped {
       print("not mapped: \(skipped.name): \(skipped.reason)")
     }
@@ -36,6 +40,7 @@ enum Generate {
 
 let generatedPath = "Sources/TypedHTML/Elements.generated.swift"
 let ariaGeneratedPath = "Sources/TypedHTML/ARIA.generated.swift"
+let checkGeneratedPath = "Sources/TypedHTML/Check.generated.swift"
 
 /// The package's root, found from this file's place in it, so the generator runs from any directory.
 let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

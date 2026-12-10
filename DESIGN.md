@@ -51,7 +51,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     TypedHTML`, and takes its reason, so every use is found by a search and explained where it stands.
 11. **Rules over a whole page are checked in tests**: `Document.check()` walks the typed tree and returns refusals for
     what no type can hold (an interactive element inside `a` or `button`, a `form` inside a `form`, an id written
-    twice, a reference to an id the document lacks), each with the node's path and its fix.
+    twice, a reference to an id the document lacks), each with the node's path and its fix (decision 33).
 12. **Output is UTF-8 bytes** written by `HTMLWriter`, whose initializer and methods are internal: only TypedHTML's
     own types write, so nothing reaches the output unescaped but through `Raw` and the raw text of `InlineScript` and
    `Style`, refused when it would end its element (decision 29). Escaping works on bytes: `&`, `<`,
@@ -257,10 +257,40 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     report points at it. `ID`, `Class` and `CSSSelector` are literals, whose init cannot take its caller's line, so
     they are checked where an element, `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body
     runs in a function the macro writes, so `#line` there is the `#expect`'s line, which the tests assert.
+33. **The page check.** `check() -> [Refusal]` on any node walks the typed tree, never the rendered string: each
+    element's generated `walk` enters its name with the attributes its render writes (one `AttributeWriter` writes
+    them for both), the place it was written (32), then its children in document order. A `Refusal`'s
+    `description` is one line, `<fileID>:<line>: <path>: <problem>: <fix>`, the path from the fragment's root (a
+    `Document`'s from `head` or `body`) with `#id` where the id is unique, else `:nth-of-type(n)` where a sibling
+    shares the name. A whole `Document` is judged for references to ids too; any other node is a fragment, whose
+    references may point outside it. A `template`'s contents are a fragment of their own. `Raw`, the source of
+    `InlineScript` and `Style`, and a node type of a site's own that is not a part are opaque: what they hold is
+    not judged.
+
+    Generated from the pinned pages where they are tables: indices.html's content categories (interactive content
+    with its conditions, sectioning, heading, labelable), ARIA in HTML's rules table (each element's implicit role,
+    allowed roles and allowed `aria-*`) and WAI-ARIA 1.2's role characteristics (supported, inherited and
+    prohibited states and properties; `roletype`'s are the globals). Hand-written in `PageRules.swift`, each citing
+    its section: the content models' refused descendants (`a`, `button`, `form`, `label`, `header`, `footer`,
+    `address`, `th`, `dt`, `caption`, `dfn`, `progress`, `meter`, media fallback, `noscript`), a labelable element
+    in a label not its control, `main`'s ancestors and one visible `main`, an id written twice, `img` without `src`
+    or `srcset`, a `source` that hides the ones after it, one default `track` per kind, a subtitle `track`'s
+    `srclang`, a `th`'s `scope` group, one `base`, `aria-hidden="true"` on a focusable element or `body`, a role or
+    an `aria-*` the element or its role does not take, naming where ARIA in HTML prohibits it, and a reference to
+    an id no element has (ID attributes, ARIA references, htmx `#id`, SVG `url(#id)`, `href="#id"` but `#` and
+    `#top`).
+
+    Not judged, each by a reason: interactive content in `summary` (its content model, phrasing and headings,
+    restricts none); ARIA in HTML's rows whose roles hang on what the walk does not model (`li`, `td`, `th`, `tr`
+    by their table's or list's role, `label`, `figure`, `div`, `summary`, custom elements: 11 rows); its prose
+    rules outside the table (`aria-checked` on a checkbox `input`); a column group's reach counts the colspans
+    before a cell in its row, not rowspans from the rows above. A focusable element is interactive content but
+    `label` and `details`, `summary`, or one with `tabindex` or `contenteditable`, not disabled: an approximation of
+    html-aria.html's definition, which hangs on the browser.
 
 ## Built so far
 
-Decisions 1–10 and 12–32: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
+Decisions 1–33: the categories, `Text`, parts, `Optional` and `Array` as nodes, `HTMLWriter`, and 111
 elements of the index in 116 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
 `MediaSource`; `script` as `Script` and `InlineScript`; `html` as `Document`), with 29 keyword enums; `ol`'s `type`
 keywords are named for the states grouping-content.html gives them (`OlType.upperRoman` is `I`). Every element takes
@@ -268,8 +298,12 @@ the global attributes of decision 24, `dataset:` and `attributes:` (28), and whe
 `aria:` and `hx:` (25, 27); `ARIA.generated.swift` holds `Role` (80 roles), `ARIA` (46 states and properties) and its
 9 value enums; `Hx` and its types, `Raw`, `Attribute`, `DataAttribute` and the SVG subset (30) are hand-written.
 Each element holds its values in one `Storage` (31), and the gate holds the three pages' debug frames under their
-budgets; each keeps where it was written, and a trap names that line (32). `swift run generate` prints the elements and attributes it leaves out. Not built: `math` and
-`selectedcontent`; the page check (11).
+budgets; each keeps where it was written, and a trap names that line (32). `swift run generate` prints the
+elements and attributes it leaves out. Not built: `math` and `selectedcontent`.
+
+The page check (11, 33): `check()` on any node, 39 refusals hand-written in `PageRules.swift` over the tables
+`Check.generated.swift` holds (139 rows of ARIA in HTML, 81 roles' states and properties, the index's content
+categories), 55 tests of it.
 
 Decision 14's suffix falls on `DataElement` and `ProgressElement`, the names Foundation declares, found by
 typechecking each public name's bare use beside `import Foundation` (Swift 6.4.2); the names stage 4 added (`Attribute`,

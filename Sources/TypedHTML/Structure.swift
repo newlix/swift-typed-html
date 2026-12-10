@@ -26,6 +26,11 @@ public struct DlGroup: Sendable {
       detail.render(into: &writer)
     }
   }
+
+  func walk(_ walker: inout PageWalker) {
+    walker.visit(terms)
+    walker.visit(details)
+  }
 }
 
 /// A table's rows: in `tbody` groups, or directly in the table (tables.html: "either zero or more tbody elements or
@@ -46,6 +51,13 @@ public enum TableRows: Sendable {
       }
     }
   }
+
+  func walk(_ walker: inout PageWalker) {
+    switch self {
+    case .bodies(let bodies): walker.visit(bodies)
+    case .rows(let rows): walker.visit(rows)
+    }
+  }
 }
 
 /// Where a `Figure`'s caption stands: before its content or after it (grouping-content.html allows no other place).
@@ -64,6 +76,18 @@ public enum FigureCaption: Sendable {
       caption.render(into: &writer)
     }
   }
+
+  func walkBefore(_ walker: inout PageWalker) {
+    if case .first(let caption) = self {
+      walker.visit(caption)
+    }
+  }
+
+  func walkAfter(_ walker: inout PageWalker) {
+    if case .last(let caption) = self {
+      walker.visit(caption)
+    }
+  }
 }
 
 /// What a `Video` or an `Audio` plays: one `src`, or `source` children for the browser to choose from (media.html: a
@@ -72,7 +96,7 @@ public enum MediaResource: Sendable {
   case src(URLValue)
   case sources([MediaSource])
 
-  func renderAttributes(into writer: inout HTMLWriter) {
+  func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     if case .src(let src) = self {
       writer.url("src", src)
     }
@@ -83,6 +107,12 @@ public enum MediaResource: Sendable {
       for source in sources {
         source.render(into: &writer)
       }
+    }
+  }
+
+  func walk(_ walker: inout PageWalker) {
+    if case .sources(let sources) = self {
+      walker.visit(sources)
     }
   }
 }
@@ -104,5 +134,13 @@ public struct RubyParentheses: Sendable {
 
   func renderAfter(into writer: inout HTMLWriter) {
     close.render(into: &writer)
+  }
+
+  func walkBefore(_ walker: inout PageWalker) {
+    walker.visit(open)
+  }
+
+  func walkAfter(_ walker: inout PageWalker) {
+    walker.visit(close)
   }
 }

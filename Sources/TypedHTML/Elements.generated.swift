@@ -28,7 +28,7 @@ struct GlobalAttributes: Sendable {
   let dataset: [DataAttribute]
   let attributes: [Attribute]
 
-  func render(into writer: inout HTMLWriter) {
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     writer.reference("id", id)
     writer.classes(`class`)
     writer.boolean("hidden", hidden)
@@ -325,7 +325,7 @@ public enum Wrap: String, Sendable {
 }
 
 /// `<a>`: Hyperlink.
-public struct A: Phrasing {
+public struct A: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["href", "target", "download", "ping", "rel", "hreflang", "type", "referrerpolicy"]
   let storage: Storage
 
@@ -454,6 +454,10 @@ public struct A: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let href: URLValue?
@@ -494,8 +498,7 @@ public struct A: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("a")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("href", href)
       writer.attribute("target", target)
       writer.attribute("download", download)
@@ -505,17 +508,30 @@ public struct A: Phrasing {
       writer.attribute("type", type)
       writer.attribute("referrerpolicy", referrerpolicy)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("a")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("a")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("a", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<a>`: Hyperlink.
-public struct ABlock: Flow {
+public struct ABlock: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["href", "target", "download", "ping", "rel", "hreflang", "type", "referrerpolicy"]
   let storage: Storage
 
@@ -604,6 +620,10 @@ public struct ABlock: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let href: URLValue?
@@ -644,8 +664,7 @@ public struct ABlock: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("a")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("href", href)
       writer.attribute("target", target)
       writer.attribute("download", download)
@@ -655,17 +674,30 @@ public struct ABlock: Flow {
       writer.attribute("type", type)
       writer.attribute("referrerpolicy", referrerpolicy)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("a")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("a")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("a", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<abbr>`: Abbreviation.
-public struct Abbr: Phrasing {
+public struct Abbr: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -770,6 +802,10 @@ public struct Abbr: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -786,20 +822,32 @@ public struct Abbr: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("abbr")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("abbr")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("abbr", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<address>`: Contact information for a page or article element.
-public struct Address: Flow {
+public struct Address: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -872,6 +920,10 @@ public struct Address: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -888,20 +940,32 @@ public struct Address: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("address")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("address")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("address", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<area>`: Hyperlink or dead area on an image map.
-public struct Area: Phrasing {
+public struct Area: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["alt", "coords", "shape", "href", "target", "download", "ping", "rel", "referrerpolicy"]
   let storage: Storage
 
@@ -990,6 +1054,10 @@ public struct Area: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let alt: String?
@@ -1030,8 +1098,7 @@ public struct Area: Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("area")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("alt", alt)
       writer.attribute("coords", coords)
       writer.keyword("shape", shape)
@@ -1042,13 +1109,25 @@ public struct Area: Phrasing {
       writer.attribute("rel", rel)
       writer.attribute("referrerpolicy", referrerpolicy)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("area")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("area", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<article>`: Self-contained syndicatable or reusable composition.
-public struct Article: Flow {
+public struct Article: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -1121,6 +1200,10 @@ public struct Article: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -1137,20 +1220,32 @@ public struct Article: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("article")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("article")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("article", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<aside>`: Sidebar for tangentially related content.
-public struct Aside: Flow {
+public struct Aside: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -1223,6 +1318,10 @@ public struct Aside: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -1239,20 +1338,32 @@ public struct Aside: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("aside")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("aside")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("aside", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<audio>`: Audio player.
-public struct Audio: Phrasing {
+public struct Audio: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "crossorigin", "preload", "autoplay", "loading", "loop", "muted", "controls"]
   let storage: Storage
 
@@ -1343,6 +1454,10 @@ public struct Audio: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let crossorigin: Crossorigin?
@@ -1386,8 +1501,7 @@ public struct Audio: Phrasing {
       self.fallback = fallback
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("audio")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.keyword("crossorigin", crossorigin)
       writer.keyword("preload", preload)
       writer.boolean("autoplay", autoplay)
@@ -1397,6 +1511,11 @@ public struct Audio: Phrasing {
       writer.boolean("controls", controls)
       global.render(into: &writer)
       resource.renderAttributes(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("audio")
+      renderAttributes(into: &writer)
       writer.markup(">")
       resource.render(into: &writer)
       for child in tracks {
@@ -1407,11 +1526,21 @@ public struct Audio: Phrasing {
       }
       writer.endTag("audio")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("audio", attributes, at: site)
+      resource.walk(&walker)
+      walker.visitAll(tracks)
+      walker.visitAll(fallback)
+      walker.exit()
+    }
   }
 }
 
 /// `<b>`: Keywords.
-public struct B: Phrasing {
+public struct B: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -1516,6 +1645,10 @@ public struct B: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -1532,20 +1665,32 @@ public struct B: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("b")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("b")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("b", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<base>`: Base URL and default target navigable for hyperlinks and forms.
-public struct Base: Metadata {
+public struct Base: Metadata, WalkedNode {
   static let indexAttributes: Set<String> = ["href", "target"]
   let storage: Storage
 
@@ -1617,6 +1762,10 @@ public struct Base: Metadata {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let href: URLValue?
@@ -1636,18 +1785,29 @@ public struct Base: Metadata {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("base")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("href", href)
       writer.attribute("target", target)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("base")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("base", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<bdi>`: Text directionality isolation.
-public struct Bdi: Phrasing {
+public struct Bdi: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -1752,6 +1912,10 @@ public struct Bdi: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -1768,20 +1932,32 @@ public struct Bdi: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("bdi")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("bdi")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("bdi", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<bdo>`: Text directionality formatting.
-public struct Bdo: Phrasing {
+public struct Bdo: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -1886,6 +2062,10 @@ public struct Bdo: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -1902,20 +2082,32 @@ public struct Bdo: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("bdo")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("bdo")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("bdo", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<blockquote>`: A section quoted from another source.
-public struct Blockquote: Flow {
+public struct Blockquote: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["cite"]
   let storage: Storage
 
@@ -1990,6 +2182,10 @@ public struct Blockquote: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -2009,21 +2205,33 @@ public struct Blockquote: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("blockquote")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("blockquote")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("blockquote")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("blockquote", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<body>`: Document body.
-public struct Body: Node {
+public struct Body: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -2095,6 +2303,10 @@ public struct Body: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -2111,14 +2323,26 @@ public struct Body: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("body")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("body")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("body", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -2127,7 +2351,7 @@ public struct Body: Node {
 extension Body: Flow {}
 
 /// `<br>`: Line break, e.g. in poem or postal address.
-public struct Br: Phrasing {
+public struct Br: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -2198,6 +2422,10 @@ public struct Br: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -2211,16 +2439,27 @@ public struct Br: Phrasing {
       self.site = site
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("br")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("br", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<button>`: Button control.
-public struct Button: Phrasing {
+public struct Button: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["command", "commandfor", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "name", "popovertarget", "popovertargetaction", "type", "value"]
   let storage: Storage
 
@@ -2370,6 +2609,10 @@ public struct Button: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let command: String?
@@ -2428,8 +2671,7 @@ public struct Button: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("button")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("command", command)
       writer.reference("commandfor", commandfor)
       writer.boolean("disabled", disabled)
@@ -2445,17 +2687,30 @@ public struct Button: Phrasing {
       writer.keyword("type", type)
       writer.attribute("value", value)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("button")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("button")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("button", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<canvas>`: Scriptable bitmap canvas.
-public struct Canvas: Phrasing {
+public struct Canvas: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["width", "height"]
   let storage: Storage
 
@@ -2566,6 +2821,10 @@ public struct Canvas: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let width: Int?
@@ -2588,22 +2847,34 @@ public struct Canvas: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("canvas")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.integer("width", width)
       writer.integer("height", height)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("canvas")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("canvas")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("canvas", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<caption>`: Table caption.
-public struct Caption: Node {
+public struct Caption: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -2675,6 +2946,10 @@ public struct Caption: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -2691,14 +2966,26 @@ public struct Caption: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("caption")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("caption")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("caption", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -2707,7 +2994,7 @@ public struct Caption: Node {
 extension Caption: Flow {}
 
 /// `<cite>`: Title of a work.
-public struct Cite: Phrasing {
+public struct Cite: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -2812,6 +3099,10 @@ public struct Cite: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -2828,20 +3119,32 @@ public struct Cite: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("cite")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("cite")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("cite", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<code>`: Computer code.
-public struct Code: Phrasing {
+public struct Code: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -2946,6 +3249,10 @@ public struct Code: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -2962,20 +3269,32 @@ public struct Code: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("code")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("code")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("code", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<col>`: Table column.
-public struct Col: Node {
+public struct Col: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["span"]
   let storage: Storage
 
@@ -3045,6 +3364,10 @@ public struct Col: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let span: Int?
@@ -3061,11 +3384,22 @@ public struct Col: Node {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("col")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.integer("span", span)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("col")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("col", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -3074,7 +3408,7 @@ public struct Col: Node {
 extension Col: Flow {}
 
 /// `<colgroup>`: Group of columns in a table.
-public struct Colgroup: Node {
+public struct Colgroup: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["span"]
   let storage: Storage
 
@@ -3144,6 +3478,10 @@ public struct Colgroup: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -3160,14 +3498,26 @@ public struct Colgroup: Node {
       self.cols = cols
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("colgroup")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in cols {
         child.render(into: &writer)
       }
       writer.endTag("colgroup")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("colgroup", attributes, at: site)
+      walker.visitAll(cols)
+      walker.exit()
     }
   }
 }
@@ -3176,7 +3526,7 @@ public struct Colgroup: Node {
 extension Colgroup: Flow {}
 
 /// `<data>`: Machine-readable equivalent.
-public struct DataElement: Phrasing {
+public struct DataElement: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["value"]
   let storage: Storage
 
@@ -3284,6 +3634,10 @@ public struct DataElement: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let value: String?
@@ -3303,21 +3657,33 @@ public struct DataElement: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("data")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("value", value)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("data")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("data")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("data", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<datalist>`: Container for options for combo box control.
-public struct Datalist: Phrasing {
+public struct Datalist: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -3387,6 +3753,10 @@ public struct Datalist: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -3403,20 +3773,32 @@ public struct Datalist: Phrasing {
       self.options = options
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("datalist")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
         child.render(into: &writer)
       }
       writer.endTag("datalist")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("datalist", attributes, at: site)
+      walker.visitAll(options)
+      walker.exit()
+    }
   }
 }
 
 /// `<dd>`: Content for corresponding dt element(s).
-public struct Dd: Node {
+public struct Dd: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -3488,6 +3870,10 @@ public struct Dd: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -3504,14 +3890,26 @@ public struct Dd: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("dd")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("dd")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("dd", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -3520,7 +3918,7 @@ public struct Dd: Node {
 extension Dd: Flow {}
 
 /// `<del>`: A removal from the document.
-public struct Del: Phrasing {
+public struct Del: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
   let storage: Storage
 
@@ -3631,6 +4029,10 @@ public struct Del: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -3653,22 +4055,34 @@ public struct Del: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("del")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       writer.attribute("datetime", datetime)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("del")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("del")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("del", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<del>`: A removal from the document.
-public struct DelBlock: Flow {
+public struct DelBlock: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
   let storage: Storage
 
@@ -3745,6 +4159,10 @@ public struct DelBlock: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -3767,22 +4185,34 @@ public struct DelBlock: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("del")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       writer.attribute("datetime", datetime)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("del")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("del")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("del", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<details>`: Disclosure control for hiding details.
-public struct Details: Flow {
+public struct Details: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["name", "open"]
   let storage: Storage
 
@@ -3860,6 +4290,10 @@ public struct Details: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let name: String?
@@ -3885,11 +4319,15 @@ public struct Details: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("details")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("name", name)
       writer.boolean("open", open)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("details")
+      renderAttributes(into: &writer)
       writer.markup(">")
       summary.render(into: &writer)
       for child in children {
@@ -3897,11 +4335,20 @@ public struct Details: Flow {
       }
       writer.endTag("details")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("details", attributes, at: site)
+      walker.visit(summary)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<dfn>`: Defining instance.
-public struct Dfn: Phrasing {
+public struct Dfn: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4006,6 +4453,10 @@ public struct Dfn: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4022,20 +4473,32 @@ public struct Dfn: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("dfn")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("dfn")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("dfn", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<dialog>`: Dialog box or window.
-public struct Dialog: Flow {
+public struct Dialog: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["open"]
   let storage: Storage
 
@@ -4110,6 +4573,10 @@ public struct Dialog: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let open: Bool
@@ -4129,21 +4596,33 @@ public struct Dialog: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("dialog")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("open", open)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("dialog")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("dialog")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("dialog", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<div>`: Generic flow container, or container for name-value groups in dl elements.
-public struct Div: Flow {
+public struct Div: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4216,6 +4695,10 @@ public struct Div: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4232,20 +4715,32 @@ public struct Div: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("div")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("div")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("div", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<dl>`: Association list consisting of zero or more name-value groups.
-public struct Dl: Flow {
+public struct Dl: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4318,6 +4813,10 @@ public struct Dl: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4334,20 +4833,34 @@ public struct Dl: Flow {
       self.groups = groups
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("dl")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in groups {
         child.render(into: &writer)
       }
       writer.endTag("dl")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("dl", attributes, at: site)
+      for child in groups {
+        child.walk(&walker)
+      }
+      walker.exit()
+    }
   }
 }
 
 /// `<dt>`: Legend for corresponding dd element(s).
-public struct Dt: Node {
+public struct Dt: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4420,6 +4933,10 @@ public struct Dt: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4436,14 +4953,26 @@ public struct Dt: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("dt")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("dt")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("dt", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -4452,7 +4981,7 @@ public struct Dt: Node {
 extension Dt: Flow {}
 
 /// `<em>`: Stress emphasis.
-public struct Em: Phrasing {
+public struct Em: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4557,6 +5086,10 @@ public struct Em: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4573,20 +5106,32 @@ public struct Em: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("em")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("em")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("em", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<embed>`: Plugin.
-public struct Embed: Phrasing {
+public struct Embed: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "type", "width", "height"]
   let storage: Storage
 
@@ -4665,6 +5210,10 @@ public struct Embed: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let src: URLValue?
@@ -4690,20 +5239,31 @@ public struct Embed: Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("embed")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("src", src)
       writer.attribute("type", type)
       writer.integer("width", width)
       writer.integer("height", height)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("embed")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("embed", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<fieldset>`: Group of form controls.
-public struct Fieldset: Flow {
+public struct Fieldset: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["disabled", "form", "name"]
   let storage: Storage
 
@@ -4785,6 +5345,10 @@ public struct Fieldset: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let disabled: Bool
@@ -4813,12 +5377,16 @@ public struct Fieldset: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("fieldset")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("disabled", disabled)
       writer.reference("form", form)
       writer.attribute("name", name)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("fieldset")
+      renderAttributes(into: &writer)
       writer.markup(">")
       legend?.render(into: &writer)
       for child in children {
@@ -4826,11 +5394,20 @@ public struct Fieldset: Flow {
       }
       writer.endTag("fieldset")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("fieldset", attributes, at: site)
+      walker.visit(legend)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<figcaption>`: Caption for figure.
-public struct Figcaption: Node {
+public struct Figcaption: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -4903,6 +5480,10 @@ public struct Figcaption: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -4919,14 +5500,26 @@ public struct Figcaption: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("figcaption")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("figcaption")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("figcaption", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -4935,7 +5528,7 @@ public struct Figcaption: Node {
 extension Figcaption: Flow {}
 
 /// `<figure>`: Figure with optional caption.
-public struct Figure: Flow {
+public struct Figure: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5010,6 +5603,10 @@ public struct Figure: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5029,9 +5626,13 @@ public struct Figure: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("figure")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       caption?.renderBefore(into: &writer)
       for child in children {
@@ -5040,11 +5641,21 @@ public struct Figure: Flow {
       caption?.renderAfter(into: &writer)
       writer.endTag("figure")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("figure", attributes, at: site)
+      caption?.walkBefore(&walker)
+      walker.visitAll(children)
+      caption?.walkAfter(&walker)
+      walker.exit()
+    }
   }
 }
 
 /// `<footer>`: Footer for a page or section.
-public struct Footer: Flow {
+public struct Footer: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5117,6 +5728,10 @@ public struct Footer: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5133,20 +5748,32 @@ public struct Footer: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("footer")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("footer")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("footer", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<form>`: User-submittable form.
-public struct Form: Flow {
+public struct Form: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["accept-charset", "action", "autocomplete", "enctype", "method", "name", "novalidate", "rel", "target"]
   let storage: Storage
 
@@ -5237,6 +5864,10 @@ public struct Form: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let acceptCharset: String?
@@ -5280,8 +5911,7 @@ public struct Form: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("form")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("accept-charset", acceptCharset)
       writer.url("action", action)
       writer.keyword("autocomplete", autocomplete)
@@ -5292,17 +5922,30 @@ public struct Form: Flow {
       writer.attribute("rel", rel)
       writer.attribute("target", target)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("form")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("form")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("form", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h1>`: Heading.
-public struct H1: Flow, Heading {
+public struct H1: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5407,6 +6050,10 @@ public struct H1: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5423,20 +6070,32 @@ public struct H1: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h1")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h1")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h1", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h2>`: Heading.
-public struct H2: Flow, Heading {
+public struct H2: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5541,6 +6200,10 @@ public struct H2: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5557,20 +6220,32 @@ public struct H2: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h2")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h2")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h2", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h3>`: Heading.
-public struct H3: Flow, Heading {
+public struct H3: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5675,6 +6350,10 @@ public struct H3: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5691,20 +6370,32 @@ public struct H3: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h3")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h3")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h3", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h4>`: Heading.
-public struct H4: Flow, Heading {
+public struct H4: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5809,6 +6500,10 @@ public struct H4: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5825,20 +6520,32 @@ public struct H4: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h4")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h4")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h4", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h5>`: Heading.
-public struct H5: Flow, Heading {
+public struct H5: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -5943,6 +6650,10 @@ public struct H5: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -5959,20 +6670,32 @@ public struct H5: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h5")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h5")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h5", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<h6>`: Heading.
-public struct H6: Flow, Heading {
+public struct H6: Flow, Heading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6077,6 +6800,10 @@ public struct H6: Flow, Heading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6093,20 +6820,32 @@ public struct H6: Flow, Heading {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("h6")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("h6")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("h6", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<head>`: Container for document metadata.
-public struct Head: Node {
+public struct Head: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6177,6 +6916,10 @@ public struct Head: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6196,9 +6939,13 @@ public struct Head: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("head")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.markup("<meta charset=\"utf-8\">")
       writer.startTag("title")
@@ -6210,6 +6957,16 @@ public struct Head: Node {
       }
       writer.endTag("head")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("head", attributes, at: site)
+      walker.enter("title", ElementAttributes(), at: site)
+      walker.exit()
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
@@ -6217,7 +6974,7 @@ public struct Head: Node {
 extension Head: Flow {}
 
 /// `<header>`: Introductory or navigational aids for a page or section.
-public struct Header: Flow {
+public struct Header: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6290,6 +7047,10 @@ public struct Header: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6306,20 +7067,32 @@ public struct Header: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("header")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("header")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("header", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<hgroup>`: Heading container.
-public struct Hgroup: Flow, PhrasingOrHeading {
+public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6396,6 +7169,10 @@ public struct Hgroup: Flow, PhrasingOrHeading {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6418,9 +7195,13 @@ public struct Hgroup: Flow, PhrasingOrHeading {
       self.after = after
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("hgroup")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in before {
         child.render(into: &writer)
@@ -6431,11 +7212,21 @@ public struct Hgroup: Flow, PhrasingOrHeading {
       }
       writer.endTag("hgroup")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("hgroup", attributes, at: site)
+      walker.visitAll(before)
+      walker.visit(heading)
+      walker.visitAll(after)
+      walker.exit()
+    }
   }
 }
 
 /// `<hr>`: Thematic break.
-public struct Hr: Flow, SelectOption {
+public struct Hr: Flow, SelectOption, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6506,6 +7297,10 @@ public struct Hr: Flow, SelectOption {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6519,16 +7314,27 @@ public struct Hr: Flow, SelectOption {
       self.site = site
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("hr")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("hr", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<html>`: Root element.
-public struct Document: Node {
+public struct Document: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6599,6 +7405,10 @@ public struct Document: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6618,14 +7428,27 @@ public struct Document: Node {
       self.body = body
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.markup("<!DOCTYPE html>")
       writer.startTag("html")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       head.render(into: &writer)
       body.render(into: &writer)
       writer.endTag("html")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("html", attributes, at: site)
+      walker.visit(head)
+      walker.visit(body)
+      walker.exit()
     }
   }
 }
@@ -6634,7 +7457,7 @@ public struct Document: Node {
 extension Document: Flow {}
 
 /// `<i>`: Alternate voice.
-public struct I: Phrasing {
+public struct I: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -6739,6 +7562,10 @@ public struct I: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -6755,20 +7582,32 @@ public struct I: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("i")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("i")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("i", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<iframe>`: Child navigable.
-public struct Iframe: Phrasing {
+public struct Iframe: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "srcdoc", "name", "sandbox", "allow", "allowfullscreen", "width", "height", "referrerpolicy", "loading"]
   let storage: Storage
 
@@ -6859,6 +7698,10 @@ public struct Iframe: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let src: URLValue?
@@ -6902,8 +7745,7 @@ public struct Iframe: Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("iframe")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("src", src)
       writer.attribute("srcdoc", srcdoc)
       writer.attribute("name", name)
@@ -6915,14 +7757,26 @@ public struct Iframe: Phrasing {
       writer.attribute("referrerpolicy", referrerpolicy)
       writer.keyword("loading", loading)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("iframe")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.endTag("iframe")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("iframe", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<img>`: Image.
-public struct Img: Phrasing {
+public struct Img: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["alt", "src", "srcset", "sizes", "crossorigin", "usemap", "ismap", "controls", "width", "height", "referrerpolicy", "decoding", "loading", "fetchpriority"]
   let storage: Storage
 
@@ -7021,6 +7875,10 @@ public struct Img: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let alt: Alt
@@ -7076,8 +7934,7 @@ public struct Img: Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("img")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("alt", alt.value)
       writer.url("src", src)
       writer.attribute("srcset", srcset)
@@ -7093,13 +7950,25 @@ public struct Img: Phrasing {
       writer.keyword("loading", loading)
       writer.keyword("fetchpriority", fetchpriority)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("img")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("img", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<input>`: Form control.
-public struct Input: Phrasing {
+public struct Input: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["accept", "alpha", "alt", "autocomplete", "checked", "colorspace", "dirname", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "height", "list", "max", "maxlength", "min", "minlength", "multiple", "name", "pattern", "placeholder", "popovertarget", "popovertargetaction", "readonly", "required", "size", "src", "step", "switch", "type", "value", "width"]
   let storage: Storage
 
@@ -7243,6 +8112,10 @@ public struct Input: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let accept: String?
@@ -7361,8 +8234,7 @@ public struct Input: Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("input")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("accept", accept)
       writer.boolean("alpha", alpha)
       writer.attribute("alt", alt)
@@ -7399,13 +8271,25 @@ public struct Input: Phrasing {
       writer.attribute("value", value)
       writer.integer("width", width)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("input")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("input", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<ins>`: An addition to the document.
-public struct Ins: Phrasing {
+public struct Ins: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
   let storage: Storage
 
@@ -7516,6 +8400,10 @@ public struct Ins: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -7538,22 +8426,34 @@ public struct Ins: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("ins")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       writer.attribute("datetime", datetime)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ins")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("ins")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ins", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<ins>`: An addition to the document.
-public struct InsBlock: Flow {
+public struct InsBlock: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["cite", "datetime"]
   let storage: Storage
 
@@ -7630,6 +8530,10 @@ public struct InsBlock: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -7652,22 +8556,34 @@ public struct InsBlock: Flow {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("ins")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       writer.attribute("datetime", datetime)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ins")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("ins")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ins", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<kbd>`: User input.
-public struct Kbd: Phrasing {
+public struct Kbd: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -7772,6 +8688,10 @@ public struct Kbd: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -7788,20 +8708,32 @@ public struct Kbd: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("kbd")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("kbd")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("kbd", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<label>`: Caption for a form control.
-public struct Label: Phrasing {
+public struct Label: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["for"]
   let storage: Storage
 
@@ -7910,6 +8842,10 @@ public struct Label: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let `for`: ID?
@@ -7929,21 +8865,33 @@ public struct Label: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("label")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.reference("for", `for`)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("label")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("label")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("label", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<legend>`: Caption for fieldset.
-public struct Legend: Node {
+public struct Legend: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -8015,6 +8963,10 @@ public struct Legend: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -8031,14 +8983,26 @@ public struct Legend: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("legend")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("legend")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("legend", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -8047,7 +9011,7 @@ public struct Legend: Node {
 extension Legend: Flow {}
 
 /// `<li>`: List item.
-public struct Li: Node {
+public struct Li: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["value"]
   let storage: Storage
 
@@ -8122,6 +9086,10 @@ public struct Li: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let value: Int?
@@ -8141,15 +9109,27 @@ public struct Li: Node {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("li")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.integer("value", value)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("li")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("li")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("li", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -8158,7 +9138,7 @@ public struct Li: Node {
 extension Li: Flow {}
 
 /// `<link>`: Link metadata.
-public struct Link: Metadata {
+public struct Link: Metadata, WalkedNode {
   static let indexAttributes: Set<String> = ["href", "crossorigin", "rel", "as", "media", "hreflang", "type", "sizes", "imagesrcset", "imagesizes", "referrerpolicy", "integrity", "blocking", "color", "disabled", "fetchpriority"]
   let storage: Storage
 
@@ -8258,6 +9238,10 @@ public struct Link: Metadata {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let href: URLValue?
@@ -8319,8 +9303,7 @@ public struct Link: Metadata {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("link")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("href", href)
       writer.keyword("crossorigin", crossorigin)
       writer.attribute("rel", rel)
@@ -8338,13 +9321,25 @@ public struct Link: Metadata {
       writer.boolean("disabled", disabled)
       writer.keyword("fetchpriority", fetchpriority)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("link")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("link", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<main>`: Container for the dominant contents of the document.
-public struct Main: Flow {
+public struct Main: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -8416,6 +9411,10 @@ public struct Main: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -8432,20 +9431,32 @@ public struct Main: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("main")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("main")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("main", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<map>`: Image map.
-public struct Map: Phrasing {
+public struct Map: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["name"]
   let storage: Storage
 
@@ -8547,6 +9558,10 @@ public struct Map: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let name: String?
@@ -8566,21 +9581,33 @@ public struct Map: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("map")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("name", name)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("map")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("map")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("map", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<mark>`: Highlight.
-public struct Mark: Phrasing {
+public struct Mark: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -8685,6 +9712,10 @@ public struct Mark: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -8701,20 +9732,32 @@ public struct Mark: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("mark")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("mark")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("mark", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<menu>`: Menu of commands.
-public struct Menu: Flow {
+public struct Menu: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -8787,6 +9830,10 @@ public struct Menu: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -8803,20 +9850,32 @@ public struct Menu: Flow {
       self.items = items
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("menu")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
         child.render(into: &writer)
       }
       writer.endTag("menu")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("menu", attributes, at: site)
+      walker.visitAll(items)
+      walker.exit()
+    }
   }
 }
 
 /// `<meta>`: Text metadata.
-public struct Meta: Metadata {
+public struct Meta: Metadata, WalkedNode {
   static let indexAttributes: Set<String> = ["name", "http-equiv", "content", "charset", "media"]
   let storage: Storage
 
@@ -8892,6 +9951,10 @@ public struct Meta: Metadata {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let name: String?
@@ -8917,20 +9980,31 @@ public struct Meta: Metadata {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("meta")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("name", name)
       writer.keyword("http-equiv", httpEquiv)
       writer.attribute("content", content)
       writer.attribute("media", media)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("meta")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("meta", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<meter>`: Gauge.
-public struct Meter: Phrasing {
+public struct Meter: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["value", "min", "max", "low", "high", "optimum"]
   let storage: Storage
 
@@ -9051,6 +10125,10 @@ public struct Meter: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let value: String
@@ -9085,8 +10163,7 @@ public struct Meter: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("meter")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("value", value)
       writer.attribute("min", min)
       writer.attribute("max", max)
@@ -9094,17 +10171,30 @@ public struct Meter: Phrasing {
       writer.attribute("high", high)
       writer.attribute("optimum", optimum)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("meter")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("meter")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("meter", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<nav>`: Section with navigational links.
-public struct Nav: Flow {
+public struct Nav: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -9177,6 +10267,10 @@ public struct Nav: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -9193,20 +10287,32 @@ public struct Nav: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("nav")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("nav")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("nav", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<noscript>`: Fallback content for script.
-public struct Noscript: Flow {
+public struct Noscript: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -9276,6 +10382,10 @@ public struct Noscript: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -9292,20 +10402,32 @@ public struct Noscript: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("noscript")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("noscript")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("noscript", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<object>`: Image, child navigable, or plugin.
-public struct Object: Phrasing {
+public struct Object: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["data", "type", "name", "form", "width", "height"]
   let storage: Storage
 
@@ -9429,6 +10551,10 @@ public struct Object: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let data: URLValue?
@@ -9463,8 +10589,7 @@ public struct Object: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("object")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("data", data)
       writer.attribute("type", type)
       writer.attribute("name", name)
@@ -9472,17 +10597,30 @@ public struct Object: Phrasing {
       writer.integer("width", width)
       writer.integer("height", height)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("object")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("object")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("object", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<ol>`: Ordered list.
-public struct Ol: Flow {
+public struct Ol: Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["reversed", "start", "type"]
   let storage: Storage
 
@@ -9561,6 +10699,10 @@ public struct Ol: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let reversed: Bool
@@ -9586,23 +10728,35 @@ public struct Ol: Flow {
       self.items = items
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("ol")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("reversed", reversed)
       writer.integer("start", start)
       writer.keyword("type", type)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ol")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
         child.render(into: &writer)
       }
       writer.endTag("ol")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ol", attributes, at: site)
+      walker.visitAll(items)
+      walker.exit()
+    }
   }
 }
 
 /// `<optgroup>`: Group of options in a list box.
-public struct Optgroup: SelectOption {
+public struct Optgroup: SelectOption, WalkedNode {
   static let indexAttributes: Set<String> = ["disabled", "label"]
   let storage: Storage
 
@@ -9678,6 +10832,10 @@ public struct Optgroup: SelectOption {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let disabled: Bool
@@ -9700,16 +10858,28 @@ public struct Optgroup: SelectOption {
       self.options = options
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("optgroup")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("disabled", disabled)
       writer.attribute("label", label)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("optgroup")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
         child.render(into: &writer)
       }
       writer.endTag("optgroup")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("optgroup", attributes, at: site)
+      walker.visitAll(options)
+      walker.exit()
     }
   }
 }
@@ -9718,7 +10888,7 @@ public struct Optgroup: SelectOption {
 extension Optgroup: Flow {}
 
 /// `<option>`: Option in a list box or combo box control.
-public struct Option: SelectOption {
+public struct Option: SelectOption, WalkedNode {
   static let indexAttributes: Set<String> = ["disabled", "label", "selected", "value"]
   let storage: Storage
 
@@ -9796,6 +10966,10 @@ public struct Option: SelectOption {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let disabled: Bool
@@ -9821,15 +10995,26 @@ public struct Option: SelectOption {
       self.text = text
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("option")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("disabled", disabled)
       writer.boolean("selected", selected)
       writer.attribute("value", value)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("option")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
       writer.endTag("option")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("option", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -9838,7 +11023,7 @@ public struct Option: SelectOption {
 extension Option: Flow {}
 
 /// `<output>`: Calculated output value.
-public struct Output: Phrasing {
+public struct Output: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["for", "form", "name"]
   let storage: Storage
 
@@ -9956,6 +11141,10 @@ public struct Output: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let `for`: [ID]
@@ -9981,23 +11170,35 @@ public struct Output: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("output")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.references("for", `for`)
       writer.reference("form", form)
       writer.attribute("name", name)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("output")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("output")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("output", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<p>`: Paragraph.
-public struct P: Flow {
+public struct P: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10102,6 +11303,10 @@ public struct P: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10118,20 +11323,32 @@ public struct P: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("p")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("p")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("p", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<picture>`: Image.
-public struct Picture: Phrasing {
+public struct Picture: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10205,6 +11422,10 @@ public struct Picture: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10224,9 +11445,13 @@ public struct Picture: Phrasing {
       self.img = img
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("picture")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in sources {
         child.render(into: &writer)
@@ -10234,11 +11459,20 @@ public struct Picture: Phrasing {
       img.render(into: &writer)
       writer.endTag("picture")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("picture", attributes, at: site)
+      walker.visitAll(sources)
+      walker.visit(img)
+      walker.exit()
+    }
   }
 }
 
 /// `<pre>`: Block of preformatted text.
-public struct Pre: Flow {
+public struct Pre: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10343,6 +11577,10 @@ public struct Pre: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10359,20 +11597,32 @@ public struct Pre: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("pre")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("pre")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("pre", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<progress>`: Progress bar.
-public struct ProgressElement: Phrasing {
+public struct ProgressElement: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["value", "max"]
   let storage: Storage
 
@@ -10481,6 +11731,10 @@ public struct ProgressElement: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let value: String?
@@ -10503,22 +11757,34 @@ public struct ProgressElement: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("progress")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("value", value)
       writer.attribute("max", max)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("progress")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("progress")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("progress", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<q>`: Quotation.
-public struct Q: Phrasing {
+public struct Q: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["cite"]
   let storage: Storage
 
@@ -10626,6 +11892,10 @@ public struct Q: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cite: URLValue?
@@ -10645,21 +11915,33 @@ public struct Q: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("q")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("cite", cite)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("q")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("q")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("q", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<rp>`: Parenthesis for ruby annotation text.
-public struct Rp: Node {
+public struct Rp: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10732,6 +12014,10 @@ public struct Rp: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10748,12 +12034,23 @@ public struct Rp: Node {
       self.text = text
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("rp")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
       writer.endTag("rp")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("rp", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -10762,7 +12059,7 @@ public struct Rp: Node {
 extension Rp: Flow {}
 
 /// `<rt>`: Ruby annotation text.
-public struct Rt: Node {
+public struct Rt: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10867,6 +12164,10 @@ public struct Rt: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10883,14 +12184,26 @@ public struct Rt: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("rt")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("rt")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("rt", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -10899,7 +12212,7 @@ public struct Rt: Node {
 extension Rt: Flow {}
 
 /// `<ruby>`: Ruby annotation(s).
-public struct Ruby: Phrasing {
+public struct Ruby: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -10976,6 +12289,10 @@ public struct Ruby: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -10998,9 +12315,13 @@ public struct Ruby: Phrasing {
       self.annotation = annotation
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("ruby")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in base {
         child.render(into: &writer)
@@ -11010,11 +12331,22 @@ public struct Ruby: Phrasing {
       parentheses?.renderAfter(into: &writer)
       writer.endTag("ruby")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ruby", attributes, at: site)
+      walker.visitAll(base)
+      parentheses?.walkBefore(&walker)
+      walker.visit(annotation)
+      parentheses?.walkAfter(&walker)
+      walker.exit()
+    }
   }
 }
 
 /// `<s>`: Inaccurate text.
-public struct S: Phrasing {
+public struct S: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -11119,6 +12451,10 @@ public struct S: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -11135,20 +12471,32 @@ public struct S: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("s")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("s")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("s", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<samp>`: Computer output.
-public struct Samp: Phrasing {
+public struct Samp: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -11253,6 +12601,10 @@ public struct Samp: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -11269,20 +12621,32 @@ public struct Samp: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("samp")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("samp")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("samp", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<script>`: Embedded script.
-public struct Script: Metadata, Phrasing {
+public struct Script: Metadata, Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "type", "nomodule", "async", "defer", "crossorigin", "integrity", "referrerpolicy", "blocking", "fetchpriority"]
   let storage: Storage
 
@@ -11370,6 +12734,10 @@ public struct Script: Metadata, Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let src: URLValue
@@ -11413,8 +12781,7 @@ public struct Script: Metadata, Phrasing {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("script")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("src", src)
       writer.attribute("type", type)
       writer.boolean("nomodule", nomodule)
@@ -11426,8 +12793,20 @@ public struct Script: Metadata, Phrasing {
       writer.attribute("blocking", blocking)
       writer.keyword("fetchpriority", fetchpriority)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("script")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.endTag("script")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("script", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -11435,7 +12814,7 @@ public struct Script: Metadata, Phrasing {
 /// `<script>`: Embedded script.
 /// Code that runs where it stands, so it is behind the Raw SPI with a reason, as `Raw` is (decision 29).
 @_spi(Raw)
-public struct InlineScript: Metadata, Phrasing {
+public struct InlineScript: Metadata, Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "type", "nomodule", "async", "defer", "crossorigin", "integrity", "referrerpolicy", "blocking", "fetchpriority"]
   let storage: Storage
 
@@ -11510,6 +12889,10 @@ public struct InlineScript: Metadata, Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let type: String?
@@ -11532,19 +12915,30 @@ public struct InlineScript: Metadata, Phrasing {
       self.source = source
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("script")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("type", type)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("script")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.rawText(source)
       writer.endTag("script")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("script", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<search>`: Container for search controls.
-public struct Search: Flow {
+public struct Search: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -11617,6 +13011,10 @@ public struct Search: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -11633,20 +13031,32 @@ public struct Search: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("search")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("search")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("search", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<section>`: Generic document or application section.
-public struct Section: Flow {
+public struct Section: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -11719,6 +13129,10 @@ public struct Section: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -11735,20 +13149,32 @@ public struct Section: Flow {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("section")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("section")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("section", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<select>`: List box control.
-public struct Select: Phrasing {
+public struct Select: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["autocomplete", "disabled", "form", "multiple", "name", "required", "size"]
   let storage: Storage
 
@@ -11836,6 +13262,10 @@ public struct Select: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let autocomplete: String?
@@ -11873,8 +13303,7 @@ public struct Select: Phrasing {
       self.options = options
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("select")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("autocomplete", autocomplete)
       writer.boolean("disabled", disabled)
       writer.reference("form", form)
@@ -11883,17 +13312,30 @@ public struct Select: Phrasing {
       writer.boolean("required", required)
       writer.integer("size", size)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("select")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
         child.render(into: &writer)
       }
       writer.endTag("select")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("select", attributes, at: site)
+      walker.visitAll(options)
+      walker.exit()
+    }
   }
 }
 
 /// `<slot>`: Shadow tree slot.
-public struct Slot: Phrasing {
+public struct Slot: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["name"]
   let storage: Storage
 
@@ -11995,6 +13437,10 @@ public struct Slot: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let name: String?
@@ -12014,21 +13460,33 @@ public struct Slot: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("slot")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("name", name)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("slot")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("slot")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("slot", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<small>`: Side comment.
-public struct Small: Phrasing {
+public struct Small: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -12133,6 +13591,10 @@ public struct Small: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -12149,21 +13611,33 @@ public struct Small: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("small")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("small")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("small", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<source>`: Image source for img or media source for video or audio.
 /// The image source a `Picture` takes: in a picture, "the srcset attribute must be present".
-public struct ImageSource: Node {
+public struct ImageSource: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["type", "media", "src", "srcset", "sizes", "width", "height"]
   let storage: Storage
 
@@ -12243,6 +13717,10 @@ public struct ImageSource: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let type: String?
@@ -12274,8 +13752,7 @@ public struct ImageSource: Node {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("source")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("type", type)
       writer.attribute("media", media)
       writer.attribute("srcset", srcset)
@@ -12283,7 +13760,19 @@ public struct ImageSource: Node {
       writer.integer("width", width)
       writer.integer("height", height)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("source")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("source", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -12293,7 +13782,7 @@ extension ImageSource: Flow {}
 
 /// `<source>`: Image source for img or media source for video or audio.
 /// The media source a `Video` or an `Audio` takes: in a media element, the src attribute "must be present".
-public struct MediaSource: Node {
+public struct MediaSource: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["type", "media", "src", "srcset", "sizes", "width", "height"]
   let storage: Storage
 
@@ -12367,6 +13856,10 @@ public struct MediaSource: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let type: String?
@@ -12389,13 +13882,24 @@ public struct MediaSource: Node {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("source")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("type", type)
       writer.attribute("media", media)
       writer.url("src", src)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("source")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("source", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -12404,7 +13908,7 @@ public struct MediaSource: Node {
 extension MediaSource: Flow {}
 
 /// `<span>`: Generic phrasing container.
-public struct Span: Phrasing {
+public struct Span: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -12509,6 +14013,10 @@ public struct Span: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -12525,20 +14033,32 @@ public struct Span: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("span")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("span")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("span", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<strong>`: Importance.
-public struct Strong: Phrasing {
+public struct Strong: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -12643,6 +14163,10 @@ public struct Strong: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -12659,20 +14183,32 @@ public struct Strong: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("strong")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("strong")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("strong", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<style>`: Embedded styling information.
-public struct Style: Metadata, Flow {
+public struct Style: Metadata, Flow, WalkedNode {
   static let indexAttributes: Set<String> = ["media", "blocking"]
   let storage: Storage
 
@@ -12747,6 +14283,10 @@ public struct Style: Metadata, Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let media: String?
@@ -12769,20 +14309,31 @@ public struct Style: Metadata, Flow {
       self.source = source
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("style")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("media", media)
       writer.attribute("blocking", blocking)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("style")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.rawText(source)
       writer.endTag("style")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("style", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<sub>`: Subscript.
-public struct Sub: Phrasing {
+public struct Sub: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -12887,6 +14438,10 @@ public struct Sub: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -12903,20 +14458,32 @@ public struct Sub: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("sub")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("sub")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("sub", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<summary>`: Caption for details.
-public struct Summary: Node {
+public struct Summary: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -12989,6 +14556,10 @@ public struct Summary: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -13005,14 +14576,26 @@ public struct Summary: Node {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("summary")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("summary")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("summary", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -13021,7 +14604,7 @@ public struct Summary: Node {
 extension Summary: Flow {}
 
 /// `<sup>`: Superscript.
-public struct Sup: Phrasing {
+public struct Sup: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -13126,6 +14709,10 @@ public struct Sup: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -13142,20 +14729,32 @@ public struct Sup: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("sup")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("sup")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("sup", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<table>`: Table.
-public struct Table: Flow {
+public struct Table: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -13236,6 +14835,10 @@ public struct Table: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -13264,9 +14867,13 @@ public struct Table: Flow {
       self.foot = foot
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("table")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       caption?.render(into: &writer)
       for child in colgroups {
@@ -13277,11 +14884,23 @@ public struct Table: Flow {
       foot?.render(into: &writer)
       writer.endTag("table")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("table", attributes, at: site)
+      walker.visit(caption)
+      walker.visitAll(colgroups)
+      walker.visit(head)
+      rows.walk(&walker)
+      walker.visit(foot)
+      walker.exit()
+    }
   }
 }
 
 /// `<tbody>`: Group of rows in a table.
-public struct Tbody: Node {
+public struct Tbody: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -13354,6 +14973,10 @@ public struct Tbody: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -13370,14 +14993,26 @@ public struct Tbody: Node {
       self.rows = rows
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("tbody")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
         child.render(into: &writer)
       }
       writer.endTag("tbody")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("tbody", attributes, at: site)
+      walker.visitAll(rows)
+      walker.exit()
     }
   }
 }
@@ -13386,7 +15021,7 @@ public struct Tbody: Node {
 extension Tbody: Flow {}
 
 /// `<td>`: Table cell.
-public struct Td: TableCell {
+public struct Td: TableCell, WalkedNode {
   static let indexAttributes: Set<String> = ["colspan", "rowspan", "headers"]
   let storage: Storage
 
@@ -13468,6 +15103,10 @@ public struct Td: TableCell {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let colspan: Int?
@@ -13493,17 +15132,29 @@ public struct Td: TableCell {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("td")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.integer("colspan", colspan)
       writer.integer("rowspan", rowspan)
       writer.references("headers", headers)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("td")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("td")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("td", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -13512,7 +15163,7 @@ public struct Td: TableCell {
 extension Td: Flow {}
 
 /// `<template>`: Template.
-public struct Template: Metadata, Phrasing {
+public struct Template: Metadata, Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["for", "shadowrootmode", "shadowrootdelegatesfocus", "shadowrootserializable", "shadowrootslotassignment", "shadowrootclonable", "shadowrootcustomelementregistry"]
   let storage: Storage
 
@@ -13596,6 +15247,10 @@ public struct Template: Metadata, Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let `for`: String?
@@ -13633,8 +15288,7 @@ public struct Template: Metadata, Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("template")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("for", `for`)
       writer.keyword("shadowrootmode", shadowrootmode)
       writer.boolean("shadowrootdelegatesfocus", shadowrootdelegatesfocus)
@@ -13643,17 +15297,30 @@ public struct Template: Metadata, Phrasing {
       writer.boolean("shadowrootclonable", shadowrootclonable)
       writer.boolean("shadowrootcustomelementregistry", shadowrootcustomelementregistry)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("template")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("template")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("template", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<textarea>`: Multiline text controls.
-public struct Textarea: Phrasing {
+public struct Textarea: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["autocomplete", "cols", "dirname", "disabled", "form", "maxlength", "minlength", "name", "placeholder", "readonly", "required", "rows", "wrap"]
   let storage: Storage
 
@@ -13752,6 +15419,10 @@ public struct Textarea: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let autocomplete: String?
@@ -13807,8 +15478,7 @@ public struct Textarea: Phrasing {
       self.text = text
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("textarea")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("autocomplete", autocomplete)
       writer.integer("cols", cols)
       writer.attribute("dirname", dirname)
@@ -13823,15 +15493,27 @@ public struct Textarea: Phrasing {
       writer.integer("rows", rows)
       writer.keyword("wrap", wrap)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("textarea")
+      renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
       writer.endTag("textarea")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("textarea", attributes, at: site)
+      walker.exit()
     }
   }
 }
 
 /// `<tfoot>`: Group of footer rows in a table.
-public struct Tfoot: Node {
+public struct Tfoot: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -13904,6 +15586,10 @@ public struct Tfoot: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -13920,14 +15606,26 @@ public struct Tfoot: Node {
       self.rows = rows
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("tfoot")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
         child.render(into: &writer)
       }
       writer.endTag("tfoot")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("tfoot", attributes, at: site)
+      walker.visitAll(rows)
+      walker.exit()
     }
   }
 }
@@ -13936,7 +15634,7 @@ public struct Tfoot: Node {
 extension Tfoot: Flow {}
 
 /// `<th>`: Table header cell.
-public struct Th: TableCell {
+public struct Th: TableCell, WalkedNode {
   static let indexAttributes: Set<String> = ["colspan", "rowspan", "headers", "scope", "abbr"]
   let storage: Storage
 
@@ -14022,6 +15720,10 @@ public struct Th: TableCell {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let colspan: Int?
@@ -14053,19 +15755,31 @@ public struct Th: TableCell {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("th")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.integer("colspan", colspan)
       writer.integer("rowspan", rowspan)
       writer.references("headers", headers)
       writer.keyword("scope", scope)
       writer.attribute("abbr", abbr)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("th")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("th")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("th", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
     }
   }
 }
@@ -14074,7 +15788,7 @@ public struct Th: TableCell {
 extension Th: Flow {}
 
 /// `<thead>`: Group of heading rows in a table.
-public struct Thead: Node {
+public struct Thead: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -14147,6 +15861,10 @@ public struct Thead: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -14163,14 +15881,26 @@ public struct Thead: Node {
       self.rows = rows
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("thead")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
         child.render(into: &writer)
       }
       writer.endTag("thead")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("thead", attributes, at: site)
+      walker.visitAll(rows)
+      walker.exit()
     }
   }
 }
@@ -14179,7 +15909,7 @@ public struct Thead: Node {
 extension Thead: Flow {}
 
 /// `<time>`: Machine-readable equivalent of date- or time-related data.
-public struct Time: Phrasing {
+public struct Time: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["datetime"]
   let storage: Storage
 
@@ -14287,6 +16017,10 @@ public struct Time: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let datetime: String?
@@ -14306,21 +16040,33 @@ public struct Time: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("time")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("datetime", datetime)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("time")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("time")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("time", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<tr>`: Table row.
-public struct Tr: Node {
+public struct Tr: Node, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -14393,6 +16139,10 @@ public struct Tr: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -14409,14 +16159,26 @@ public struct Tr: Node {
       self.cells = cells
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("tr")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in cells {
         child.render(into: &writer)
       }
       writer.endTag("tr")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("tr", attributes, at: site)
+      walker.visitAll(cells)
+      walker.exit()
     }
   }
 }
@@ -14425,7 +16187,7 @@ public struct Tr: Node {
 extension Tr: Flow {}
 
 /// `<track>`: Timed text track.
-public struct Track: Node {
+public struct Track: Node, WalkedNode {
   static let indexAttributes: Set<String> = ["default", "kind", "label", "src", "srclang"]
   let storage: Storage
 
@@ -14503,6 +16265,10 @@ public struct Track: Node {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let `default`: Bool
@@ -14531,15 +16297,26 @@ public struct Track: Node {
       self.site = site
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("track")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.boolean("default", `default`)
       writer.keyword("kind", kind)
       writer.attribute("label", label)
       writer.url("src", src)
       writer.attribute("srclang", srclang)
       global.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("track")
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("track", attributes, at: site)
+      walker.exit()
     }
   }
 }
@@ -14548,7 +16325,7 @@ public struct Track: Node {
 extension Track: Flow {}
 
 /// `<u>`: Unarticulated annotation.
-public struct U: Phrasing {
+public struct U: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -14653,6 +16430,10 @@ public struct U: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -14669,20 +16450,32 @@ public struct U: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("u")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("u")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("u", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<ul>`: List.
-public struct Ul: Flow {
+public struct Ul: Flow, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -14755,6 +16548,10 @@ public struct Ul: Flow {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -14771,20 +16568,32 @@ public struct Ul: Flow {
       self.items = items
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("ul")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
         child.render(into: &writer)
       }
       writer.endTag("ul")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ul", attributes, at: site)
+      walker.visitAll(items)
+      walker.exit()
+    }
   }
 }
 
 /// `<var>`: Variable.
-public struct Var: Phrasing {
+public struct Var: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -14889,6 +16698,10 @@ public struct Var: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -14905,20 +16718,32 @@ public struct Var: Phrasing {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("var")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("var")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("var", attributes, at: site)
+      walker.visitAll(children)
+      walker.exit()
+    }
   }
 }
 
 /// `<video>`: Video player.
-public struct Video: Phrasing {
+public struct Video: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = ["src", "crossorigin", "poster", "preload", "autoplay", "playsinline", "loading", "loop", "muted", "controls", "width", "height"]
   let storage: Storage
 
@@ -15017,6 +16842,10 @@ public struct Video: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let crossorigin: Crossorigin?
@@ -15072,8 +16901,7 @@ public struct Video: Phrasing {
       self.fallback = fallback
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("video")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.keyword("crossorigin", crossorigin)
       writer.url("poster", poster)
       writer.keyword("preload", preload)
@@ -15087,6 +16915,11 @@ public struct Video: Phrasing {
       writer.integer("height", height)
       global.render(into: &writer)
       resource.renderAttributes(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("video")
+      renderAttributes(into: &writer)
       writer.markup(">")
       resource.render(into: &writer)
       for child in tracks {
@@ -15097,11 +16930,21 @@ public struct Video: Phrasing {
       }
       writer.endTag("video")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("video", attributes, at: site)
+      resource.walk(&walker)
+      walker.visitAll(tracks)
+      walker.visitAll(fallback)
+      walker.exit()
+    }
   }
 }
 
 /// `<wbr>`: Line breaking opportunity.
-public struct Wbr: Phrasing {
+public struct Wbr: Phrasing, WalkedNode {
   static let indexAttributes: Set<String> = []
   let storage: Storage
 
@@ -15172,6 +17015,10 @@ public struct Wbr: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let global: GlobalAttributes
@@ -15185,10 +17032,21 @@ public struct Wbr: Phrasing {
       self.site = site
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      global.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("wbr")
-      global.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("wbr", attributes, at: site)
+      walker.exit()
     }
   }
 }

@@ -146,7 +146,8 @@ struct Emitter {
     }
     out += "  let role: Role?\n  let aria: ARIA?\n  let hx: Hx?\n  let dataset: [DataAttribute]\n"
     out += "  let attributes: [Attribute]\n"
-    out += "\n  func render(into writer: inout HTMLWriter) {\n"
+    out +=
+      "\n  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {\n"
     for global in globals {
       let value = identifier(lowerCamel(global.name))
       if global.kind.keywordList != nil {
@@ -200,7 +201,7 @@ struct Emitter {
     var out = "\n/// `<\(element.name)>`: \(element.description).\n"
     if let note = structure?.note { out += "/// \(note)\n" }
     if let spi = structure?.spi { out += "@_spi(\(spi))\n" }
-    out += "public struct \(typeName): \(protocols) {\n"
+    out += "public struct \(typeName): \(protocols), WalkedNode {\n"
     out += "  static let indexAttributes: Set<String> = ["
     out += element.indexAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
     out += "]\n"
@@ -296,22 +297,27 @@ struct Emitter {
     out += "\n  public func render(into writer: inout HTMLWriter) {\n"
     out += "    storage.render(into: &writer)\n"
     out += "  }\n"
+    out += "\n  func walk(_ walker: inout PageWalker) {\n"
+    out += "    storage.walk(&walker)\n"
+    out += "  }\n"
 
+    var renderAttributes = ""
+    for attribute in element.attributes {
+      let value = identifier(lowerCamel(attribute.name))
+      renderAttributes += "    \(writeCall(attribute, value: value, element: element.name))\n"
+    }
+    renderAttributes += "    global.render(into: &writer)\n"
+    if case .fields(let fields) = content {
+      for field in fields where field.write == .attributesAndContent {
+        renderAttributes += "    \(identifier(field.label)).renderAttributes(into: &writer)\n"
+      }
+    }
     var render = ""
     if let beforeTag = structure?.beforeTag {
       render += "    writer.markup(\(swiftLiteral(beforeTag)))\n"
     }
     render += "    writer.startTag(\"\(element.name)\")\n"
-    for attribute in element.attributes {
-      let value = identifier(lowerCamel(attribute.name))
-      render += "    \(writeCall(attribute, value: value, element: element.name))\n"
-    }
-    render += "    global.render(into: &writer)\n"
-    if case .fields(let fields) = content {
-      for field in fields where field.write == .attributesAndContent {
-        render += "    \(identifier(field.label)).renderAttributes(into: &writer)\n"
-      }
-    }
+    render += "    renderAttributes(into: &writer)\n"
     render += "    writer.markup(\">\")\n"
     if let firstContent = structure?.firstContent {
       render += "    writer.markup(\(swiftLiteral(firstContent)))\n"
@@ -329,6 +335,18 @@ struct Emitter {
     if !voidElements.contains(element.name) {
       render += "    writer.endTag(\"\(element.name)\")\n"
     }
+    var walk = "    var attributes = ElementAttributes()\n"
+    walk += "    renderAttributes(into: &attributes)\n"
+    walk += "    walker.enter(\"\(element.name)\", attributes, at: site)\n"
+    switch content {
+    case .children(.flow), .children(.phrasing), .children(.transparent):
+      walk += "    walker.visitAll(children)\n"
+    case .children(.text), .children(.nothing):
+      break
+    case .fields(let fields):
+      walk += fieldWalks(fields)
+    }
+    walk += "    walker.exit()\n"
 
     out += "\n  /// What the element holds, behind one reference (decision 31).\n"
     out += "  final class Storage: Sendable {\n"
@@ -342,11 +360,21 @@ struct Emitter {
       out += "      self.\(field.name) = \(field.name)\n"
     }
     out += "    }\n"
-    out += "\n    func render(into writer: inout HTMLWriter) {\n"
-    out += render.split(separator: "\n", omittingEmptySubsequences: false).dropLast().map {
-      "  " + $0 + "\n"
-    }.joined()
-    out += "    }\n  }\n}\n"
+    let functions = [
+      (
+        "renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer)",
+        renderAttributes
+      ),
+      ("render(into writer: inout HTMLWriter)", render), ("walk(_ walker: inout PageWalker)", walk),
+    ]
+    for (signature, body) in functions {
+      out += "\n    func \(signature) {\n"
+      out += body.split(separator: "\n", omittingEmptySubsequences: false).dropLast().map {
+        "  " + $0 + "\n"
+      }.joined()
+      out += "    }\n"
+    }
+    out += "  }\n}\n"
     if conformances.allSatisfy({ !categoryProtocols.contains($0) }) {
       out +=
         "\n@available(*, unavailable, message: \"\(notFlowMessage(typeName, parents: element.parents))\")\n"
@@ -410,6 +438,41 @@ struct Emitter {
     }
   }
 
+  /// The statements that walk a structured element's fields in document order for the page check (decision 33):
+  /// each element a field holds, as `fieldWrites` writes it; text and raw text are not walked.
+  private func fieldWalks(_ fields: [Field]) -> String {
+    var out = ""
+    var after: String?
+    for field in fields {
+      let name = identifier(field.label)
+      let optional = field.type.hasSuffix("?") ? "?" : ""
+      switch field.write {
+      case .around:
+        out += "    \(name)\(optional).walkBefore(&walker)\n"
+        after = "    \(name)\(optional).walkAfter(&walker)\n"
+        continue
+      case .content where walkedFieldTypes.contains(field.type.trimmingCharacters(in: ["[", "]"])):
+        out +=
+          field.type.hasPrefix("[")
+          ? "    for child in \(name) {\n      child.walk(&walker)\n    }\n"
+          : "    \(name).walk(&walker)\n"
+      case .content:
+        out += "    walker.\(field.type.hasPrefix("[") ? "visitAll" : "visit")(\(name))\n"
+      case .attributesAndContent:
+        out += "    \(name).walk(&walker)\n"
+      case .element(let tag):
+        out += "    walker.enter(\"\(tag)\", ElementAttributes(), at: site)\n    walker.exit()\n"
+      case .text, .rawText, .notWritten:
+        break
+      }
+      if let pending = after {
+        out += pending
+        after = nil
+      }
+    }
+    return out
+  }
+
   /// What the init passes for a global attribute the type does not take.
   private func absentValue(_ attribute: Attribute) -> String {
     switch attribute.kind {
@@ -419,6 +482,9 @@ struct Emitter {
     }
   }
 }
+
+/// The values a field holds that are not nodes (`Sources/TypedHTML/Structure.swift`), each walked by its own `walk`.
+let walkedFieldTypes: Set<String> = ["DlGroup", "TableRows"]
 
 /// The protocols of decision 2's content categories: a type conforming to none stands only in its parent's field.
 let categoryProtocols: Set<String> = [

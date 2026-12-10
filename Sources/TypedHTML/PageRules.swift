@@ -1,0 +1,495 @@
+// The page check's rules (decision 33), each citing the section of the pinned page it holds; the tables it reads from
+// the specifications are Check.generated.swift's. Rules marked "whole document" are judged only on a `Document`.
+
+/// When an element of indices.html's interactive content is interactive.
+enum InteractiveCondition: Sendable {
+  case always
+  case hrefPresent
+  case controlsPresent
+  case usemapOrControlsPresent
+  case typeNotHidden
+
+  func holds(for element: CheckedElement) -> Bool {
+    switch self {
+    case .always: true
+    case .hrefPresent: element.has("href")
+    case .controlsPresent: element.has("controls")
+    case .usemapOrControlsPresent: element.has("usemap") || element.has("controls")
+    case .typeNotHidden: element["type"] != "hidden"
+    }
+  }
+}
+
+/// A WAI-ARIA role's states and properties: those it supports, its own and inherited, and those it prohibits.
+struct ARIARoleAttributes: Sendable {
+  let supported: Set<String>
+  let prohibited: Set<String>
+}
+
+/// One row of ARIA in HTML's rules table.
+struct HTMLARIARule: Sendable {
+  let implicitRole: String?
+  let roles: AllowedRoles
+  let aria: AllowedARIA
+}
+
+enum AllowedRoles: Sendable {
+  case any
+  case noRole
+  /// These roles, the implicit one among them where the row allows it ("NOT RECOMMENDED" is allowed).
+  case only(Set<String>)
+  /// The row's roles hang on what the check does not model (a table's or a list's role).
+  case notJudged
+}
+
+enum AllowedARIA: Sendable {
+  case noAttributes
+  case onlyHidden
+  /// The global states and properties and those of the element's role: its explicit role, else `applicableRole`
+  /// ("any aria-* attributes applicable to the textbox role") or its implicit one; `extra` beside the globals
+  /// ("Global aria-* attributes and aria-disabled attribute"); with naming prohibited, no `aria-label` or
+  /// `aria-labelledby` unless a role is given.
+  case forRole(namingProhibited: Bool, applicableRole: String?, extra: Set<String>)
+}
+
+typealias Broken = (rule: String, fix: String)
+
+/// Every rule on one element but the references to ids, in a fixed order.
+func pageRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Broken] {
+  var broken = descendantRules(visit)
+  broken += mainRules(visit, page: &page, isDocument: isDocument)
+  broken += structureRules(visit, page: &page)
+  broken += ariaRules(visit)
+  if let id = visit.element["id"], !page.ids.insert(id).inserted {
+    // dom.html, "The id attribute": "must be unique amongst all the IDs in the element's tree".
+    broken.append(
+      (
+        "id \"\(id)\" written twice",
+        "give each element an id of its own, or build it from what makes the element unique"
+      ))
+  }
+  return broken
+}
+
+// MARK: - Content models: what an element must not contain
+
+/// An element's descendants a content model refuses, each refusal reported at the descendant, once per ancestor.
+private struct DescendantRule: Sendable {
+  let ancestors: Set<String>
+  /// What the content model refuses, in the words of the refusal ("interactive content"), or nil when it accepts
+  /// the descendant; the first rule of an ancestor that refuses it is the one reported.
+  let refuses: @Sendable (CheckedElement) -> String?
+}
+
+private func named(_ names: Set<String>) -> @Sendable (CheckedElement) -> String? {
+  { names.contains($0.name) ? "<\($0.name)>" : nil }
+}
+
+private func isInteractive(_ element: CheckedElement) -> Bool {
+  interactiveContent[element.name]?.holds(for: element) ?? false
+}
+
+/// header, footer, sectioning content and heading content, which `th` and `dt` refuse.
+private func headerFooterSectioningHeading(_ element: CheckedElement) -> String? {
+  if ["header", "footer"].contains(element.name) { return "<\(element.name)>" }
+  if sectioningContent.contains(element.name) { return "sectioning content" }
+  if headingContent.contains(element.name) { return "heading content" }
+  return nil
+}
+
+private let descendantRules: [DescendantRule] = [
+  // text-level-semantics.html, the a element: "Transparent, but there must be no interactive content descendant, a
+  // element descendant, or descendant with the tabindex attribute specified."
+  DescendantRule(ancestors: ["a"], refuses: named(["a"])),
+  DescendantRule(ancestors: ["a"], refuses: { isInteractive($0) ? "interactive content" : nil }),
+  DescendantRule(
+    ancestors: ["a"], refuses: { $0.has("tabindex") ? "an element with tabindex" : nil }),
+  // form-elements.html, the button element: "Phrasing content, but there must be no interactive content descendant
+  // and no descendant with the tabindex attribute specified."
+  DescendantRule(
+    ancestors: ["button"], refuses: { isInteractive($0) ? "interactive content" : nil }),
+  DescendantRule(
+    ancestors: ["button"], refuses: { $0.has("tabindex") ? "an element with tabindex" : nil }),
+  // forms.html, the form element: "Flow content, but with no form element descendants."
+  DescendantRule(ancestors: ["form"], refuses: named(["form"])),
+  // forms.html, the label element: "no descendant label elements" (the labelable ones: labelRules).
+  DescendantRule(ancestors: ["label"], refuses: named(["label"])),
+  // sections.html, the header and footer elements: "Flow content, but with no header or footer element descendants."
+  DescendantRule(ancestors: ["header", "footer"], refuses: named(["header", "footer"])),
+  // sections.html, the address element: "no heading content descendants, no sectioning content descendants, and no
+  // header, footer, or address element descendants."
+  DescendantRule(
+    ancestors: ["address"],
+    refuses: { element in
+      if ["header", "footer", "address"].contains(element.name) { return "<\(element.name)>" }
+      if sectioningContent.contains(element.name) { return "sectioning content" }
+      return headingContent.contains(element.name) ? "heading content" : nil
+    }),
+  // tables.html, the th element, and grouping-content.html, the dt element: "Flow content, but with no header,
+  // footer, sectioning content, or heading content descendants."
+  DescendantRule(ancestors: ["th", "dt"], refuses: headerFooterSectioningHeading),
+  // tables.html, the caption element: "Flow content, but with no descendant table elements."
+  DescendantRule(ancestors: ["caption"], refuses: named(["table"])),
+  // text-level-semantics.html, the dfn element: "there must be no dfn element descendants"; form-elements.html, the
+  // progress and meter elements: "no progress element descendants", "no meter element descendants".
+  DescendantRule(ancestors: ["dfn"], refuses: named(["dfn"])),
+  DescendantRule(ancestors: ["progress"], refuses: named(["progress"])),
+  DescendantRule(ancestors: ["meter"], refuses: named(["meter"])),
+  // media.html, the video and audio elements: "transparent, but with no media element descendants".
+  DescendantRule(ancestors: ["video", "audio"], refuses: named(["video", "audio"])),
+  // scripting.html, the noscript element: "there must be no noscript element descendants".
+  DescendantRule(ancestors: ["noscript"], refuses: named(["noscript"])),
+]
+
+private func descendantRules(_ visit: Visit) -> [Broken] {
+  var broken: [Broken] = []
+  let element = visit.element
+  var judged: Set<Int> = []
+  for ancestor in visit.ancestors {
+    for (index, rule) in descendantRules.enumerated()
+    where rule.ancestors.contains(ancestor.name) && !judged.contains(index) {
+      guard let what = rule.refuses(element) else { continue }
+      judged.formUnion(
+        descendantRules.indices.filter { descendantRules[$0].ancestors.contains(ancestor.name) })
+      broken.append(
+        (
+          "\(what) inside <\(ancestor.name)>",
+          "move the <\(element.name)> out of the <\(ancestor.name)>"
+        ))
+      break
+    }
+  }
+  broken += labelRules(visit)
+  return broken
+}
+
+/// forms.html, the label element: "Phrasing content, but with no descendant labelable elements unless it is the
+/// element's labeled control". The labeled control is the element whose id `for` names, else the label's first
+/// labelable descendant.
+private func labelRules(_ visit: Visit) -> [Broken] {
+  let element = visit.element
+  guard labelableElements.contains(element.name),
+    let label = visit.ancestors.first(where: { $0.name == "label" })
+  else { return [] }
+  if let target = label["for"] {
+    guard element["id"] != target else { return [] }
+    return [
+      (
+        "<\(element.name)> inside a <label> for \"\(target)\"",
+        "move the <\(element.name)> out of the label, or point the label's for: at it"
+      )
+    ]
+  }
+  guard label.descendants.first(where: { labelableElements.contains($0.name) }) !== element else {
+    return []
+  }
+  return [
+    (
+      "a second labelable <\(element.name)> inside one <label>",
+      "move the <\(element.name)> out of the label: a label labels one control"
+    )
+  ]
+}
+
+/// grouping-content.html, the main element: "A document must not have more than one main element that does not
+/// have the hidden attribute specified" (whole document), and "a hierarchically correct main element is one whose
+/// ancestor elements are limited to html, body, div, form without an accessible name, and autonomous custom
+/// elements".
+private func mainRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Broken] {
+  guard visit.element.name == "main" else { return [] }
+  var broken: [Broken] = []
+  let named = { (form: CheckedElement) in
+    form.has("aria-label") || form.has("aria-labelledby") || form.has("title")
+  }
+  if let wrong = visit.ancestors.first(where: { ancestor in
+    !["html", "body", "div"].contains(ancestor.name)
+      && !(ancestor.name == "form" && !named(ancestor))
+  }) {
+    broken.append(
+      (
+        "<main> inside <\(wrong.name)>",
+        "a main stands only in body, div or an unnamed form: move it out of the <\(wrong.name)>"
+      ))
+  }
+  if isDocument && !visit.element.has("hidden") {
+    page.visibleMains += 1
+    if page.visibleMains == 2 {
+      broken.append(("a second visible <main>", "keep one main, or give the others hidden: true"))
+    }
+  }
+  return broken
+}
+
+// MARK: - Structure the fields' types do not hold (decisions 17 and 22)
+
+private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
+  let element = visit.element
+  var broken: [Broken] = []
+  switch element.name {
+  case "img":
+    // embedded-content.html, the img element: "At least one of the src and srcset attributes must be present."
+    if !element.has("src") && !element.has("srcset") {
+      broken.append(("<img> without src or srcset", "give it src: or srcset:"))
+    }
+  case "picture":
+    broken += sourceRules(element)
+  case "video", "audio":
+    broken += defaultTrackRules(element)
+  case "track":
+    // media.html, the track element: srclang "must be present if the element's kind attribute is in the subtitles
+    // state", which is also its missing value default.
+    if (element["kind"] ?? "subtitles") == "subtitles" && !element.has("srclang") {
+      broken.append(("<track> of kind subtitles without srclang", "give it srclang: (\"en\")"))
+    }
+  case "th":
+    broken += scopeRules(visit)
+  case "base":
+    // semantics.html, the base element: "There must be no more than one base element per document."
+    page.bases += 1
+    if page.bases == 2 {
+      broken.append(("a second <base>", "keep one base element"))
+    }
+  default:
+    break
+  }
+  return broken
+}
+
+/// embedded-content.html, the source element in a picture: "When a source element has a following sibling source
+/// element or img element with a srcset attribute specified, it must have at least one of the following: a media
+/// attribute ... not the empty string and not ... "all"; a type attribute". Reported at the picture, naming the
+/// source by its place.
+private func sourceRules(_ picture: CheckedElement) -> [Broken] {
+  var broken: [Broken] = []
+  let children = picture.children
+  for (index, source) in children.enumerated() where source.name == "source" {
+    let following = children.dropFirst(index + 1)
+    guard
+      following.contains(where: { $0.name == "source" || ($0.name == "img" && $0.has("srcset")) })
+    else { continue }
+    let media = String(
+      (source["media"] ?? "").drop(while: \.isWhitespace).reversed().drop(while: \.isWhitespace)
+        .reversed())
+    guard (media.isEmpty || media.lowercased() == "all") && !source.has("type") else { continue }
+    broken.append(
+      (
+        "<source> \(index + 1) is followed by another source but has no media or type, so the ones after it are never chosen",
+        "give it media: or type:"
+      ))
+  }
+  return broken
+}
+
+/// media.html, the track element: "Each media element must have no more than one track element child whose kind
+/// attribute is in the subtitles or captions state and whose default attribute is specified", and the same for the
+/// descriptions and the chapters metadata states.
+private func defaultTrackRules(_ media: CheckedElement) -> [Broken] {
+  var seen: Set<String> = []
+  var broken: [Broken] = []
+  for track in media.children where track.name == "track" && track.has("default") {
+    let kind = track["kind"] ?? "subtitles"
+    let group = kind == "captions" ? "subtitles" : kind
+    guard ["subtitles", "descriptions", "chapters"].contains(group) else { continue }
+    if !seen.insert(group).inserted {
+      let kinds = group == "subtitles" ? "subtitles or captions" : group
+      broken.append(
+        (
+          "a second default <track> of kind \(kinds) in one <\(media.name)>",
+          "mark one of them default"
+        ))
+    }
+  }
+  return broken
+}
+
+/// tables.html, the th element: "A th element's scope attribute must not be in the Row Group state if the element is
+/// not anchored in a row group, nor in the Column Group state if the element is not anchored in a column group." A
+/// cell's column is counted from the colspans before it in its row; rowspans from rows above are not counted.
+private func scopeRules(_ visit: Visit) -> [Broken] {
+  let cell = visit.element
+  switch cell["scope"] {
+  case "rowgroup":
+    let group = visit.ancestors.dropFirst().first
+    guard let group, ["thead", "tbody", "tfoot"].contains(group.name) else {
+      return [
+        (
+          "<th scope=rowgroup> outside a row group",
+          "put its row in a Tbody, Thead or Tfoot, or give it scope: .row"
+        )
+      ]
+    }
+    return []
+  case "colgroup":
+    guard let row = visit.ancestors.first,
+      let table = visit.ancestors.first(where: { $0.name == "table" })
+    else { return [] }
+    let before = row.children.prefix { $0 !== cell }
+    let column = before.reduce(0) { $0 + span($1["colspan"]) }
+    let grouped = table.children.filter { $0.name == "colgroup" }.reduce(0) { total, group in
+      total + max(1, group.children.reduce(0) { $0 + span($1["span"]) })
+    }
+    guard column >= grouped else { return [] }
+    return [
+      (
+        "<th scope=colgroup> outside a column group",
+        "give the table a Colgroup over its column, or give it scope: .col"
+      )
+    ]
+  default:
+    return []
+  }
+}
+
+private func span(_ value: String?) -> Int {
+  value.flatMap { Int($0) } ?? 1
+}
+
+// MARK: - ARIA
+
+/// The ARIA in HTML row an element follows: `a` and `area` by their href, `img` by its name, `input` by its type and
+/// list, `select` by multiple and size; nil for an element the table has no row for (SVG's shapes).
+private func htmlARIARow(_ element: CheckedElement) -> HTMLARIARule? {
+  let id: String
+  switch element.name {
+  case "a", "area":
+    id = "el-" + element.name + (element.has("href") ? "" : "-no-href")
+  case "h1", "h2", "h3", "h4", "h5", "h6":
+    id = "el-h1-h6"
+  case "img":
+    // "If the img has an empty alt (alt="") and lacks any other img naming methods".
+    let named =
+      element["alt"] != "" || element.has("aria-label") || element.has("aria-labelledby")
+      || element.has("title")
+    id = named ? "el-img" : "el-img-no-name"
+  case "input":
+    let type = element["type"] ?? "text"
+    let listed = ["text", "search", "tel", "url", "email"].contains(type) && element.has("list")
+    id = listed ? "el-input-text-list" : "el-input-" + type
+  case "select":
+    let size = element["size"].flatMap { Int($0) } ?? 1
+    id = element.has("multiple") || size > 1 ? "el-select-multiple-or-size-greater-1" : "el-select"
+  default:
+    id = "el-" + element.name
+  }
+  return htmlARIARows[id]
+}
+
+/// html-aria.html's rules table (the roles and `aria-*` an element allows) and WAI-ARIA 1.2's role characteristics
+/// (the states and properties a role supports and prohibits); and html-aria.html's "Authors MAY use the aria-hidden
+/// attribute on any HTML element that allows Global aria-* attributes to be specified, with the exception of focusable
+/// elements and the body element."
+private func ariaRules(_ visit: Visit) -> [Broken] {
+  let element = visit.element
+  let tag = "<\(element.name)>"
+  let aria = element.attributes.values.keys.filter { $0.hasPrefix("aria-") }.sorted()
+  var broken: [Broken] = []
+  if element["aria-hidden"] == "true" && (element.name == "body" || isFocusable(element)) {
+    broken.append(
+      (
+        "aria-hidden=\"true\" on \(element.name == "body" ? tag : "a focusable \(tag)")",
+        element.name == "body"
+          ? "drop it: the whole page would be hidden"
+          : "drop it, or take the element out of the focus order"
+      ))
+  }
+  guard let row = htmlARIARow(element) else { return broken }
+  let role = element["role"]
+  if let role {
+    switch row.roles {
+    case .noRole:
+      broken.append(("role=\(role) on \(tag)", "ARIA in HTML allows \(tag) no role: drop role:"))
+    case .only(let allowed)
+    where !allowed.contains(role) && !(role == "presentation" && allowed.contains("none")):
+      broken.append(
+        (
+          "role=\(role) on \(tag)",
+          "ARIA in HTML allows \(tag) only \(allowed.sorted().joined(separator: ", ")): use one, or another element"
+        ))
+    default:
+      break
+    }
+  }
+  switch row.aria {
+  case .noAttributes:
+    for name in aria {
+      broken.append(
+        ("\(name) on \(tag)", "ARIA in HTML allows \(tag) no aria-* attribute: drop it"))
+    }
+  case .onlyHidden:
+    for name in aria where name != "aria-hidden" {
+      broken.append(("\(name) on \(tag)", "ARIA in HTML allows \(tag) only aria-hidden: drop it"))
+    }
+  case .forRole(let namingProhibited, let applicableRole, let extra):
+    let judged = role ?? applicableRole ?? row.implicitRole
+    let table = judged.flatMap { ariaRoleAttributes[$0 == "none" ? "presentation" : $0] }
+    for name in aria where !extra.contains(name) {
+      if let judged, let table {
+        if table.prohibited.contains(name) {
+          broken.append(
+            (
+              "\(name) on \(tag) of role \(judged)",
+              "WAI-ARIA prohibits it on role \(judged): drop it, or give the element a role that takes it"
+            ))
+        } else if !table.supported.contains(name) {
+          broken.append(
+            (
+              "\(name) on \(tag) of role \(judged)",
+              "role \(judged) does not support it: drop it, or give the element a role that does"
+            ))
+        }
+      } else if !ariaGlobalAttributes.contains(name) {
+        broken.append(
+          (
+            "\(name) on \(tag), which has no role",
+            "only global aria-* attributes stand here: drop it, or give the element a role that takes it"
+          ))
+      }
+      if role == nil && namingProhibited && (name == "aria-label" || name == "aria-labelledby")
+        && !(table?.prohibited.contains(name) ?? false)
+      {
+        broken.append(
+          (
+            "\(name) on \(tag)",
+            "ARIA in HTML prohibits naming \(tag): put the text in its content, or use an element that is named"
+          ))
+      }
+    }
+  }
+  return broken
+}
+
+/// html-aria.html: "A focusable element is any element which can be focused by use of keyboard or pointer device":
+/// interactive content but `label` and `details` (whose `summary` takes the focus), `summary`, an element with
+/// tabindex or contenteditable; a disabled control is not.
+private func isFocusable(_ element: CheckedElement) -> Bool {
+  if element.has("tabindex") || element.has("contenteditable") { return true }
+  if element.has("disabled") { return false }
+  if element.name == "summary" { return true }
+  return isInteractive(element) && element.name != "label" && element.name != "details"
+}
+
+// MARK: - References to ids (whole document)
+
+/// dom.html: an attribute that names an element by its id (`for`, `form`, `list`, `headers`, `popovertarget`, the ARIA
+/// references), htmx's `#id` selectors, SVG's `url(#id)` and an `href` of `#id` (but `#` and `#top`, which html's
+/// "scroll to the fragment" reads as the top of the page) name an id an element of the document has.
+func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
+  var broken: [Broken] = []
+  for reference in visit.element.attributes.references where !ids.contains(reference.id.value) {
+    broken.append(
+      (
+        "\(reference.attribute) names id \"\(reference.id.value)\", which no element has",
+        "give the element it means that id, or drop the reference"
+      ))
+  }
+  if let href = visit.element["href"], href.hasPrefix("#"), href != "#", href != "#top",
+    !ids.contains(String(href.dropFirst()))
+  {
+    broken.append(
+      (
+        "href \"\(href)\" names an id no element has",
+        "give the element it means id \"\(href.dropFirst())\", or link elsewhere"
+      ))
+  }
+  return broken
+}

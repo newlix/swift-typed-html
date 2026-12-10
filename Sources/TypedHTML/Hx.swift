@@ -57,7 +57,7 @@ public struct Hx: Sendable {
       sync: sync)
   }
 
-  func render(into writer: inout HTMLWriter) {
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     storage.render(into: &writer)
   }
 
@@ -113,23 +113,29 @@ public struct Hx: Sendable {
       self.sync = sync
     }
 
-    func render(into writer: inout HTMLWriter) {
+    func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       request?.render(into: &writer)
       writer.attribute("hx-target", target?.text)
+      writer.namedIDs("hx-target", target.map { $0.ids } ?? [])
       writer.attribute("hx-swap", swap?.text)
       writer.attribute(
         "hx-trigger", trigger.isEmpty ? nil : trigger.map(\.text).joined(separator: ", "))
+      writer.namedIDs("hx-trigger", trigger.flatMap(\.ids))
       writer.attribute("hx-select", select?.value)
       writer.attribute("hx-vals", vals.isEmpty ? nil : json(vals))
       writer.attribute("hx-confirm", confirm)
       writer.attribute("hx-indicator", list(indicator))
+      writer.namedIDs("hx-indicator", indicator.flatMap(\.ids))
       writer.attribute("hx-push-url", pushURL?.text)
       writer.trueFalse("hx-boost", boost)
       writer.attribute("hx-disabled-elt", list(disabledElt))
+      writer.namedIDs("hx-disabled-elt", disabledElt.flatMap(\.ids))
       writer.attribute("hx-include", list(include))
+      writer.namedIDs("hx-include", include.flatMap(\.ids))
       writer.attribute("hx-params", params?.text)
       writer.attribute("hx-headers", headers.isEmpty ? nil : json(headers))
       writer.attribute("hx-sync", sync?.text)
+      writer.namedIDs("hx-sync", sync.map { $0.element.ids } ?? [])
     }
 
     private func list(_ selectors: [HxSelector]) -> String? {
@@ -155,7 +161,7 @@ public enum HxRequest: Sendable {
   case patch(URLValue)
   case delete(URLValue)
 
-  func render(into writer: inout HTMLWriter) {
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     switch self {
     case .get(let url): writer.url("hx-get", url)
     case .post(let url): writer.url("hx-post", url)
@@ -212,6 +218,11 @@ public enum HxSelector: Hashable, Sendable {
   case inherit
 
   var text: String { text(parenthesized: false) }
+
+  /// The id `.id` names, for the page check's references (decision 33).
+  var ids: [ID] {
+    if case .id(let id) = self { [id] } else { [] }
+  }
 
   /// The selector as htmx reads it; in `hx-trigger`'s `from:` a CSS selector holding whitespace goes in parentheses
   /// (hx-trigger.html: "from:(form input) or from:closest (form input)").
@@ -343,6 +354,8 @@ public enum HxScroll: Sendable {
 /// an event filter (`click[ctrlKey]`, JavaScript htmx evaluates) and what the parameters lack (`intersect`'s options).
 public struct HxTrigger: Sendable {
   let text: String
+  /// The id its `from:` names, for the page check (decision 33).
+  let ids: [ID]
 
   public init(
     _ event: HxEvent,
@@ -375,10 +388,12 @@ public struct HxTrigger: Sendable {
     if consume { words.append("consume") }
     if let queue { words.append("queue:" + queue.rawValue) }
     text = words.joined(separator: " ")
+    if case .element(let selector) = from { ids = selector.ids } else { ids = [] }
   }
 
   private init(text: String) {
     self.text = text
+    ids = []
   }
 
   /// A poll: `every 2s`.

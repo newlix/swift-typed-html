@@ -22,13 +22,11 @@ public struct Attribute: Sendable {
     self.value = value
   }
 
-  func render(into writer: inout HTMLWriter) {
-    writer.markup(" ")
-    writer.markup(name)
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     if let value {
-      writer.markup("=\"")
-      writer.attributeValue(value)
-      writer.markup("\"")
+      writer.attribute(name, value)
+    } else {
+      writer.boolean(name, true)
     }
   }
 }
@@ -39,7 +37,7 @@ public struct DataAttribute: Sendable {
   let name: StaticString
   let value: String
 
-  /// Traps on a name a data attribute cannot carry (HTML's dom.html, not pinned: no ASCII capital, XML-compatible):
+  /// Traps on a name a data attribute cannot carry (dom.html, "custom data attribute": no ASCII capital, XML-compatible):
   /// it takes lowercase ASCII letters, digits, `-`, `_` and `.`; the literal is the bug.
   public init(
     name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
@@ -56,12 +54,8 @@ public struct DataAttribute: Sendable {
     self.value = value
   }
 
-  func render(into writer: inout HTMLWriter) {
-    writer.markup(" data-")
-    writer.markup(name)
-    writer.markup("=\"")
-    writer.attributeValue(value)
-    writer.markup("\"")
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+    writer.dataAttribute(name, value)
   }
 }
 

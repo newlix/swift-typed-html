@@ -62,7 +62,24 @@ extension HTMLWriter {
     markup(name)
     markup(">")
   }
+}
 
+/// What an element's attributes are written into: `HTMLWriter`, which writes them out, and the page check's
+/// `ElementAttributes`, which reads them (decision 33), so the check judges the attributes a render writes.
+protocol AttributeWriter: ~Copyable {
+  mutating func attribute(_ name: StaticString, _ value: String?)
+  /// The bare name when true, as the specification writes a boolean attribute.
+  mutating func boolean(_ name: StaticString, _ value: Bool)
+  mutating func reference(_ name: StaticString, _ value: ID?)
+  mutating func references(_ name: StaticString, _ values: [ID])
+  /// `data-<name>` (`DataAttribute`).
+  mutating func dataAttribute(_ name: StaticString, _ value: String)
+  /// The ids an attribute's value names inside its text (htmx's `#id`, SVG's `url(#id)`), already written by an
+  /// `attribute` call: `HTMLWriter` writes nothing, the page check reads them as references.
+  mutating func namedIDs(_ name: StaticString, _ ids: [ID])
+}
+
+extension HTMLWriter: AttributeWriter {
   mutating func attribute(_ name: StaticString, _ value: String?) {
     guard let value else { return }
     markup(" ")
@@ -72,13 +89,32 @@ extension HTMLWriter {
     markup("\"")
   }
 
-  /// The bare name when true, as the specification writes a boolean attribute.
   mutating func boolean(_ name: StaticString, _ value: Bool) {
     guard value else { return }
     markup(" ")
     markup(name)
   }
 
+  mutating func reference(_ name: StaticString, _ value: ID?) {
+    attribute(name, value?.value)
+  }
+
+  mutating func references(_ name: StaticString, _ values: [ID]) {
+    tokens(name, values.map(\.value))
+  }
+
+  mutating func dataAttribute(_ name: StaticString, _ value: String) {
+    markup(" data-")
+    markup(name)
+    markup("=\"")
+    attributeValue(value)
+    markup("\"")
+  }
+
+  mutating func namedIDs(_ name: StaticString, _ ids: [ID]) {}
+}
+
+extension AttributeWriter where Self: ~Copyable {
   /// `"true"` or `"false"`, for an attribute whose absence means neither (`draggable`, `aria-expanded`).
   mutating func trueFalse(_ name: StaticString, _ value: Bool?) {
     attribute(name, value.map { $0 ? "true" : "false" })
@@ -99,14 +135,6 @@ extension HTMLWriter {
     tokens(name, values.map(\.rawValue))
   }
 
-  mutating func reference(_ name: StaticString, _ value: ID?) {
-    attribute(name, value?.value)
-  }
-
-  mutating func references(_ name: StaticString, _ values: [ID]) {
-    tokens(name, values.map(\.value))
-  }
-
   mutating func url(_ name: StaticString, _ value: URLValue?) {
     attribute(name, value?.value)
   }
@@ -119,7 +147,7 @@ extension HTMLWriter {
     tokens("class", values.map(\.value))
   }
 
-  private mutating func tokens(_ name: StaticString, _ values: [String]) {
+  mutating func tokens(_ name: StaticString, _ values: [String]) {
     guard !values.isEmpty else { return }
     attribute(name, values.joined(separator: " "))
   }

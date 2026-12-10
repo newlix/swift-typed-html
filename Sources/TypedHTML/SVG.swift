@@ -23,6 +23,11 @@ public enum Paint: Hashable, Sendable {
     case .url(let id): "url(#\(cssIdentifier(id.value)))"
     }
   }
+
+  /// The id `.url` names, for the page check (decision 33).
+  var ids: [ID] {
+    if case .url(let id) = self { [id] } else { [] }
+  }
 }
 
 /// `stroke-linecap`'s keywords.
@@ -110,11 +115,15 @@ struct SVGCommon: Sendable {
     self.attributes = attributes
   }
 
-  func render(into writer: inout HTMLWriter, role: Role? = nil, aria: ARIA? = nil) {
+  func render<Writer: AttributeWriter & ~Copyable>(
+    into writer: inout Writer, role: Role? = nil, aria: ARIA? = nil
+  ) {
     writer.reference("id", id)
     writer.classes(`class`)
     writer.attribute("fill", fill?.text)
+    writer.namedIDs("fill", fill?.ids ?? [])
     writer.attribute("stroke", stroke?.text)
+    writer.namedIDs("stroke", stroke?.ids ?? [])
     writer.attribute("stroke-width", strokeWidth.map(svgNumber))
     writer.keyword("stroke-linecap", strokeLinecap)
     writer.keyword("stroke-linejoin", strokeLinejoin)
@@ -137,7 +146,7 @@ private let svgTypedNames: Set<String> = [
 /// `<svg>`: an SVG drawing, phrasing content in HTML (embedded content), writing `xmlns` itself. ARIA in HTML allows
 /// it any role and `aria-*`: an icon beside its text is `aria: ARIA(hidden: true)`, one alone `role: .img` with a
 /// label.
-public struct SVG: Phrasing {
+public struct SVG: Phrasing, WalkedNode {
   let storage: Storage
 
   public init(
@@ -175,6 +184,10 @@ public struct SVG: Phrasing {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let viewBox: ViewBox?
@@ -198,24 +211,38 @@ public struct SVG: Phrasing {
       self.children = children
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("svg")
-      writer.markup(" xmlns=\"http://www.w3.org/2000/svg\"")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      writer.attribute("xmlns", "http://www.w3.org/2000/svg")
       writer.attribute("width", width.map(svgNumber))
       writer.attribute("height", height.map(svgNumber))
       writer.attribute("viewBox", viewBox?.text)
       common.render(into: &writer, role: role, aria: aria)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("svg")
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("svg")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("svg", attributes, at: common.site)
+      for child in children {
+        walker.visit(child)
+      }
+      walker.exit()
+    }
   }
 }
 
 /// `<g>`: a group, whose presentation attributes its children inherit.
-public struct G: SVGContent {
+public struct G: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -244,6 +271,10 @@ public struct G: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let common: SVGCommon
@@ -254,20 +285,34 @@ public struct G: SVGContent {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      common.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("g")
-      common.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("g")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("g", attributes, at: common.site)
+      for child in children {
+        walker.visit(child)
+      }
+      walker.exit()
+    }
   }
 }
 
 /// `<defs>`: elements drawn only where referred to (a gradient, a symbol for `Use`).
-public struct Defs: SVGContent {
+public struct Defs: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -290,6 +335,10 @@ public struct Defs: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let common: SVGCommon
@@ -300,21 +349,35 @@ public struct Defs: SVGContent {
       self.children = children
     }
 
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
+      common.render(into: &writer)
+    }
+
     func render(into writer: inout HTMLWriter) {
       writer.startTag("defs")
-      common.render(into: &writer)
+      renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
         child.render(into: &writer)
       }
       writer.endTag("defs")
     }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("defs", attributes, at: common.site)
+      for child in children {
+        walker.visit(child)
+      }
+      walker.exit()
+    }
   }
 }
 
 /// `<title>` in SVG: the accessible name of the drawing or group it stands in. Named apart from HTML's `title`,
 /// which `Head` writes.
-public struct SVGTitle: SVGContent {
+public struct SVGTitle: SVGContent, WalkedNode {
   let text: String
   /// Where the element was written (decision 32).
   let site: CallSite
@@ -330,10 +393,15 @@ public struct SVGTitle: SVGContent {
     writer.text(text)
     writer.endTag("title")
   }
+
+  func walk(_ walker: inout PageWalker) {
+    walker.enter("title", ElementAttributes(), at: site)
+    walker.exit()
+  }
 }
 
 /// `<path>`: a shape drawn from path data (`d`, a grammar of its own: `"M5 12h14"`).
-public struct Path: SVGContent {
+public struct Path: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -362,6 +430,10 @@ public struct Path: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let d: String
@@ -372,17 +444,28 @@ public struct Path: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("path")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("d", d)
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("path")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("path", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<circle>`: its centre (0 when absent) and its radius.
-public struct Circle: SVGContent {
+public struct Circle: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -414,6 +497,10 @@ public struct Circle: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cx: Double?
@@ -428,19 +515,30 @@ public struct Circle: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("circle")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("cx", cx.map(svgNumber))
       writer.attribute("cy", cy.map(svgNumber))
       writer.attribute("r", svgNumber(r))
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("circle")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("circle", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<ellipse>`: its centre (0 when absent) and its two radii.
-public struct Ellipse: SVGContent {
+public struct Ellipse: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -473,6 +571,10 @@ public struct Ellipse: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let cx: Double?
@@ -489,20 +591,31 @@ public struct Ellipse: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("ellipse")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("cx", cx.map(svgNumber))
       writer.attribute("cy", cy.map(svgNumber))
       writer.attribute("rx", svgNumber(rx))
       writer.attribute("ry", svgNumber(ry))
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("ellipse")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("ellipse", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<rect>`: its corner (0 when absent), its size, and its corner radii.
-public struct Rect: SVGContent {
+public struct Rect: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -537,6 +650,10 @@ public struct Rect: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let x: Double?
@@ -560,8 +677,7 @@ public struct Rect: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("rect")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("x", x.map(svgNumber))
       writer.attribute("y", y.map(svgNumber))
       writer.attribute("width", svgNumber(width))
@@ -569,13 +685,25 @@ public struct Rect: SVGContent {
       writer.attribute("rx", rx.map(svgNumber))
       writer.attribute("ry", ry.map(svgNumber))
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("rect")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("rect", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<line>`: from (x1, y1) to (x2, y2), each 0 when absent.
-public struct Line: SVGContent {
+public struct Line: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -605,6 +733,10 @@ public struct Line: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let x1: Double?
@@ -621,20 +753,31 @@ public struct Line: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("line")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("x1", x1.map(svgNumber))
       writer.attribute("y1", y1.map(svgNumber))
       writer.attribute("x2", x2.map(svgNumber))
       writer.attribute("y2", y2.map(svgNumber))
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("line")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("line", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<polyline>`: an open shape through its points (`"4 12 12 4 20 12"`, a grammar of its own).
-public struct Polyline: SVGContent {
+public struct Polyline: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -663,6 +806,10 @@ public struct Polyline: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let points: String
@@ -673,17 +820,28 @@ public struct Polyline: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("polyline")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("points", points)
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("polyline")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("polyline", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<polygon>`: a closed shape through its points.
-public struct Polygon: SVGContent {
+public struct Polygon: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -712,6 +870,10 @@ public struct Polygon: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let points: String
@@ -722,17 +884,28 @@ public struct Polygon: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("polygon")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.attribute("points", points)
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("polygon")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("polygon", attributes, at: common.site)
+      walker.exit()
     }
   }
 }
 
 /// `<use>`: a copy of the element `href` names (`"#icon-close"`, `"/icons.svg#close"`).
-public struct Use: SVGContent {
+public struct Use: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
@@ -766,6 +939,10 @@ public struct Use: SVGContent {
     storage.render(into: &writer)
   }
 
+  func walk(_ walker: inout PageWalker) {
+    storage.walk(&walker)
+  }
+
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let href: URLValue
@@ -785,15 +962,26 @@ public struct Use: SVGContent {
       self.common = common
     }
 
-    func render(into writer: inout HTMLWriter) {
-      writer.startTag("use")
+    func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.url("href", href)
       writer.attribute("x", x.map(svgNumber))
       writer.attribute("y", y.map(svgNumber))
       writer.attribute("width", width.map(svgNumber))
       writer.attribute("height", height.map(svgNumber))
       common.render(into: &writer)
+    }
+
+    func render(into writer: inout HTMLWriter) {
+      writer.startTag("use")
+      renderAttributes(into: &writer)
       writer.markup("/>")
+    }
+
+    func walk(_ walker: inout PageWalker) {
+      var attributes = ElementAttributes()
+      renderAttributes(into: &attributes)
+      walker.enter("use", attributes, at: common.site)
+      walker.exit()
     }
   }
 }

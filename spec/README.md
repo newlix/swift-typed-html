@@ -2,9 +2,16 @@
 
 What `swift run generate` reads and what the hand-written code cites; nothing is fetched when it runs. Each page's
 `.date` file says when it was downloaded and the date the page or its server gives (the thirteen WHATWG pages
-downloaded 2026-12-10, of the 9 December 2026 build).
+downloaded 2026-12-10, of the 9 December 2026 build; `forms.html` and `dom.html` later that day, of the 10 December
+build).
 
-- `indices.html` (https://html.spec.whatwg.org/multipage/indices.html): the elements table and the attributes table.
+- `indices.html` (https://html.spec.whatwg.org/multipage/indices.html): the elements table, the attributes table,
+  and the element content categories table, which the generator reads for the page check's interactive (with its
+  conditions), sectioning, heading and labelable elements (decision 33).
+- `forms.html` (https://html.spec.whatwg.org/multipage/forms.html): the `form` and `label` elements' content models,
+  which the page check holds (decision 33).
+- `dom.html` (https://html.spec.whatwg.org/multipage/dom.html): the `id` attribute (unique in its tree) and custom
+  data attributes' names, which `DataAttribute` and the page check hold (decisions 28 and 33).
 - `input.html` (https://html.spec.whatwg.org/multipage/input.html): the `input` element's `type` keyword table.
 - `form-elements.html` (https://html.spec.whatwg.org/multipage/form-elements.html) and
   `form-control-infrastructure.html` (https://html.spec.whatwg.org/multipage/form-control-infrastructure.html): the
@@ -21,10 +28,10 @@ downloaded 2026-12-10, of the 9 December 2026 build).
   the restrictions for contents of `script` elements that `InlineScript` holds (decision 29).
 - `html-aria.html` (https://www.w3.org/TR/html-aria/, the W3C Recommendation of 11 August 2026): ARIA in HTML's
   "Rules of ARIA attribute usage by HTML element", which the generator reads for each element's `role:` and `aria:`
-  (decision 25).
+  (decision 25) and for the roles and `aria-*` the page check allows on each element (decision 33).
 - `wai-aria-1.2.html` (https://www.w3.org/TR/wai-aria-1.2/, the W3C Recommendation of 6 June 2023): the roles and
   the states and properties, with their value types and values, which the generator reads for `Role` and `ARIA`
-  (decision 23).
+  (decision 23), and each role's supported and prohibited states and properties, for the page check (decision 33).
 - `htmx/` with `htmx.date`: htmx's reference and the pages of the attributes `Hx` types (decision 27), the first
   seven copied from thtml's `spec/htmx/`. They name no version; npm's latest `htmx.org` was 2.0.11.
 

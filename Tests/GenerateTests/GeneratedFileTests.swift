@@ -13,6 +13,11 @@ import Testing
   let ariaGot = try String(contentsOfFile: packageRoot + "/" + ariaGeneratedPath, encoding: .utf8)
   #expect(
     ariaGot == ariaWant, "Sources/TypedHTML/ARIA.generated.swift is stale: run swift run generate")
+  let checkWant = try readCheckTables(root: packageRoot).source
+  let checkGot = try String(contentsOfFile: packageRoot + "/" + checkGeneratedPath, encoding: .utf8)
+  #expect(
+    checkGot == checkWant,
+    "Sources/TypedHTML/Check.generated.swift is stale: run swift run generate")
 }
 
 @Test(arguments: [

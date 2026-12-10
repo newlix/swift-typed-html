@@ -43,7 +43,7 @@ struct ARIAEmitter {
     out += properties.map { "      \(label($0)): \(label($0))" }.joined(separator: ",\n")
     out += ")\n  }\n"
     out +=
-      "\n  func render(into writer: inout HTMLWriter) {\n    storage.render(into: &writer)\n  }\n"
+      "\n  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {\n    storage.render(into: &writer)\n  }\n"
     out += "\n  /// What `aria:` holds, behind one reference (decision 23).\n"
     out += "  final class Storage: Sendable {\n"
     for property in properties {
@@ -55,7 +55,8 @@ struct ARIAEmitter {
     for property in properties {
       out += "      self.\(label(property)) = \(label(property))\n"
     }
-    out += "    }\n\n    func render(into writer: inout HTMLWriter) {\n"
+    out +=
+      "    }\n\n    func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {\n"
     for property in properties {
       out += "      \(writeCall(property))\n"
     }

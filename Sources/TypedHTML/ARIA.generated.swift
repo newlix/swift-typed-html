@@ -212,7 +212,7 @@ public struct ARIA: Sendable {
       valuetext: valuetext)
   }
 
-  func render(into writer: inout HTMLWriter) {
+  func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     storage.render(into: &writer)
   }
 
@@ -361,7 +361,7 @@ public struct ARIA: Sendable {
       self.valuetext = valuetext
     }
 
-    func render(into writer: inout HTMLWriter) {
+    func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       writer.reference("aria-activedescendant", activedescendant)
       writer.trueFalse("aria-atomic", atomic ? true : nil)
       writer.keyword("aria-autocomplete", autocomplete)
