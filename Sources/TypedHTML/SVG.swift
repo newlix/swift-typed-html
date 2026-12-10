@@ -65,16 +65,18 @@ public struct ViewBox: Hashable, Sendable {
   }
 }
 
-/// An `svg`'s `width` or `height` (decision 30): a plain number, user units the page's CSS pixels draw, or a number
-/// of ems, so an icon takes its text's size (`.em(1)`, every Lucide icon). `.number` and `.em` alone: no site of the
-/// evidence sizes one otherwise, `px` is what a plain number already is, and a percent size is a class's CSS width.
+/// A length (decision 30): an `svg`'s `width` and `height`, a `line`'s ends. A plain number, user units (the page's
+/// CSS pixels on an `svg`); a number of ems, so an icon takes its text's size (`.em(1)`, every Lucide icon); a percent
+/// of the box it is drawn in (`.percent(100)`, a chart's grid line across a plot of no `viewBox`). No `.px`: a plain
+/// number is one.
 public enum SVGLength: Hashable, Sendable {
   case number(Double)
   case em(Double)
+  case percent(Double)
 
   var amount: Double {
     switch self {
-    case .number(let amount), .em(let amount): amount
+    case .number(let amount), .em(let amount), .percent(let amount): amount
     }
   }
 
@@ -82,8 +84,37 @@ public enum SVGLength: Hashable, Sendable {
     switch self {
     case .number(let amount): svgNumber(amount)
     case .em(let amount): svgNumber(amount) + "em"
+    case .percent(let amount): svgNumber(amount) + "%"
     }
   }
+}
+
+/// `preserveAspectRatio`: how a drawing with a `viewBox` fits its box. `noAlignment` is SVG's `none` (decision 26),
+/// which stretches it to the box; `align` places it, uniformly scaled, by its alignment, meeting or slicing the box.
+public enum PreserveAspectRatio: Hashable, Sendable {
+  case noAlignment
+  case align(SVGAlignment, SVGMeetOrSlice)
+
+  var text: String {
+    switch self {
+    case .noAlignment: "none"
+    case .align(let alignment, let meetOrSlice): "\(alignment.rawValue) \(meetOrSlice.rawValue)"
+    }
+  }
+}
+
+/// `preserveAspectRatio`'s alignments: which of the drawing's x and y edges or middles meet the box's.
+public enum SVGAlignment: String, Hashable, Sendable {
+  case xMinYMin, xMidYMin, xMaxYMin
+  case xMinYMid, xMidYMid, xMaxYMid
+  case xMinYMax, xMidYMax, xMaxYMax
+}
+
+/// `preserveAspectRatio`'s scaling: the whole drawing inside the box (`meet`), or the box covered and the drawing cut
+/// (`slice`).
+public enum SVGMeetOrSlice: String, Hashable, Sendable {
+  case meet
+  case slice
 }
 
 /// What every element of the subset takes beside its own: its id, classes, the presentation attributes that draw a
@@ -172,6 +203,7 @@ public struct SVG: Phrasing, WalkedNode {
 
   public init(
     viewBox: ViewBox? = nil,
+    preserveAspectRatio: PreserveAspectRatio? = nil,
     width: SVGLength? = nil,
     height: SVGLength? = nil,
     fill: Paint? = nil,
@@ -191,7 +223,8 @@ public struct SVG: Phrasing, WalkedNode {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let common = SVGCommon(
-      element: "SVG", typed: ["viewBox", "width", "height"], id: id, class: `class`, fill: fill,
+      element: "SVG", typed: ["viewBox", "preserveAspectRatio", "width", "height"], id: id,
+      class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes, aria: true,
       numbers: [
@@ -200,8 +233,8 @@ public struct SVG: Phrasing, WalkedNode {
       ],
       site: site)
     storage = Storage(
-      viewBox: viewBox, width: width, height: height, role: role, aria: aria, common: common,
-      children: children)
+      viewBox: viewBox, preserveAspectRatio: preserveAspectRatio, width: width, height: height,
+      role: role, aria: aria, common: common, children: children)
   }
 
   public func render(into writer: inout HTMLWriter) {
@@ -215,6 +248,7 @@ public struct SVG: Phrasing, WalkedNode {
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
     let viewBox: ViewBox?
+    let preserveAspectRatio: PreserveAspectRatio?
     let width: SVGLength?
     let height: SVGLength?
     let role: Role?
@@ -223,10 +257,11 @@ public struct SVG: Phrasing, WalkedNode {
     let children: [any SVGContent]
 
     init(
-      viewBox: ViewBox?, width: SVGLength?, height: SVGLength?, role: Role?, aria: ARIA?,
-      common: SVGCommon, children: [any SVGContent]
+      viewBox: ViewBox?, preserveAspectRatio: PreserveAspectRatio?, width: SVGLength?,
+      height: SVGLength?, role: Role?, aria: ARIA?, common: SVGCommon, children: [any SVGContent]
     ) {
       self.viewBox = viewBox
+      self.preserveAspectRatio = preserveAspectRatio
       self.width = width
       self.height = height
       self.role = role
@@ -240,6 +275,7 @@ public struct SVG: Phrasing, WalkedNode {
       writer.attribute("width", width?.text)
       writer.attribute("height", height?.text)
       writer.attribute("viewBox", viewBox?.text)
+      writer.attribute("preserveAspectRatio", preserveAspectRatio?.text)
       common.render(into: &writer, role: role, aria: aria)
     }
 
@@ -726,15 +762,16 @@ public struct Rect: SVGContent, WalkedNode {
   }
 }
 
-/// `<line>`: from (x1, y1) to (x2, y2), each 0 when absent.
+/// `<line>`: from (x1, y1) to (x2, y2), each 0 when absent; each a length, so a line across its box ends at
+/// `.percent(100)`.
 public struct Line: SVGContent, WalkedNode {
   let storage: Storage
 
   public init(
-    x1: Double? = nil,
-    y1: Double? = nil,
-    x2: Double? = nil,
-    y2: Double? = nil,
+    x1: SVGLength? = nil,
+    y1: SVGLength? = nil,
+    x2: SVGLength? = nil,
+    y2: SVGLength? = nil,
     stroke: Paint? = nil,
     strokeWidth: Double? = nil,
     strokeLinecap: StrokeLinecap? = nil,
@@ -749,7 +786,7 @@ public struct Line: SVGContent, WalkedNode {
     let common = SVGCommon(
       element: "Line", typed: ["x1", "y1", "x2", "y2"], id: id, class: `class`, stroke: stroke,
       strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, dataset: dataset,
-      attributes: attributes, numbers: [x1, y1, x2, y2], site: site)
+      attributes: attributes, numbers: [x1?.amount, y1?.amount, x2?.amount, y2?.amount], site: site)
     storage = Storage(x1: x1, y1: y1, x2: x2, y2: y2, common: common)
   }
 
@@ -763,13 +800,15 @@ public struct Line: SVGContent, WalkedNode {
 
   /// What the element holds, behind one reference (decision 31).
   final class Storage: Sendable {
-    let x1: Double?
-    let y1: Double?
-    let x2: Double?
-    let y2: Double?
+    let x1: SVGLength?
+    let y1: SVGLength?
+    let x2: SVGLength?
+    let y2: SVGLength?
     let common: SVGCommon
 
-    init(x1: Double?, y1: Double?, x2: Double?, y2: Double?, common: SVGCommon) {
+    init(
+      x1: SVGLength?, y1: SVGLength?, x2: SVGLength?, y2: SVGLength?, common: SVGCommon
+    ) {
       self.x1 = x1
       self.y1 = y1
       self.x2 = x2
@@ -778,10 +817,10 @@ public struct Line: SVGContent, WalkedNode {
     }
 
     func renderAttributes<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
-      writer.attribute("x1", x1.map(svgNumber))
-      writer.attribute("y1", y1.map(svgNumber))
-      writer.attribute("x2", x2.map(svgNumber))
-      writer.attribute("y2", y2.map(svgNumber))
+      writer.attribute("x1", x1?.text)
+      writer.attribute("y1", y1?.text)
+      writer.attribute("x2", x2?.text)
+      writer.attribute("y2", y2?.text)
       common.render(into: &writer)
     }
 

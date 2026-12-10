@@ -10,6 +10,16 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
     self.value = value
   }
 
+  /// This id followed by `suffix`: the id a kit derives from a page's (`email` to `email-error`), so the kit never
+  /// reads the page's text and the result is an `ID` too (decision 39). Traps, naming the caller's line (32), when this
+  /// id or the suffix is not one token: an empty page's id would otherwise make the suffix alone an id.
+  public func extended(by suffix: ID, fileID: StaticString = #fileID, line: UInt = #line) -> ID {
+    let site = CallSite(fileID: fileID, line: line)
+    check(at: site)
+    suffix.check(at: site)
+    return ID(stringLiteral: value + suffix.value)
+  }
+
   func check(at site: CallSite) {
     site.require(
       !value.isEmpty && !value.utf8.contains(where: isASCIIWhitespace),

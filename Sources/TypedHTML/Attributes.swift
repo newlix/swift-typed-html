@@ -7,16 +7,22 @@ public struct Attribute: Sendable {
   let value: String?
 
   /// Traps on a name the HTML syntax does not allow in an attribute, or one with an ASCII capital, which the parser
-  /// lowers: the literal is the bug.
+  /// lowers: the literal is the bug. SVG's names with capitals (`pathLength`) are written lowercase too, the one
+  /// spelling: the HTML parser gives an SVG element's attribute its capitals back (parsing.html, "adjust SVG
+  /// attributes"), so both spellings make the same attribute.
   public init(
     name: StaticString, value: String?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
     let text = name.description
-    CallSite(fileID: fileID, line: line).require(
+    let site = CallSite(fileID: fileID, line: line)
+    site.require(
       !text.isEmpty
-        && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }
-        && !text.utf8.contains(where: isASCIIUpper),
-      "Attribute name \"\(text)\": a name is lowercase and holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
+        && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) },
+      "Attribute name \"\(text)\": a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
+    )
+    site.require(
+      !text.utf8.contains(where: isASCIIUpper),
+      "Attribute name \"\(text)\": the HTML parser lowers a name (and gives SVG's its capitals back): write it as \"\(text.lowercased())\""
     )
     self.name = name
     self.value = value
@@ -72,6 +78,12 @@ func checkUntyped(
     let name = attribute.name.description
     site.require(
       names.insert(name).inserted, "\(element)'s attributes give \(name) twice: give it once")
+    // An SVG name with capitals the element types, given lowercase: the parser makes it the typed one.
+    if let svgName = typed.first(where: { $0 != name && $0.lowercased() == name }) {
+      site.fail(
+        "\(element)'s attributes give \(name), which the HTML parser reads as SVG's \(svgName): pass it as \(svgName):"
+      )
+    }
     site.require(
       !typed.contains(name) && !globals.contains(name),
       "\(element)'s attributes give \(name), which TypedHTML decides for \(element): pass it as the init's parameter (DESIGN.md says why one it lacks is left out)"

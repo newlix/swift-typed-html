@@ -217,7 +217,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     that element that TypedHTML types or leaves out by a decision (`Option`'s `label`, `Video`'s `src`), not one
     decision 38 does not emit, which it writes; a typed global, any
     `aria-*` or `role` (naming `aria:` or saying ARIA in HTML allows none), a name `Hx` writes, any `data-*`, an
-    event handler, a name given twice, or a name with a capital or a character a name cannot hold. `dataset:
+    event handler, a name given twice, or a name with a capital or a character a name cannot hold. A capital is refused
+    on SVG's elements too, its fix the name in lowercase: the tokenizer lowers every attribute name and gives an SVG
+    element's back its capitals (parsing.html, "adjust SVG attributes", `pathlength` to `pathLength`), so the lowercase
+    spelling is the same attribute and the one way. So an SVG element compares its typed names without case, and
+    `attributes:` given `preserveaspectratio` on an `SVG` traps naming `preserveAspectRatio:`, where it wrote a second
+    one. Accepting SVG's own capitals instead would need that table pinned and give each such name two spellings. `dataset:
     [DataAttribute]` writes `data-*`: `DataAttribute(name:value:)`, the name a literal without the prefix, in
     lowercase letters, digits, `-`, `_`, `.`; not `data:`, the name of `object`'s own `data` attribute, and refused
     when htmx would read it as an `Hx` attribute (`data-hx-post`). A runtime trap, not a compile error: the name
@@ -241,17 +246,26 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     SVG, G or Defs"). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's HTML numbers: each
     is a plain number in SVG's grammar, and an icon's coordinates are numbers in the source it is copied from; path
     data and point lists are `String`; `viewBox` a `ViewBox`; `fill` and `stroke` a `Paint`, whose `.url(ID)`
-    writes `url(#id)`; `stroke-linecap` and `-linejoin` enums. An `SVG`'s `width` and `height` are an `SVGLength`,
-    `.number(_:)` or `.em(_:)`: every Lucide icon is `width="1em" height="1em"` (ciderui's go/lucide), and ciderui's
-    field error glyph `1.171em` by `0.995em`, which swift-ciderui wrote through `Raw` as a `Double` could not say
-    them, so its icons took no class of the page's and the check did not see inside them. No `.px` (a plain number
-    is CSS pixels already) and no `.percent` (no site sizes an icon so; a class's CSS width does). No literal
+    writes `url(#id)`; `stroke-linecap` and `-linejoin` enums. An `SVG`'s `width` and `height` and a `Line`'s `x1`, `y1`,
+    `x2`, `y2` are an `SVGLength`, `.number(_:)`, `.em(_:)` or `.percent(_:)`: every Lucide icon is `width="1em"
+    height="1em"` (ciderui's go/lucide), and ciderui's field error glyph `1.171em` by `0.995em`, which swift-ciderui
+    wrote through `Raw` as a `Double` could not say them, so its icons took no class of the page's and the check did
+    not see inside them. `.percent` came at stage 9 with its need: ciderui's console chart draws its grid as two
+    `line`s across a box of no `viewBox`, `x2="100%"` and `y1="50%"` (go/console/chart.go's `gridLine`), which
+    swift-ciderui wrote as one `Raw` constant. A `Line` coordinate is a length in SVG's grammar as a `svg`'s size is,
+    so one type; the other shapes' coordinates stay numbers until a site needs one otherwise. No `.px` (a plain
+    number is CSS pixels already). No literal
     conformance, so `width: 16` does not compile and a size says its unit, `.number(16)`: measured on
     `LargePageTests`' 48 SVGs written so (Swift 6.4.2, 2026-12-10), 92,524 constraint scopes to 92,719 and the
     interactive page 433 to 469 ms of type check (fastest of five, as close to noise as decision 38's runs). Lucide needs
     nothing else the subset lacks: its files draw with `path`, `circle`, `rect`, `line`, `ellipse`, `polyline` and
     `polygon` and the attributes the subset types (lucide-static 1.61.0's `icon-nodes.json`, counted 2026-12-10).
-    `Use`'s and `Rect`'s `width` and `height` stay numbers, user units as an icon's coordinates are. The other
+    `Use`'s and `Rect`'s `width` and `height` stay numbers, user units as an icon's coordinates are.
+    `SVG(preserveAspectRatio:)` is a `PreserveAspectRatio`: `.noAlignment` (SVG's `none`, decision 26) or
+    `.align(SVGAlignment, SVGMeetOrSlice)`, the attribute's grammar whole, as decision 16 types a keyword list whole:
+    nine alignments, `meet` or `slice`. Its need: ciderui's chart stretches its plot's bars to the plot's box with
+    `preserveAspectRatio="none"` (its console-chart examples), which swift-ciderui spliced after the rendered
+    `<svg` through `Raw`, as `SVG` had no parameter and `attributes:` refuses a capital (28). The other
     presentation attributes (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title`
     child is not built.
 
@@ -364,7 +378,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
       `setenv`). Each is seen refusing a planted line, and the shapes it must leave alone (a computed `var`, a local
       `var`, one in a closure, a protocol's requirement, a string or a comment holding the words, `open` as a label)
       passing, in that target's tests; a stored `var` and a `shuffled()` planted in `Raw.swift` were refused by name
-      and line. A small lexer, not swift-syntax (the package's first dependency, for one test): it drops comments,
+      and line. A small lexer, not swift-syntax (the package's first dependency, for one test), in the `SourceRules` target
+      since stage 9, which decision 40's tool shares: it drops comments,
       reads a string literal as one token but the code in its `\( )`, and knows which `{` opens a type, so a `var`
       is judged only where it declares a stored property: a body of `get`/`set` is computed, an initial value, no
       body, or `willSet`/`didSet` is stored. A compile-time trick was not found: the compiler accepts a stored `var`
@@ -497,16 +512,83 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
       the compiler checks, which needs a type per set of properties a part owns, and a `var` copy to assign to,
       which decision 35 refuses and which overwrites silently.
     - `Class.name` is public: swift-ciderui's kit cannot refuse a site's class in its own namespace (`cui-`, ciderui's
-      rule that thtml's analyzer holds in Go) without reading it. `ID` and `URLValue` stay unreadable: no part needs
-      an id's text, and a URL is compared with `==` (both are `Equatable`), which is all the kit does with one.
+      rule that thtml's analyzer holds in Go) without reading it. `URLValue` stays unreadable: a URL is compared with
+      `==` (it is `Equatable`), which is all the kit does with one.
+    - `ID.extended(by: ID, fileID:line:) -> ID` is the page's id followed by the kit's suffix: `email` and `"-error"`
+      give `email-error`, an `"-option-\(place)"` interpolated as any `ID` is. It traps, naming the caller's line (32),
+      when either part is not an id's one token, as an empty page's id would leave the suffix alone an id. Its need:
+      swift-ciderui's `ConsoleDialog` and `ConsoleField` (and its site set's `Field` and `OptionGroup`) build their
+      lines' ids from the page's, so they took a `String` held to an id's rule by a check of their own, as an `ID`
+      could not be extended; with this they take the page's `ID`, the one value its `Label(for:)` and references
+      spell. Not a public getter, as `Class.name` is: the text would come back as an `ID` only by interpolation,
+      `"\(id.value)-error"`, a second way to build one, and the suffix would go unchecked at the kit's line; nothing
+      the kit does needs to read an id, only to derive one, and `ID` is `Equatable` for a comparison.
+
+40. **One body builds at most 100 elements**, held by `typedhtml-lint`, an executable this package exports, so a
+    consuming package's gate runs `swift run typedhtml-lint <paths>` (with Swift alone: no plugin, which macOS
+    sandboxes and asks permission for, and no swift-syntax, which a consumer would download and build; it runs on
+    Linux, where `scripts/linux.sh` runs it). It reads each Swift file of the paths with the lexer decision 35's
+    rules use (the `SourceRules` target, which the tool and `SourceRulesTests` share), counts in each function,
+    `init`, computed property, accessor, stored property's initializer and closure body the inits it calls of
+    TypedHTML's elements (`ElementNames.generated.swift`, which `swift run generate` writes from every type of
+    `Sources/TypedHTML` that the page check walks, `Raw` included, `Text` not) and of the types the scanned files
+    declare `FlowPart` or `PhrasingPart` (a part's init builds its content where it is called), and prints
+    `<file>:<line>: <name> builds <n> elements in one body (limit 100): split it into parts, each its own function`,
+    exiting 1. A block of `if`, `for`, `switch` and the like is its body's; a closure is a body of its own, as it
+    is its own function and frame. `--exclude <path>=<reason>` leaves a file out with its reason beside it in the
+    gate, refused without a reason or when it names no file scanned; `--counts` prints every body's count. Part
+    names are gathered over all the paths of one run, so a part of a test target counts in another target's same
+    name: a run is given the paths of the modules that build pages.
+
+    Its need: decisions 31 and 37 measured that a one-expression page costs a debug frame and a type check that grow
+    with its size, the type check faster than linearly, and that parts are the remedy; nothing refused the large
+    body before a 128 KB thread overflowed or a type error took seconds to come. Measured (Swift 6.4.2, arm64,
+    2026-12-10): `func page() -> Main`, one expression of a `Main` and a `Section` holding k of
+    `LargePageTests`' interactive cards (an `Article` with `ARIA`, `Hx`, two `SVG`s: 16 elements a card, the
+    heaviest arguments of the suite) or k of its large page's sections (20 plain elements each), counted by the
+    tool; type check by `xcrun swiftc -swift-version 6 -typecheck -Xfrontend -debug-time-function-bodies`, fastest
+    of three; debug frame by `swiftc -Onone -c` and decision 31's sum of `sub sp` in `objdump -d`:
+
+    | elements (cards) | type check | frame | elements (sections) | type check | frame |
+    |---|---|---|---|---|---|
+    | 18 | 8 ms | 2,464 | 41 | 8 ms | 3,056 |
+    | 34 | 15 ms | 4,240 | 81 | 15 ms | 5,200 |
+    | 50 | 20 ms | 5,728 | 161 | 34 ms | 9,488 |
+    | 66 | 28 ms | 7,200 | 241 | 70 ms | 13,776 |
+    | 98 | 43 ms | 10,160 | 321 | 102 ms | 18,064 |
+    | 130 | 93 ms | 13,120 | 481 | 211 ms | 26,640 |
+    | 194 | 154 ms | 19,056 | 641 | 299 ms | 35,216 |
+    | 258 | 312 ms | 24,976 | | | |
+    | 386 | 476 ms | 36,816 | | | |
+
+    The frame grows about 93 bytes an element with the cards' arguments and 54 with the sections', so decision
+    31's 64,000 bytes is reached near 690 elements; the type check passes 100 ms near 130 cards' elements, where
+    its curve bends. So the type check sets the limit: 100 elements cost at most about 45 ms and 10 KB of frame
+    with the heaviest arguments measured, half the time and a sixth of the frame budget, leaving room for heavier
+    elements than the suite has. A closure is its own frame but not its own type check: Swift solves a closure in
+    an expression with that expression (SE-0326), so 12 cards each in a closure of their own took 120 ms against
+    140 ms as one expression (decision 37: 24 cards as functions, 87 ms in all). So a part is a function, as the
+    fix says, and a page of closures each under the limit is left to the backstop below. `LargePageTests.swift`, whose
+    pages are 322 to 393 elements on purpose (decisions 31 and 37 measure them), is the one exclusion of the gate.
+
+    The backstop: the targets no product holds (the tests and `generate`) build with `-Xfrontend
+    -warn-long-expression-type-checking=2000`, an error as every warning is: seen refusing `LargePageTests`' pages
+    at 100 ms, each 105 to 640 ms there. A time depends on the machine's load (the interactive page took 421 to 441
+    ms alone and 628 to 640 ms in the gate's parallel build), so it is no rule, only a catch for an expression
+    some ten times over the limit's that the count misses (closures, or no elements at all). It is in
+    `Package.swift`, so every build of the gate's scripts has one set of flags and none rebuilds the others'; a
+    consumer adds it the same way to its own targets no product holds, as a package used by URL refuses unsafe
+    flags in what it builds.
 
 ## Built so far
 
 TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
 time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
-page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–39 hold it; stage 8
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–40 hold it; stage 8
 answered the six lacks its first consumer, swift-ciderui, recorded (its decision 16): a part's content a list (9), an
-`SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` and `Class.name` (39), `LanguageTag` (19):
+`SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` and `Class.name` (39), `LanguageTag` (19); stage 9 the lacks of
+its console set: `SVG(preserveAspectRatio:)` and a `Line`'s ends as `SVGLength`, `.percent` among them (30), the
+SVG case of `attributes:` (28), `ID.extended(by:)` (39), and `typedhtml-lint`, the body size rule (40):
 
 - The categories, `Text`, parts (their content a list, 9), `Optional` and `Array` as nodes, `HTMLWriter`, and 108
   elements of the index in 114 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
@@ -525,7 +607,8 @@ answered the six lacks its first consumer, swift-ciderui, recorded (its decision
   `Check.generated.swift` holds (139 rows of ARIA in HTML, 81 roles' states and properties, the index's content
   categories), 67 tests of it, 12 of them on markup it once refused wrongly.
 - Values never change and a render reads nothing but its node (35); an absent optional parameter defaults to `nil`,
-  whose cost to a one-expression page's type check decision 37 measures, with parts as the remedy.
+  whose cost to a one-expression page's type check decision 37 measures, with parts as the remedy, which
+  `typedhtml-lint` holds for a consumer's sources: at most 100 elements in one body (40).
 
 Out of scope, each by a decision or as not built: MathML (`math`) and the customizable `select` (`selectedcontent`, a
 `select`'s `button`, an `option`'s content beyond text); custom elements and shadow trees (`slot`, `is`,

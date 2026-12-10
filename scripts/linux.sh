@@ -30,10 +30,13 @@ out=$(docker run --rm -v "$PWD":/src:ro -v swift-typed-html-linux-build:/build/.
   set -euo pipefail
   tar -C /src --exclude=./.build -cf - . | tar -C /build -xf -
   cd /build
-  swift test 2>&1' 2>&1) || {
+  swift test 2>&1
+  swift run typedhtml-lint Sources/TypedHTML 2>&1' 2>&1) || {
   grep -vE '^(◇|↳|✔)' <<<"$out" >&2
-  echo "linux: swift test failed in $image" >&2
+  echo "linux: swift test or typedhtml-lint failed in $image" >&2
   exit 1
 }
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
+# Decision 40's tool, built and run there as a consuming package's gate runs it.
+grep '^typedhtml-lint: ' <<<"$out" | sed 's/^/linux: /'

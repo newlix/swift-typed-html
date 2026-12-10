@@ -10,7 +10,8 @@ import TypedHTML
     children: [
       Path(d: "M5 12h14"), Circle(cx: 12, cy: 12, r: 10),
       Rect(x: 3, y: 3, width: 18, height: 18, rx: 2),
-      Line(x1: 12, y1: 8, x2: 12.5, y2: 16), Polyline(points: "4 12 12 4 20 12"),
+      Line(x1: .number(12), y1: .number(8), x2: .number(12.5), y2: .number(16)),
+      Polyline(points: "4 12 12 4 20 12"),
       Polygon(points: "12 2 22 22 2 22"), Ellipse(rx: 4, ry: 2),
     ])
   #expect(
@@ -58,7 +59,7 @@ import TypedHTML
     _ = SVG(width: .em(.nan))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:55: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:56: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -69,7 +70,7 @@ import TypedHTML
     _ = Circle(r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:66: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:67: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -80,6 +81,61 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:77: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:78: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
+}
+
+@Test func aPlotThatStretchesToItsBoxSaysSo() {
+  // swift-ciderui's console chart (ciderui's console-chart examples): its bars and its grid stretch to the plot's box.
+  #expect(
+    SVG(
+      viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140),
+      preserveAspectRatio: .noAlignment,
+      height: .number(140)
+    ).render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" height="140" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>"#
+  )
+  #expect(
+    SVG(preserveAspectRatio: .align(.xMaxYMid, .slice)).render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice"></svg>"#)
+  #expect(
+    SVG(preserveAspectRatio: .align(.xMinYMin, .meet)).render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet"></svg>"#)
+}
+
+@Test func aTypedSVGNameInLowercaseThroughAttributesTraps() async {
+  // The HTML parser lowers a name and gives SVG's back its capitals, so this is the parameter's attribute.
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = SVG(attributes: [Attribute(name: "preserveaspectratio", value: "none")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:108: "), "stderr: \(stderr)")
+  #expect(stderr.contains("pass it as preserveAspectRatio:"), "stderr: \(stderr)")
+}
+
+@Test func anSVGNameWithCapitalsTrapsNamingItsLowercase() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Path(d: "M0 0", attributes: [Attribute(name: "pathLength", value: "1")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:119: "), "stderr: \(stderr)")
+  #expect(stderr.contains("write it as \"pathlength\""), "stderr: \(stderr)")
+}
+
+@Test func aGridLineEndsAtAPercentOfItsBox() {
+  // swift-ciderui's chart grid: two lines across a box of no viewBox, at its top and its middle.
+  let grid = SVG(
+    class: ["grid"], aria: ARIA(hidden: true),
+    children: [
+      Line(x1: .number(0), y1: .number(0), x2: .percent(100), y2: .number(0)),
+      Line(x1: .number(0), y1: .percent(50), x2: .percent(100), y2: .percent(50)),
+    ])
+  #expect(
+    grid.render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" class="grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/><line x1="0" y1="50%" x2="100%" y2="50%"/></svg>"#
+  )
 }

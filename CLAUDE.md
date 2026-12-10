@@ -7,8 +7,11 @@ Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one ta
 
 - `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
-- `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift` and `ARIA.generated.swift` from `spec/`
-  (never edited by hand; `GenerateTests` fails when one is stale) and prints what it leaves out.
+- `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift` and `ARIA.generated.swift` from `spec/`,
+  and `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint` counts (never edited by hand;
+  `GenerateTests` fails when one is stale), and prints what it leaves out.
+- `swift run typedhtml-lint [--counts] [--exclude <path>=<reason>]... <path>...` — decision 40's body size rule; the
+  gate runs it on `Sources/TypedHTML` and `Tests/TypedHTMLTests`, and a consuming package's gate on its own sources.
 - `scripts/frame-sizes.sh` — the debug test binary's largest stack frames; the gate runs it with `--check` and each
   `LargePageTests` page's budget (decision 31).
 - `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift:6.4.2`

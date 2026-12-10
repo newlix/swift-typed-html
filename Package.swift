@@ -4,19 +4,28 @@ import PackageDescription
 let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 // Decision 35: the compiler requires each public type of the library to say whether it is Sendable.
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
+// Decision 40's backstop: an expression whose type check takes over 2 s is an error. Time varies with the machine's
+// load, so this catches only what the body size rule misses by an order of magnitude; it stays on the targets no
+// product holds, as a package that depends on this one by URL refuses unsafe flags in what it builds.
+let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=2000"])]
 
 let package = Package(
   name: "swift-typed-html",
   // Hx's timings are the standard library's Duration, which macOS has from 13 (DESIGN.md decision 27).
   platforms: [.macOS(.v13)],
   products: [
-    .library(name: "TypedHTML", targets: ["TypedHTML"])
+    .library(name: "TypedHTML", targets: ["TypedHTML"]),
+    // Decision 40: a consuming package's gate runs `swift run typedhtml-lint <paths>`.
+    .executable(name: "typedhtml-lint", targets: ["typedhtml-lint"]),
   ],
   targets: [
     .target(name: "TypedHTML", swiftSettings: library),
-    .executableTarget(name: "generate", swiftSettings: strict),
-    .testTarget(name: "TypedHTMLTests", dependencies: ["TypedHTML"], swiftSettings: strict),
-    .testTarget(name: "GenerateTests", dependencies: ["generate"], swiftSettings: strict),
-    .testTarget(name: "SourceRulesTests", swiftSettings: strict),
+    .executableTarget(name: "generate", swiftSettings: gated),
+    // The lexer decision 35's rules and decision 40's body size rule share, and that rule.
+    .target(name: "SourceRules", swiftSettings: strict),
+    .executableTarget(name: "typedhtml-lint", dependencies: ["SourceRules"], swiftSettings: strict),
+    .testTarget(name: "TypedHTMLTests", dependencies: ["TypedHTML"], swiftSettings: gated),
+    .testTarget(name: "GenerateTests", dependencies: ["generate"], swiftSettings: gated),
+    .testTarget(name: "SourceRulesTests", dependencies: ["SourceRules"], swiftSettings: gated),
   ]
 )

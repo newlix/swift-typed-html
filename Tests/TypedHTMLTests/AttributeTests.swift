@@ -137,7 +137,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:133: "), "stderr: \(stderr)")
-  #expect(stderr.contains("a name is lowercase"), "stderr: \(stderr)")
+  #expect(stderr.contains("write it as \"xdata\""), "stderr: \(stderr)")
 }
 
 @Test func aDataNameWithACapitalTraps() async {
@@ -240,4 +240,44 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:235: "), "stderr: \(stderr)")
   #expect(stderr.contains(#"LanguageTag "en_US": a language tag is BCP 47's"#), "stderr: \(stderr)")
+}
+
+@Test func aKitExtendsThePagesIDWithoutReadingIt() {
+  // swift-ciderui's console field: the page names the control, the kit its error line, from the page's id.
+  let email: ID = "email"
+  let error = email.extended(by: "-error")
+  let field = Div(children: [
+    Input(name: "email", id: email, aria: ARIA(describedby: [error])),
+    P(id: error, children: [Text("Required")]),
+  ])
+  #expect(
+    field.render()
+      == #"<div><input name="email" id="email" aria-describedby="email-error"><p id="email-error">Required</p></div>"#
+  )
+  #expect(field.check().isEmpty)
+  #expect(email.extended(by: "-option-\(2)") == "email-option-2")
+}
+
+@Test func anIDExtendedFromAnEmptyIDTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    let page: ID = ""
+    _ = page.extended(by: "-help")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:262: "), "stderr: \(stderr)")
+  #expect(stderr.contains("ID \"\": an id is one token"), "stderr: \(stderr)")
+}
+
+@Test func anIDExtendedByASuffixWithASpaceTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    let page: ID = "email"
+    _ = page.extended(by: " help")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:274: "), "stderr: \(stderr)")
+  #expect(stderr.contains("ID \" help\": an id is one token"), "stderr: \(stderr)")
 }

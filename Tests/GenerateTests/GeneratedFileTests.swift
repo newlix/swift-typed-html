@@ -18,6 +18,22 @@ import Testing
   #expect(
     checkGot == checkWant,
     "Sources/TypedHTML/Check.generated.swift is stale: run swift run generate")
+  let namesWant = try elementNamesSource(root: packageRoot, elements: want)
+  let namesGot = try String(contentsOfFile: packageRoot + "/" + elementNamesPath, encoding: .utf8)
+  #expect(
+    namesGot == namesWant,
+    "Sources/SourceRules/ElementNames.generated.swift is stale: run swift run generate")
+}
+
+@Test func theElementNamesAreEveryElementType() throws {
+  let source = try elementNamesSource(
+    root: packageRoot, elements: Emitter(spec: readSpec(root: packageRoot)).source)
+  for name in ["Div", "H1", "Document", "DlDiv", "ABlock", "SVG", "Line", "SVGTitle", "Raw"] {
+    #expect(source.contains("  \"\(name)\",\n"), "no \(name)")
+  }
+  for name in ["Text", "ARIA", "Hx", "DlGroup", "Attribute"] {
+    #expect(!source.contains("  \"\(name)\",\n"), "\(name) is no element")
+  }
 }
 
 @Test(arguments: [
