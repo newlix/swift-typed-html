@@ -35,13 +35,18 @@ struct Emitter {
       out += keywordEnum(name: name, keywords: keywords)
     }
     for element in spec.elements {
-      if twoTypes.contains(element.name) {
+      if let structure = element.structure {
+        out += elementStruct(
+          element, typeName: structure.typeName ?? typeName(element.name),
+          conformances: structure.conformances, content: .fields(structure.fields), fix: nil)
+      } else if twoTypes.contains(element.name) {
         let name = typeName(element.name)
         out += elementStruct(
-          element, typeName: name, conformances: ["Phrasing"], children: .phrasing,
+          element, typeName: name, conformances: ["Phrasing"], content: .children(.phrasing),
           fix: name + "Block")
         out += elementStruct(
-          element, typeName: name + "Block", conformances: ["Flow"], children: .flow, fix: nil)
+          element, typeName: name + "Block", conformances: ["Flow"], content: .children(.flow),
+          fix: nil)
       } else {
         var conformances: [String] = []
         if element.categories.contains("metadata") { conformances.append("Metadata") }
@@ -51,10 +56,11 @@ struct Emitter {
         } else if element.categories.contains("flow") {
           conformances.append("Flow")
         }
+        conformances += extraConformances[element.name] ?? []
         let children: Children = element.children == .transparent ? .phrasing : element.children
         out += elementStruct(
-          element, typeName: typeName(element.name), conformances: conformances, children: children,
-          fix: typeName("span"))
+          element, typeName: typeName(element.name), conformances: conformances,
+          content: .children(children), fix: typeName("span"))
       }
     }
     return out
@@ -155,49 +161,61 @@ struct Emitter {
     }
     var out = "\n/// The keywords of \(Array(Set(users)).sorted().joined(separator: "; ")).\n"
     out += "public enum \(name): String, Sendable {\n"
-    for keyword in keywords {
-      out += "  case \(identifier(lowerCamel(keyword))) = \"\(keyword)\"\n"
+    let cases = spec.caseNames[keywords] ?? keywords.map(lowerCamel)
+    for (keyword, caseName) in zip(keywords, cases) {
+      out += "  case \(identifier(caseName)) = \"\(keyword)\"\n"
     }
     out += "}\n"
     return out
   }
 
   private func elementStruct(
-    _ element: Element, typeName: String, conformances: [String], children: Children, fix: String?
+    _ element: Element, typeName: String, conformances: [String], content: Content, fix: String?
   ) -> String {
-    let globals = globalAttributes.map {
-      element.globalOverrides[$0.name] ?? spec.globalAttribute($0.name)
+    let structure = element.structure
+    let globals = globalAttributes.filter {
+      !(structure?.omittedGlobals.contains($0.name) ?? false)
+    }
+    .map { global in
+      let attribute = element.globalOverrides[global.name] ?? spec.globalAttribute(global.name)
+      guard structure?.required.contains(global.name) ?? false else { return attribute }
+      return Attribute(
+        name: attribute.name, kind: attribute.kind, required: true, enumName: attribute.enumName)
     }
     let protocols = conformances.isEmpty ? "Node" : conformances.joined(separator: ", ")
     var out = "\n/// `<\(element.name)>`: \(element.description).\n"
+    if let note = structure?.note { out += "/// \(note)\n" }
     out += "public struct \(typeName): \(protocols) {\n"
     for attribute in element.attributes {
       out +=
         "  let \(identifier(lowerCamel(attribute.name))): \(storedType(attribute, element: element.name))\n"
     }
     out += "  let global: GlobalAttributes\n"
-    let childParameter: String?
-    let childDefault: String
-    switch children {
-    case .flow:
-      out += "  let children: [any Flow]\n"
-      childParameter = "children: [any Flow]"
-      childDefault = " = []"
-    case .phrasing, .transparent:
-      out += "  let children: [any Phrasing]\n"
-      childParameter = "children: [any Phrasing]"
-      childDefault = " = []"
-    case .text:
-      out += "  let text: String\n"
-      childParameter = "text: String"
-      childDefault = ""
-    case .nothing:
-      childParameter = nil
-      childDefault = ""
-    }
     var parameters = element.attributes.map { parameter($0, element: element.name) }
     parameters += globals.map { parameter($0, element: element.name) }
-    if let childParameter { parameters.append(childParameter + childDefault) }
+    let childParameter: String?
+    switch content {
+    case .children(.flow):
+      out += "  let children: [any Flow]\n"
+      childParameter = "children: [any Flow]"
+      parameters.append("children: [any Flow] = []")
+    case .children(.phrasing), .children(.transparent):
+      out += "  let children: [any Phrasing]\n"
+      childParameter = "children: [any Phrasing]"
+      parameters.append("children: [any Phrasing] = []")
+    case .children(.text):
+      out += "  let text: String\n"
+      childParameter = nil
+      parameters.append("text: String")
+    case .children(.nothing):
+      childParameter = nil
+    case .fields(let fields):
+      childParameter = nil
+      for field in fields {
+        out += "  let \(identifier(field.label)): \(field.type)\n"
+        parameters.append("\(field.label): \(field.type)\(field.defaultValue)")
+      }
+    }
 
     out += "\n  public init(\n"
     out += parameters.map { "    \($0)" }.joined(separator: ",\n")
@@ -206,21 +224,30 @@ struct Emitter {
       let name = identifier(lowerCamel(attribute.name))
       out += "    self.\(name) = \(name)\n"
     }
-    let globalArguments = globals.map { global in
+    let globalArguments = globalAttributes.map { global in
       let label = lowerCamel(global.name)
       let name = identifier(label)
-      return global.kind.keywordList == nil ? "\(label): \(name)" : "\(label): \(name)?.rawValue"
+      guard let attribute = globals.first(where: { $0.name == global.name }) else {
+        return "\(label): \(absentValue(spec.globalAttribute(global.name)))"
+      }
+      return attribute.kind.keywordList == nil ? "\(label): \(name)" : "\(label): \(name)?.rawValue"
     }
     out += "    self.global = GlobalAttributes(\(globalArguments.joined(separator: ", ")))\n"
-    switch children {
-    case .flow, .phrasing, .transparent: out += "    self.children = children\n"
-    case .text: out += "    self.text = text\n"
-    case .nothing: break
+    switch content {
+    case .children(.flow), .children(.phrasing), .children(.transparent):
+      out += "    self.children = children\n"
+    case .children(.text): out += "    self.text = text\n"
+    case .children(.nothing): break
+    case .fields(let fields):
+      for field in fields {
+        let name = identifier(field.label)
+        out += "    self.\(name) = \(name)\n"
+      }
     }
     out += "  }\n"
 
-    if children == .phrasing, let fix {
-      var refused = Array(parameters.dropLast())
+    if content == .children(.phrasing), let fix, let childParameter {
+      var refused = parameters.filter { !$0.hasPrefix(childParameter) }
       refused.append("children: [any Flow]")
       let message =
         "\(typeName) takes Phrasing children: put a Flow element beside the \(typeName), or use \(fix)"
@@ -231,27 +258,121 @@ struct Emitter {
     }
 
     out += "\n  public func render(into writer: inout HTMLWriter) {\n"
+    if let beforeTag = structure?.beforeTag {
+      out += "    writer.markup(\(swiftLiteral(beforeTag)))\n"
+    }
     out += "    writer.startTag(\"\(element.name)\")\n"
     for attribute in element.attributes {
       let value = identifier(lowerCamel(attribute.name))
       out += "    \(writeCall(attribute, value: value, element: element.name))\n"
     }
     out += "    global.render(into: &writer)\n"
+    if case .fields(let fields) = content {
+      for field in fields where field.write == .attributesAndContent {
+        out += "    \(identifier(field.label)).renderAttributes(into: &writer)\n"
+      }
+    }
     out += "    writer.markup(\">\")\n"
-    switch children {
-    case .flow, .phrasing, .transparent:
+    if let firstContent = structure?.firstContent {
+      out += "    writer.markup(\(swiftLiteral(firstContent)))\n"
+    }
+    switch content {
+    case .children(.flow), .children(.phrasing), .children(.transparent):
       out += "    for child in children {\n      child.render(into: &writer)\n    }\n"
-    case .text:
+    case .children(.text):
       out += "    writer.text(text)\n"
-    case .nothing:
+    case .children(.nothing):
       break
+    case .fields(let fields):
+      out += fieldWrites(fields)
     }
     if !voidElements.contains(element.name) {
       out += "    writer.endTag(\"\(element.name)\")\n"
     }
     out += "  }\n}\n"
+    if conformances.allSatisfy({ !categoryProtocols.contains($0) }) {
+      out +=
+        "\n@available(*, unavailable, message: \"\(notFlowMessage(typeName, parents: element.parents))\")\n"
+      out += "extension \(typeName): Flow {}\n"
+    }
     return out
   }
+
+  /// Decision 5's words for an element of no category given where flow content stands: the parents it goes in.
+  private func notFlowMessage(_ type: String, parents: [String]) -> String {
+    let names = parents.map { structures[$0]?.first?.typeName ?? typeName($0) }
+    guard let last = names.last else {
+      return "\(type) is a whole page, not flow content: render it alone"
+    }
+    let list = names.count == 1 ? last : names.dropLast().joined(separator: ", ") + " or " + last
+    return "\(type) is not flow content: put it in \(list)"
+  }
+
+  /// The statements that write a structured element's fields in document order (`FieldWrite`).
+  private func fieldWrites(_ fields: [Field]) -> String {
+    var out = ""
+    var after: String?
+    for field in fields {
+      let name = identifier(field.label)
+      let optional = field.type.hasSuffix("?") ? "?" : ""
+      switch field.write {
+      case .around:
+        out += "    \(name)\(optional).renderBefore(into: &writer)\n"
+        after = "    \(name)\(optional).renderAfter(into: &writer)\n"
+        continue
+      case .content where field.type.hasPrefix("["):
+        out += "    for child in \(name) {\n      child.render(into: &writer)\n    }\n"
+      case .content, .attributesAndContent:
+        out += "    \(name)\(optional).render(into: &writer)\n"
+      case .text:
+        out += "    writer.text(\(name))\n"
+      case .element(let tag):
+        out += "    writer.startTag(\"\(tag)\")\n    writer.markup(\">\")\n"
+        out += "    writer.text(\(name))\n    writer.endTag(\"\(tag)\")\n"
+      }
+      if let pending = after {
+        out += pending
+        after = nil
+      }
+    }
+    return out
+  }
+
+  /// What the init passes for a global attribute the type does not take.
+  private func absentValue(_ attribute: Attribute) -> String {
+    switch attribute.kind {
+    case .boolean: "false"
+    case .urls, .ids, .classes, .keywords: "[]"
+    default: "nil"
+    }
+  }
+}
+
+/// The protocols of decision 2's content categories: a type conforming to none stands only in its parent's field.
+let categoryProtocols: Set<String> = [
+  "Metadata", "Flow", "PhrasingOrHeading", "Phrasing", "Heading",
+]
+
+/// What an element's init takes after its attributes: children of a category, text, nothing, or named fields.
+enum Content: Equatable {
+  case children(Children)
+  case fields([Field])
+}
+
+extension Field {
+  /// ` = nil` for an optional, ` = []` for an array, nothing for a value that must be given (decision 1).
+  var defaultValue: String {
+    if type.hasSuffix("?") { return " = nil" }
+    if type.hasPrefix("[") { return " = []" }
+    return ""
+  }
+}
+
+/// The text as a Swift string literal.
+func swiftLiteral(_ text: String) -> String {
+  "\""
+    + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+    + "\""
 }
 
 extension ValueKind {

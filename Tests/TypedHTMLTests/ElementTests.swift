@@ -90,7 +90,7 @@ import TypedHTML
 }
 
 @Test func aTextOnlyElementEscapesItsText() {
-  #expect(Title(text: "a < b & c").render() == "<title>a &lt; b &amp; c</title>")
+  #expect(Textarea(text: "a < b & c").render() == "<textarea>a &lt; b &amp; c</textarea>")
 }
 
 @Test func anElementWithNoChildrenThatIsNotVoidWritesItsEndTag() {

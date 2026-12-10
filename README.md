@@ -12,25 +12,36 @@ import TypedHTML
 
 let email: ID = "email"
 
-let form = Form(
-  action: "/subscribe", method: .post,
-  children: [
-    P(children: [
-      Label(for: email, children: [Text("Email")]),
-      Input(name: "email", required: true, type: .email, id: email),
+let page = Document(
+  lang: "en",
+  head: Head(title: "Subscribe"),
+  body: Body(children: [
+    Ul(items: [
+      Li(children: [Text("One letter a month")]),
+      Li(children: [Text("No tracking")]),
     ]),
-    P(children: [
-      Text("Read the "), A(href: "/privacy", children: [Text("privacy note")]), Text(" first."),
-    ]),
-    Button(type: .submit, children: [Text("Subscribe")]),
-  ])
+    Form(
+      action: "/subscribe", method: .post,
+      children: [
+        P(children: [
+          Label(for: email, children: [Text("Email")]),
+          Input(name: "email", required: true, type: .email, id: email),
+        ]),
+        P(children: [
+          Text("Read the "), A(href: "/privacy", children: [Text("privacy note")]), Text(" first."),
+        ]),
+        Button(type: .submit, children: [Text("Subscribe")]),
+      ]),
+  ]))
 
-let html = form.render()
+let html = page.render()
 ```
 
-`html` is `<form action="/subscribe" method="post"><p><label for="email">Email</label><input name="email" required
-type="email" id="email"></p>…</form>`, on one line. A `Div` in the `P` does not compile, and the compiler says why: "P
-takes Phrasing children: put a Flow element beside the P, or use Span". The elements whose children are fixed
-kinds (lists, tables, `select`, `html`) are not generated yet (`DESIGN.md`, "Built so far").
+`html` is `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Subscribe</title></head><body><ul>
+<li>One letter a month</li>…</ul><form action="/subscribe" method="post">…</form></body></html>`, on one line. A
+`Div` in the `P` does not compile, and the compiler says why: "P takes Phrasing children: put a Flow element beside the
+P, or use Span". Nor does an `Li` outside a list ("Li is not flow content: put it in Ol, Ul or Menu"), a `Head`
+without its title, or a `Div` among a `Ul`'s items: an element whose children are fixed kinds (a list, a table, a
+`select`, the document) takes them by named fields.
 
 `DESIGN.md` holds the decisions and their reasons.

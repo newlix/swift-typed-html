@@ -10,8 +10,6 @@ enum Generate {
     let source = try Emitter(spec: spec).source
     try source.write(toFile: root + "/" + generatedPath, atomically: true, encoding: .utf8)
     print("wrote \(generatedPath): \(spec.elements.count) elements")
-    print(
-      "structure, not built this stage (decision 3): \(spec.structural.joined(separator: ", "))")
     for skipped in spec.unmapped {
       print("not mapped: \(skipped.name): \(skipped.reason)")
     }
@@ -21,6 +19,10 @@ enum Generate {
     for attribute in spec.openKeywordLists {
       print("open keyword list, typed String: \(attribute)")
     }
+    for omitted in omittedAttributes {
+      print("not taken: \(omitted.element)'s \(omitted.attribute): \(omitted.reason)")
+    }
+    print("event handlers, not typed: \(spec.eventHandlers.joined(separator: ", "))")
   }
 }
 
@@ -34,5 +36,6 @@ let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 func readSpec(root: String) throws -> Spec {
   try Spec(
     indices: String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8),
-    input: String(contentsOfFile: root + "/spec/input.html", encoding: .utf8))
+    input: String(contentsOfFile: root + "/spec/input.html", encoding: .utf8),
+    groupingContent: String(contentsOfFile: root + "/spec/grouping-content.html", encoding: .utf8))
 }

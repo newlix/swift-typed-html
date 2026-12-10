@@ -15,10 +15,12 @@ import Testing
   #expect(block == example)
 }
 
-@Test func readmesExampleWritesTheFormItShows() {
+@Test func readmesExampleWritesThePageItShows() {
   #expect(
     html
-      == #"<form action="/subscribe" method="post"><p><label for="email">Email</label>"#
-      + #"<input name="email" required type="email" id="email"></p><p>Read the <a href="/privacy">privacy note</a>"#
-      + #" first.</p><button type="submit">Subscribe</button></form>"#)
+      == #"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Subscribe</title></head><body>"#
+      + #"<ul><li>One letter a month</li><li>No tracking</li></ul><form action="/subscribe" method="post">"#
+      + #"<p><label for="email">Email</label><input name="email" required type="email" id="email"></p>"#
+      + #"<p>Read the <a href="/privacy">privacy note</a> first.</p><button type="submit">Subscribe</button>"#
+      + #"</form></body></html>"#)
 }

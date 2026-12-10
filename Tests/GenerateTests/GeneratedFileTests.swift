@@ -43,3 +43,21 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
   #expect(!names.contains("Method"), "Method is Foundation's (the Objective-C runtime's)")
   #expect(!names.contains("Formmethod"), "formmethod shares method's list, so its enum")
 }
+
+@Test func olTypeKeywordsAreNamedForTheirStates() throws {
+  let spec = try readSpec(root: packageRoot)
+  #expect(
+    spec.caseNames[["1", "a", "A", "i", "I"]]
+      == ["decimal", "lowerAlpha", "upperAlpha", "lowerRoman", "upperRoman"])
+}
+
+// An element the index adds or reshapes is built or named here with its reason, never dropped unseen.
+@Test func everyElementOfTheIndexIsBuiltOrLeftOutWithAReason() throws {
+  let spec = try readSpec(root: packageRoot)
+  #expect(
+    Set(spec.unmapped.map(\.name))
+      == [
+        "math", "noscript", "script", "selectedcontent", "style", "svg", "template", "title",
+        "autonomous custom elements",
+      ])
+}

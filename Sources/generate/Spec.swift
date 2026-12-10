@@ -47,6 +47,10 @@ struct Element {
   let attributes: [Attribute]
   /// A global attribute this element gives its own value set (`bdo`'s `dir`: `ltr` or `rtl`).
   let globalOverrides: [String: Attribute]
+  /// The fields of one of decision 3's elements, which replace `children`.
+  let structure: Structure?
+  /// The structured elements the index's Parents column names: where an element of no category may stand.
+  let parents: [String]
 }
 
 /// An element the generator leaves out, and why.
@@ -58,16 +62,21 @@ struct Skipped {
 /// The tables the index gives, read into elements this stage builds and the ones it leaves out.
 struct Spec {
   var elements: [Element] = []
-  var structural: [String] = []
   var unmapped: [Skipped] = []
   /// Attributes whose value the generator types as `String` because its keyword list is open.
   var openKeywordLists: [String] = []
   var attributeRows: [AttributeRow] = []
   /// Attributes the elements table lists with no row of the attributes table for that element: typed `String`.
   var rowless: [String] = []
+  /// Event handler attributes (`body`'s `onload`) the elements table lists: not typed, as no element's are.
+  var eventHandlers: [String] = []
+  /// The Swift case names of a keyword list whose keywords are no names of their own (`ol`'s `type`: `1`, `a`, `A`).
+  var caseNames: [[String]: [String]] = [:]
 
-  init(indices page: String, input inputPage: String) throws {
+  init(indices page: String, input inputPage: String, groupingContent groupingPage: String) throws {
     let inputTypes = try inputTypeKeywords(in: inputPage)
+    let olTypes = try olTypeStates(in: groupingPage)
+    caseNames[olTypes.map(\.keyword)] = olTypes.map { lowerCamel($0.state) }
     attributeRows = try tableRows(captioned: "List of attributes", in: page).map {
       Self.attributeRow($0, inputTypes: inputTypes)
     }
@@ -107,10 +116,29 @@ struct Spec {
       !(childCodes.contains($0) && phrasingNames.contains($0))
     }
     let elementKinds = childItems.filter { childCodes.contains($0) || $0.hasSuffix("elements") }
-    // An element of no category stands only where its parent names it (`li`, `td`), as one that takes named element
-    // kinds names them (`ul`, `table`): both are decision 3's fields, not built this stage.
-    if categories.isEmpty || !elementKinds.isEmpty {
-      structural.append(name)
+    // An element of no category stands only in a structured element's field: its other parents (`dl`'s `div`) are
+    // not built.
+    let parents = row[3].items.map { $0.hasSuffix("*") ? String($0.dropLast()) : $0 }.filter {
+      structures[$0] != nil
+    }
+    if let variants = structures[name] {
+      for structure in variants {
+        let names = structure.attributes ?? taken(row[5].codes, of: name)
+        elements.append(
+          Element(
+            name: name, description: row[1].text, categories: categories, children: .nothing,
+            attributes: attributes(names, of: name, required: structure.required),
+            globalOverrides: globalOverrides(of: name), structure: structure,
+            parents: structure.parents ?? parents))
+      }
+      return
+    }
+    // An element of no category (`li`, `td`) conforms to `Node` alone and stands only in its parent's field.
+    guard elementKinds.isEmpty else {
+      unmapped.append(
+        Skipped(
+          name: name, reason: "children \"\(row[4].text)\" name element kinds: give it a Structure")
+      )
       return
     }
     let children: Children
@@ -124,9 +152,32 @@ struct Spec {
       unmapped.append(Skipped(name: name, reason: "children \"\(row[4].text)\" map to no category"))
       return
     }
+    elements.append(
+      Element(
+        name: name, description: row[1].text, categories: categories, children: children,
+        attributes: attributes(taken(row[5].codes, of: name), of: name, required: []),
+        globalOverrides: globalOverrides(of: name), structure: nil, parents: parents))
+  }
+
+  /// The row's attributes but the omitted ones and the event handlers, which are recorded.
+  private mutating func taken(_ names: [String], of name: String) -> [String] {
+    names.filter { attribute in
+      if attribute.hasPrefix("on") {
+        eventHandlers.append("\(name)'s \(attribute)")
+        return false
+      }
+      return !omittedAttributes.contains { $0.element == name && $0.attribute == attribute }
+    }
+  }
+
+  private mutating func attributes(
+    _ names: [String], of name: String, required structureRequired: Set<String>
+  ) -> [Attribute] {
     var attributes: [Attribute] = []
-    for attribute in row[5].codes {
-      let required = requiredAttributes.contains { $0.element == name && $0.attribute == attribute }
+    for attribute in names {
+      let required =
+        structureRequired.contains(attribute)
+        || requiredAttributes.contains { $0.element == name && $0.attribute == attribute }
       guard
         let found = attributeRows.first(where: {
           $0.name == attribute && $0.elements.contains(name)
@@ -140,6 +191,10 @@ struct Spec {
         Attribute(
           name: attribute, kind: found.kind, required: required, enumName: enumName(for: found)))
     }
+    return attributes
+  }
+
+  private func globalOverrides(of name: String) -> [String: Attribute] {
     var overrides: [String: Attribute] = [:]
     for global in globalAttributes {
       if let own = attributeRows.first(where: {
@@ -151,10 +206,7 @@ struct Spec {
           name: global.name, kind: own.kind, required: false, enumName: enumName(for: own))
       }
     }
-    elements.append(
-      Element(
-        name: name, description: row[1].text, categories: categories, children: children,
-        attributes: attributes, globalOverrides: overrides))
+    return overrides
   }
 
   /// A typed global attribute: its kind the hand table's, or else the attributes table's global row's.
@@ -240,14 +292,18 @@ let foundationEnumNames: Set<String> = ["Method"]
 let twoTypes: Set<String> = ["a", "ins", "del"]
 
 /// Attributes an element must have, so its init gives them no default. The index does not say which; each is from
-/// a section that does: `meter`'s `value` from form-elements.html ("The value attribute must be specified"), `img`'s
-/// `alt` from decision 7.
+/// a section that does: `meter`'s `value` from form-elements.html ("The value attribute must be specified"), `track`'s
+/// `src` from media.html ("This attribute must be present"), `img`'s `alt` from decision 7. Those of decision 3's
+/// elements are their `Structure`'s.
 let requiredAttributes: [(element: String, attribute: String)] = [
-  ("img", "alt"), ("meter", "value"),
+  ("img", "alt"), ("meter", "value"), ("track", "src"),
 ]
 
-/// Elements whose index row maps to a category but which are not built this stage, each with its reason.
+/// Elements of the index not built, each with its reason.
 let handSkipped: [String: String] = [
+  "title": "Head writes it from its required title (decision 19)",
+  "selectedcontent":
+    "a button in a select, where the button and its selectedcontent are not built (decision 22)",
   "style":
     "raw text: its text is written unescaped, which needs a writer of its own (`</style` refused)",
   "template":
@@ -279,4 +335,24 @@ func inputTypeKeywords(in page: String) throws -> [String] {
     rest = rest[suffix.upperBound...]
   }
   return keywords
+}
+
+/// The `ol` element's `type` keywords with their states, in the order of grouping-content.html's table: `1` is
+/// `decimal`, `a` `lower-alpha`. The index gives the keywords alone, and `a` and `A` are one Swift name lowercased.
+func olTypeStates(in page: String) throws -> [(keyword: String, state: String)] {
+  var states: [(keyword: String, state: String)] = []
+  var rest = page[...]
+  while let anchor = rest.range(of: "id=attr-ol-type-keyword-") {
+    rest = rest[anchor.upperBound...]
+    guard let space = rest.firstIndex(of: " "), let code = rest.range(of: "<code>"),
+      let end = rest.range(of: "</code>")
+    else { break }
+    states.append(
+      (keyword: String(rest[code.upperBound..<end.lowerBound]), state: String(rest[..<space])))
+    rest = rest[end.upperBound...]
+  }
+  guard !states.isEmpty else {
+    throw SpecError(description: "spec: grouping-content.html has no ids attr-ol-type-keyword-")
+  }
+  return states
 }

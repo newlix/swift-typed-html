@@ -1,0 +1,108 @@
+// The values decision 3's elements take that are not elements themselves: what the generated `Tr`, `Select`, `Dl`,
+// `Table`, `Figure`, `Video`, `Audio` and `Ruby` hold in their fields (decisions 18 and 20).
+
+/// A cell of a table row: a `Th` or a `Td`, what `Tr(cells:)` takes.
+public protocol TableCell: Node {}
+
+/// What a `Select` lists: an `Option`, an `Optgroup`, or an `Hr` between them.
+public protocol SelectOption: Node {}
+
+/// One name-value group of a `Dl`: one or more terms, then one or more details (grouping-content.html). The first of
+/// each is a parameter of its own, so a group lacking either does not compile.
+public struct DlGroup: Sendable {
+  let terms: [Dt]
+  let details: [Dd]
+
+  public init(term: Dt, otherTerms: [Dt] = [], detail: Dd, otherDetails: [Dd] = []) {
+    terms = [term] + otherTerms
+    details = [detail] + otherDetails
+  }
+
+  func render(into writer: inout HTMLWriter) {
+    for term in terms {
+      term.render(into: &writer)
+    }
+    for detail in details {
+      detail.render(into: &writer)
+    }
+  }
+}
+
+/// A table's rows: in `tbody` groups, or directly in the table (tables.html: "either zero or more tbody elements or
+/// one or more tr elements").
+public enum TableRows: Sendable {
+  case bodies([Tbody])
+  case rows([Tr])
+
+  func render(into writer: inout HTMLWriter) {
+    switch self {
+    case .bodies(let bodies):
+      for body in bodies {
+        body.render(into: &writer)
+      }
+    case .rows(let rows):
+      for row in rows {
+        row.render(into: &writer)
+      }
+    }
+  }
+}
+
+/// Where a `Figure`'s caption stands: before its content or after it (grouping-content.html allows no other place).
+public enum FigureCaption: Sendable {
+  case first(Figcaption)
+  case last(Figcaption)
+
+  func renderBefore(into writer: inout HTMLWriter) {
+    if case .first(let caption) = self {
+      caption.render(into: &writer)
+    }
+  }
+
+  func renderAfter(into writer: inout HTMLWriter) {
+    if case .last(let caption) = self {
+      caption.render(into: &writer)
+    }
+  }
+}
+
+/// What a `Video` or an `Audio` plays: one `src`, or `source` children for the browser to choose from (media.html: a
+/// media element with a `src` takes no `source`).
+public enum MediaResource: Sendable {
+  case src(URLValue)
+  case sources([MediaSource])
+
+  func renderAttributes(into writer: inout HTMLWriter) {
+    if case .src(let src) = self {
+      writer.url("src", src)
+    }
+  }
+
+  func render(into writer: inout HTMLWriter) {
+    if case .sources(let sources) = self {
+      for source in sources {
+        source.render(into: &writer)
+      }
+    }
+  }
+}
+
+/// The `rp` elements around a `Ruby`'s annotation, for a browser that does not show ruby: `open` before the `rt`,
+/// `close` after it.
+public struct RubyParentheses: Sendable {
+  let open: Rp
+  let close: Rp
+
+  public init(open: Rp, close: Rp) {
+    self.open = open
+    self.close = close
+  }
+
+  func renderBefore(into writer: inout HTMLWriter) {
+    open.render(into: &writer)
+  }
+
+  func renderAfter(into writer: inout HTMLWriter) {
+    close.render(into: &writer)
+  }
+}

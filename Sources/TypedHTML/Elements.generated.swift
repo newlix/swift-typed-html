@@ -36,11 +36,6 @@ public enum ButtonType: String, Sendable {
   case button = "button"
 }
 
-/// The keywords of `charset` (`meta`).
-public enum Charset: String, Sendable {
-  case utf8 = "utf-8"
-}
-
 /// The keywords of `colorspace` (`input`).
 public enum Colorspace: String, Sendable {
   case limitedSrgb = "limited-srgb"
@@ -129,10 +124,28 @@ public enum InputType: String, Sendable {
   case button = "button"
 }
 
+/// The keywords of `kind` (`track`).
+public enum Kind: String, Sendable {
+  case subtitles = "subtitles"
+  case captions = "captions"
+  case descriptions = "descriptions"
+  case chapters = "chapters"
+  case metadata = "metadata"
+}
+
 /// The keywords of `loading` (`iframe`, `img`, `audio`, `video`).
 public enum Loading: String, Sendable {
   case lazy = "lazy"
   case eager = "eager"
+}
+
+/// The keywords of `type` (`ol`).
+public enum OlType: String, Sendable {
+  case decimal = "1"
+  case lowerAlpha = "a"
+  case upperAlpha = "A"
+  case lowerRoman = "i"
+  case upperRoman = "I"
 }
 
 /// The keywords of `popovertargetaction` (`button`, `input`).
@@ -140,6 +153,13 @@ public enum Popovertargetaction: String, Sendable {
   case toggle = "toggle"
   case show = "show"
   case hide = "hide"
+}
+
+/// The keywords of `preload` (`audio`, `video`).
+public enum Preload: String, Sendable {
+  case none = "none"
+  case metadata = "metadata"
+  case auto = "auto"
 }
 
 /// The keywords of `sandbox` (`iframe`).
@@ -157,6 +177,14 @@ public enum Sandbox: String, Sendable {
   case allowTopNavigation = "allow-top-navigation"
   case allowTopNavigationByUserActivation = "allow-top-navigation-by-user-activation"
   case allowTopNavigationToCustomProtocols = "allow-top-navigation-to-custom-protocols"
+}
+
+/// The keywords of `scope` (`th`).
+public enum Scope: String, Sendable {
+  case row = "row"
+  case col = "col"
+  case rowgroup = "rowgroup"
+  case colgroup = "colgroup"
 }
 
 /// The keywords of `shape` (`area`).
@@ -512,6 +540,75 @@ public struct Aside: Flow {
   }
 }
 
+/// `<audio>`: Audio player.
+public struct Audio: Phrasing {
+  let crossorigin: Crossorigin?
+  let preload: Preload?
+  let autoplay: Bool
+  let loading: Loading?
+  let loop: Bool
+  let muted: Bool
+  let controls: Bool
+  let global: GlobalAttributes
+  let resource: MediaResource
+  let tracks: [Track]
+  let fallback: [any Phrasing]
+
+  public init(
+    crossorigin: Crossorigin? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = []
+  ) {
+    self.crossorigin = crossorigin
+    self.preload = preload
+    self.autoplay = autoplay
+    self.loading = loading
+    self.loop = loop
+    self.muted = muted
+    self.controls = controls
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.resource = resource
+    self.tracks = tracks
+    self.fallback = fallback
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("audio")
+    writer.keyword("crossorigin", crossorigin)
+    writer.keyword("preload", preload)
+    writer.boolean("autoplay", autoplay)
+    writer.keyword("loading", loading)
+    writer.boolean("loop", loop)
+    writer.boolean("muted", muted)
+    writer.boolean("controls", controls)
+    global.render(into: &writer)
+    resource.renderAttributes(into: &writer)
+    writer.markup(">")
+    resource.render(into: &writer)
+    for child in tracks {
+      child.render(into: &writer)
+    }
+    for child in fallback {
+      child.render(into: &writer)
+    }
+    writer.endTag("audio")
+  }
+}
+
 /// `<b>`: Keywords.
 public struct B: Phrasing {
   let global: GlobalAttributes
@@ -709,6 +806,39 @@ public struct Blockquote: Flow {
   }
 }
 
+/// `<body>`: Document body.
+public struct Body: Node {
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("body")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("body")
+  }
+}
+
+@available(*, unavailable, message: "Body is not flow content: put it in Document")
+extension Body: Flow {}
+
 /// `<br>`: Line break, e.g. in poem or postal address.
 public struct Br: Phrasing {
   let global: GlobalAttributes
@@ -900,6 +1030,39 @@ public struct Canvas: Phrasing {
   }
 }
 
+/// `<caption>`: Table caption.
+public struct Caption: Node {
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("caption")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("caption")
+  }
+}
+
+@available(*, unavailable, message: "Caption is not flow content: put it in Table")
+extension Caption: Flow {}
+
 /// `<cite>`: Title of a work.
 public struct Cite: Phrasing {
   let global: GlobalAttributes
@@ -988,6 +1151,69 @@ public struct Code: Phrasing {
   }
 }
 
+/// `<col>`: Table column.
+public struct Col: Node {
+  let span: Int?
+  let global: GlobalAttributes
+
+  public init(
+    span: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil
+  ) {
+    self.span = span
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("col")
+    writer.integer("span", span)
+    global.render(into: &writer)
+    writer.markup(">")
+  }
+}
+
+@available(*, unavailable, message: "Col is not flow content: put it in Colgroup")
+extension Col: Flow {}
+
+/// `<colgroup>`: Group of columns in a table.
+public struct Colgroup: Node {
+  let global: GlobalAttributes
+  let cols: [Col]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    cols: [Col] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.cols = cols
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("colgroup")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in cols {
+      child.render(into: &writer)
+    }
+    writer.endTag("colgroup")
+  }
+}
+
+@available(*, unavailable, message: "Colgroup is not flow content: put it in Table")
+extension Colgroup: Flow {}
+
 /// `<data>`: Machine-readable equivalent.
 public struct DataElement: Phrasing {
   let value: String?
@@ -1036,6 +1262,69 @@ public struct DataElement: Phrasing {
     writer.endTag("data")
   }
 }
+
+/// `<datalist>`: Container for options for combo box control.
+public struct Datalist: Phrasing {
+  let global: GlobalAttributes
+  let options: [Option]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    options: [Option] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.options = options
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("datalist")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in options {
+      child.render(into: &writer)
+    }
+    writer.endTag("datalist")
+  }
+}
+
+/// `<dd>`: Content for corresponding dt element(s).
+public struct Dd: Node {
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("dd")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("dd")
+  }
+}
+
+@available(*, unavailable, message: "Dd is not flow content: put it in Dl")
+extension Dd: Flow {}
 
 /// `<del>`: A removal from the document.
 public struct Del: Phrasing {
@@ -1126,6 +1415,48 @@ public struct DelBlock: Flow {
       child.render(into: &writer)
     }
     writer.endTag("del")
+  }
+}
+
+/// `<details>`: Disclosure control for hiding details.
+public struct Details: Flow {
+  let name: String?
+  let open: Bool
+  let global: GlobalAttributes
+  let summary: Summary
+  let children: [any Flow]
+
+  public init(
+    name: String? = nil,
+    open: Bool = false,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    summary: Summary,
+    children: [any Flow] = []
+  ) {
+    self.name = name
+    self.open = open
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.summary = summary
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("details")
+    writer.attribute("name", name)
+    writer.boolean("open", open)
+    global.render(into: &writer)
+    writer.markup(">")
+    summary.render(into: &writer)
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("details")
   }
 }
 
@@ -1237,6 +1568,69 @@ public struct Div: Flow {
   }
 }
 
+/// `<dl>`: Association list consisting of zero or more name-value groups.
+public struct Dl: Flow {
+  let global: GlobalAttributes
+  let groups: [DlGroup]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    groups: [DlGroup] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.groups = groups
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("dl")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in groups {
+      child.render(into: &writer)
+    }
+    writer.endTag("dl")
+  }
+}
+
+/// `<dt>`: Legend for corresponding dd element(s).
+public struct Dt: Node {
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("dt")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("dt")
+  }
+}
+
+@available(*, unavailable, message: "Dt is not flow content: put it in Dl")
+extension Dt: Flow {}
+
 /// `<em>`: Stress emphasis.
 public struct Em: Phrasing {
   let global: GlobalAttributes
@@ -1317,6 +1711,120 @@ public struct Embed: Phrasing {
     writer.integer("height", height)
     global.render(into: &writer)
     writer.markup(">")
+  }
+}
+
+/// `<fieldset>`: Group of form controls.
+public struct Fieldset: Flow {
+  let disabled: Bool
+  let form: ID?
+  let name: String?
+  let global: GlobalAttributes
+  let legend: Legend?
+  let children: [any Flow]
+
+  public init(
+    disabled: Bool = false,
+    form: ID? = nil,
+    name: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    legend: Legend? = nil,
+    children: [any Flow] = []
+  ) {
+    self.disabled = disabled
+    self.form = form
+    self.name = name
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.legend = legend
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("fieldset")
+    writer.boolean("disabled", disabled)
+    writer.reference("form", form)
+    writer.attribute("name", name)
+    global.render(into: &writer)
+    writer.markup(">")
+    legend?.render(into: &writer)
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("fieldset")
+  }
+}
+
+/// `<figcaption>`: Caption for figure.
+public struct Figcaption: Node {
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("figcaption")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("figcaption")
+  }
+}
+
+@available(*, unavailable, message: "Figcaption is not flow content: put it in Figure")
+extension Figcaption: Flow {}
+
+/// `<figure>`: Figure with optional caption.
+public struct Figure: Flow {
+  let global: GlobalAttributes
+  let caption: FigureCaption?
+  let children: [any Flow]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    caption: FigureCaption? = nil,
+    children: [any Flow] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.caption = caption
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("figure")
+    global.render(into: &writer)
+    writer.markup(">")
+    caption?.renderBefore(into: &writer)
+    for child in children {
+      child.render(into: &writer)
+    }
+    caption?.renderAfter(into: &writer)
+    writer.endTag("figure")
   }
 }
 
@@ -1417,7 +1925,7 @@ public struct Form: Flow {
 }
 
 /// `<h1>`: Heading.
-public struct H1: Flow {
+public struct H1: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1461,7 +1969,7 @@ public struct H1: Flow {
 }
 
 /// `<h2>`: Heading.
-public struct H2: Flow {
+public struct H2: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1505,7 +2013,7 @@ public struct H2: Flow {
 }
 
 /// `<h3>`: Heading.
-public struct H3: Flow {
+public struct H3: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1549,7 +2057,7 @@ public struct H3: Flow {
 }
 
 /// `<h4>`: Heading.
-public struct H4: Flow {
+public struct H4: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1593,7 +2101,7 @@ public struct H4: Flow {
 }
 
 /// `<h5>`: Heading.
-public struct H5: Flow {
+public struct H5: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1637,7 +2145,7 @@ public struct H5: Flow {
 }
 
 /// `<h6>`: Heading.
-public struct H6: Flow {
+public struct H6: Flow, Heading {
   let global: GlobalAttributes
   let children: [any Phrasing]
 
@@ -1680,6 +2188,46 @@ public struct H6: Flow {
   }
 }
 
+/// `<head>`: Container for document metadata.
+public struct Head: Node {
+  let global: GlobalAttributes
+  let title: String
+  let children: [any Metadata]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    title: String,
+    children: [any Metadata] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: nil, tabindex: tabindex, dir: dir?.rawValue)
+    self.title = title
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("head")
+    global.render(into: &writer)
+    writer.markup(">")
+    writer.markup("<meta charset=\"utf-8\">")
+    writer.startTag("title")
+    writer.markup(">")
+    writer.text(title)
+    writer.endTag("title")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("head")
+  }
+}
+
+@available(*, unavailable, message: "Head is not flow content: put it in Document")
+extension Head: Flow {}
+
 /// `<header>`: Introductory or navigational aids for a page or section.
 public struct Header: Flow {
   let global: GlobalAttributes
@@ -1710,8 +2258,48 @@ public struct Header: Flow {
   }
 }
 
+/// `<hgroup>`: Heading container.
+public struct Hgroup: Flow, PhrasingOrHeading {
+  let global: GlobalAttributes
+  let before: [P]
+  let heading: any Heading
+  let after: [P]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    before: [P] = [],
+    heading: any Heading,
+    after: [P] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.before = before
+    self.heading = heading
+    self.after = after
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("hgroup")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in before {
+      child.render(into: &writer)
+    }
+    heading.render(into: &writer)
+    for child in after {
+      child.render(into: &writer)
+    }
+    writer.endTag("hgroup")
+  }
+}
+
 /// `<hr>`: Thematic break.
-public struct Hr: Flow {
+public struct Hr: Flow, SelectOption {
   let global: GlobalAttributes
 
   public init(
@@ -1732,6 +2320,41 @@ public struct Hr: Flow {
     writer.markup(">")
   }
 }
+
+/// `<html>`: Root element.
+public struct Document: Node {
+  let global: GlobalAttributes
+  let head: Head
+  let body: Body
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    head: Head,
+    body: Body
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: nil, tabindex: tabindex, dir: dir?.rawValue)
+    self.head = head
+    self.body = body
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.markup("<!DOCTYPE html>")
+    writer.startTag("html")
+    global.render(into: &writer)
+    writer.markup(">")
+    head.render(into: &writer)
+    body.render(into: &writer)
+    writer.endTag("html")
+  }
+}
+
+@available(*, unavailable, message: "Document is a whole page, not flow content: render it alone")
+extension Document: Flow {}
 
 /// `<i>`: Alternate voice.
 public struct I: Phrasing {
@@ -2268,6 +2891,76 @@ public struct Label: Phrasing {
   }
 }
 
+/// `<legend>`: Caption for fieldset.
+public struct Legend: Node {
+  let global: GlobalAttributes
+  let children: [any PhrasingOrHeading]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any PhrasingOrHeading] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("legend")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("legend")
+  }
+}
+
+@available(*, unavailable, message: "Legend is not flow content: put it in Fieldset")
+extension Legend: Flow {}
+
+/// `<li>`: List item.
+public struct Li: Node {
+  let value: Int?
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    value: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.value = value
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("li")
+    writer.integer("value", value)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("li")
+  }
+}
+
+@available(*, unavailable, message: "Li is not flow content: put it in Ol, Ul or Menu")
+extension Li: Flow {}
+
 /// `<link>`: Link metadata.
 public struct Link: Metadata {
   let href: URLValue?
@@ -2478,12 +3171,41 @@ public struct Mark: Phrasing {
   }
 }
 
+/// `<menu>`: Menu of commands.
+public struct Menu: Flow {
+  let global: GlobalAttributes
+  let items: [Li]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    items: [Li] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.items = items
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("menu")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in items {
+      child.render(into: &writer)
+    }
+    writer.endTag("menu")
+  }
+}
+
 /// `<meta>`: Text metadata.
 public struct Meta: Metadata {
   let name: String?
   let httpEquiv: HttpEquiv?
   let content: String?
-  let charset: Charset?
   let media: String?
   let global: GlobalAttributes
 
@@ -2491,7 +3213,6 @@ public struct Meta: Metadata {
     name: String? = nil,
     httpEquiv: HttpEquiv? = nil,
     content: String? = nil,
-    charset: Charset? = nil,
     media: String? = nil,
     id: ID? = nil,
     class: [Class] = [],
@@ -2504,7 +3225,6 @@ public struct Meta: Metadata {
     self.name = name
     self.httpEquiv = httpEquiv
     self.content = content
-    self.charset = charset
     self.media = media
     self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
   }
@@ -2514,7 +3234,6 @@ public struct Meta: Metadata {
     writer.attribute("name", name)
     writer.keyword("http-equiv", httpEquiv)
     writer.attribute("content", content)
-    writer.keyword("charset", charset)
     writer.attribute("media", media)
     global.render(into: &writer)
     writer.markup(">")
@@ -2699,6 +3418,132 @@ public struct Object: Phrasing {
   }
 }
 
+/// `<ol>`: Ordered list.
+public struct Ol: Flow {
+  let reversed: Bool
+  let start: Int?
+  let type: OlType?
+  let global: GlobalAttributes
+  let items: [Li]
+
+  public init(
+    reversed: Bool = false,
+    start: Int? = nil,
+    type: OlType? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    items: [Li] = []
+  ) {
+    self.reversed = reversed
+    self.start = start
+    self.type = type
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.items = items
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("ol")
+    writer.boolean("reversed", reversed)
+    writer.integer("start", start)
+    writer.keyword("type", type)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in items {
+      child.render(into: &writer)
+    }
+    writer.endTag("ol")
+  }
+}
+
+/// `<optgroup>`: Group of options in a list box.
+public struct Optgroup: SelectOption {
+  let disabled: Bool
+  let label: String
+  let global: GlobalAttributes
+  let options: [Option]
+
+  public init(
+    disabled: Bool = false,
+    label: String,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    options: [Option] = []
+  ) {
+    self.disabled = disabled
+    self.label = label
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.options = options
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("optgroup")
+    writer.boolean("disabled", disabled)
+    writer.attribute("label", label)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in options {
+      child.render(into: &writer)
+    }
+    writer.endTag("optgroup")
+  }
+}
+
+@available(*, unavailable, message: "Optgroup is not flow content: put it in Select")
+extension Optgroup: Flow {}
+
+/// `<option>`: Option in a list box or combo box control.
+public struct Option: SelectOption {
+  let disabled: Bool
+  let selected: Bool
+  let value: String?
+  let global: GlobalAttributes
+  let text: String
+
+  public init(
+    disabled: Bool = false,
+    selected: Bool = false,
+    value: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    text: String
+  ) {
+    self.disabled = disabled
+    self.selected = selected
+    self.value = value
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.text = text
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("option")
+    writer.boolean("disabled", disabled)
+    writer.boolean("selected", selected)
+    writer.attribute("value", value)
+    global.render(into: &writer)
+    writer.markup(">")
+    writer.text(text)
+    writer.endTag("option")
+  }
+}
+
+@available(*, unavailable, message: "Option is not flow content: put it in Select, Datalist or Optgroup")
+extension Option: Flow {}
+
 /// `<output>`: Calculated output value.
 public struct Output: Phrasing {
   let `for`: [ID]
@@ -2799,6 +3644,40 @@ public struct P: Flow {
       child.render(into: &writer)
     }
     writer.endTag("p")
+  }
+}
+
+/// `<picture>`: Image.
+public struct Picture: Phrasing {
+  let global: GlobalAttributes
+  let sources: [ImageSource]
+  let img: Img
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    sources: [ImageSource] = [],
+    img: Img
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.sources = sources
+    self.img = img
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("picture")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in sources {
+      child.render(into: &writer)
+    }
+    img.render(into: &writer)
+    writer.endTag("picture")
   }
 }
 
@@ -2946,6 +3825,123 @@ public struct Q: Phrasing {
       child.render(into: &writer)
     }
     writer.endTag("q")
+  }
+}
+
+/// `<rp>`: Parenthesis for ruby annotation text.
+public struct Rp: Node {
+  let global: GlobalAttributes
+  let text: String
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    text: String
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.text = text
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("rp")
+    global.render(into: &writer)
+    writer.markup(">")
+    writer.text(text)
+    writer.endTag("rp")
+  }
+}
+
+@available(*, unavailable, message: "Rp is not flow content: put it in Ruby")
+extension Rp: Flow {}
+
+/// `<rt>`: Ruby annotation text.
+public struct Rt: Node {
+  let global: GlobalAttributes
+  let children: [any Phrasing]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Phrasing] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  @available(*, unavailable, message: "Rt takes Phrasing children: put a Flow element beside the Rt, or use Span")
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow]
+  ) {
+    fatalError("unavailable")
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("rt")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("rt")
+  }
+}
+
+@available(*, unavailable, message: "Rt is not flow content: put it in Ruby")
+extension Rt: Flow {}
+
+/// `<ruby>`: Ruby annotation(s).
+public struct Ruby: Phrasing {
+  let global: GlobalAttributes
+  let base: [any Phrasing]
+  let parentheses: RubyParentheses?
+  let annotation: Rt
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    base: [any Phrasing] = [],
+    parentheses: RubyParentheses? = nil,
+    annotation: Rt
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.base = base
+    self.parentheses = parentheses
+    self.annotation = annotation
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("ruby")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in base {
+      child.render(into: &writer)
+    }
+    parentheses?.renderBefore(into: &writer)
+    annotation.render(into: &writer)
+    parentheses?.renderAfter(into: &writer)
+    writer.endTag("ruby")
   }
 }
 
@@ -3097,6 +4093,64 @@ public struct Section: Flow {
   }
 }
 
+/// `<select>`: List box control.
+public struct Select: Phrasing {
+  let autocomplete: String?
+  let disabled: Bool
+  let form: ID?
+  let multiple: Bool
+  let name: String?
+  let required: Bool
+  let size: Int?
+  let global: GlobalAttributes
+  let options: [any SelectOption]
+
+  public init(
+    autocomplete: String? = nil,
+    disabled: Bool = false,
+    form: ID? = nil,
+    multiple: Bool = false,
+    name: String? = nil,
+    required: Bool = false,
+    size: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    options: [any SelectOption] = []
+  ) {
+    self.autocomplete = autocomplete
+    self.disabled = disabled
+    self.form = form
+    self.multiple = multiple
+    self.name = name
+    self.required = required
+    self.size = size
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.options = options
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("select")
+    writer.attribute("autocomplete", autocomplete)
+    writer.boolean("disabled", disabled)
+    writer.reference("form", form)
+    writer.boolean("multiple", multiple)
+    writer.attribute("name", name)
+    writer.boolean("required", required)
+    writer.integer("size", size)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in options {
+      child.render(into: &writer)
+    }
+    writer.endTag("select")
+  }
+}
+
 /// `<slot>`: Shadow tree slot.
 public struct Slot: Phrasing {
   let name: String?
@@ -3189,6 +4243,96 @@ public struct Small: Phrasing {
     writer.endTag("small")
   }
 }
+
+/// `<source>`: Image source for img or media source for video or audio.
+/// The image source a `Picture` takes: in a picture, "the srcset attribute must be present".
+public struct ImageSource: Node {
+  let type: String?
+  let media: String?
+  let srcset: String
+  let sizes: String?
+  let width: Int?
+  let height: Int?
+  let global: GlobalAttributes
+
+  public init(
+    type: String? = nil,
+    media: String? = nil,
+    srcset: String,
+    sizes: String? = nil,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil
+  ) {
+    self.type = type
+    self.media = media
+    self.srcset = srcset
+    self.sizes = sizes
+    self.width = width
+    self.height = height
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("source")
+    writer.attribute("type", type)
+    writer.attribute("media", media)
+    writer.attribute("srcset", srcset)
+    writer.attribute("sizes", sizes)
+    writer.integer("width", width)
+    writer.integer("height", height)
+    global.render(into: &writer)
+    writer.markup(">")
+  }
+}
+
+@available(*, unavailable, message: "ImageSource is not flow content: put it in Picture")
+extension ImageSource: Flow {}
+
+/// `<source>`: Image source for img or media source for video or audio.
+/// The media source a `Video` or an `Audio` takes: in a media element, the src attribute "must be present".
+public struct MediaSource: Node {
+  let type: String?
+  let media: String?
+  let src: URLValue
+  let global: GlobalAttributes
+
+  public init(
+    type: String? = nil,
+    media: String? = nil,
+    src: URLValue,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil
+  ) {
+    self.type = type
+    self.media = media
+    self.src = src
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("source")
+    writer.attribute("type", type)
+    writer.attribute("media", media)
+    writer.url("src", src)
+    global.render(into: &writer)
+    writer.markup(">")
+  }
+}
+
+@available(*, unavailable, message: "MediaSource is not flow content: put it in Video or Audio")
+extension MediaSource: Flow {}
 
 /// `<span>`: Generic phrasing container.
 public struct Span: Phrasing {
@@ -3322,6 +4466,39 @@ public struct Sub: Phrasing {
   }
 }
 
+/// `<summary>`: Caption for details.
+public struct Summary: Node {
+  let global: GlobalAttributes
+  let children: [any PhrasingOrHeading]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any PhrasingOrHeading] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("summary")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("summary")
+  }
+}
+
+@available(*, unavailable, message: "Summary is not flow content: put it in Details")
+extension Summary: Flow {}
+
 /// `<sup>`: Superscript.
 public struct Sup: Phrasing {
   let global: GlobalAttributes
@@ -3365,6 +4542,130 @@ public struct Sup: Phrasing {
     writer.endTag("sup")
   }
 }
+
+/// `<table>`: Table.
+public struct Table: Flow {
+  let global: GlobalAttributes
+  let caption: Caption?
+  let colgroups: [Colgroup]
+  let head: Thead?
+  let rows: TableRows
+  let foot: Tfoot?
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    caption: Caption? = nil,
+    colgroups: [Colgroup] = [],
+    head: Thead? = nil,
+    rows: TableRows,
+    foot: Tfoot? = nil
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.caption = caption
+    self.colgroups = colgroups
+    self.head = head
+    self.rows = rows
+    self.foot = foot
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("table")
+    global.render(into: &writer)
+    writer.markup(">")
+    caption?.render(into: &writer)
+    for child in colgroups {
+      child.render(into: &writer)
+    }
+    head?.render(into: &writer)
+    rows.render(into: &writer)
+    foot?.render(into: &writer)
+    writer.endTag("table")
+  }
+}
+
+/// `<tbody>`: Group of rows in a table.
+public struct Tbody: Node {
+  let global: GlobalAttributes
+  let rows: [Tr]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    rows: [Tr] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.rows = rows
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("tbody")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in rows {
+      child.render(into: &writer)
+    }
+    writer.endTag("tbody")
+  }
+}
+
+@available(*, unavailable, message: "Tbody is not flow content: put it in Table")
+extension Tbody: Flow {}
+
+/// `<td>`: Table cell.
+public struct Td: TableCell {
+  let colspan: Int?
+  let rowspan: Int?
+  let headers: [ID]
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    headers: [ID] = [],
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.colspan = colspan
+    self.rowspan = rowspan
+    self.headers = headers
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("td")
+    writer.integer("colspan", colspan)
+    writer.integer("rowspan", rowspan)
+    writer.references("headers", headers)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("td")
+  }
+}
+
+@available(*, unavailable, message: "Td is not flow content: put it in Tr")
+extension Td: Flow {}
 
 /// `<textarea>`: Multiline text controls.
 public struct Textarea: Phrasing {
@@ -3446,6 +4747,125 @@ public struct Textarea: Phrasing {
   }
 }
 
+/// `<tfoot>`: Group of footer rows in a table.
+public struct Tfoot: Node {
+  let global: GlobalAttributes
+  let rows: [Tr]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    rows: [Tr] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.rows = rows
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("tfoot")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in rows {
+      child.render(into: &writer)
+    }
+    writer.endTag("tfoot")
+  }
+}
+
+@available(*, unavailable, message: "Tfoot is not flow content: put it in Table")
+extension Tfoot: Flow {}
+
+/// `<th>`: Table header cell.
+public struct Th: TableCell {
+  let colspan: Int?
+  let rowspan: Int?
+  let headers: [ID]
+  let scope: Scope?
+  let abbr: String?
+  let global: GlobalAttributes
+  let children: [any Flow]
+
+  public init(
+    colspan: Int? = nil,
+    rowspan: Int? = nil,
+    headers: [ID] = [],
+    scope: Scope? = nil,
+    abbr: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    children: [any Flow] = []
+  ) {
+    self.colspan = colspan
+    self.rowspan = rowspan
+    self.headers = headers
+    self.scope = scope
+    self.abbr = abbr
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.children = children
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("th")
+    writer.integer("colspan", colspan)
+    writer.integer("rowspan", rowspan)
+    writer.references("headers", headers)
+    writer.keyword("scope", scope)
+    writer.attribute("abbr", abbr)
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in children {
+      child.render(into: &writer)
+    }
+    writer.endTag("th")
+  }
+}
+
+@available(*, unavailable, message: "Th is not flow content: put it in Tr")
+extension Th: Flow {}
+
+/// `<thead>`: Group of heading rows in a table.
+public struct Thead: Node {
+  let global: GlobalAttributes
+  let rows: [Tr]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    rows: [Tr] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.rows = rows
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("thead")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in rows {
+      child.render(into: &writer)
+    }
+    writer.endTag("thead")
+  }
+}
+
+@available(*, unavailable, message: "Thead is not flow content: put it in Table")
+extension Thead: Flow {}
+
 /// `<time>`: Machine-readable equivalent of date- or time-related data.
 public struct Time: Phrasing {
   let datetime: String?
@@ -3495,10 +4915,10 @@ public struct Time: Phrasing {
   }
 }
 
-/// `<title>`: Document title.
-public struct Title: Metadata {
+/// `<tr>`: Table row.
+public struct Tr: Node {
   let global: GlobalAttributes
-  let text: String
+  let cells: [any TableCell]
 
   public init(
     id: ID? = nil,
@@ -3508,20 +4928,71 @@ public struct Title: Metadata {
     title: String? = nil,
     tabindex: Int? = nil,
     dir: Dir? = nil,
-    text: String
+    cells: [any TableCell] = []
   ) {
     self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
-    self.text = text
+    self.cells = cells
   }
 
   public func render(into writer: inout HTMLWriter) {
-    writer.startTag("title")
+    writer.startTag("tr")
     global.render(into: &writer)
     writer.markup(">")
-    writer.text(text)
-    writer.endTag("title")
+    for child in cells {
+      child.render(into: &writer)
+    }
+    writer.endTag("tr")
   }
 }
+
+@available(*, unavailable, message: "Tr is not flow content: put it in Table, Thead, Tbody or Tfoot")
+extension Tr: Flow {}
+
+/// `<track>`: Timed text track.
+public struct Track: Node {
+  let `default`: Bool
+  let kind: Kind?
+  let label: String?
+  let src: URLValue
+  let srclang: String?
+  let global: GlobalAttributes
+
+  public init(
+    default: Bool = false,
+    kind: Kind? = nil,
+    label: String? = nil,
+    src: URLValue,
+    srclang: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil
+  ) {
+    self.`default` = `default`
+    self.kind = kind
+    self.label = label
+    self.src = src
+    self.srclang = srclang
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("track")
+    writer.boolean("default", `default`)
+    writer.keyword("kind", kind)
+    writer.attribute("label", label)
+    writer.url("src", src)
+    writer.attribute("srclang", srclang)
+    global.render(into: &writer)
+    writer.markup(">")
+  }
+}
+
+@available(*, unavailable, message: "Track is not flow content: put it in Audio or Video")
+extension Track: Flow {}
 
 /// `<u>`: Unarticulated annotation.
 public struct U: Phrasing {
@@ -3567,6 +5038,36 @@ public struct U: Phrasing {
   }
 }
 
+/// `<ul>`: List.
+public struct Ul: Flow {
+  let global: GlobalAttributes
+  let items: [Li]
+
+  public init(
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    items: [Li] = []
+  ) {
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.items = items
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("ul")
+    global.render(into: &writer)
+    writer.markup(">")
+    for child in items {
+      child.render(into: &writer)
+    }
+    writer.endTag("ul")
+  }
+}
+
 /// `<var>`: Variable.
 public struct Var: Phrasing {
   let global: GlobalAttributes
@@ -3608,6 +5109,91 @@ public struct Var: Phrasing {
       child.render(into: &writer)
     }
     writer.endTag("var")
+  }
+}
+
+/// `<video>`: Video player.
+public struct Video: Phrasing {
+  let crossorigin: Crossorigin?
+  let poster: URLValue?
+  let preload: Preload?
+  let autoplay: Bool
+  let playsinline: Bool
+  let loading: Loading?
+  let loop: Bool
+  let muted: Bool
+  let controls: Bool
+  let width: Int?
+  let height: Int?
+  let global: GlobalAttributes
+  let resource: MediaResource
+  let tracks: [Track]
+  let fallback: [any Phrasing]
+
+  public init(
+    crossorigin: Crossorigin? = nil,
+    poster: URLValue? = nil,
+    preload: Preload? = nil,
+    autoplay: Bool = false,
+    playsinline: Bool = false,
+    loading: Loading? = nil,
+    loop: Bool = false,
+    muted: Bool = false,
+    controls: Bool = false,
+    width: Int? = nil,
+    height: Int? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: String? = nil,
+    title: String? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    resource: MediaResource,
+    tracks: [Track] = [],
+    fallback: [any Phrasing] = []
+  ) {
+    self.crossorigin = crossorigin
+    self.poster = poster
+    self.preload = preload
+    self.autoplay = autoplay
+    self.playsinline = playsinline
+    self.loading = loading
+    self.loop = loop
+    self.muted = muted
+    self.controls = controls
+    self.width = width
+    self.height = height
+    self.global = GlobalAttributes(id: id, class: `class`, hidden: hidden, lang: lang, title: title, tabindex: tabindex, dir: dir?.rawValue)
+    self.resource = resource
+    self.tracks = tracks
+    self.fallback = fallback
+  }
+
+  public func render(into writer: inout HTMLWriter) {
+    writer.startTag("video")
+    writer.keyword("crossorigin", crossorigin)
+    writer.url("poster", poster)
+    writer.keyword("preload", preload)
+    writer.boolean("autoplay", autoplay)
+    writer.boolean("playsinline", playsinline)
+    writer.keyword("loading", loading)
+    writer.boolean("loop", loop)
+    writer.boolean("muted", muted)
+    writer.boolean("controls", controls)
+    writer.integer("width", width)
+    writer.integer("height", height)
+    global.render(into: &writer)
+    resource.renderAttributes(into: &writer)
+    writer.markup(">")
+    resource.render(into: &writer)
+    for child in tracks {
+      child.render(into: &writer)
+    }
+    for child in fallback {
+      child.render(into: &writer)
+    }
+    writer.endTag("video")
   }
 }
 
