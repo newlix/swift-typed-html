@@ -1,18 +1,12 @@
-// The subset of SVG sites draw and icon sets use (decision 30), written by hand as no pinned index lists SVG's
-// elements: `SVG` stands in HTML as phrasing content and takes `SVGContent`, which stands nowhere else. Numbers are
-// `Double`, written without a trailing `.0`; path data and point lists are `String`, grammars of their own.
+// Decision 30. Path data and point lists are `String`: grammars of their own.
 
-/// What an `SVG`, a `G` or a `Defs` takes: an SVG element other than `svg`.
 public protocol SVGContent: Node {}
 
-/// A paint (`fill`, `stroke`): none, the `color` property's value, a color, or a paint server by its id (`url(#id)`).
 /// `none` is `noPaint` (decision 26).
 public enum Paint: Hashable, Sendable {
   case noPaint
   case currentColor
-  /// A CSS color: `"#0a84ff"`, `"rgb(0 0 0 / 50%)"`.
   case color(String)
-  /// A gradient or pattern in `Defs`, by its id.
   case url(ID)
 
   var text: String {
@@ -24,20 +18,17 @@ public enum Paint: Hashable, Sendable {
     }
   }
 
-  /// The id `.url` names, for the page check (decision 33).
   var ids: [ID] {
     if case .url(let id) = self { [id] } else { [] }
   }
 }
 
-/// `stroke-linecap`'s keywords.
 public enum StrokeLinecap: String, Sendable {
   case butt
   case round
   case square
 }
 
-/// `stroke-linejoin`'s keywords.
 public enum StrokeLinejoin: String, Sendable {
   case miter
   case miterClip = "miter-clip"
@@ -46,7 +37,6 @@ public enum StrokeLinejoin: String, Sendable {
   case arcs
 }
 
-/// `viewBox`: the user-space rectangle the drawing maps to its box.
 public struct ViewBox: Hashable, Sendable {
   let minX: Double
   let minY: Double
@@ -65,10 +55,7 @@ public struct ViewBox: Hashable, Sendable {
   }
 }
 
-/// A length (decision 30): an `svg`'s `width` and `height`, a `line`'s ends. A plain number, user units (the page's
-/// CSS pixels on an `svg`); a number of ems, so an icon takes its text's size (`.em(1)`, every Lucide icon); a percent
-/// of the box it is drawn in (`.percent(100)`, a chart's grid line across a plot of no `viewBox`). No `.px`: a plain
-/// number is one.
+/// No `.px`: a plain number is one (decision 30).
 public enum SVGLength: Hashable, Sendable {
   case number(Double)
   case em(Double)
@@ -89,8 +76,7 @@ public enum SVGLength: Hashable, Sendable {
   }
 }
 
-/// `preserveAspectRatio`: how a drawing with a `viewBox` fits its box. `noAlignment` is SVG's `none` (decision 26),
-/// which stretches it to the box; `align` places it, uniformly scaled, by its alignment, meeting or slicing the box.
+/// `noAlignment` is SVG's `none` (decision 26).
 public enum PreserveAspectRatio: Hashable, Sendable {
   case noAlignment
   case align(SVGAlignment, SVGMeetOrSlice)
@@ -103,22 +89,17 @@ public enum PreserveAspectRatio: Hashable, Sendable {
   }
 }
 
-/// `preserveAspectRatio`'s alignments: which of the drawing's x and y edges or middles meet the box's.
 public enum SVGAlignment: String, Hashable, Sendable {
   case xMinYMin, xMidYMin, xMaxYMin
   case xMinYMid, xMidYMid, xMaxYMid
   case xMinYMax, xMidYMax, xMaxYMax
 }
 
-/// `preserveAspectRatio`'s scaling: the whole drawing inside the box (`meet`), or the box covered and the drawing cut
-/// (`slice`).
 public enum SVGMeetOrSlice: String, Hashable, Sendable {
   case meet
   case slice
 }
 
-/// What every element of the subset takes beside its own: its id, classes, the presentation attributes that draw a
-/// stroked icon, `data-*` and the escape hatch (decision 28).
 struct SVGCommon: Sendable {
   let id: ID?
   let `class`: [Class]
@@ -129,11 +110,8 @@ struct SVGCommon: Sendable {
   let strokeLinejoin: StrokeLinejoin?
   let dataset: [DataAttribute]
   let attributes: [Attribute]
-  /// Where the element was written (decision 32).
   let site: CallSite
 
-  /// Traps, naming the caller's line, on what `checkUntyped` refuses, an id or a class the specification refuses, and
-  /// a number among the element's that is not finite.
   init(
     element: StaticString, typed: Set<String>, id: ID?, class: [Class], fill: Paint? = nil,
     stroke: Paint? = nil, strokeWidth: Double? = nil, strokeLinecap: StrokeLinecap? = nil,
@@ -190,14 +168,10 @@ struct SVGCommon: Sendable {
   }
 }
 
-/// The attributes every element of the subset types, which `attributes:` refuses on each.
 private let svgTypedNames: Set<String> = [
   "id", "class", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "xmlns",
 ]
 
-/// `<svg>`: an SVG drawing, phrasing content in HTML (embedded content), writing `xmlns` itself. ARIA in HTML allows
-/// it any role and `aria-*`: an icon beside its text is `aria: ARIA(hidden: true)`, one alone `role: .img` with a
-/// label.
 public struct SVG: Phrasing, WalkedNode {
   let storage: Storage
 
@@ -245,7 +219,7 @@ public struct SVG: Phrasing, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let viewBox: ViewBox?
     let preserveAspectRatio: PreserveAspectRatio?
@@ -301,7 +275,6 @@ public struct SVG: Phrasing, WalkedNode {
   }
 }
 
-/// `<g>`: a group, whose presentation attributes its children inherit.
 public struct G: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -335,7 +308,7 @@ public struct G: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let common: SVGCommon
     let children: [any SVGContent]
@@ -371,7 +344,6 @@ public struct G: SVGContent, WalkedNode {
   }
 }
 
-/// `<defs>`: elements drawn only where referred to (a gradient, a symbol for `Use`).
 public struct Defs: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -399,7 +371,7 @@ public struct Defs: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let common: SVGCommon
     let children: [any SVGContent]
@@ -435,11 +407,9 @@ public struct Defs: SVGContent, WalkedNode {
   }
 }
 
-/// `<title>` in SVG: the accessible name of the drawing or group it stands in, so `Words` (decision 42). Named apart
-/// from HTML's `title`, which `Head` writes.
+/// Named apart from HTML's `title`, which `Head` writes.
 public struct SVGTitle: SVGContent, WalkedNode {
   let text: Words
-  /// Where the element was written (decision 32).
   let site: CallSite
 
   public init(text: Words, fileID: StaticString = #fileID, line: UInt = #line) {
@@ -462,7 +432,6 @@ public struct SVGTitle: SVGContent, WalkedNode {
   }
 }
 
-/// `<path>`: a shape drawn from path data (`d`, a grammar of its own: `"M5 12h14"`).
 public struct Path: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -496,7 +465,7 @@ public struct Path: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let d: String
     let common: SVGCommon
@@ -526,7 +495,6 @@ public struct Path: SVGContent, WalkedNode {
   }
 }
 
-/// `<circle>`: its centre (0 when absent) and its radius.
 public struct Circle: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -563,7 +531,7 @@ public struct Circle: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let cx: Double?
     let cy: Double?
@@ -599,7 +567,6 @@ public struct Circle: SVGContent, WalkedNode {
   }
 }
 
-/// `<ellipse>`: its centre (0 when absent) and its two radii.
 public struct Ellipse: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -637,7 +604,7 @@ public struct Ellipse: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let cx: Double?
     let cy: Double?
@@ -676,7 +643,6 @@ public struct Ellipse: SVGContent, WalkedNode {
   }
 }
 
-/// `<rect>`: its corner (0 when absent), its size, and its corner radii.
 public struct Rect: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -716,7 +682,7 @@ public struct Rect: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let x: Double?
     let y: Double?
@@ -764,8 +730,6 @@ public struct Rect: SVGContent, WalkedNode {
   }
 }
 
-/// `<line>`: from (x1, y1) to (x2, y2), each 0 when absent; each a length, so a line across its box ends at
-/// `.percent(100)`.
 public struct Line: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -800,7 +764,7 @@ public struct Line: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let x1: SVGLength?
     let y1: SVGLength?
@@ -841,7 +805,6 @@ public struct Line: SVGContent, WalkedNode {
   }
 }
 
-/// `<polyline>`: an open shape through its points (`"4 12 12 4 20 12"`, a grammar of its own).
 public struct Polyline: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -875,7 +838,7 @@ public struct Polyline: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let points: String
     let common: SVGCommon
@@ -905,7 +868,6 @@ public struct Polyline: SVGContent, WalkedNode {
   }
 }
 
-/// `<polygon>`: a closed shape through its points.
 public struct Polygon: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -939,7 +901,7 @@ public struct Polygon: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let points: String
     let common: SVGCommon
@@ -969,7 +931,6 @@ public struct Polygon: SVGContent, WalkedNode {
   }
 }
 
-/// `<use>`: a copy of the element `href` names (`"#icon-close"`, `"/icons.svg#close"`).
 public struct Use: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -1008,7 +969,7 @@ public struct Use: SVGContent, WalkedNode {
     storage.walk(&walker)
   }
 
-  /// What the element holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let href: URLValue
     let x: Double?
@@ -1051,7 +1012,6 @@ public struct Use: SVGContent, WalkedNode {
   }
 }
 
-// An SVG element inside SVG alone: given where flow content stands, the compiler names where it goes (decision 5).
 @available(*, unavailable, message: "G is SVG content: put it in SVG, G or Defs")
 extension G: Flow {}
 @available(*, unavailable, message: "Defs is SVG content: put it in SVG or G")
@@ -1075,9 +1035,8 @@ extension Polygon: Flow {}
 @available(*, unavailable, message: "Use is SVG content: put it in SVG, G or Defs")
 extension Use: Flow {}
 
-/// A number as SVG writes it: a whole one without `.0` (`24`), any other as Swift's shortest round-trip form
-/// (`1.5`, `1e-05`, both in SVG's number grammar). A value that is not finite is refused by the element's init, which
-/// names the caller's line (decision 32); this trap is the backstop.
+/// Swift's shortest round-trip form is in SVG's number grammar. The element's init refuses a value not finite at its
+/// caller's line (decision 32); this trap is a backstop.
 func svgNumber(_ value: Double) -> String {
   precondition(value.isFinite, "SVG number \(value): give a finite number")
   if value == value.rounded() && abs(value) < 1e15 {

@@ -6,7 +6,8 @@ let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 // Decision 40's backstop: an expression whose type check takes over 2 s is an error. Time varies with the machine's
 // load, so this catches only what the body size rule misses by an order of magnitude; it stays on the targets no
-// product holds, as a package that depends on this one by URL refuses unsafe flags in what it builds.
+// product holds, as a package that depends on this one by URL refuses unsafe flags in what it builds. It is here, not
+// in the scripts, so every build has one set of flags and none rebuilds another's.
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=2000"])]
 
 let package = Package(

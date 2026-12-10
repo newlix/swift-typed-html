@@ -1,24 +1,17 @@
-// Decision 40's body size rule: one function body builds a bounded number of elements, as a debug build keeps every
-// value a one-expression page builds in that function's frame (decision 31) and the type checker solves its
-// expression as one system (decision 37). Counted per body over the lexer's tokens: a closure is a body of its own (it
-// is its own function, frame and, for a multi-statement closure, its own type check), a block of `if`, `for`, `switch`
-// and the like belongs to the body around it.
+// Decision 40's body size rule.
 
-/// The most element and part inits one body may call, measured in decision 40.
+/// Measured in decision 40.
 public let bodyElementLimit = 100
 
-/// One body and the element and part inits written directly in it (not in a closure inside it).
+/// `elements` counts the inits written directly in the body, not in a closure inside it.
 public struct BodySize: Equatable, Sendable {
   /// What the body belongs to: a function's or property's name, `init`, or `a closure in <name>`.
   public let name: String
-  /// The line its declaration, or its closure's `{`, starts on.
+  /// The declaration's line, or its closure's `{`.
   public let line: Int
   public let elements: Int
 }
 
-/// The types of `tokens` that conform to `FlowPart` or `PhrasingPart` in their declaration or an extension
-/// (`struct Field: FlowPart {`, `extension Field: FlowPart {}`): a part's init builds its content when it is called,
-/// so it counts as an element where it is called.
 public func partTypeNames(in tokens: [Token]) -> Set<String> {
   var names: Set<String> = []
   for (index, token) in tokens.enumerated()
@@ -37,15 +30,12 @@ public func partTypeNames(in tokens: [Token]) -> Set<String> {
   return names
 }
 
-/// Each body of `tokens` and how many inits of `builders` (element and part type names) it calls.
 public func bodySizes(_ tokens: [Token], builders: Set<String>) -> [BodySize] {
   var counter = BodyCounter(tokens: tokens, builders: builders)
   counter.run()
   return counter.finish()
 }
 
-/// The finding for each body over `limit`, in the order of its lines: `<line>: <name> builds <n> elements in one body
-/// (limit <limit>): split it into parts, each its own function`.
 public func bodySizeFindings(
   _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit
 ) -> [String] {
@@ -58,7 +48,7 @@ public func bodySizeFindings(
 private let typeKeywords: Set<String> = ["struct", "enum", "class", "actor", "extension"]
 private let partProtocols: Set<String> = ["FlowPart", "PhrasingPart"]
 
-/// The words after which the next `{` at the same depth opens a block of the body around it (or a type's scope).
+/// The words after which the next `{` opens a block of the body around it, not a body: a type's scope too.
 private let blockKeywords: Set<String> = [
   "if", "guard", "else", "for", "while", "repeat", "do", "catch", "switch", "defer",
   "struct", "enum", "class", "actor", "extension", "protocol",
@@ -77,13 +67,11 @@ private let declarationStarts: Set<String> = [
 ]
 
 private struct BodyCounter: ~Copyable {
-  /// What a `{` opened: a body counted on its own, or a block of the frame below it.
   enum Frame {
     case body(index: Int)
     case block
   }
 
-  /// What the next `{` at `depth` opens, set by a declaration or a statement keyword.
   struct Pending {
     let body: (name: String, line: Int)?
     let depth: Int
@@ -99,8 +87,7 @@ private struct BodyCounter: ~Copyable {
   private var frames: [Frame] = []
   private var pending: Pending?
   private var depth = 0
-  /// A stored property's or a global's initializer, which is a body of its own with no `{`, and the frame count it
-  /// was declared at.
+  /// A stored property's or a global's initializer: a body of its own with no `{`.
   private var initializer: (index: Int, frames: Int)?
 
   init(tokens: [Token], builders: Set<String>) {
@@ -112,7 +99,6 @@ private struct BodyCounter: ~Copyable {
     zip(bodies, counts).map { BodySize(name: $0.name, line: $0.line, elements: $1) }
   }
 
-  /// The body a call at this point counts in: the innermost `{` body, else a property's initializer being read.
   private var currentBody: Int? {
     for frame in frames.reversed() {
       if case .body(let index) = frame { return index }

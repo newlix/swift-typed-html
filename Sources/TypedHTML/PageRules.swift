@@ -1,5 +1,4 @@
-// The page check's rules (decision 33), each citing the section of the pinned page it holds; the tables it reads from
-// the specifications are Check.generated.swift's. Rules marked "whole document" are judged only on a `Document`.
+// Decision 33. "whole document" marks a rule judged only on a `Document`.
 
 /// When an element of indices.html's interactive content is interactive.
 enum InteractiveCondition: Sendable {
@@ -20,7 +19,7 @@ enum InteractiveCondition: Sendable {
   }
 }
 
-/// A WAI-ARIA role's states and properties: those it supports, its own and inherited, and those it prohibits.
+/// `supported` holds the inherited states and properties too.
 struct ARIARoleAttributes: Sendable {
   let supported: Set<String>
   let prohibited: Set<String>
@@ -36,7 +35,7 @@ struct HTMLARIARule: Sendable {
 enum AllowedRoles: Sendable {
   case any
   case noRole
-  /// These roles, the implicit one among them where the row allows it ("NOT RECOMMENDED" is allowed).
+  /// "NOT RECOMMENDED" counts as allowed.
   case only(Set<String>)
   /// The row's roles hang on what the check does not model (a table's or a list's role).
   case notJudged
@@ -45,16 +44,13 @@ enum AllowedRoles: Sendable {
 enum AllowedARIA: Sendable {
   case noAttributes
   case onlyHidden
-  /// The global states and properties and those of the element's role: its explicit role, else `applicableRole`
-  /// ("any aria-* attributes applicable to the textbox role") or its implicit one; `extra` beside the globals
-  /// ("Global aria-* attributes and aria-disabled attribute"); with naming prohibited, no `aria-label` or
-  /// `aria-labelledby` unless a role is given.
+  /// `applicableRole`: "any aria-* attributes applicable to the textbox role"; `extra`: "Global aria-* attributes
+  /// and aria-disabled attribute"; naming prohibited, `aria-label` and `aria-labelledby` need an explicit role.
   case forRole(namingProhibited: Bool, applicableRole: String?, extra: Set<String>)
 }
 
 typealias Broken = (rule: String, fix: String)
 
-/// Every rule on one element but the references to ids, in a fixed order.
 func pageRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Broken] {
   var broken = descendantRules(visit)
   broken += mainRules(visit, page: &page, isDocument: isDocument)
@@ -72,13 +68,8 @@ func pageRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Brok
   return broken
 }
 
-// MARK: - Content models: what an element must not contain
-
-/// An element's descendants a content model refuses, each refusal reported at the descendant, once per ancestor.
 private struct DescendantRule: Sendable {
   let ancestors: Set<String>
-  /// What the content model refuses, in the words of the refusal ("interactive content"), or nil when it accepts
-  /// the descendant; the first rule of an ancestor that refuses it is the one reported.
   let refuses: @Sendable (CheckedElement) -> String?
 }
 
@@ -90,7 +81,6 @@ private func isInteractive(_ element: CheckedElement) -> Bool {
   interactiveContent[element.name]?.holds(for: element) ?? false
 }
 
-/// header, footer, sectioning content and heading content, which `th` and `dt` refuse.
 private func headerFooterSectioningHeading(_ element: CheckedElement) -> String? {
   if ["header", "footer"].contains(element.name) { return "<\(element.name)>" }
   if sectioningContent.contains(element.name) { return "sectioning content" }
@@ -165,8 +155,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
 }
 
 /// forms.html, the label element: "Phrasing content, but with no descendant labelable elements unless it is the
-/// element's labeled control". The labeled control is the element whose id `for` names, else the label's first
-/// labelable descendant.
+/// element's labeled control".
 private func labelRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
   guard isLabelable(element),
@@ -192,8 +181,7 @@ private func labelRules(_ visit: Visit) -> [Broken] {
   ]
 }
 
-/// indices.html's labelable elements, but an input in the Hidden state: input.html lists such an input as labelable
-/// only "If the type attribute is not in the Hidden state".
+/// input.html: an input is labelable only "If the type attribute is not in the Hidden state".
 private func isLabelable(_ element: CheckedElement) -> Bool {
   labelableElements.contains(element.name)
     && !(element.name == "input" && element["type"] == "hidden")
@@ -228,8 +216,7 @@ private func mainRules(_ visit: Visit, page: inout PageState, isDocument: Bool) 
   return broken
 }
 
-// MARK: - Structure the fields' types do not hold (decisions 17 and 22)
-
+/// Decisions 17 and 22.
 private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
   let element = visit.element
   var broken: [Broken] = []
@@ -269,8 +256,7 @@ private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
 
 /// embedded-content.html, the source element in a picture: "When a source element has a following sibling source
 /// element or img element with a srcset attribute specified, it must have at least one of the following: a media
-/// attribute ... not the empty string and not ... "all"; a type attribute". Reported at the picture, naming the
-/// source by its place.
+/// attribute ... not the empty string and not ... "all"; a type attribute".
 private func sourceRules(_ picture: CheckedElement) -> [Broken] {
   var broken: [Broken] = []
   let children = picture.children
@@ -317,8 +303,7 @@ private func defaultTrackRules(_ media: CheckedElement) -> [Broken] {
 }
 
 /// tables.html, the th element: "A th element's scope attribute must not be in the Row Group state if the element is
-/// not anchored in a row group, nor in the Column Group state if the element is not anchored in a column group." A
-/// cell's column is where tables.html's forming of a table places it in its row group (`column(of:)`).
+/// not anchored in a row group, nor in the Column Group state if the element is not anchored in a column group."
 private func scopeRules(_ visit: Visit) -> [Broken] {
   let cell = visit.element
   switch cell["scope"] {
@@ -357,9 +342,8 @@ private func span(_ value: String?) -> Int {
   value.flatMap { Int($0) } ?? 1
 }
 
-/// The column `cell` is anchored in, by tables.html's algorithm for processing rows over the rows of `group` (a row
-/// group, or the table for rows directly in it): a cell takes the first column no cell above still spans down into.
-/// A rowspan of 0 spans to the group's end; colspan is clamped to 1,000 and rowspan to 65,534, as the algorithm does.
+/// tables.html's algorithm for processing rows, colspan clamped to 1,000 and rowspan to 65,534; a rowspan of 0 spans to
+/// the group's end.
 private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> Int {
   var rowsLeft: [Int] = []
   for row in group.children where row.name == "tr" {
@@ -383,10 +367,7 @@ private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> 
   return 0
 }
 
-// MARK: - ARIA
-
-/// The ARIA in HTML row an element follows: `a` and `area` by their href, `img` by its name, `input` by its type and
-/// list, `select` by multiple and size; nil for an element the table has no row for (SVG's shapes).
+/// nil for an element the table has no row for (SVG's shapes).
 private func htmlARIARow(_ element: CheckedElement) -> HTMLARIARule? {
   let id: String
   switch element.name {
@@ -497,12 +478,9 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
   return broken
 }
 
-/// html-aria.html: "A focusable element is any element which can be focused by use of keyboard or pointer device":
-/// interactive content but `label`, `details` (whose `summary` takes the focus) and `img` (a usemap's areas take it),
-/// `summary`, an element with
-/// tabindex or editable (contenteditable but "false"); not one rendered nowhere or inert (in or under `hidden` or
-/// `inert`, interaction.html), nor a disabled control (its own `disabled`, or a disabled fieldset's outside the
-/// fieldset's first legend, form-control-infrastructure.html).
+/// html-aria.html: "A focusable element is any element which can be focused by use of keyboard or pointer device".
+/// Not `details` (its `summary` takes the focus) nor `img` (a usemap's areas take it); `hidden` and `inert` by
+/// interaction.html.
 private func isFocusable(_ visit: Visit) -> Bool {
   let element = visit.element
   if ([element] + visit.ancestors).contains(where: { $0.has("hidden") || $0.has("inert") }) {
@@ -537,13 +515,9 @@ private func isDisabled(_ visit: Visit) -> Bool {
   return false
 }
 
-// MARK: - Accessible names (decision 42)
-
-/// wai-aria-1.2.html: the link and button roles' "Accessible Name Required: True"; html-aam-1.0.html computes an
-/// `a`'s name from its aria-label or aria-labelledby, its subtree, then its title, and a `button`'s from those and
-/// its associated labels: "If none of the above yield a usable text string there is no accessible name". Judged on an
-/// `a` with `href` and a `button` rendered when the page loads, as a script may write the words of one that is not
-/// before it is shown; what the walk cannot read passes (decision 36).
+/// Decision 42: wai-aria-1.2.html's link and button "Accessible Name Required: True", computed by html-aam-1.0.html.
+/// Only one rendered at load is judged, as a script may write the words of one that is not; what the walk cannot read
+/// passes (decision 36).
 private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
   let element = visit.element
   let isLink = element.name == "a" && element.has("href")
@@ -569,15 +543,13 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
   ]
 }
 
-/// accname-1.2.html's Name From Content: the element's text, or a child that gives some.
+/// accname-1.2.html's Name From Content.
 private func namesFromContent(_ element: CheckedElement) -> Bool {
   element.content.text || element.content.opaque || element.children.contains(where: givesName)
 }
 
-/// Whether a descendant adds to its ancestor's name, by accname-1.2.html's steps: none when hidden ("Hidden Not
-/// Referenced"; a template's contents are not rendered), its aria-label or aria-labelledby (the text an id names is
-/// not computed: a missed refusal at worst), an `img`'s alt (alt="" is presentational), its content, its title
-/// ("Tooltip"). A `Raw` may hold text the walk cannot read, so it does.
+/// accname-1.2.html's steps. The text an aria-labelledby names is not computed: a missed refusal at worst. A `Raw`
+/// may hold text the walk cannot read, so it gives a name.
 private func givesName(_ node: CheckedElement) -> Bool {
   if node.name == CheckedElement.raw { return true }
   if node.name == "template" || node.has("hidden") || node["aria-hidden"] == "true" {
@@ -588,9 +560,7 @@ private func givesName(_ node: CheckedElement) -> Bool {
   return namesFromContent(node)
 }
 
-/// Whether the element is rendered and exposed when the page loads: not in or under `hidden`, `inert`,
-/// `aria-hidden="true"` or a `popover` (interaction.html, popover.html: hidden until shown), nor in a `dialog`
-/// without `open`, nor in a `details` without `open` outside its `summary` (interactive-elements.html).
+/// interaction.html, popover.html (hidden until shown) and interactive-elements.html.
 private func isRenderedAtLoad(_ visit: Visit) -> Bool {
   let path = [visit.element] + visit.ancestors
   if path.contains(where: {
@@ -608,12 +578,8 @@ private func isRenderedAtLoad(_ visit: Visit) -> Bool {
   return true
 }
 
-// MARK: - References to ids (whole document)
-
-/// dom.html: an attribute that names an element by its id (`for`, `form`, `list`, `headers`, `popovertarget`, the ARIA
-/// references), htmx's `#id` selectors, SVG's `url(#id)` and an `href` of `#id` name an id an element of the document
-/// has. browsing-the-web.html's indicated part takes an href's fragment as written, then percent-decoded; `#` and a
-/// fragment that decodes to `top` in any ASCII case are the top of the document.
+/// Whole document. browsing-the-web.html's indicated part: an href's fragment as written, then percent-decoded; `#`
+/// and `top` in any ASCII case are the top of the document.
 func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
   var broken: [Broken] = []
   for reference in visit.element.attributes.references where !ids.contains(reference.id.value) {
@@ -639,7 +605,7 @@ func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
   return broken
 }
 
-/// `text` with each `%` and two hex digits decoded as a byte, the bytes read as UTF-8 (url.html's percent-decode).
+/// url.html's percent-decode, its bytes then read as UTF-8.
 private func percentDecoded(_ text: String) -> String {
   let bytes = Array(text.utf8)
   var out: [UInt8] = []

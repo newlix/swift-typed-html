@@ -1,20 +1,22 @@
 # swift-typed-html
 
-Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one takes the next number). Every file but
-`README.md` is written for agents.
+Decisions and their reasons are in `DESIGN.md`, numbered and cited across the repository: a new one takes the next
+number, and a withdrawn one keeps its number with one line naming what replaced it. Every file but `README.md` is
+written for agents.
 
 ## Commands
 
 - `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
-- `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift` and `ARIA.generated.swift` from `spec/`,
-  and `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint` counts (never edited by hand;
-  `GenerateTests` fails when one is stale), and prints what it leaves out.
+- `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift`, `ARIA.generated.swift` and
+  `Check.generated.swift` from `spec/`, and `Sources/SourceRules/ElementNames.generated.swift`, the names
+  `typedhtml-lint` counts, and prints what it leaves out. A change to a generated file is made in `Sources/generate`
+  or `spec/` and then this; `GenerateTests` fails while one is stale.
 - `swift run typedhtml-lint [--counts] [--exclude <path>=<reason>]... <path>...` — decision 40's body size rule; the
   gate runs it on `Sources/TypedHTML` and `Tests/TypedHTMLTests`, and a consuming package's gate on its own sources.
 - `scripts/frame-sizes.sh` — the debug test binary's largest stack frames; the gate runs it with `--check` and each
   `LargePageTests` page's budget (decision 31).
-- `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift:6.4.2`
+- `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift` image
   (decision 34); it needs the swift.org toolchain and the SDK it names, and Docker running.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with an error holding the text
   its first line names. A new refusal is added there before the code that makes it.

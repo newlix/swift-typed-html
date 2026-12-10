@@ -1,16 +1,12 @@
 import Foundation
 
-/// The Swift source of Check.generated.swift: the tables the page check reads (decision 33), from the index's content
-/// categories, WAI-ARIA 1.2's role characteristics and ARIA in HTML's rules table.
+/// The Swift source of Check.generated.swift.
 struct CheckTablesEmitter {
-  /// An interactive element of the index's categories table, and the condition the table gives it ("a (if the href
-  /// attribute is present)") as the case of `InteractiveCondition` that holds it.
   let interactive: [(element: String, condition: String)]
   let sectioning: [String]
   let heading: [String]
   let labelable: [String]
   let roles: [ARIARoleTable]
-  /// The global states and properties: those of `roletype`, the abstract role every role inherits from.
   let globals: [String]
   let rows: [HTMLARIARow]
 
@@ -63,20 +59,17 @@ private func literal(_ values: [String]) -> String {
   "[" + values.map { "\"\($0)\"" }.joined(separator: ", ") + "]"
 }
 
-/// One WAI-ARIA role's characteristics table, read for its states and properties.
 struct ARIARoleTable {
   let name: String
   let supported: [String]
   let prohibited: [String]
 }
 
-/// One row of ARIA in HTML's rules table, as Swift source for `HTMLARIARule`'s fields.
+/// Swift source for `HTMLARIARule`'s fields.
 struct HTMLARIARow {
   let id: String
   let implicitRole: String?
-  /// `.any`, `.noRole`, `.only([...])` or `.notJudged`.
   let roles: String
-  /// `.noAttributes`, `.onlyHidden` or `.forRole(...)`.
   let aria: String
 }
 
@@ -121,8 +114,6 @@ func readCheckTables(root: String) throws -> CheckTablesEmitter {
     rows: try htmlARIARows(in: htmlARIA))
 }
 
-/// The conditions of indices.html's "Elements with exceptions" of interactive content, as `InteractiveCondition`'s
-/// cases: a new condition fails the generator.
 private let interactiveConditions: [String: String] = [
   "if the href attribute is present": "hrefPresent",
   "if the controls attribute is present": "controlsPresent",
@@ -130,8 +121,7 @@ private let interactiveConditions: [String: String] = [
   "if the type attribute is not in the Hidden state": "typeNotHidden",
 ]
 
-/// Each non-abstract role's supported ("Supported", "Required" and "Inherited States and Properties") and prohibited
-/// states and properties. A role section runs to the next one, as an example inside it may close a section of its own.
+/// A role section runs to the next one, as an example inside it may close a section of its own.
 private func ariaRoleTables(in page: String) throws -> (
   roles: [ARIARoleTable], globals: [String]
 ) {
@@ -171,9 +161,6 @@ private func ariaRoleTables(in page: String) throws -> (
   return (tables, globals)
 }
 
-/// ARIA in HTML's rows, each read for its implicit role, the roles it allows and the `aria-*` it allows. The cells are
-/// prose; what a row says under a condition the check cannot see (`li` "if the parent list element has an implicit or
-/// explicit list role") is not judged.
 private func htmlARIARows(in page: String) throws -> [HTMLARIARow] {
   guard let caption = page.range(of: "Rules of ARIA attribute usage by HTML element"),
     let end = page.range(of: "</table>", range: caption.upperBound..<page.endIndex)
@@ -196,8 +183,7 @@ private func htmlARIARows(in page: String) throws -> [HTMLARIARow] {
   return rows.sorted { $0.id < $1.id }
 }
 
-/// The role the implicit-semantics cell starts with (`role=link`, `role=region if the section element has an
-/// accessible name`), or nil: "No corresponding role", or a role that hangs on a condition the cell starts with.
+/// nil for "No corresponding role" or a cell that starts with its condition.
 private func implicitRole(_ text: String) -> String? {
   guard text.hasPrefix("role=") else { return nil }
   let role = text.dropFirst(5).prefix { $0.isLetter || $0 == "-" }
@@ -245,7 +231,6 @@ private func allowedRoles(_ text: String, row: String) -> String {
   return ".only(" + literal(Array(Set(roles)).sorted()) + ")"
 }
 
-/// The text after the marker the cell starts with.
 private func after(_ text: String, _ markers: [String]) -> Substring? {
   for marker in markers where text.hasPrefix(marker) {
     return text.dropFirst(marker.count)
@@ -253,7 +238,6 @@ private func after(_ text: String, _ markers: [String]) -> Substring? {
   return nil
 }
 
-/// A list of roles up to where the cell's next sentence or note starts.
 private func listText(_ text: Substring) -> String {
   var list = text.prefix { $0 != "." && $0 != "(" && $0 != ";" }
   for stop in [" Authors", " Global", " DPub", " Naming", " Otherwise"] {
@@ -262,7 +246,6 @@ private func listText(_ text: Substring) -> String {
   return String(list)
 }
 
-/// "button, checkbox or menuitem" as its role names; `role=` and the words around a name dropped.
 private func roleList(_ text: String) -> [String] {
   text.replacingOccurrences(of: " or ", with: ",").replacingOccurrences(of: " and ", with: ",")
     .split(separator: ",").compactMap { part in

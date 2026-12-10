@@ -1,8 +1,5 @@
-/// An element's id, and the value an attribute that refers to an element takes (`Label(for:)`, `Input(form:)`), so the
-/// reference and its target are spelled by one value: `static let email: ID = "email"`, `let row: ID = "row-\(job.id)"`.
-/// Made from a literal, interpolated or not, so a `String` variable never stands where an id belongs. An empty id or
-/// one holding whitespace, which the specification refuses, traps where an element, `ARIA` or `Hx` takes it, naming
-/// that line (decision 32): a literal's init cannot take its caller's line.
+/// Checked where an element, `ARIA` or `Hx` takes it, not here: a literal's init cannot take its caller's line
+/// (decision 32).
 public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
@@ -10,9 +7,7 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
     self.value = value
   }
 
-  /// This id followed by `suffix`: the id a kit derives from a page's (`email` to `email-error`), so the kit never
-  /// reads the page's text and the result is an `ID` too (decision 39). Traps, naming the caller's line (32), when this
-  /// id or the suffix is not one token: an empty page's id would otherwise make the suffix alone an id.
+  /// Decision 39. Both parts are checked: an empty page id would make the suffix alone an id.
   public func extended(by suffix: ID, fileID: StaticString = #fileID, line: UInt = #line) -> ID {
     let site = CallSite(fileID: fileID, line: line)
     check(at: site)
@@ -32,9 +27,7 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   }
 }
 
-/// One class name. Made from a literal only, one class per value: `class: ["card", "wide"]`. An empty class or one
-/// holding whitespace traps where an element takes it, naming that line (decision 32). Its `name` is readable, so a
-/// kit can refuse a page's class in the kit's own namespace (decision 39).
+/// `name` is public, unlike `ID`'s value, so a kit can refuse a page's class in its own namespace (decision 39).
 public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
   public let name: String
 
@@ -50,10 +43,7 @@ public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
   }
 }
 
-/// A language, BCP 47's tag, which `lang` takes (`Document(lang: "en")`, `Span(lang: "zh-Hant-\(region)")`). Made from a
-/// literal, interpolated or not, as `ID` is. A tag BCP 47's syntax refuses traps where an element takes it, naming
-/// that line (decisions 19 and 32): empty, holding whitespace or `_` (`en_US`), a subtag longer than 8. HTML's
-/// `lang=""`, a language unknown, is not written: no site needs it, and on `Document` WCAG 2's 3.1.1 refuses it.
+/// Decision 19.
 public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
@@ -65,8 +55,7 @@ public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation 
     self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
   }
 
-  /// RFC 5646's well-formed shape, short of its registry: subtags of 1 to 8 ASCII letters and digits joined by `-`,
-  /// the first letters alone, 2 to 8 of them or the `x` and `i` of a private or grandfathered tag.
+  /// RFC 5646's well-formed syntax, not its registry; `x` and `i` begin a private-use or grandfathered tag.
   func check(at site: CallSite) {
     let subtags = value.utf8.split(separator: 0x2D, omittingEmptySubsequences: false)
     let first = subtags[0]
@@ -80,11 +69,7 @@ public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 }
 
-/// Text that names or stands for something, so is never empty (decision 42): `ARIA(label:)` and `roledescription:`,
-/// the `title` attribute, `Alt.text`, `Head`'s title, `SVGTitle`, an `input`'s and a `track`'s `alt` and `label`, an
-/// `optgroup`'s `label`; and a child that is text, as a `String` is, for a kit's label. Made from a literal,
-/// interpolated or not, as `ID` is: a `String` known never to be empty is given as `"\(text)"`. Empty or ASCII
-/// whitespace alone, it traps where an element or `ARIA` takes it, naming that line (decision 32).
+/// Text a name requires (decision 42).
 public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
   let text: String
 
@@ -116,10 +101,7 @@ public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
   }
 }
 
-/// A form control's name, as its form submits it (`name` on `input`, `button`, `select`, `textarea`, `fieldset`,
-/// `output`; decision 43). Made from a literal, interpolated or not, or from the `ID` the control is given, so a kit
-/// writes the page's one value as both: `Input(name: FormName(email), id: email)`. Empty or `isindex`, which
-/// form-control-infrastructure.html refuses, it traps where an element takes it, naming that line (decision 32).
+/// Decision 43; form-control-infrastructure.html refuses `isindex`.
 public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
@@ -131,7 +113,6 @@ public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
     self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
   }
 
-  /// The name an id spells: a control whose name is its id.
   public init(_ id: ID) {
     value = id.value
   }
@@ -153,7 +134,6 @@ public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
   }
 }
 
-/// A URL an attribute takes (`href`, `src`, `action`). A literal or a computed `String`; written escaped.
 public struct URLValue: Hashable, Sendable, ExpressibleByStringLiteral {
   let value: String
 
@@ -166,8 +146,6 @@ public struct URLValue: Hashable, Sendable, ExpressibleByStringLiteral {
   }
 }
 
-/// An image's text alternative (decision 7): the text that stands for it, never empty (decision 42), or
-/// `decorative` for an image that adds nothing to the text around it, written `alt=""`.
 public enum Alt: Hashable, Sendable {
   case text(Words)
   case decorative
@@ -186,7 +164,7 @@ public enum Alt: Hashable, Sendable {
   }
 }
 
-/// infra's ASCII whitespace: tab, line feed, form feed, carriage return, space.
+/// infra's ASCII whitespace.
 func isASCIIWhitespace(_ byte: UInt8) -> Bool {
   byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }

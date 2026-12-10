@@ -1,11 +1,9 @@
 import Foundation
 
-/// What an attribute's value is, read from the attributes table's Value column (decision 6).
 enum ValueKind: Equatable {
   case text
   case boolean
-  /// A keyword list of exactly `"true"` and `"false"` (`draggable`, `spellcheck`): a `Bool?`, written as the keyword,
-  /// as absent and false differ (decision 24).
+  /// The keywords `"true"` and `"false"` (`draggable`): a `Bool?`, as absent and false differ (decision 24).
   case trueFalse
   case integer
   case url
@@ -13,11 +11,8 @@ enum ValueKind: Equatable {
   case id
   case ids
   case classes
-  /// "Valid BCP 47 language tag" (`lang`, `hreflang`, `srclang`): a `LanguageTag`, checked where the element takes it.
   case languageTag
-  /// Text a name requires (decision 42): `Words`, checked where the element takes it.
   case words
-  /// A form control's `name` (decision 43): `FormName`, checked where the element takes it.
   case formName
   case keyword([String])
   case keywords([String])
@@ -31,7 +26,6 @@ struct AttributeRow {
   let kind: ValueKind
 }
 
-/// What an element's children are, read from the elements table's Children column.
 enum Children: Equatable {
   case flow
   case phrasing
@@ -44,7 +38,6 @@ struct Attribute {
   let name: String
   let kind: ValueKind
   let required: Bool
-  /// The enum's name this attribute's row suggests, for a keyword kind; rows with one keyword list share the shortest.
   let enumName: String
 }
 
@@ -54,47 +47,32 @@ struct Element {
   let categories: Set<String>
   let children: Children
   let attributes: [Attribute]
-  /// A global attribute this element gives its own value set (`bdo`'s `dir`: `ltr` or `rtl`).
   let globalOverrides: [String: Attribute]
-  /// The fields of one of decision 3's elements, which replace `children`.
   let structure: Structure?
-  /// The structured elements the index's Parents column names: where an element of no category may stand.
   let parents: [String]
-  /// What ARIA in HTML allows it: `aria:` (and `hx:`, decision 27) and `role:` (decision 25).
   let allowance: ARIAAllowance
-  /// The attributes the index lists on it that TypedHTML types or leaves out by a decision, which `attributes:`
-  /// refuses; one not emitted (decision 38) it accepts.
   let refusedAttributes: [String]
 }
 
-/// An element the generator leaves out, and why.
 struct Skipped {
   let name: String
   let reason: String
 }
 
-/// The tables the index gives, read into elements this stage builds and the ones it leaves out.
 struct Spec {
   var elements: [Element] = []
   var unmapped: [Skipped] = []
-  /// Attributes whose value the generator types as `String` because its keyword list is open.
   var openKeywordLists: [String] = []
   var attributeRows: [AttributeRow] = []
-  /// Attributes the elements table lists with no row of the attributes table for that element: typed `String`.
+  /// Attributes with no row of the attributes table for their element, typed `String`.
   var rowless: [String] = []
-  /// Event handler attributes (`body`'s `onload`) the elements table lists: not typed, as no element's are.
   var eventHandlers: [String] = []
-  /// The elements of the index neither gomponents nor an addition names (decision 38): a site writes one through `Raw`.
   var notEmittedElements: [String] = []
-  /// An element's attributes neither gomponents nor an addition names, as `element's attribute` (decision 38): a
-  /// site writes one through `attributes:`.
   var notEmittedAttributes: [String] = []
-  /// Every element name the index's elements table lists, built or not.
   var indexElements: Set<String> = []
-  /// The Swift case names of a keyword list whose keywords are no names of their own (`ol`'s `type`: `1`, `a`, `A`).
+  /// Case names for a keyword list whose keywords are no Swift names (`ol`'s `type`: `1`, `a`, `A`).
   var caseNames: [[String]: [String]] = [:]
 
-  /// ARIA in HTML's rows, read for each element's `allowance`.
   let ariaRows: [(id: String, allowance: ARIAAllowance)]
   let emitted: Emitted
 
@@ -143,8 +121,8 @@ struct Spec {
       notEmittedElements.append(name)
       return
     }
-    // A starred category holds only under a condition (`link` is phrasing only in the body) and is not typed; the
-    // transparent `a`, `ins` and `del` (phrasing*) are decision 4's two types each.
+    // A starred category holds only under a condition (`link` is phrasing only in the body), so it is not typed;
+    // `a`, `ins` and `del` (phrasing*) are decision 4's two types each.
     let categories = Set(row[2].items).intersection(["flow", "phrasing", "metadata"])
     let childCodes = Set(row[4].codes)
     // A phrasing element named beside phrasing or transparent children (`map`'s `area`) is phrasing content already.
@@ -152,9 +130,8 @@ struct Spec {
       !(childCodes.contains($0) && phrasingNames.contains($0))
     }
     let elementKinds = childItems.filter { childCodes.contains($0) || $0.hasSuffix("elements") }
-    // An element of no category stands only in a structured element's field. A starred parent of several types
-    // (`div*`: a div in a dl, or a select's) holds it only as one of them, which names its own parent (`DlDiv`), so
-    // it is left out.
+    // A starred parent of several types (`div*`: a div in a dl, or a select's) holds the element only as one of them,
+    // which names its own parent (`DlDiv`), so that parent is left out.
     let parents = row[3].items.compactMap { item -> String? in
       let parent = item.hasSuffix("*") ? String(item.dropLast()) : item
       guard let variants = structures[parent] else { return nil }
@@ -174,7 +151,6 @@ struct Spec {
       }
       return
     }
-    // An element of no category (`li`, `td`) conforms to `Node` alone and stands only in its parent's field.
     guard elementKinds.isEmpty else {
       unmapped.append(
         Skipped(
@@ -203,7 +179,6 @@ struct Spec {
         refusedAttributes: refused(row[5].codes, of: name)))
   }
 
-  /// The row's attributes but the omitted ones and the event handlers, which are recorded.
   private mutating func taken(_ names: [String], of name: String) -> [String] {
     names.filter { attribute in
       if attribute.hasPrefix("on") {
@@ -214,7 +189,6 @@ struct Spec {
     }
   }
 
-  /// The names gomponents or an addition has; the others are recorded (decision 38).
   private mutating func emittedOnly(_ names: [String], of name: String) -> [String] {
     names.filter { attribute in
       if emitted.attributes.contains(attribute) { return true }
@@ -224,9 +198,8 @@ struct Spec {
     }
   }
 
-  /// The row's attributes `attributes:` refuses on the element: each one emitted, as a parameter writes it (but where
-  /// one of the element's several types leaves it out by decision 20 or 29: `InlineScript`'s `src`), and each left out
-  /// by a decision, as a parameter writes what it stands for (decision 28).
+  /// Each emitted attribute, even where one of the element's types leaves it out (`InlineScript`'s `src`), and each
+  /// omitted by a decision, as a parameter writes what it stands for (decision 28).
   private func refused(_ names: [String], of name: String) -> [String] {
     names.filter { attribute in
       !attribute.hasPrefix("on")
@@ -278,16 +251,12 @@ struct Spec {
     return overrides
   }
 
-  /// A typed global attribute: its kind the hand table's, or else the attributes table's global row's.
   func globalAttribute(_ name: String) -> Attribute {
     let row = attributeRows.first { $0.name == name && $0.global }
     let kind = globalAttributes.first { $0.name == name }?.kind ?? row?.kind ?? .text
     return Attribute(name: name, kind: kind, required: false, enumName: upperCamel(name))
   }
 
-  /// The attribute's name when one row of the table defines it or the row is the global one (`Dir`); with the
-  /// element's in front when several rows define it and this row is one element's (`InputType`, `ButtonType`).
-  /// A name Foundation has takes the first element's in front as well (`FormMethod`).
   private func enumName(for row: AttributeRow) -> String {
     let rows = attributeRows.filter { $0.name == row.name }.count
     if rows > 1 && !row.global && row.elements.count == 1
@@ -350,10 +319,8 @@ struct Spec {
   }
 }
 
-/// The global attributes TypedHTML types, in the order an init takes and an element writes them. A kind of nil is
-/// the attributes table's; the others differ from it: `id` is an `ID` (the table says text), `class` a list of
-/// `Class`, `hidden` a `Bool` (the table's `until-found` is not typed yet), `title` `Words` (decision 42: dom.html's
-/// empty title, "no advisory information", is not written, as `lang=""` is not).
+/// A nil kind is the attributes table's. `hidden`'s `until-found` is not typed; `title` is `Words`, as dom.html's
+/// empty title, "no advisory information", is not written (decision 42).
 let globalAttributes: [(name: String, kind: ValueKind?)] = [
   ("id", .id), ("class", .classes), ("hidden", .boolean), ("lang", nil), ("title", .words),
   ("tabindex", nil), ("dir", nil), ("autocapitalize", nil), ("autofocus", nil),
@@ -361,8 +328,6 @@ let globalAttributes: [(name: String, kind: ValueKind?)] = [
   ("inputmode", nil), ("nonce", nil), ("popover", nil), ("spellcheck", nil), ("translate", nil),
 ]
 
-/// The global attributes of the attributes table TypedHTML does not type, each with its reason (decision 24): a site
-/// writes one through `attributes:`.
 let omittedGlobalAttributes: [String: String] = [
   "accesskey":
     "its shortcuts collide with those of the browser and of screen readers, and no site of the evidence uses one",
@@ -382,30 +347,25 @@ let omittedGlobalAttributes: [String: String] = [
   "writingsuggestions": "new to the specification; no site uses it",
 ]
 
-/// Enum names an attribute would take that Foundation declares (`Method`, the Objective-C runtime's, which Foundation
-/// re-exports), found as `suffixedNames` were.
+/// Enum names Foundation declares (`Method`, the Objective-C runtime's, which it re-exports), found as `suffixedNames`
+/// were.
 let foundationEnumNames: Set<String> = ["Method"]
 
-/// The elements decision 4 makes two types each: one that takes and is phrasing, one `…Block` that takes and is flow.
 let twoTypes: Set<String> = ["a", "ins", "del"]
 
-/// Attributes an element must have, so its init gives them no default. The index does not say which; each is from
-/// a section that does: `meter`'s `value` from form-elements.html ("The value attribute must be specified"), `track`'s
-/// `src` from media.html ("This attribute must be present"), `img`'s `alt` from decision 7. Those of decision 3's
-/// elements are their `Structure`'s.
+/// The index does not say which: form-elements.html, `meter`'s `value`: "The value attribute must be specified";
+/// media.html, `track`'s `src`: "This attribute must be present"; `img`'s `alt` is decision 7.
 let requiredAttributes: [(element: String, attribute: String)] = [
   ("img", "alt"), ("meter", "value"), ("track", "src"),
 ]
 
-/// The attributes whose text names or stands for something, so is never empty: `Words` (decision 42). input.html, the
-/// image button's alt: "must contain a non-empty string giving the label"; media.html, the track's label: "if the
-/// attribute is present, must not be the empty string"; form-elements.html, the optgroup's label: "gives the name of
-/// the group". The global `title` is `globalAttributes`'.
+/// Never empty (decision 42). input.html, the image button's alt: "must contain a non-empty string giving the label";
+/// media.html, the track's label: "if the attribute is present, must not be the empty string"; form-elements.html,
+/// the optgroup's label: "gives the name of the group".
 let wordsAttributes: [(element: String, attribute: String)] = [
   ("input", "alt"), ("optgroup", "label"), ("track", "label"),
 ]
 
-/// Elements of the index not built, each with its reason.
 let handSkipped: [String: String] = [
   "title": "Head writes it from its required title (decision 19)",
   "selectedcontent":
@@ -413,15 +373,14 @@ let handSkipped: [String: String] = [
   "svg": "written by hand with the subset of SVG sites draw (decision 30)",
 ]
 
-/// The elements that have no end tag: the HTML syntax's void elements (https://html.spec.whatwg.org/multipage/syntax.html#void-elements,
-/// not pinned; the index says only that their children are empty).
+/// https://html.spec.whatwg.org/multipage/syntax.html#void-elements, not pinned: the index says only that their
+/// children are empty.
 let voidElements: Set<String> = [
   "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
   "wbr",
 ]
 
-/// The `input` element's `type` keywords, in the order of input.html's keyword table: the index says only "input type
-/// keyword".
+/// From input.html's keyword table: the index says only "input type keyword".
 func inputTypeKeywords(in page: String) throws -> [String] {
   guard let table = page.range(of: "id=attr-input-type-keywords"),
     let end = page.range(of: "</table>", range: table.upperBound..<page.endIndex)
@@ -440,8 +399,8 @@ func inputTypeKeywords(in page: String) throws -> [String] {
   return keywords
 }
 
-/// The `ol` element's `type` keywords with their states, in the order of grouping-content.html's table: `1` is
-/// `decimal`, `a` `lower-alpha`. The index gives the keywords alone, and `a` and `A` are one Swift name lowercased.
+/// The index gives the keywords alone, and `a` and `A` are one Swift name lowercased: grouping-content.html's states
+/// name them (`a` is `lower-alpha`).
 func olTypeStates(in page: String) throws -> [(keyword: String, state: String)] {
   var states: [(keyword: String, state: String)] = []
   var rest = page[...]

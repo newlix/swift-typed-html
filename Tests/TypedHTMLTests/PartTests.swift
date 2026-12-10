@@ -1,11 +1,8 @@
 import Testing
 import TypedHTML
 
-// A part's content is a list (decision 9): siblings of different elements, written in order and walked by the page
-// check, and an element chosen at run time with no type parameter.
+// Decision 9.
 
-/// A form field as a kit writes one: its label, its input, and the help line the input refers to. The page gives one
-/// `ID`, the input's id and, as a `FormName`, its name (decision 43).
 private struct Field: FlowPart {
   let id: ID
   let label: Words
@@ -23,7 +20,6 @@ private struct Field: FlowPart {
   }
 }
 
-/// A pill that is a link or a button, which its `href` decides at run time.
 private struct Pill: PhrasingPart {
   let label: String
   let href: URLValue?

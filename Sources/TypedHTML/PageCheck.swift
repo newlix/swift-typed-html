@@ -1,20 +1,9 @@
-// The page check (decision 33): `check()` walks the typed tree, not the rendered string, into a tree of each
-// element's name and the attributes its render writes, and judges that tree by the rules of PageRules.swift.
-
-/// A rule of the specifications a page breaks, where, and how to mend it: `description` is the whole line, starting
-/// with the line that wrote the element (decision 32), `Pages/Jobs.swift:42: body > main > form > button > a:
-/// interactive content inside <button>: move the <a> out of the <button>`.
 public struct Refusal: Equatable, Sendable, CustomStringConvertible {
-  /// The file that wrote the element, as `#fileID` gives it.
   public let fileID: String
-  /// The line that wrote the element.
   public let line: UInt
-  /// The element's path from the fragment's root: element names, with `#id` or `:nth-of-type(n)` where a name alone
-  /// would not say which one.
+  /// Element names from the fragment's root, with `#id` or `:nth-of-type(n)` where a name alone would not say which.
   public let path: String
-  /// The rule broken.
   public let rule: String
-  /// What mends it.
   public let fix: String
 
   public var description: String {
@@ -23,8 +12,7 @@ public struct Refusal: Equatable, Sendable, CustomStringConvertible {
 }
 
 extension Node {
-  /// The refusals of the page check (decision 33), in document order. On a `Document` every rule is judged; on any
-  /// other node, a fragment of a page, a reference to an id is not, as its target may stand outside the fragment.
+  /// Decision 33. Off a `Document`, a reference to an id is not judged: its target may stand outside the fragment.
   public func check() -> [Refusal] {
     var walker = PageWalker()
     walker.visit(self)
@@ -32,10 +20,6 @@ extension Node {
   }
 }
 
-/// What the page check walks: each element, and `Optional` and `Array` of nodes. A part is walked through its
-/// `content`; a `String` or `Words` is text, which the element holding it records; `Raw`'s markup is opaque but for
-/// the ids it writes (decision 36), and a node type of a site's own that is not a part is opaque, which the element
-/// holding it records too.
 protocol WalkedNode {
   func walk(_ walker: inout PageWalker)
 }
@@ -56,12 +40,9 @@ extension Array: WalkedNode where Element: Node {
   }
 }
 
-/// Builds the tree the rules read, as each element's `walk` enters and exits it. Noncopyable, as `HTMLWriter` is, so
-/// what it gathers has one owner (decision 35).
+/// Noncopyable, so what it gathers has one owner (decision 35).
 struct PageWalker: ~Copyable {
   private var roots: [CheckedElement] = []
-  /// The elements entered and not yet exited, outermost first, beside the children each has so far and what it
-  /// holds besides elements.
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
   private var openContent: [(text: Bool, opaque: Bool)] = []
@@ -86,7 +67,7 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  /// Text the innermost open element holds; ASCII whitespace alone is none (accname 1.2 trims a name).
+  /// ASCII whitespace alone is no text: accname 1.2 trims a name.
   mutating func text(_ value: String) {
     guard !openContent.isEmpty, value.utf8.contains(where: { !isASCIIWhitespace($0) }) else {
       return
@@ -122,7 +103,6 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  /// A `Raw`, entered as an element named `Raw` that writes `ids` and holds nothing the rules read.
   mutating func raw(ids: [String], at site: CallSite) {
     let element = CheckedElement(
       name: CheckedElement.raw, attributes: CheckedAttributes(values: [:], references: []),
@@ -135,15 +115,13 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  /// The elements walked, outermost first.
   consuming func finish() -> [CheckedElement] {
     roots
   }
 }
 
-/// An element as the rules read it: its name, its attributes, where it was written and its child elements.
 final class CheckedElement {
-  /// The name a `Raw` is entered under: no HTML element's, which are lowercase.
+  /// Capitalized, so no HTML element's name.
   static let raw = "Raw"
 
   let name: String
@@ -151,7 +129,6 @@ final class CheckedElement {
   let site: CallSite
   let children: [CheckedElement]
   let content: CheckedContent
-  /// The ids a `Raw`'s markup writes.
   let rawIDs: [String]
 
   init(
@@ -166,7 +143,6 @@ final class CheckedElement {
     self.rawIDs = rawIDs
   }
 
-  /// The ids it writes: its `id`, or a `Raw`'s.
   var ids: [String] {
     rawIDs + (self["id"].map { [$0] } ?? [])
   }
@@ -179,7 +155,7 @@ final class CheckedElement {
     attributes.values[attribute] != nil
   }
 
-  /// Every element inside this one, in document order, but a template's contents (a fragment of their own).
+  /// Not a template's contents: they are a fragment of their own.
   var descendants: [CheckedElement] {
     children.flatMap { child in
       child.name == "template" ? [child] : [child] + child.descendants
@@ -187,22 +163,16 @@ final class CheckedElement {
   }
 }
 
-/// What an element holds besides its child elements, as the accessible name rule reads it (decision 42): text that
-/// is not ASCII whitespace alone, and a node the walk cannot read.
 struct CheckedContent {
   let text: Bool
   let opaque: Bool
 }
 
-/// The attributes an element's render writes, by name (a boolean attribute's value is the empty string), and apart,
-/// each id they name with its attribute's name.
 struct CheckedAttributes {
   let values: [String: String]
   let references: [(attribute: String, id: ID)]
 }
 
-/// Reads the attributes an element's render writes into `CheckedAttributes`: an `AttributeWriter`, so the check judges
-/// what a render writes, and noncopyable, as `HTMLWriter` is (decision 35).
 struct ElementAttributes: AttributeWriter, ~Copyable {
   private var values: [String: String] = [:]
   private var references: [(attribute: String, id: ID)] = []
@@ -238,8 +208,6 @@ struct ElementAttributes: AttributeWriter, ~Copyable {
   }
 }
 
-/// The rules judged over a walked tree, in document order; a template's contents are judged as a fragment of their
-/// own after the element that holds them, with ids of their own.
 private func checkFragment(
   _ roots: [CheckedElement], isDocument: Bool, isTemplate: Bool = false
 ) -> [Refusal] {
@@ -299,16 +267,15 @@ extension Refusal {
   }
 }
 
-/// An element with its ancestors, nearest first, and its path.
+/// `ancestors` nearest first.
 struct Visit {
   let element: CheckedElement
   let ancestors: [CheckedElement]
   let path: String
 }
 
-/// What the rules count over a fragment as they go: the ids written, the visible `main`s, the `base`s; and what they
-/// read of the whole fragment: the ids a `label` names, and whether names are judged (not in a template's contents,
-/// which a script fills before they are shown). Noncopyable, as what it counts has one owner (decision 35).
+/// Names are not judged in a template's contents, which a script fills before they are shown. Noncopyable, so what
+/// it counts has one owner (decision 35).
 struct PageState: ~Copyable {
   let labelledIDs: Set<String>
   let judgesNames: Bool
@@ -317,8 +284,6 @@ struct PageState: ~Copyable {
   var bases = 0
 }
 
-/// The element's name, with its id when no other element has it, else `:nth-of-type(n)` when a sibling has its
-/// name.
 private func pathSegment(
   _ element: CheckedElement, siblings: [CheckedElement], idCounts: [String: Int]
 ) -> String {

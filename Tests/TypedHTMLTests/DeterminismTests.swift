@@ -1,9 +1,8 @@
 import Testing
 @_spi(Raw) import TypedHTML
 
-// Decision 35: a node writes the same bytes and the same refusals each time, as nothing a render or a check reads
-// changes or comes from outside the node. In one process: a Set's or a Dictionary's order differs between processes
-// (Swift seeds its hashing per process), which the exact outputs of the README test and the rendering tests hold.
+// Decision 35, in one process. Across processes Swift seeds Set and Dictionary hashing differently: the README test's
+// and the rendering tests' exact outputs hold that.
 
 /// A page breaking several rules, so its refusals are compared, not two empty lists.
 private func refusedPage() -> Document {

@@ -1,15 +1,9 @@
-/// An attribute TypedHTML has no parameter for, written after the typed ones: `Attribute(name: "hx-swap-oob", value:
-/// "true")`, or with no value, the bare name. The name is a literal; one TypedHTML types on the element, or any
-/// `aria-*`, `role`, `data-*` (`dataset:`) or event handler, traps where the element is made (decision 28), so it is not a second
-/// way to write what a parameter writes.
 public struct Attribute: Sendable {
   let name: StaticString
   let value: String?
 
-  /// Traps on a name the HTML syntax does not allow in an attribute, or one with an ASCII capital, which the parser
-  /// lowers: the literal is the bug. SVG's names with capitals (`pathLength`) are written lowercase too, the one
-  /// spelling: the HTML parser gives an SVG element's attribute its capitals back (parsing.html, "adjust SVG
-  /// attributes"), so both spellings make the same attribute.
+  /// Traps on a name the HTML syntax refuses or with an ASCII capital, SVG's (`pathLength`) included: parsing.html's
+  /// "adjust SVG attributes" gives them back, so lowercase is the one spelling.
   public init(
     name: StaticString, value: String?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
@@ -37,14 +31,11 @@ public struct Attribute: Sendable {
   }
 }
 
-/// A custom data attribute, written `data-<name>`: `DataAttribute(name: "plan", value: "pro")`. The name is a literal
-/// without the prefix.
 public struct DataAttribute: Sendable {
   let name: StaticString
   let value: String
 
-  /// Traps on a name a data attribute cannot carry (dom.html, "custom data attribute": no ASCII capital, XML-compatible):
-  /// it takes lowercase ASCII letters, digits, `-`, `_` and `.`; the literal is the bug.
+  /// Traps on a name outside dom.html's "custom data attribute" names, restricted to ASCII.
   public init(
     name: StaticString, value: String, fileID: StaticString = #fileID, line: UInt = #line
   ) {
@@ -65,10 +56,7 @@ public struct DataAttribute: Sendable {
   }
 }
 
-/// Traps on an `attributes:` or `dataset:` entry that writes what a parameter types or what is refused everywhere, and
-/// on one name given twice (decision 28). Each generated init calls it with the attributes the index lists on its
-/// element, every one of which is typed or left out by a decision, and `typedGlobalAttributeNames`; an SVG element
-/// with its own.
+/// Decision 28. `typed`: the names a parameter writes or a decision leaves out; an SVG element passes its own.
 func checkUntyped(
   _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString, typed: Set<String>,
   globals: Set<String>, aria: Bool, at site: CallSite
@@ -78,7 +66,6 @@ func checkUntyped(
     let name = attribute.name.description
     site.require(
       names.insert(name).inserted, "\(element)'s attributes give \(name) twice: give it once")
-    // An SVG name with capitals the element types, given lowercase: the parser makes it the typed one.
     if let svgName = typed.first(where: { $0 != name && $0.lowercased() == name }) {
       site.fail(
         "\(element)'s attributes give \(name), which the HTML parser reads as SVG's \(svgName): pass it as \(svgName):"
@@ -117,15 +104,13 @@ func checkUntyped(
   }
 }
 
-/// `on` and letters (`onclick`), or htmx's `hx-on:`, `hx-on-` and `hx-on::`, each a script run inline.
 private func isEventHandler(_ name: String) -> Bool {
   if name.hasPrefix("hx-on") { return true }
   guard name.hasPrefix("on") else { return false }
   return name.utf8.dropFirst(2).allSatisfy(isASCIILower)
 }
 
-/// What the HTML syntax refuses in an attribute's name beside controls and spaces: `"`, `'`, `>`, `/`, `=`; and `<`,
-/// which no name needs.
+/// The syntax refuses all but `<`, which no name needs.
 private let forbiddenInName: Set<UInt8> = [0x22, 0x27, 0x3E, 0x2F, 0x3D, 0x3C]
 
 private func isASCIIUpper(_ byte: UInt8) -> Bool {

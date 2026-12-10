@@ -77,8 +77,7 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
       == ["decimal", "lowerAlpha", "upperAlpha", "lowerRoman", "upperRoman"])
 }
 
-// An element the index adds or reshapes is built, named here with its reason, or not emitted (decision 38), never
-// dropped unseen.
+// Decision 38.
 @Test func everyElementOfTheIndexIsBuiltOrLeftOutWithAReason() throws {
   let spec = try readSpec(root: packageRoot)
   #expect(
@@ -88,7 +87,7 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
   #expect(spec.notEmittedElements == ["bdi", "bdo", "map", "math"])
 }
 
-// Decision 38: what is emitted is gomponents' or an addition, never a name of the index no site asked for.
+// Decision 38.
 @Test func everyEmittedNameIsGomponentsOrAnAddition() throws {
   let spec = try readSpec(root: packageRoot)
   let elements = spec.emitted.gomponentsElements.union(addedElements.map(\.name))
@@ -159,7 +158,6 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
   #expect(got == [])
 }
 
-// The names are read from the Go source: each g.El("…") and g.Attr("…"), not the prefixes Aria and Data write.
 @Test func gomponentsNamesAreReadFromItsGoSource() throws {
   let emitted = try readEmitted(root: packageRoot)
   #expect(emitted.gomponentsElements.count == 111)
@@ -172,7 +170,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
   }
 }
 
-// A global attribute the index adds is typed or named here with its reason (decision 24).
+// Decision 24.
 @Test func everyGlobalAttributeIsTypedOrLeftOutWithAReason() throws {
   let spec = try readSpec(root: packageRoot)
   let rows = Set(spec.attributeRows.filter(\.global).map(\.name))

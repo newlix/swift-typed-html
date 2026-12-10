@@ -1,6 +1,4 @@
-// A small lexer of Swift source, shared by decision 35's source rules (Tests/SourceRulesTests) and decision 40's body
-// size rule (`typedhtml-lint`): swift-syntax would be a dependency a consuming package downloads and builds for one
-// check. Comments are dropped, a string literal is one token (the code inside its `\( )` is read).
+// Not swift-syntax, which a consuming package would download and build for one check (decision 40).
 
 /// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string literal.
 public struct Token: Equatable, Sendable {

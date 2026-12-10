@@ -1,18 +1,13 @@
 import Foundation
 
-/// An element or attribute TypedHTML writes beyond gomponents', and the need that brought it: the site or part, and
-/// why (decision 38).
+/// Decision 38.
 struct Addition {
   let name: String
   let need: String
 }
 
-/// The elements beyond gomponents'. Each is a row of spec/indices.html's elements table; none yet: every element
-/// decisions 3 and 19 build (`Document` is gomponents' `html`) is gomponents'.
 let addedElements: [Addition] = []
 
-/// The attributes beyond gomponents', each on the elements whose row of spec/indices.html lists it (or, for an
-/// `hx-*` one, an attribute of htmx's reference that `Hx` types).
 let addedAttributes: [Addition] = [
   Addition(
     name: "command",
@@ -29,9 +24,6 @@ let addedAttributes: [Addition] = [
     need: "ferry's home page reloads itself every few seconds (<meta http-equiv=\"refresh\">)"),
 ]
 
-/// The names TypedHTML may emit: gomponents' (maragu.dev/gomponents/html at the version spec/gomponents/versions pins)
-/// and the additions. Every other element and attribute of the index is not generated; a site writes it through
-/// `attributes:` or `Raw` until an addition brings it.
 struct Emitted {
   let gomponentsElements: Set<String>
   let gomponentsAttributes: Set<String>
@@ -39,9 +31,8 @@ struct Emitted {
   var elements: Set<String> { gomponentsElements.union(addedElements.map(\.name)) }
   var attributes: Set<String> { gomponentsAttributes.union(addedAttributes.map(\.name)) }
 
-  /// Reads the names from the Go source as text: each element is a `g.El("<name>"` of html-elements.go, each attribute
-  /// a `g.Attr("<name>"` of html-attributes.go. `Aria(name, v)` and `Data(name, v)` write a prefix (`aria-`, `data-`),
-  /// which are `aria:` and `dataset:` here, so a name ending in `-` is no attribute.
+  /// `Aria(name, v)` and `Data(name, v)` write a prefix (`aria-`, `data-`), which are `aria:` and `dataset:` here, so
+  /// a name ending in `-` is no attribute.
   init(elementsSource: String, attributesSource: String) throws {
     gomponentsElements = Set(Self.names(calling: "g.El", in: elementsSource))
     gomponentsAttributes = Set(
@@ -53,7 +44,6 @@ struct Emitted {
     }
   }
 
-  /// The string literal each call of `function` takes first.
   static func names(calling function: String, in source: String) -> [String] {
     source.components(separatedBy: function + "(\"").dropFirst().compactMap { piece in
       piece.firstIndex(of: "\"").map { String(piece[..<$0]) }
@@ -69,9 +59,6 @@ func readEmitted(root: String) throws -> Emitted {
       contentsOfFile: root + "/spec/gomponents/html-attributes.go.txt", encoding: .utf8))
 }
 
-/// What is wrong with the additions, one line each, empty when nothing is: an addition with no need written; one
-/// gomponents has already; an element that is no row of the index's elements table; an attribute that is neither a
-/// row of its attributes table nor, for an `hx-*` one, a row of htmx's reference. So nothing invented gets in.
 func additionProblems(
   elements: [Addition], attributes: [Addition], emitted: Emitted, indexElements: Set<String>,
   indexAttributes: Set<String>, htmxReference: String

@@ -2,8 +2,6 @@ import Foundation
 import Testing
 import TypedHTML
 
-// README.md's Swift block is ReadmeExample.swift, so the example compiles with the tests and its output is checked.
-
 @Test func readmesExampleIsReadmeExampleSwift() throws {
   let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent().path

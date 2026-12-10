@@ -64,8 +64,8 @@ Pages/Jobs.swift:42: body > main > form > button > a: interactive content inside
 ```
 
 It judges content models a type cannot hold (an `a` in a `button`), ids written twice and references to an id no
-element has, the roles and `aria-*` ARIA in HTML allows, and a link or button with no accessible name; for this page it returns `[]`. A trap names its
-caller's line the same way.
+element has, the roles and `aria-*` ARIA in HTML allows, and a link or button with no accessible name; for this page
+it returns `[]`. A trap names its caller's line the same way.
 
 A page built in one function body costs a debug stack frame and a type check that grow with it, so a page is written
 as parts, each its own function. `swift run typedhtml-lint Sources` in a package that depends on TypedHTML refuses a

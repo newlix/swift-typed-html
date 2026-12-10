@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Linux (decision 34): cross-compiles the library for x86_64 and aarch64 with the swift.org toolchain and the Static
-# Linux SDK a site deploys with, then runs the whole test suite on Linux in the official image of the same Swift, in
-# Docker. The Static Linux SDK has no Swift Testing, so the tests run under the image's glibc; decision 31's 128 KB of
-# musl is what StackTests' threads are given.
+# Decision 34. The Static Linux SDK has no Swift Testing, so the tests run under the image's glibc; StackTests give
+# their threads musl's 128 KB.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 swift_version=6.4.2
@@ -19,13 +17,12 @@ grep -qx "$sdk" <<<"$("$swift" sdk list)" || {
   exit 1
 }
 for arch in x86_64 aarch64; do
-  # Apart from .build, which holds the Xcode toolchain's macOS build.
+  # Not .build: it holds the Xcode toolchain's macOS build.
   "$swift" build --swift-sdk $arch-swift-linux-musl --scratch-path .build/static-linux --product TypedHTML --quiet
   echo "linux: TypedHTML builds for $arch-swift-linux-musl"
 done
-# The checkout is mounted read-only and copied, but its .build, into the container, which builds there and is removed.
-# The container's .build is a named volume, kept between runs so the Linux build is incremental (a fresh one took 9 s
-# of the step's 11); `docker volume rm swift-typed-html-linux-build` starts it over.
+# The container's .build is a named volume kept between runs: a fresh build took 9 s of the step's 11.
+# `docker volume rm swift-typed-html-linux-build` starts it over.
 out=$(docker run --rm -v "$PWD":/src:ro -v swift-typed-html-linux-build:/build/.build "$image" bash -c '
   set -euo pipefail
   tar -C /src --exclude=./.build -cf - . | tar -C /build -xf -
@@ -38,5 +35,4 @@ out=$(docker run --rm -v "$PWD":/src:ro -v swift-typed-html-linux-build:/build/.
 }
 tests=$(grep -E '^✔ Test run with [0-9]+ tests' <<<"$out" | awk '{s += $5} END {print s}')
 echo "linux: $tests tests passed in $image ($(docker image inspect "$image" --format '{{.Architecture}}'))"
-# Decision 40's tool, built and run there as a consuming package's gate runs it.
 grep '^typedhtml-lint: ' <<<"$out" | sed 's/^/linux: /'

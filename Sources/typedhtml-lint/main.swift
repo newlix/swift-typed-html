@@ -1,10 +1,3 @@
-// `swift run typedhtml-lint [--counts] [--exclude <path>=<reason>]... <path>...`: decision 40's body size rule over
-// the Swift files of each path (a file, or a directory read recursively but its hidden directories and `.build`).
-// Counts each body's element and part init calls (the library's elements, and the types the files declare as
-// `FlowPart` or `PhrasingPart`) and prints one line per body over the limit; exits 1 when there is one, 2 on a
-// usage error. `--exclude` names a file left out and why, so the reason stands beside it in the gate that runs this;
-// one naming no file scanned is refused, as a stale exclusion hides nothing and misleads. `--counts` prints every
-// body that builds an element, the largest first.
 import Foundation
 import SourceRules
 

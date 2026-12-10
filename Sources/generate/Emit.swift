@@ -1,8 +1,6 @@
 /// The Swift source of Elements.generated.swift, from what `Spec` read.
 struct Emitter {
   let spec: Spec
-  /// Each keyword list's enum name: rows with the same list (`method`, `formmethod`) share the name of the shortest
-  /// attribute's.
   let enumNames: [[String]: String]
 
   init(spec: Spec) throws {
@@ -66,7 +64,6 @@ struct Emitter {
     return out
   }
 
-  /// The Swift type an attribute's parameter takes.
   func swiftType(_ attribute: Attribute) -> String {
     switch attribute.kind {
     case .text: "String"
@@ -94,7 +91,6 @@ struct Emitter {
     return name
   }
 
-  /// `label: Type = default`, or with no default for a required attribute (decision 1).
   func parameter(_ attribute: Attribute, element: String) -> String {
     let label = lowerCamel(attribute.name)
     if element == "img" && attribute.name == "alt" { return "\(label): Alt" }
@@ -116,7 +112,6 @@ struct Emitter {
     }
   }
 
-  /// The writer's call that writes the attribute held in `value`.
   func writeCall(_ attribute: Attribute, value: String, element: String) -> String {
     let name = "\"\(attribute.name)\""
     if element == "img" && attribute.name == "alt" {
@@ -144,8 +139,7 @@ struct Emitter {
   private func globalAttributesStruct() -> String {
     let globals = globalAttributes.map { spec.globalAttribute($0.name) }
     var out =
-      "\n/// The global attributes TypedHTML types, as every element writes them: keywords by their raw value, so an\n"
-    out += "/// element that narrows a global's keywords (`Bdo`'s `dir`) passes its own.\n"
+      "\n/// Keywords are raw values, so an element that narrows a global's keywords (`Bdo`'s `dir`) passes its own.\n"
     out += "struct GlobalAttributes: Sendable {\n"
     for global in globals {
       let type = global.kind.keywordList == nil ? storedType(global, element: "") : "String?"
@@ -170,7 +164,7 @@ struct Emitter {
     out += "    for attribute in attributes {\n      attribute.render(into: &writer)\n    }\n"
     out += "  }\n}\n"
     out +=
-      "\n/// The global attributes TypedHTML types, which `attributes:` refuses on every element (decision 28).\n"
+      "\n/// `attributes:` refuses these on every element (decision 28).\n"
     out += "let typedGlobalAttributeNames: Set<String> = [\n"
     out += globals.map { "  \"\($0.name)\"," }.joined(separator: "\n")
     out += "\n]\n"
@@ -213,7 +207,6 @@ struct Emitter {
     out += element.refusedAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
     out += "]\n"
     out += "  let storage: Storage\n"
-    // What the element holds, in the order its `Storage` stores it (decision 31).
     var stored = element.attributes.map {
       (name: identifier(lowerCamel($0.name)), type: storedType($0, element: element.name))
     }
@@ -368,7 +361,8 @@ struct Emitter {
     }
     walk += "    walker.exit()\n"
 
-    out += "\n  /// What the element holds, behind one reference (decision 31).\n"
+    out +=
+      "\n  /// Decision 31.\n"
     out += "  final class Storage: Sendable {\n"
     for field in stored {
       out += "    let \(field.name): \(field.type)\n"
@@ -403,7 +397,6 @@ struct Emitter {
     return out
   }
 
-  /// Decision 5's words for an element of no category given where flow content stands: the parents it goes in.
   private func notFlowMessage(_ type: String, parents: [String]) -> String {
     let names = parents.map { structures[$0]?.first?.typeName ?? typeName($0) }
     guard let last = names.last else {
@@ -413,7 +406,6 @@ struct Emitter {
     return "\(type) is not flow content: put it in \(list)"
   }
 
-  /// The statements that write a structured element's fields in document order (`FieldWrite`).
   private func fieldWrites(_ fields: [Field]) -> String {
     var out = ""
     var after: String?
@@ -448,9 +440,7 @@ struct Emitter {
     return out
   }
 
-  /// The statement that traps, naming the caller's line, on a value the specification refuses (decision 32): `ID`,
-  /// `Class`, `LanguageTag`, `Words` and `FormName` are literals, whose init cannot take the caller's line, so the
-  /// element checks them; `img`'s `Alt` holds `Words`.
+  /// A literal's init cannot take the caller's line, so the element's init checks the value (decision 32).
   private func valueCheck(_ attribute: Attribute, element: String) -> String? {
     let name = identifier(lowerCamel(attribute.name))
     if element == "img" && attribute.name == "alt" { return "\(name).check(at: site)" }
@@ -462,8 +452,6 @@ struct Emitter {
     }
   }
 
-  /// The statements that walk a structured element's fields in document order for the page check (decision 33):
-  /// each element a field holds, as `fieldWrites` writes it, and its text (the accessible name rule reads it); raw text is not.
   private func fieldWalks(_ fields: [Field]) -> String {
     var out = ""
     var after: String?
@@ -501,7 +489,6 @@ struct Emitter {
     return out
   }
 
-  /// What the init passes for a global attribute the type does not take.
   private func absentValue(_ attribute: Attribute) -> String {
     switch attribute.kind {
     case .boolean: "false"
@@ -511,25 +498,23 @@ struct Emitter {
   }
 }
 
-/// The values a field holds that are not nodes (`Sources/TypedHTML/Structure.swift`), each walked by its own `walk`.
 let walkedFieldTypes: Set<String> = ["DlGroup", "DlGroups", "TableRows"]
 
-/// The children lists that may hold text, so `Words` an element's init checks (decision 42).
+/// Children that may hold text, which the init checks as `Words` (decision 42).
 let textChildTypes: Set<String> = ["[any Flow]", "[any Phrasing]", "[any PhrasingOrHeading]"]
 
-/// The protocols of decision 2's content categories: a type conforming to none stands only in its parent's field.
+/// Decision 2's content categories.
 let categoryProtocols: Set<String> = [
   "Metadata", "Flow", "PhrasingOrHeading", "Phrasing", "Heading",
 ]
 
-/// What an element's init takes after its attributes: children of a category, text, nothing, or named fields.
 enum Content: Equatable {
   case children(Children)
   case fields([Field])
 }
 
 extension Field {
-  /// ` = nil` for an optional (decision 37), ` = []` for an array, nothing for a value that must be given (decision 1).
+  /// Decision 37.
   var defaultValue: String {
     if type.hasSuffix("?") { return " = nil" }
     if type.hasPrefix("[") { return " = []" }
@@ -537,7 +522,6 @@ extension Field {
   }
 }
 
-/// The text as a Swift string literal.
 func swiftLiteral(_ text: String) -> String {
   "\""
     + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
@@ -553,13 +537,12 @@ extension ValueKind {
   }
 }
 
-/// Element names that take the suffix `Element` (decision 14): each is a type Foundation declares, found by
-/// typechecking `import Foundation` and a use of the bare name (Swift 6.4.2, macOS 27.2). A standard-library name
-/// (`Span`) takes none: an imported module's type shadows the standard library's with no ambiguity.
+/// Types Foundation declares, found by typechecking `import Foundation` and the bare name (Swift 6.4.2, macOS 27.2;
+/// decision 14).
 let suffixedNames: Set<String> = ["data", "progress"]
 
-/// A keyword's Swift case: its name in lowerCamelCase, but `none` is `no` and the enum's name (decision 26): `.none`
-/// given where an optional of the enum is taken is `Optional.none`, which writes nothing (Swift 6.4.2 only warns).
+/// `none` is `no` and the enum's name: `.none` given for an optional of the enum is `Optional.none`, which writes
+/// nothing (Swift 6.4.2 only warns; decision 26).
 func caseName(_ keyword: String, in enumName: String) -> String {
   keyword == "none" ? "no" + enumName : lowerCamel(keyword)
 }
@@ -592,7 +575,6 @@ private let reserved: Set<String> = [
   "where", "while",
 ]
 
-/// The name as a Swift identifier: a reserved word in backquotes.
 func identifier(_ name: String) -> String {
   reserved.contains(name) ? "`\(name)`" : name
 }

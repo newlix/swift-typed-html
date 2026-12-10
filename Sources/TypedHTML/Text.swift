@@ -1,12 +1,11 @@
-/// A `String` is text, escaped where it is written: `P(children: ["Read ", A(…), "."])` (decision 41).
+/// Decision 41.
 extension String: Phrasing {
   public func render(into writer: inout HTMLWriter) {
     writer.text(self)
   }
 }
 
-/// Traps, naming the line of the element that takes them, on `Words` among its children that are empty (decision
-/// 42); a `String` child may be empty, as text that is no name.
+/// A `String` child may be empty: only `Words` names something (decision 42).
 func checkWords<Children: Sequence>(_ children: Children, at site: CallSite) {
   for child in children {
     if let words = child as? Words {
@@ -15,9 +14,7 @@ func checkWords<Children: Sequence>(_ children: Children, at site: CallSite) {
   }
 }
 
-/// Gone at stage 10 (decision 41): a `String` is text itself, so `Text("x")` was a second way to write `"x"`. Kept
-/// unavailable, and phrasing so the compiler reports it unavailable before any conversion, so a call written from
-/// habit names its fix.
+/// Phrasing, so the compiler reports it unavailable before trying a conversion (decision 41).
 @available(*, unavailable, message: "a String is text: write \"x\" where Text(\"x\") stood")
 public struct Text: Phrasing {
   public init(_ value: String) {}

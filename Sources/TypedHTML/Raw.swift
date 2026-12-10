@@ -1,10 +1,8 @@
-/// Markup written as given, unescaped (decision 10): visible only to a file that writes `@_spi(Raw) import TypedHTML`,
-/// and made with its reason, so each use is found by a search and explained where it stands.
+/// `reason` is never read: it explains each use where it stands (decision 10).
 @_spi(Raw)
 public struct Raw: Phrasing, WalkedNode {
   let reason: String
   let html: String
-  /// Where it was written (decision 32), which the page check names for an id its markup writes (decision 36).
   let site: CallSite
 
   public init(reason: String, html: String, fileID: StaticString = #fileID, line: UInt = #line) {
@@ -17,15 +15,12 @@ public struct Raw: Phrasing, WalkedNode {
     writer.raw(html)
   }
 
-  /// Opaque to the rules but for the ids its markup writes (decision 36).
   func walk(_ walker: inout PageWalker) {
     walker.raw(ids: markupIDs(html), at: site)
   }
 }
 
-/// Traps on raw text that would end its element early or change how it is parsed (decision 29): in a `script`, an
-/// ASCII case-insensitive `<!--`, `<script` or `</script`, which scripting.html's "Restrictions for contents of script
-/// elements" says to escape; in a `style`, `</style`.
+/// scripting.html's "Restrictions for contents of script elements" (decision 29).
 func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
   if element.description == "script" {
     for sequence in ["<!--", "<script", "</script"] {
@@ -41,7 +36,6 @@ func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
   }
 }
 
-/// Whether `text` holds `lowercase`, a lowercase ASCII string, with its ASCII letters in either case.
 private func containsIgnoringASCIICase(_ text: String, _ lowercase: String) -> Bool {
   let bytes = Array(text.utf8)
   let needle = Array(lowercase.utf8)

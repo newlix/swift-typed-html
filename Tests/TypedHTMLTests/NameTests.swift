@@ -1,7 +1,7 @@
 import Testing
 import TypedHTML
 
-// Decision 42's `Words`, the text a name requires, and decision 43's `FormName`, a form control's name.
+// Decisions 42 and 43.
 
 @Test func wordsAreTextWrittenEscaped() {
   let label: Words = "Save & \("close")"

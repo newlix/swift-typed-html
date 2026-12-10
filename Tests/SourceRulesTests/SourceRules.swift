@@ -1,13 +1,8 @@
 import SourceRules
 
-// Decision 35's source rules over Sources/TypedHTML: a value, once made, never changes, and nothing a render or a check
-// does reaches outside the process; and decision 37's, no parameter defaulted to `.none`. Read by
-// SourceRules' lexer; each `{` is known to open a type's body or a block, so a `var` is judged only where it declares
-// a stored property.
+// Decisions 35 and 37.
 
-/// The names a render or a check never uses, each with what it would bring in: the same node must write the same
-/// bytes and refusals in every run, and the library reaches nothing outside the process. `open` is refused only as a
-/// call, `open(`, as it is also an access modifier.
+/// `open` is refused only as a call, `open(`, as it is also an access modifier.
 let impureNames: [String: String] = [
   "Date": "a clock",
   "ContinuousClock": "a clock",
@@ -34,7 +29,6 @@ let impureNames: [String: String] = [
   "setenv": "the environment",
 ]
 
-/// A rule broken on a line of a source file.
 struct Finding: Equatable, CustomStringConvertible {
   let line: Int
   let problem: String
@@ -45,7 +39,6 @@ struct Finding: Equatable, CustomStringConvertible {
   }
 }
 
-/// Every source rule `source` breaks, in the order of its lines.
 func sourceFindings(_ source: String) -> [Finding] {
   let tokens = lex(source)
   var findings: [Finding] = []
@@ -122,15 +115,13 @@ func sourceFindings(_ source: String) -> [Finding] {
   return findings
 }
 
-/// What a `{` opens.
 enum Scope: Equatable {
   case file
   case type(name: String, isNoncopyable: Bool)
   case block
 }
 
-/// Words after `struct`, `class` and the like that make them a modifier or a constraint, not a type's declaration
-/// (`class func`, `class var`).
+/// Words after `class` and the like that make it a modifier (`class func`), not a type's declaration.
 private let declarationKeywords: Set<String> = [
   "func", "var", "let", "subscript", "init", "deinit", "typealias", "case", "static", "final",
 ]
@@ -143,7 +134,6 @@ private let modifierWords: Set<String> = [
   "(", ")",
 ]
 
-/// The modifiers and attributes written before the declaration keyword at `index`.
 private func modifiersBefore(_ index: Int, in tokens: [Token]) -> Set<String> {
   var words: Set<String> = []
   var position = index - 1
@@ -156,8 +146,7 @@ private func modifiersBefore(_ index: Int, in tokens: [Token]) -> Set<String> {
   return words
 }
 
-/// The finding for a `var` at `index` that declares a stored property or a global: none for a local, a computed
-/// property, or an instance property of a noncopyable struct, whose one owner is the only one to see it change.
+/// A noncopyable struct's instance `var` passes: its one owner is the only one to see it change.
 private func storedVar(at index: Int, in tokens: [Token], scope: Scope) -> Finding? {
   if scope == .block { return nil }
   let modifiers = modifiersBefore(index, in: tokens)
@@ -186,7 +175,6 @@ private func storedVar(at index: Int, in tokens: [Token], scope: Scope) -> Findi
   }
 }
 
-/// Whether the `var` at `index` stores its value: an initial value, no body, or a body of `willSet` or `didSet`.
 private func isStored(after index: Int, in tokens: [Token]) -> Bool {
   var depth = 0
   var previousLine = tokens[index].line

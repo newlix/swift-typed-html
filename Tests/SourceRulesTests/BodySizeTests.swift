@@ -2,7 +2,7 @@ import Foundation
 import SourceRules
 import Testing
 
-// Decision 40: each body's element and part inits, counted as the rule counts them.
+// Decision 40.
 
 private func sizes(_ source: String, parts: Bool = true) -> [String] {
   let tokens = lex(source)
@@ -22,7 +22,6 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
 }
 
 @Test func aKeywordAsALabelIsALabel() {
-  // Lucide's icon functions in swift-ciderui take `class:`; a label takes `for:`.
   let source = """
     func icon(class: [Class] = [], rows: [ID]) -> SVG {
       _ = Label(for: rows[0], children: rows.map { _ in Br() })

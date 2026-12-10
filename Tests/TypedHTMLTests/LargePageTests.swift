@@ -2,8 +2,7 @@ import Foundation
 import Testing
 import TypedHTML
 
-// A page of 613 nodes (each element and each Text one) written as one expression, as a site's page is: its
-// type-check time is measured by hand (DESIGN.md, "Built so far") and its render checked here.
+// 613 nodes in one expression, as a site's page is; its typecheck time is measured by hand (decision 37).
 
 func largePage() -> Main {
   Main(children: [
@@ -467,7 +466,7 @@ func largePage() -> Main {
   #expect(html.hasSuffix("</footer></section></main>"))
 }
 
-// A page of the same size built from decision 3's structured elements, typechecked by hand beside `largePage`.
+// `largePage`'s size in decision 3's structured elements, typechecked by hand beside it.
 func structuredPage() -> Main {
   Main(children: [
     Table(
@@ -768,8 +767,7 @@ func structuredPage() -> Main {
   #expect(html.components(separatedBy: "<option ").count - 1 == 24)
 }
 
-// A page of 540 nodes using htmx, ARIA and SVG on most elements, as a shop's card grid does: typechecked by hand beside
-// `largePage` (DESIGN.md, "Built so far").
+// 540 nodes with htmx, ARIA and SVG on most elements, typechecked by hand beside `largePage`.
 func interactivePage() -> Main {
   Main(
     hx: Hx(boost: true),

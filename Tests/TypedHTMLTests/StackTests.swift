@@ -2,16 +2,14 @@ import Foundation
 import Testing
 import TypedHTML
 
-// Decision 31: a thread that is not the main one gets 512 KB of stack on macOS, 8 MB under glibc and 128 KB under the
-// Static Linux SDK's musl, which a site deploys. These tests make their thread with the stack they name, so a debug
-// build proves the same on either platform, whatever the thread a test runs on has.
+// Decision 31. Each test makes its thread with the stack it names: a test's own thread has 512 KB on macOS and 8 MB
+// under glibc, not musl's 128 KB a site deploys with.
 
 /// musl's default thread stack (musl 1.2.5 of the Static Linux SDK 0.1.0, decision 31).
 let muslThreadStack = 131_072
-/// macOS's default thread stack: what a Swift Testing test runs on there (decision 31).
+/// macOS's default thread stack (decision 31).
 let darwinThreadStack = 524_288
 
-/// Runs `body` on a new thread whose stack is `stackSize` bytes and returns its result.
 func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -> Result) -> Result
 {
   let finished = DispatchSemaphore(value: 0)
@@ -27,7 +25,7 @@ func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -
   return value
 }
 
-/// The thread's result, written before the semaphore is signalled and read after it is waited on.
+/// Unchecked: written before the semaphore is signalled, read after it is waited on.
 private final class ResultBox<Value>: @unchecked Sendable {
   var value: Value?
 }

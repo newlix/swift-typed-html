@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-// Decision 35. Each rule is seen refusing a planted line, and each shape it must leave alone is seen passing.
+// Decision 35.
 
 @Test func theLibraryBreaksNoSourceRule() throws {
   let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

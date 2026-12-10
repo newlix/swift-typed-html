@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Builds the debug tests and prints the largest stack frames of TypedHTMLTests, in bytes: the sum of a function's
-# `sub sp, sp, #…` in `objdump -d` (arm64), the method decision 31 measured by. With `--check <page>=<bytes>...` it
-# prints those page functions of LargePageTests.swift instead and fails when one's frame exceeds its budget.
+# A frame is the sum of a function's `sub sp, sp, #…` in arm64 `objdump -d`, decision 31's method.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 check=

@@ -1,13 +1,10 @@
-/// htmx's attributes (spec/htmx/, htmx 2.0.11), the `hx:` of every element ARIA in HTML lets carry `aria-*`
-/// (decision 27): `Hx(request: .post("/subscribe"), target: .id(list), swap: HxSwap(.beforeend))`. One request at
-/// most, so its verb and URL are one value. A selector that names an element by its id is `.id(ID)`, the value the
-/// element's `id` takes. What htmx reads that `Hx` lacks (`hx-swap-oob`, `hx-ext`) goes through `attributes:`.
+/// htmx 2.0.11, pinned in spec/htmx/ (decision 27). What `Hx` lacks (`hx-swap-oob`, `hx-ext`) goes through
+/// `attributes:`.
 public struct Hx: Sendable {
   let storage: Storage
 
-  /// Traps on a selector htmx would read otherwise than written: `.inherit` where htmx does not merge (`target`,
-  /// `sync`), `.this` in a `disabledElt` list of several (hx-disabled-elt.html: "except for this"), and a `.css` that
-  /// is one id (`.id`) or starts with htmx's keyword (`.closest`).
+  /// Traps on a selector htmx would read otherwise: `.inherit` in `target` or `sync`, `.this` among several
+  /// `disabledElt` (hx-disabled-elt.html: "except for this"), a `.css` that is one id or starts with htmx's keyword.
   public init(
     request: HxRequest? = nil,
     target: HxSelector? = nil,
@@ -61,7 +58,7 @@ public struct Hx: Sendable {
     storage.render(into: &writer)
   }
 
-  /// What `hx:` holds, behind one reference (decision 31).
+  /// Decision 31.
   final class Storage: Sendable {
     let request: HxRequest?
     let target: HxSelector?
@@ -144,8 +141,7 @@ public struct Hx: Sendable {
   }
 }
 
-/// The attributes `Hx` writes, which `attributes:` and `dataset:` (htmx reads `data-hx-*` as `hx-*`) refuse
-/// (decision 28).
+/// `dataset:` refuses them too: htmx reads `data-hx-*` as `hx-*` (decision 28).
 let hxAttributeNames: Set<String> = [
   "hx-get", "hx-post", "hx-put", "hx-patch", "hx-delete", "hx-target", "hx-swap", "hx-trigger",
   "hx-select", "hx-vals", "hx-confirm", "hx-indicator", "hx-push-url", "hx-boost",
@@ -153,7 +149,6 @@ let hxAttributeNames: Set<String> = [
   "hx-include", "hx-params", "hx-headers", "hx-sync",
 ]
 
-/// The request an element issues: its verb, as htmx's `hx-get` … `hx-delete`, and its URL.
 public enum HxRequest: Sendable {
   case get(URLValue)
   case post(URLValue)
@@ -172,12 +167,9 @@ public enum HxRequest: Sendable {
   }
 }
 
-/// A CSS selector: a literal, interpolated or not, so a `String` variable never stands where one belongs. The
-/// elements an htmx attribute names are an `HxSelector`, whose `.id` names one element by its `ID`.
 public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
-  /// An empty selector traps where `Hx`, `HxSwap` or `HxTrigger` takes it, naming that line (decision 32).
   public init(stringLiteral value: String) {
     self.value = value
   }
@@ -193,39 +185,28 @@ public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 }
 
-/// htmx's extended CSS selector (hx-target.html, hx-include.html, hx-indicator.html, hx-disabled-elt.html): the
-/// element an attribute names.
+/// htmx's extended CSS selector (hx-target.html, hx-include.html, hx-indicator.html, hx-disabled-elt.html).
 public enum HxSelector: Hashable, Sendable {
-  /// The element the attribute is on.
   case this
-  /// The element with this id, written `#id`.
   case id(ID)
-  /// Every element the CSS selector matches in the document.
   case css(CSSSelector)
-  /// The closest ancestor, or the element itself, that matches.
   case closest(CSSSelector)
-  /// The first descendant that matches.
   case find(CSSSelector)
-  /// The first element after this one in the document that matches.
   case next(CSSSelector)
-  /// The first element before this one in the document that matches.
   case previous(CSSSelector)
-  /// The next element sibling (htmx's bare `next`; Swift has no `case next` beside `case next(_:)`).
+  /// htmx's bare `next`: Swift allows no `case next` beside `case next(_:)`.
   case nextSibling
-  /// The previous element sibling (htmx's bare `previous`).
   case previousSibling
-  /// What the closest ancestor's same attribute names, merged with the list it stands in.
+  /// Merged with the list it stands in.
   case inherit
 
   var text: String { text(parenthesized: false) }
 
-  /// The id `.id` names, for the page check's references (decision 33).
   var ids: [ID] {
     if case .id(let id) = self { [id] } else { [] }
   }
 
-  /// The selector as htmx reads it; in `hx-trigger`'s `from:` a CSS selector holding whitespace goes in parentheses
-  /// (hx-trigger.html: "from:(form input) or from:closest (form input)").
+  /// hx-trigger.html: "from:(form input) or from:closest (form input)".
   func text(parenthesized: Bool) -> String {
     func css(_ selector: CSSSelector) -> String {
       parenthesized && selector.value.contains(where: \.isWhitespace)
@@ -272,13 +253,11 @@ public enum HxSelector: Hashable, Sendable {
   }
 }
 
-/// The words htmx reads at the start of a selector as its own, and the case that writes each.
 private let htmxKeywords: [String: String] = [
   "this": ".this", "closest": ".closest", "find": ".find", "next": ".next or .nextSibling",
   "previous": ".previous or .previousSibling", "inherit": ".inherit",
 ]
 
-/// How the response is swapped in (hx-swap.html): the style and its modifiers.
 public struct HxSwap: Sendable {
   let text: String
 
@@ -313,7 +292,7 @@ public struct HxSwap: Sendable {
   }
 }
 
-/// hx-swap.html's swap styles; `none` is `noSwap` (decision 26).
+/// `none` is `noSwap` (decision 26).
 public enum HxSwapStyle: String, Sendable {
   case innerHTML
   case outerHTML
@@ -326,8 +305,7 @@ public enum HxSwapStyle: String, Sendable {
   case noSwap = "none"
 }
 
-/// Where `scroll:` scrolls and `show:` shows (hx-swap.html): the top or bottom of the target, of another element, or
-/// of the window; `noScroll` (`none`) turns off the `show:top` a boosted link or form has.
+/// `none` is `noScroll` (decision 26); it turns off the `show:top` a boosted link or form has.
 public enum HxScroll: Sendable {
   case top
   case bottom
@@ -350,11 +328,8 @@ public enum HxScroll: Sendable {
   }
 }
 
-/// One trigger of `hx-trigger` (hx-trigger.html): an event with its modifiers, a poll, or `raw`, written as given, for
-/// an event filter (`click[ctrlKey]`, JavaScript htmx evaluates) and what the parameters lack (`intersect`'s options).
 public struct HxTrigger: Sendable {
   let text: String
-  /// The id its `from:` names, for the page check (decision 33).
   let ids: [ID]
 
   public init(
@@ -396,21 +371,18 @@ public struct HxTrigger: Sendable {
     ids = []
   }
 
-  /// A poll: `every 2s`.
   public static func every(
     _ interval: Duration, fileID: StaticString = #fileID, line: UInt = #line
   ) -> HxTrigger {
     HxTrigger(text: "every " + timing(interval, at: CallSite(fileID: fileID, line: line)))
   }
 
-  /// A trigger written as given (decision 27).
+  /// For an event filter (`click[ctrlKey]`) and what the parameters lack (`intersect`'s options).
   public static func raw(_ text: String) -> HxTrigger {
     HxTrigger(text: text)
   }
 }
 
-/// An event `hx-trigger` listens for: the common DOM events, htmx's own (`load`, `revealed`, `intersect`), or another
-/// by its name (`custom("item-saved")`, an event an `HX-Trigger` response header fires).
 public enum HxEvent: Sendable {
   case click
   case dblclick
@@ -448,7 +420,6 @@ public enum HxEvent: Sendable {
     }
   }
 
-  /// Traps on a custom event name htmx would split or read as a filter: the name is the bug.
   func check(at site: CallSite) {
     guard case .custom(let name) = self else { return }
     site.require(
@@ -458,7 +429,6 @@ public enum HxEvent: Sendable {
   }
 }
 
-/// Where `from:` listens (hx-trigger.html): the document, the window, or an element.
 public enum HxTriggerSource: Sendable {
   case document
   case window
@@ -473,7 +443,7 @@ public enum HxTriggerSource: Sendable {
   }
 }
 
-/// `queue:` (hx-trigger.html): which events wait while a request is in flight; `none` is `noQueue` (decision 26).
+/// `none` is `noQueue` (decision 26).
 public enum HxQueue: String, Sendable {
   case first
   case last
@@ -481,7 +451,6 @@ public enum HxQueue: String, Sendable {
   case noQueue = "none"
 }
 
-/// `hx-push-url` (hx-push-url.html): push the fetched URL, do not push one, or push this URL.
 public enum HxPushURL: Sendable {
   case `true`
   case `false`
@@ -496,7 +465,7 @@ public enum HxPushURL: Sendable {
   }
 }
 
-/// `hx-params` (hx-params.html): which parameters a request submits; `none` is `noParams` (decision 26).
+/// `none` is `noParams` (decision 26).
 public enum HxParams: Sendable {
   case all
   case noParams
@@ -513,7 +482,6 @@ public enum HxParams: Sendable {
   }
 }
 
-/// `hx-sync` (hx-sync.html): the element whose requests this one is synchronized with, and the strategy.
 public struct HxSync: Sendable {
   let element: HxSelector
   let strategy: HxSyncStrategy?
@@ -528,7 +496,6 @@ public struct HxSync: Sendable {
   }
 }
 
-/// hx-sync.html's strategies; `queue` with the request it keeps (`queueFirst` is `queue first`).
 public enum HxSyncStrategy: String, Sendable {
   case drop
   case abort
@@ -539,7 +506,6 @@ public enum HxSyncStrategy: String, Sendable {
   case queueAll = "queue all"
 }
 
-/// htmx's timing declaration: whole milliseconds (`500ms`), whole seconds as seconds (`2s`).
 private func timing(_ duration: Duration, at site: CallSite) -> String {
   let (seconds, attoseconds) = duration.components
   site.require(
@@ -548,7 +514,7 @@ private func timing(_ duration: Duration, at site: CallSite) -> String {
   return "\(seconds * 1000 + attoseconds / 1_000_000_000_000_000)ms"
 }
 
-/// The object as JSON, its keys in order, so a value is never spliced into JSON by hand (`hx-vals`, `hx-headers`).
+/// Keys sorted, so a page writes the same bytes (decision 35).
 private func json(_ object: [String: String]) -> String {
   "{"
     + object.sorted { $0.key < $1.key }.map { jsonString($0.key) + ":" + jsonString($0.value) }
@@ -573,8 +539,7 @@ private func jsonString(_ text: String) -> String {
   return out + "\""
 }
 
-/// The id as a CSS identifier, escaped as `CSS.escape` does: a digit that starts it, or follows its leading hyphen,
-/// as its code point; a lone hyphen, and every byte but letters, digits, `-`, `_` and non-ASCII, with a backslash.
+/// CSSOM's `CSS.escape`.
 func cssIdentifier(_ id: String) -> String {
   if id == "-" { return "\\-" }
   var out = ""
@@ -594,7 +559,6 @@ func cssIdentifier(_ id: String) -> String {
   return out
 }
 
-/// An ASCII letter, digit, `-` or `_`: what a CSS identifier holds unescaped.
 private func isCSSNameByte(_ byte: UInt8) -> Bool {
   (byte >= 0x61 && byte <= 0x7A) || (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x30 && byte <= 0x39)
     || byte == 0x2D || byte == 0x5F

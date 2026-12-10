@@ -1,11 +1,5 @@
-// The ids `Raw`'s markup writes, for the page check (decision 36): a reference to one of them is found, and one
-// written beside a typed element's is refused. An approximation of parsing.html's tokenizer, enough for the id of a
-// start tag: comments, doctypes and end tags are skipped; an attribute's value is double-quoted, single-quoted or
-// unquoted; the text of `script`, `style`, `textarea`, `title` and the other raw text elements is not markup; what a
-// `template` holds is a fragment of its own, so its ids are not the page's. Character references in a value are
-// decoded but for the named ones beyond `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&apos;`, kept as written.
-
-/// Each start tag's first `id` attribute, in the order written, but the empty ones.
+/// An approximation of parsing.html's tokenizer, enough for a start tag's id (decision 36); a named character
+/// reference beyond the five XML ones is kept as written.
 func markupIDs(_ html: String) -> [String] {
   let bytes = Array(html.utf8)
   var ids: [String] = []
@@ -109,8 +103,7 @@ func markupIDs(_ html: String) -> [String] {
   return ids
 }
 
-/// syntax.html's raw text and escapable raw text elements, and those whose text the parser reads as text
-/// (`iframe`, `noembed`, `noframes`, `xmp`): no tag inside them is markup.
+/// syntax.html's raw text and escapable raw text elements, and those whose text the parser reads as text.
 private let rawTextElements: Set<String> = [
   "script", "style", "textarea", "title", "iframe", "noembed", "noframes", "xmp",
 ]
@@ -127,7 +120,6 @@ private func asciiLowercasedString(_ bytes: [UInt8]) -> String {
   String(decoding: bytes.map(asciiLowercased), as: UTF8.self)
 }
 
-/// `value` with its numeric character references and `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` decoded.
 private func decodedCharacterReferences(_ value: String) -> String {
   guard value.contains("&") else { return value }
   let named = ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'"]

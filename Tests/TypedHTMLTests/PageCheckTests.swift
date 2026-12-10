@@ -1,10 +1,8 @@
 import Testing
 @_spi(Raw) import TypedHTML
 
-// One test per rule of the page check (decision 33), each the smallest page that breaks it, asserting the whole line.
-// The element a refusal is about is given the place `Pages/Jobs.swift:42`, as a site's page would be (decision 32).
+// Decision 33.
 
-/// The refusal lines of a node's check.
 private func lines(_ node: any Node) -> [String] {
   node.check().map(\.description)
 }
@@ -12,8 +10,6 @@ private func lines(_ node: any Node) -> [String] {
 private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document {
   Document(lang: "en", head: Head(title: "Jobs", children: head), body: Body(children: body))
 }
-
-// MARK: - Content models
 
 @Test func aLinkInsideALinkIsRefused() {
   let page = A(
@@ -242,8 +238,6 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
   #expect(lines(page) == [])
 }
 
-// MARK: - main
-
 @Test func aMainInsideASectionIsRefused() {
   let page = Section(children: [Main(children: [], fileID: "Pages/Jobs.swift", line: 42)])
   #expect(
@@ -271,8 +265,6 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     ])
   #expect(lines(document([Main(children: []), Main(hidden: true, children: [])])) == [])
 }
-
-// MARK: - ids
 
 @Test func anIDWrittenTwiceIsRefused() {
   let page = Div(children: [
@@ -337,8 +329,6 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
   ])
   #expect(lines(page) == [])
 }
-
-// MARK: - Structure
 
 @Test func anImageWithoutASourceIsRefused() {
   let page = Img(alt: .text("Logo"), fileID: "Pages/Jobs.swift", line: 42)
@@ -424,8 +414,6 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     ])
 }
 
-// MARK: - ARIA
-
 @Test func ariaHiddenOnAFocusableElementIsRefused() {
   let page = Button(aria: ARIA(hidden: true), children: [], fileID: "Pages/Jobs.swift", line: 42)
   #expect(
@@ -509,8 +497,6 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     ])
 }
 
-// MARK: - Accessible names (decision 42)
-
 private let unnamedLink =
   "Pages/Jobs.swift:42: a: <a href> with no accessible name: give it text, an Img of alt text, an SVG with an SVGTitle, or aria: ARIA(label: …)"
 
@@ -567,7 +553,7 @@ private struct Badge: Phrasing {
   func render(into writer: inout HTMLWriter) {}
 }
 
-/// What the walk cannot read (`Raw`, a node of a site's own) may hold the name, so it passes (decision 36).
+/// Decision 36.
 @Test func aLinkHoldingWhatTheCheckCannotReadPasses() {
   let page = Div(children: [
     A(href: "/a", children: [Raw(reason: "a test", html: "Jobs")]),
@@ -576,7 +562,6 @@ private struct Badge: Phrasing {
   #expect(lines(page) == [])
 }
 
-/// Not rendered when the page loads, so a script may write its words before it is shown.
 @Test func aButtonNotRenderedAtLoadPasses() {
   let page = Div(children: [
     Dialog(children: [Button(children: [])]),
@@ -604,9 +589,6 @@ private struct Badge: Phrasing {
     ])
 }
 
-// MARK: - Whole pages
-
-/// A page as a site writes it: a header with navigation, a form with labelled fields and htmx, a table, a footer.
 func jobsPage() -> Document {
   let search: ID = "search"
   let results: ID = "results"

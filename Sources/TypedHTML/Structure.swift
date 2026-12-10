@@ -1,14 +1,8 @@
-// The values decision 3's elements take that are not elements themselves: what the generated `Tr`, `Select`, `Dl`, `DlDiv`,
-// `Table`, `Figure`, `Video`, `Audio` and `Ruby` hold in their fields (decisions 18 and 20).
-
-/// A cell of a table row: a `Th` or a `Td`, what `Tr(cells:)` takes.
 public protocol TableCell: Node {}
 
-/// What a `Select` lists: an `Option`, an `Optgroup`, or an `Hr` between them.
 public protocol SelectOption: Node {}
 
-/// One name-value group of a `Dl`: one or more terms, then one or more details (grouping-content.html). The first of
-/// each is a parameter of its own, so a group lacking either does not compile.
+/// grouping-content.html: one or more terms, then one or more details (decision 21).
 public struct DlGroup: Sendable {
   let terms: [Dt]
   let details: [Dd]
@@ -33,9 +27,7 @@ public struct DlGroup: Sendable {
   }
 }
 
-/// A `Dl`'s groups, in one form for the whole list (grouping-content.html: "Zero or more groups each consisting of
-/// one or more dt elements followed by one or more dd elements", or "One or more div elements"): bare, or each in a
-/// `DlDiv`, which takes the global attributes (a row a stylesheet lays out by `dl > div`; decision 20).
+/// grouping-content.html: bare groups or "One or more div elements", one form for the whole list (decision 20).
 public enum DlGroups: Sendable {
   case bare([DlGroup])
   case divs([DlDiv])
@@ -64,8 +56,7 @@ public enum DlGroups: Sendable {
   }
 }
 
-/// A table's rows: in `tbody` groups, or directly in the table (tables.html: "either zero or more tbody elements or
-/// one or more tr elements").
+/// tables.html: "either zero or more tbody elements or one or more tr elements".
 public enum TableRows: Sendable {
   case bodies([Tbody])
   case rows([Tr])
@@ -91,7 +82,7 @@ public enum TableRows: Sendable {
   }
 }
 
-/// Where a `Figure`'s caption stands: before its content or after it (grouping-content.html allows no other place).
+/// First or last: grouping-content.html allows no other place.
 public enum FigureCaption: Sendable {
   case first(Figcaption)
   case last(Figcaption)
@@ -121,8 +112,7 @@ public enum FigureCaption: Sendable {
   }
 }
 
-/// What a `Video` or an `Audio` plays: one `src`, or `source` children for the browser to choose from (media.html: a
-/// media element with a `src` takes no `source`).
+/// media.html: a media element with a `src` takes no `source`.
 public enum MediaResource: Sendable {
   case src(URLValue)
   case sources([MediaSource])
@@ -148,8 +138,6 @@ public enum MediaResource: Sendable {
   }
 }
 
-/// The `rp` elements around a `Ruby`'s annotation, for a browser that does not show ruby: `open` before the `rt`,
-/// `close` after it.
 public struct RubyParentheses: Sendable {
   let open: Rp
   let close: Rp

@@ -37,7 +37,6 @@ import TypedHTML
 }
 
 @Test func anIconSizedInEmTakesItsTextsSize() {
-  // Lucide's icons as ciderui writes them, 1em square, and its field's alert glyph, 1.171em by 0.995em.
   let icon = SVG(
     viewBox: ViewBox(minX: 0, minY: 0, width: 24, height: 24), width: .em(1), height: .em(1),
     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
@@ -59,7 +58,7 @@ import TypedHTML
     _ = SVG(width: .em(.nan))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:56: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:55: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -70,7 +69,7 @@ import TypedHTML
     _ = Circle(r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:67: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:66: "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
@@ -81,12 +80,11 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:78: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:77: "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
 }
 
 @Test func aPlotThatStretchesToItsBoxSaysSo() {
-  // swift-ciderui's console chart (ciderui's console-chart examples): its bars and its grid stretch to the plot's box.
   #expect(
     SVG(
       viewBox: ViewBox(minX: 0, minY: 0, width: 600, height: 140),
@@ -104,14 +102,14 @@ import TypedHTML
 }
 
 @Test func aTypedSVGNameInLowercaseThroughAttributesTraps() async {
-  // The HTML parser lowers a name and gives SVG's back its capitals, so this is the parameter's attribute.
+  // Decision 28: the HTML parser gives an SVG attribute back its capitals.
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = SVG(attributes: [Attribute(name: "preserveaspectratio", value: "none")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:108: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:106: "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as preserveAspectRatio:"), "stderr: \(stderr)")
 }
 
@@ -122,12 +120,11 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "pathLength", value: "1")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:119: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:117: "), "stderr: \(stderr)")
   #expect(stderr.contains("write it as \"pathlength\""), "stderr: \(stderr)")
 }
 
 @Test func aGridLineEndsAtAPercentOfItsBox() {
-  // swift-ciderui's chart grid: two lines across a box of no viewBox, at its top and its middle.
   let grid = SVG(
     class: ["grid"], aria: ARIA(hidden: true),
     children: [

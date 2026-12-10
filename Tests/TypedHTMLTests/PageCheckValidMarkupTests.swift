@@ -1,8 +1,7 @@
 import Testing
 @_spi(Raw) import TypedHTML
 
-// Valid markup the page check refused before decision 36, each seen refused before its fix and passing after, with
-// the refusals beside it that still hold. The element a refusal is about is written at `Pages/Jobs.swift:42`.
+// Decision 36, beside the refusals that still hold.
 
 private func lines(_ node: any Node) -> [String] {
   node.check().map(\.description)
@@ -17,8 +16,6 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 {
   "Pages/Jobs.swift:42: \(path): \(attribute) names id \"\(id)\", which no element has: give the element it means that id, or drop the reference"
 }
-
-// MARK: - Ids written in Raw
 
 @Test func anIDRawWritesIsOneAReferenceFinds() {
   let page = document([
@@ -80,8 +77,6 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
     ])
 }
 
-// MARK: - Labels
-
 @Test func aHiddenInputInALabelIsNotItsControl() {
   let page = Label(children: [
     Input(name: "token", type: .hidden), "Email", Input(name: "email", type: .email),
@@ -96,8 +91,6 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
   ])
   #expect(lines(page) == [])
 }
-
-// MARK: - aria-hidden on what takes no focus
 
 @Test func ariaHiddenOnWhatTakesNoFocusPasses() {
   let hidden = ARIA(hidden: true)
@@ -128,8 +121,6 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
     ])
 }
 
-// MARK: - Links to a fragment
-
 @Test func aLinkToTheTopOrToAPercentEncodedIDPasses() {
   let page = document([
     A(href: "#TOP", children: ["Top"]), A(href: "#Top", children: ["Top"]),
@@ -137,8 +128,6 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
   ])
   #expect(lines(page) == [])
 }
-
-// MARK: - Sources
 
 @Test func aMediaHoldingOnlyNonASCIISpaceAroundAllPasses() {
   let page = Picture(
@@ -150,10 +139,7 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
   #expect(lines(page) == [])
 }
 
-// MARK: - Column groups
-
-/// The second row's header stands in column 2, as the first row's cell spans down over column 1: outside a group of
-/// two columns. Counted from its own row alone, it stood in column 1, inside.
+/// The rowspan above pushes the header to column 3, outside the group; counted from its own row it is in column 2.
 @Test func aColumnGroupHeaderARowspanPushesOutOfItsGroupIsRefused() {
   let page = Table(
     colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],

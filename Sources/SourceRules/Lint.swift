@@ -1,7 +1,5 @@
-// What `typedhtml-lint` does between reading its arguments and its files and printing (decision 40): here, so a test
-// holds its refusals; the executable only walks the paths, reads the files and prints.
+// `typedhtml-lint`'s work but reading files and printing, here so a test holds its refusals.
 
-/// A refusal of the tool's arguments, printed after `typedhtml-lint: ` and exiting 2.
 public struct LintUsageError: Error, Equatable, CustomStringConvertible {
   public let description: String
 
@@ -10,10 +8,8 @@ public struct LintUsageError: Error, Equatable, CustomStringConvertible {
   }
 }
 
-/// The tool's arguments: `[--counts] [--exclude <path>=<reason>]... <path>...`.
 public struct LintArguments: Equatable, Sendable {
   public let paths: [String]
-  /// Each file left out, with why.
   public let excluded: [String: String]
   public let counts: Bool
 
@@ -50,14 +46,13 @@ public struct LintArguments: Equatable, Sendable {
   }
 }
 
-/// What the tool prints: `output` on standard output, `findings` on standard error, which exit 1 when any.
 public struct LintResult: Equatable, Sendable {
   public let output: [String]
   public let findings: [String]
 }
 
-/// Decision 40's rule over `files` (each path scanned and its text) as `arguments` ask: part names are gathered from
-/// every file, the excluded ones too, and bodies counted in every file but those. Refuses an exclusion naming no file.
+/// Part names come from every file, the excluded ones too, so a part declared in an excluded file still counts where
+/// it is called (decision 40).
 public func lint(_ files: [(path: String, text: String)], _ arguments: LintArguments)
   throws(LintUsageError) -> LintResult
 {
