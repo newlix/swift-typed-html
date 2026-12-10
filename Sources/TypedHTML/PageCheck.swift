@@ -33,7 +33,8 @@ extension Node {
 }
 
 /// What the page check walks: each element, and `Optional` and `Array` of nodes. A part is walked through its
-/// `content`; `Text` holds no element; `Raw`'s markup is opaque, as is a node type of a site's own that is not a part.
+/// `content`; `Text` holds no element; `Raw`'s markup is opaque but for the ids it writes (decision 36), and a node
+/// type of a site's own that is not a part is opaque.
 protocol WalkedNode {
   func walk(_ walker: inout PageWalker)
 }
@@ -97,6 +98,19 @@ struct PageWalker: ~Copyable {
     }
   }
 
+  /// A `Raw`, entered as an element named `Raw` that writes `ids` and holds nothing the rules read.
+  mutating func raw(ids: [String], at site: CallSite) {
+    let element = CheckedElement(
+      name: CheckedElement.raw, attributes: CheckedAttributes(values: [:], references: []),
+      site: site,
+      children: [], rawIDs: ids)
+    if openChildren.isEmpty {
+      roots.append(element)
+    } else {
+      openChildren[openChildren.count - 1].append(element)
+    }
+  }
+
   /// The elements walked, outermost first.
   consuming func finish() -> [CheckedElement] {
     roots
@@ -105,16 +119,30 @@ struct PageWalker: ~Copyable {
 
 /// An element as the rules read it: its name, its attributes, where it was written and its child elements.
 final class CheckedElement {
+  /// The name a `Raw` is entered under: no HTML element's, which are lowercase.
+  static let raw = "Raw"
+
   let name: String
   let attributes: CheckedAttributes
   let site: CallSite
   let children: [CheckedElement]
+  /// The ids a `Raw`'s markup writes.
+  let rawIDs: [String]
 
-  init(name: String, attributes: CheckedAttributes, site: CallSite, children: [CheckedElement]) {
+  init(
+    name: String, attributes: CheckedAttributes, site: CallSite, children: [CheckedElement],
+    rawIDs: [String] = []
+  ) {
     self.name = name
     self.attributes = attributes
     self.site = site
     self.children = children
+    self.rawIDs = rawIDs
+  }
+
+  /// The ids it writes: its `id`, or a `Raw`'s.
+  var ids: [String] {
+    rawIDs + (self["id"].map { [$0] } ?? [])
   }
 
   subscript(attribute: String) -> String? {
@@ -183,7 +211,7 @@ private func checkFragment(_ roots: [CheckedElement], isDocument: Bool) -> [Refu
   var visits: [Visit] = []
   var templates: [CheckedElement] = []
   let idCounts = Dictionary(
-    (roots + roots.flatMap(\.descendants)).compactMap { $0["id"] }.map { ($0, 1) },
+    (roots + roots.flatMap(\.descendants)).flatMap(\.ids).map { ($0, 1) },
     uniquingKeysWith: +)
   func collect(_ siblings: [CheckedElement], ancestors: [CheckedElement], path: String) {
     for element in siblings {

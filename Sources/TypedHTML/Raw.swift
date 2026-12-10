@@ -1,17 +1,25 @@
 /// Markup written as given, unescaped (decision 10): visible only to a file that writes `@_spi(Raw) import TypedHTML`,
 /// and made with its reason, so each use is found by a search and explained where it stands.
 @_spi(Raw)
-public struct Raw: Phrasing {
+public struct Raw: Phrasing, WalkedNode {
   let reason: String
   let html: String
+  /// Where it was written (decision 32), which the page check names for an id its markup writes (decision 36).
+  let site: CallSite
 
-  public init(reason: String, html: String) {
+  public init(reason: String, html: String, fileID: StaticString = #fileID, line: UInt = #line) {
     self.reason = reason
     self.html = html
+    self.site = CallSite(fileID: fileID, line: line)
   }
 
   public func render(into writer: inout HTMLWriter) {
     writer.raw(html)
+  }
+
+  /// Opaque to the rules but for the ids its markup writes (decision 36).
+  func walk(_ walker: inout PageWalker) {
+    walker.raw(ids: markupIDs(html), at: site)
   }
 }
 

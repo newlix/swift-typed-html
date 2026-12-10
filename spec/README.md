@@ -32,6 +32,12 @@ build).
 - `wai-aria-1.2.html` (https://www.w3.org/TR/wai-aria-1.2/, the W3C Recommendation of 6 June 2023): the roles and
   the states and properties, with their value types and values, which the generator reads for `Role` and `ARIA`
   (decision 23), and each role's supported and prohibited states and properties, for the page check (decision 33).
+- `syntax.html` and `parsing.html` (https://html.spec.whatwg.org/multipage/syntax.html, …/parsing.html): the raw
+  text elements and the tokenizer, which the page check's reading of `Raw`'s ids approximates (decision 36).
+- `browsing-the-web.html` (https://html.spec.whatwg.org/multipage/browsing-the-web.html): a URL's indicated part,
+  for an `href` of `#id` (decision 36); `url.html` (https://url.spec.whatwg.org/), percent-decoding.
+- `interaction.html` (https://html.spec.whatwg.org/multipage/interaction.html): `hidden` and inert subtrees, which
+  take no focus (decision 36).
 - `htmx/` with `htmx.date`: htmx's reference and the pages of the attributes `Hx` types (decision 27), the first
   seven copied from thtml's `spec/htmx/`. They name no version; npm's latest `htmx.org` was 2.0.11.
 

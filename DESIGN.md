@@ -263,7 +263,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     75 under glibc (the check walks more frames per level); the tests assert 150 and 60, and 200 of both on 512 KB.
     The Static Linux SDK has no Swift Testing module, so the suite itself runs under glibc (decision 34).
 32. **Every refusal names the caller's line.** Every element's init, generated or SVG's, and `ARIA`, `Hx`, `HxSwap`,
-    `HxTrigger` (with `.every`), `Attribute` and `DataAttribute` end with `fileID: StaticString = #fileID, line: UInt =
+    `HxTrigger` (with `.every`), `Attribute`, `DataAttribute` and `Raw` end with `fileID: StaticString = #fileID, line: UInt =
     #line`, after the children, and an element keeps them in its `Storage`, so the page check names the line of the
     element a refusal is about. A trap in one of those inits passes them to `precondition(_:_:file:line:)`, which
     prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with the caller's place and a crash
@@ -276,9 +276,9 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `description` is one line, `<fileID>:<line>: <path>: <problem>: <fix>`, the path from the fragment's root (a
     `Document`'s from `head` or `body`) with `#id` where the id is unique, else `:nth-of-type(n)` where a sibling
     shares the name. A whole `Document` is judged for references to ids too; any other node is a fragment, whose
-    references may point outside it. A `template`'s contents are a fragment of their own. `Raw`, the source of
-    `InlineScript` and `Style`, and a node type of a site's own that is not a part are opaque: what they hold is
-    not judged.
+    references may point outside it. A `template`'s contents are a fragment of their own. `Raw` (but the ids its
+    markup writes, decision 36), the source of `InlineScript` and `Style`, and a node type of a site's own that is
+    not a part are opaque: what they hold is not judged.
 
     Generated from the pinned pages where they are tables: indices.html's content categories (interactive content
     with its conditions, sectioning, heading, labelable), ARIA in HTML's rules table (each element's implicit role,
@@ -296,10 +296,8 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     Not judged, each by a reason: interactive content in `summary` (its content model, phrasing and headings,
     restricts none); ARIA in HTML's rows whose roles hang on what the walk does not model (`li`, `td`, `th`, `tr`
     by their table's or list's role, `label`, `figure`, `div`, `summary`, custom elements: 11 rows); its prose
-    rules outside the table (`aria-checked` on a checkbox `input`); a column group's reach counts the colspans
-    before a cell in its row, not rowspans from the rows above. A focusable element is interactive content but
-    `label` and `details`, `summary`, or one with `tabindex` or `contenteditable`, not disabled: an approximation of
-    html-aria.html's definition, which hangs on the browser.
+    rules outside the table (`aria-checked` on a checkbox `input`). A focusable element is decision 36's
+    approximation of html-aria.html's definition, which hangs on the browser.
 
 34. **Linux is proven by the gate.** `scripts/linux.sh` cross-compiles the library for `x86_64` and `aarch64`
     with the swift.org toolchain 6.4.2 and the Static Linux SDK 0.1.0 (the binary a site deploys), into
@@ -342,6 +340,41 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     page and one with refusals) and compares; a random number planted in `Text`'s render and in each refusal's fix
     failed both. Within one process: a `Dictionary`'s or `Set`'s order differs between processes, which exact
     outputs in the tests hold (README's page, each rule's line).
+
+36. **The page check refuses no valid markup it can read; what it cannot read, it lets pass.** A refusal of valid
+    markup is a correctness bug, as it sends an agent to "fix" a correct page; a refusal missed is recorded and may
+    stay. Each fixed below was seen refused by a test before its fix (`PageCheckValidMarkupTests`):
+    - **An id `Raw` writes.** A reference to it was reported missing. The walk now enters a `Raw` as an element named
+      `Raw` (a path reads `body > Raw`; `Raw` takes its caller's line, decision 32) that writes the ids its markup
+      declares, read by `markupIDs` in `RawIDs.swift`: an approximation of parsing.html's tokenizer that reads each
+      start tag's first `id`, its value double-quoted, single-quoted or unquoted, the attribute name in any ASCII
+      case, and skips comments (`<!-->` too), doctypes, CDATA, end tags, the text of the raw text elements (`script`,
+      `style`, `textarea`, `title`, `iframe`, `noembed`, `noframes`, `xmp`; `plaintext` to the end) and what a
+      `template` holds, a fragment of its own. One written by both `Raw` and a typed element, or twice in `Raw`, is
+      refused at the `Raw`. Approximations, each a missed refusal at worst: a value's numeric references and `&amp;`,
+      `&lt;`, `&gt;`, `&quot;`, `&apos;` are decoded, other named ones kept as written (an id spelled `&eacute;` in
+      `Raw` and `é` in a typed reference is reported missing: the one false refusal left, as a named reference in an
+      id is rare and the full table, named-characters.html, is not pinned); markup a `Raw` leaves open or closes is not matched with the
+      typed tree; `noscript`'s ids count, as typed `Noscript` children's do; the references `Raw`'s own markup makes
+      are not judged.
+    - **A hidden input in a label.** input.html makes an `input` labelable only "If the type attribute is not in the
+      Hidden state"; the generated set of indices.html lists `input` whole, so `label` refused a hidden input
+      before its control. `isLabelable` excludes it.
+    - **`aria-hidden` on what takes no focus.** It was refused on `contenteditable="false"`, on a control under
+      `inert` or `hidden` (interaction.html: neither is focused), on a control a disabled `fieldset` disables (but in
+      its first `legend`, form-control-infrastructure.html), and on an `img` with `usemap`, which is interactive
+      content but whose map's areas take the focus. Still approximate: `iframe`, `embed` and `audio`/`video` with
+      `controls` count as focusable; an element hidden by CSS does not.
+    - **A link to the fragment.** browsing-the-web.html's indicated part tries the fragment as written, then
+      percent-decoded, and takes one that decodes to `top` in any ASCII case as the top of the document: `#TOP`
+      and `#caf%C3%A9` for an `id` of `café` were refused.
+    - **A `source`'s `media`** is stripped of ASCII whitespace and compared ASCII case-insensitively with `all`, as
+      embedded-content.html says; Swift's `isWhitespace` also stripped a no-break space.
+    A missed refusal fixed beside them: a `th scope=colgroup` is placed by tables.html's algorithm for processing
+    rows, rowspans of the rows above in its group included, where its row's colspans alone placed it too far left.
+    Kept, and not an approximation of the specification: `InlineScript` traps on any `<!--` (decision 29), which
+    scripting.html allows when a `-->` follows; it is the escape the section itself recommends as "the easiest and
+    safest way", and the trap names it.
 
 ## Built so far
 

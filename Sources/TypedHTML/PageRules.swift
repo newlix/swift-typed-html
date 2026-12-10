@@ -60,8 +60,8 @@ func pageRules(_ visit: Visit, page: inout PageState, isDocument: Bool) -> [Brok
   broken += mainRules(visit, page: &page, isDocument: isDocument)
   broken += structureRules(visit, page: &page)
   broken += ariaRules(visit)
-  if let id = visit.element["id"], !page.ids.insert(id).inserted {
-    // dom.html, "The id attribute": "must be unique amongst all the IDs in the element's tree".
+  // dom.html, "The id attribute": "must be unique amongst all the IDs in the element's tree".
+  for id in visit.element.ids where !page.ids.insert(id).inserted {
     broken.append(
       (
         "id \"\(id)\" written twice",
@@ -168,7 +168,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
 /// labelable descendant.
 private func labelRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
-  guard labelableElements.contains(element.name),
+  guard isLabelable(element),
     let label = visit.ancestors.first(where: { $0.name == "label" })
   else { return [] }
   if let target = label["for"] {
@@ -180,7 +180,7 @@ private func labelRules(_ visit: Visit) -> [Broken] {
       )
     ]
   }
-  guard label.descendants.first(where: { labelableElements.contains($0.name) }) !== element else {
+  guard label.descendants.first(where: isLabelable) !== element else {
     return []
   }
   return [
@@ -189,6 +189,13 @@ private func labelRules(_ visit: Visit) -> [Broken] {
       "move the <\(element.name)> out of the label: a label labels one control"
     )
   ]
+}
+
+/// indices.html's labelable elements, but an input in the Hidden state: input.html lists such an input as labelable
+/// only "If the type attribute is not in the Hidden state".
+private func isLabelable(_ element: CheckedElement) -> Bool {
+  labelableElements.contains(element.name)
+    && !(element.name == "input" && element["type"] == "hidden")
 }
 
 /// grouping-content.html, the main element: "A document must not have more than one main element that does not
@@ -267,10 +274,12 @@ private func sourceRules(_ picture: CheckedElement) -> [Broken] {
     guard
       following.contains(where: { $0.name == "source" || ($0.name == "img" && $0.has("srcset")) })
     else { continue }
-    let media = String(
-      (source["media"] ?? "").drop(while: \.isWhitespace).reversed().drop(while: \.isWhitespace)
-        .reversed())
-    guard (media.isEmpty || media.lowercased() == "all") && !source.has("type") else { continue }
+    // "after stripping leading and trailing ASCII whitespace, is not the empty string and is not an ASCII
+    // case-insensitive match for the string "all"".
+    let media = Array((source["media"] ?? "").utf8).map(asciiLowercased)
+    let trimmed = media.drop(while: isASCIIWhitespace).reversed().drop(while: isASCIIWhitespace)
+    guard (trimmed.isEmpty || Array(trimmed.reversed()) == Array("all".utf8)) && !source.has("type")
+    else { continue }
     broken.append(
       (
         "<source> \(index + 1) is followed by another source but has no media or type, so the ones after it are never chosen",
@@ -304,7 +313,7 @@ private func defaultTrackRules(_ media: CheckedElement) -> [Broken] {
 
 /// tables.html, the th element: "A th element's scope attribute must not be in the Row Group state if the element is
 /// not anchored in a row group, nor in the Column Group state if the element is not anchored in a column group." A
-/// cell's column is counted from the colspans before it in its row; rowspans from rows above are not counted.
+/// cell's column is where tables.html's forming of a table places it in its row group (`column(of:)`).
 private func scopeRules(_ visit: Visit) -> [Broken] {
   let cell = visit.element
   switch cell["scope"] {
@@ -320,11 +329,10 @@ private func scopeRules(_ visit: Visit) -> [Broken] {
     }
     return []
   case "colgroup":
-    guard let row = visit.ancestors.first,
+    guard visit.ancestors.count > 1,
       let table = visit.ancestors.first(where: { $0.name == "table" })
     else { return [] }
-    let before = row.children.prefix { $0 !== cell }
-    let column = before.reduce(0) { $0 + span($1["colspan"]) }
+    let column = column(of: cell, inRowsOf: visit.ancestors[1])
     let grouped = table.children.filter { $0.name == "colgroup" }.reduce(0) { total, group in
       total + max(1, group.children.reduce(0) { $0 + span($1["span"]) })
     }
@@ -342,6 +350,32 @@ private func scopeRules(_ visit: Visit) -> [Broken] {
 
 private func span(_ value: String?) -> Int {
   value.flatMap { Int($0) } ?? 1
+}
+
+/// The column `cell` is anchored in, by tables.html's algorithm for processing rows over the rows of `group` (a row
+/// group, or the table for rows directly in it): a cell takes the first column no cell above still spans down into.
+/// A rowspan of 0 spans to the group's end; colspan is clamped to 1,000 and rowspan to 65,534, as the algorithm does.
+private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> Int {
+  var rowsLeft: [Int] = []
+  for row in group.children where row.name == "tr" {
+    var x = 0
+    for current in row.children where current.name == "td" || current.name == "th" {
+      while x < rowsLeft.count && rowsLeft[x] > 0 { x += 1 }
+      if current === cell { return x }
+      let columns = min(max(span(current["colspan"]), 1), 1_000)
+      let rowspan = current["rowspan"].flatMap { Int($0) } ?? 1
+      let rows = rowspan == 0 ? Int.max : min(max(rowspan, 1), 65_534)
+      if rowsLeft.count < x + columns {
+        rowsLeft += Array(repeating: 0, count: x + columns - rowsLeft.count)
+      }
+      for column in x..<(x + columns) {
+        rowsLeft[column] = rows
+      }
+      x += columns
+    }
+    rowsLeft = rowsLeft.map { $0 == Int.max ? $0 : max(0, $0 - 1) }
+  }
+  return 0
 }
 
 // MARK: - ARIA
@@ -383,7 +417,7 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
   let tag = "<\(element.name)>"
   let aria = element.attributes.values.keys.filter { $0.hasPrefix("aria-") }.sorted()
   var broken: [Broken] = []
-  if element["aria-hidden"] == "true" && (element.name == "body" || isFocusable(element)) {
+  if element["aria-hidden"] == "true" && (element.name == "body" || isFocusable(visit)) {
     broken.append(
       (
         "aria-hidden=\"true\" on \(element.name == "body" ? tag : "a focusable \(tag)")",
@@ -459,20 +493,51 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
 }
 
 /// html-aria.html: "A focusable element is any element which can be focused by use of keyboard or pointer device":
-/// interactive content but `label` and `details` (whose `summary` takes the focus), `summary`, an element with
-/// tabindex or contenteditable; a disabled control is not.
-private func isFocusable(_ element: CheckedElement) -> Bool {
-  if element.has("tabindex") || element.has("contenteditable") { return true }
-  if element.has("disabled") { return false }
+/// interactive content but `label`, `details` (whose `summary` takes the focus) and `img` (a usemap's areas take it),
+/// `summary`, an element with
+/// tabindex or editable (contenteditable but "false"); not one rendered nowhere or inert (in or under `hidden` or
+/// `inert`, interaction.html), nor a disabled control (its own `disabled`, or a disabled fieldset's outside the
+/// fieldset's first legend, form-control-infrastructure.html).
+private func isFocusable(_ visit: Visit) -> Bool {
+  let element = visit.element
+  if ([element] + visit.ancestors).contains(where: { $0.has("hidden") || $0.has("inert") }) {
+    return false
+  }
+  if element.has("tabindex")
+    || (element.has("contenteditable") && element["contenteditable"] != "false")
+  {
+    return true
+  }
+  if isDisabled(visit) { return false }
   if element.name == "summary" { return true }
-  return isInteractive(element) && element.name != "label" && element.name != "details"
+  return isInteractive(element) && !["label", "details", "img"].contains(element.name)
+}
+
+/// form-control-infrastructure.html: a control is disabled when it has `disabled`, or "is a descendant of a fieldset
+/// element whose disabled attribute is specified, and is not a descendant of that fieldset element's first legend
+/// element child".
+private func isDisabled(_ visit: Visit) -> Bool {
+  let element = visit.element
+  guard ["button", "input", "select", "textarea"].contains(element.name) else { return false }
+  if element.has("disabled") { return true }
+  var below = element
+  for ancestor in visit.ancestors {
+    if ancestor.name == "fieldset" && ancestor.has("disabled")
+      && ancestor.children.first(where: { $0.name == "legend" }) !== below
+    {
+      return true
+    }
+    below = ancestor
+  }
+  return false
 }
 
 // MARK: - References to ids (whole document)
 
 /// dom.html: an attribute that names an element by its id (`for`, `form`, `list`, `headers`, `popovertarget`, the ARIA
-/// references), htmx's `#id` selectors, SVG's `url(#id)` and an `href` of `#id` (but `#` and `#top`, which html's
-/// "scroll to the fragment" reads as the top of the page) name an id an element of the document has.
+/// references), htmx's `#id` selectors, SVG's `url(#id)` and an `href` of `#id` name an id an element of the document
+/// has. browsing-the-web.html's indicated part takes an href's fragment as written, then percent-decoded; `#` and a
+/// fragment that decodes to `top` in any ASCII case are the top of the document.
 func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
   var broken: [Broken] = []
   for reference in visit.element.attributes.references where !ids.contains(reference.id.value) {
@@ -482,14 +547,41 @@ func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
         "give the element it means that id, or drop the reference"
       ))
   }
-  if let href = visit.element["href"], href.hasPrefix("#"), href != "#", href != "#top",
-    !ids.contains(String(href.dropFirst()))
-  {
+  if let href = visit.element["href"], href.hasPrefix("#") {
+    let fragment = String(href.dropFirst())
+    let decoded = percentDecoded(fragment)
+    guard
+      !fragment.isEmpty && !ids.contains(fragment) && !ids.contains(decoded)
+        && String(decoding: decoded.utf8.map(asciiLowercased), as: UTF8.self) != "top"
+    else { return broken }
     broken.append(
       (
         "href \"\(href)\" names an id no element has",
-        "give the element it means id \"\(href.dropFirst())\", or link elsewhere"
+        "give the element it means id \"\(decoded)\", or link elsewhere"
       ))
   }
   return broken
+}
+
+/// `text` with each `%` and two hex digits decoded as a byte, the bytes read as UTF-8 (url.html's percent-decode).
+private func percentDecoded(_ text: String) -> String {
+  let bytes = Array(text.utf8)
+  var out: [UInt8] = []
+  var index = 0
+  while index < bytes.count {
+    if bytes[index] == UInt8(ascii: "%"), index + 2 < bytes.count,
+      let byte = UInt8(String(decoding: bytes[(index + 1)...(index + 2)], as: UTF8.self), radix: 16)
+    {
+      out.append(byte)
+      index += 3
+    } else {
+      out.append(bytes[index])
+      index += 1
+    }
+  }
+  return String(decoding: out, as: UTF8.self)
+}
+
+private func isASCIIWhitespace(_ byte: UInt8) -> Bool {
+  byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }
