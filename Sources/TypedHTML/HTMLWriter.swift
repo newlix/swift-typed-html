@@ -104,9 +104,9 @@ extension HTMLWriter: AttributeWriter {
 }
 
 extension AttributeWriter where Self: ~Copyable {
-  /// For an attribute whose absence means neither (`draggable`, `aria-expanded`).
-  mutating func trueFalse(_ name: StaticString, _ value: Bool?) {
-    attribute(name, value.map { $0 ? "true" : "false" })
+  /// For an attribute whose absence means neither (`aria-expanded`, `translate`).
+  mutating func keywordPair(_ name: StaticString, _ value: Bool?, on: String, off: String) {
+    attribute(name, value.map { $0 ? on : off })
   }
 
   mutating func integer(_ name: StaticString, _ value: Int?) {

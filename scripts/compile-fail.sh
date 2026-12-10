@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decision 15. A fixture names an unavailable init's message without the init's labels, which every new parameter
-# changes.
+# changes. Warnings are errors, as decision 15 says why.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 swift build --product TypedHTML >/dev/null
@@ -11,7 +11,7 @@ check() {
   snippet=$1
   want=$(head -n 1 "$snippet" | sed -n 's|^// error: ||p')
   if [ -z "$want" ]; then echo "$snippet: first line is not // error: <text>"; return; fi
-  if got=$(xcrun swiftc -swift-version 6 -typecheck -I "$modules" "$snippet" 2>&1); then
+  if got=$(xcrun swiftc -swift-version 6 -warnings-as-errors -typecheck -I "$modules" "$snippet" 2>&1); then
     echo "$snippet: compiled, want error: $want"
   elif ! grep 'error: ' <<<"$got" | grep -qF -- "$want"; then
     echo "$snippet: want error: $want; got:"

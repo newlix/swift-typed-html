@@ -3,8 +3,9 @@ import Foundation
 enum ValueKind: Equatable {
   case text
   case boolean
-  /// The keywords `"true"` and `"false"` (`draggable`): a `Bool?`, as absent and false differ (decision 24).
-  case trueFalse
+  /// A state and its negation (`"true"` and `"false"`, `"on"` and `"off"`, `"yes"` and `"no"`): a `Bool?`, as absent
+  /// and off differ (decision 24).
+  case keywordPair(on: String, off: String)
   case integer
   case url
   case urls
@@ -301,7 +302,8 @@ struct Spec {
         return .text
       }
       let keywords = items.map { String($0.dropFirst().dropLast()) }
-      return keywords == ["true", "false"] ? .trueFalse : .keyword(keywords)
+      if keywordPairs.contains(keywords) { return .keywordPair(on: keywords[0], off: keywords[1]) }
+      return .keyword(keywords)
     }
     if value.hasPrefix("Valid integer") || value.hasPrefix("Valid non-negative integer") {
       return .integer
@@ -323,7 +325,8 @@ struct Spec {
 /// empty title, "no advisory information", is not written (decision 42).
 let globalAttributes: [(name: String, kind: ValueKind?)] = [
   ("id", .id), ("class", .classes), ("hidden", .boolean), ("lang", nil), ("title", .words),
-  ("tabindex", nil), ("dir", nil), ("autocapitalize", nil), ("autofocus", nil),
+  ("tabindex", nil), ("dir", nil), ("autocapitalize", nil), ("autocorrect", nil),
+  ("autofocus", nil),
   ("contenteditable", nil), ("draggable", nil), ("enterkeyhint", nil), ("inert", nil),
   ("inputmode", nil), ("nonce", nil), ("popover", nil), ("spellcheck", nil), ("translate", nil),
 ]
@@ -331,8 +334,6 @@ let globalAttributes: [(name: String, kind: ValueKind?)] = [
 let omittedGlobalAttributes: [String: String] = [
   "accesskey":
     "its shortcuts collide with those of the browser and of screen readers, and no site of the evidence uses one",
-  "autocorrect":
-    "its list (on, off) is form autocomplete's, whose enum decision 16 would rename after it; no site uses it",
   "customelementregistry": "custom elements are not built",
   "headingoffset": "new to the specification; no site uses it",
   "headingreset": "new to the specification; no site uses it",
@@ -347,9 +348,10 @@ let omittedGlobalAttributes: [String: String] = [
   "writingsuggestions": "new to the specification; no site uses it",
 ]
 
-/// Enum names Foundation declares (`Method`, the Objective-C runtime's, which it re-exports), found as `suffixedNames`
-/// were.
+/// `Method` is the Objective-C runtime's, which Foundation re-exports; found as `suffixedNames` were.
 let foundationEnumNames: Set<String> = ["Method"]
+
+let keywordPairs: Set<[String]> = [["true", "false"], ["on", "off"], ["yes", "no"]]
 
 let twoTypes: Set<String> = ["a", "ins", "del"]
 

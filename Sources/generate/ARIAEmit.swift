@@ -106,8 +106,10 @@ struct ARIAEmitter {
     let name = "\"\(property.name)\""
     let value = label(property)
     switch property.kind {
-    case .trueFalse: return "writer.trueFalse(\(name), \(value) ? true : nil)"
-    case .trueFalseUndefined: return "writer.trueFalse(\(name), \(value))"
+    case .trueFalse:
+      return "writer.keywordPair(\(name), \(value) ? true : nil, on: \"true\", off: \"false\")"
+    case .trueFalseUndefined:
+      return "writer.keywordPair(\(name), \(value), on: \"true\", off: \"false\")"
     case .idReference: return "writer.reference(\(name), \(value))"
     case .idReferenceList: return "writer.references(\(name), \(value))"
     case .integer: return "writer.integer(\(name), \(value))"

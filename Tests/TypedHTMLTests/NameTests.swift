@@ -8,6 +8,26 @@ import TypedHTML
   #expect(Button(children: [label]).render() == "<button>Save &amp; close</button>")
 }
 
+@Test func wordsInterpolateWordsAsTheirText() {
+  let title: Words = "Jobs"
+  let wordmark: Words = "Acme"
+  let page: Words = "\(title) - \(wordmark)"
+  #expect(
+    Head(title: page).render() == #"<head><meta charset="utf-8"><title>Jobs - Acme</title></head>"#)
+}
+
+@Test func wordsAreADataAttributesValue() {
+  let label: Words = "Status"
+  let html = Td(dataset: [DataAttribute(name: "label", value: label)], children: []).render()
+  #expect(html == #"<td data-label="Status"></td>"#)
+}
+
+@Test func aDataAttributesLiteralValueMayBeEmpty() {
+  #expect(
+    Div(dataset: [DataAttribute(name: "stack", value: "")], children: []).render()
+      == #"<div data-stack=""></div>"#)
+}
+
 @Test func wordsNameWhatTheSpecificationsGiveAName() {
   let html = Img(
     alt: .text("A <cat>"), src: "/cat.png", title: "Tabby",
@@ -130,5 +150,51 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"FormName "isindex""#), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+}
+
+@Test func emptyWordsInsideWordsTrap() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    let title: Words = ""
+    let page: Words = "\(title) - Acme"
+    _ = Head(title: page)
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(#"Words " - Acme" hold Words that are empty or whitespace"#),
+    "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+}
+
+@Test func emptyWordsAsADataAttributesValueTrap() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    let label: Words = " "
+    _ = DataAttribute(name: "label", value: label)
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains(#"Words " " are empty or whitespace"#), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+}
+
+@Test func emptyWordsTwoInterpolationsDownTrap() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    let title: Words = ""
+    let inner: Words = "\(title) Jobs"
+    let page: Words = "\(inner) - Acme"
+    _ = Head(title: page)
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(#"Words " Jobs - Acme" hold Words that are empty or whitespace"#),
+    "stderr: \(stderr)")
   #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }

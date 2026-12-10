@@ -124,7 +124,7 @@ public struct Hx: Sendable {
       writer.attribute("hx-indicator", list(indicator))
       writer.namedIDs("hx-indicator", indicator.flatMap(\.ids))
       writer.attribute("hx-push-url", pushURL?.text)
-      writer.trueFalse("hx-boost", boost)
+      writer.keywordPair("hx-boost", boost, on: "true", off: "false")
       writer.attribute("hx-disabled-elt", list(disabledElt))
       writer.namedIDs("hx-disabled-elt", disabledElt.flatMap(\.ids))
       writer.attribute("hx-include", list(include))

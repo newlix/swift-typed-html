@@ -19,7 +19,6 @@ enum InteractiveCondition: Sendable {
   }
 }
 
-/// `supported` holds the inherited states and properties too.
 struct ARIARoleAttributes: Sendable {
   let supported: Set<String>
   let prohibited: Set<String>
@@ -35,7 +34,6 @@ struct HTMLARIARule: Sendable {
 enum AllowedRoles: Sendable {
   case any
   case noRole
-  /// "NOT RECOMMENDED" counts as allowed.
   case only(Set<String>)
   /// The row's roles hang on what the check does not model (a table's or a list's role).
   case notJudged

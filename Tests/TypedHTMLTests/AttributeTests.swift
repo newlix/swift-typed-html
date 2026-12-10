@@ -6,10 +6,19 @@ import TypedHTML
     Div(
       autocapitalize: .words, autofocus: true, contenteditable: .plaintextOnly, draggable: false,
       enterkeyhint: .send, inert: true, inputmode: .numeric, nonce: "n0", popover: .manual,
-      spellcheck: true, translate: .no, children: []
+      spellcheck: true, translate: false, children: []
     ).render()
       == #"<div autocapitalize="words" autofocus contenteditable="plaintext-only" draggable="false" enterkeyhint="send" inert inputmode="numeric" nonce="n0" popover="manual" spellcheck="true" translate="no"></div>"#
   )
+}
+
+@Test func aKeywordPairOfOnAndOffIsABoolWrittenAsItsKeyword() {
+  #expect(
+    Input(autocorrect: false, spellcheck: false).render()
+      == #"<input autocorrect="off" spellcheck="false">"#)
+  #expect(Div(autocorrect: true, children: []).render() == #"<div autocorrect="on"></div>"#)
+  #expect(
+    Form(autocomplete: false, children: []).render() == #"<form autocomplete="off"></form>"#)
 }
 
 @Test func aKeywordNoneIsWrittenFromItsNamedCase() {

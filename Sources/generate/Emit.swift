@@ -68,7 +68,7 @@ struct Emitter {
     switch attribute.kind {
     case .text: "String"
     case .boolean: "Bool"
-    case .trueFalse: "Bool"
+    case .keywordPair: "Bool"
     case .integer: "Int"
     case .url: "URLValue"
     case .urls: "[URLValue]"
@@ -120,7 +120,8 @@ struct Emitter {
     switch attribute.kind {
     case .text: return "writer.attribute(\(name), \(value))"
     case .boolean: return "writer.boolean(\(name), \(value))"
-    case .trueFalse: return "writer.trueFalse(\(name), \(value))"
+    case .keywordPair(let on, let off):
+      return "writer.keywordPair(\(name), \(value), on: \"\(on)\", off: \"\(off)\")"
     case .integer: return "writer.integer(\(name), \(value))"
     case .url: return "writer.url(\(name), \(value))"
     case .urls: return "writer.urls(\(name), \(value))"
@@ -537,8 +538,8 @@ extension ValueKind {
   }
 }
 
-/// Types Foundation declares, found by typechecking `import Foundation` and the bare name (Swift 6.4.2, macOS 27.2;
-/// decision 14).
+/// Element names whose type Foundation declares too, found by typechecking `import Foundation` and each bare name
+/// (Swift 6.4.2, macOS 27.2; decision 14).
 let suffixedNames: Set<String> = ["data", "progress"]
 
 /// `none` is `no` and the enum's name: `.none` given for an optional of the enum is `Optional.none`, which writes

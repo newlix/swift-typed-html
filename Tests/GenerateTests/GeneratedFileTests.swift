@@ -49,7 +49,9 @@ import Testing
   ),
   ("\"close\"; \"show-modal\"; a custom command keyword", .text),
   ("Valid floating-point number*", .text),
-  ("\"true\"; \"false\"; the empty string", .trueFalse),
+  ("\"true\"; \"false\"; the empty string", .keywordPair(on: "true", off: "false")),
+  ("\"on\"; \"off\"", .keywordPair(on: "on", off: "off")),
+  ("\"yes\"; \"no\"; the empty string", .keywordPair(on: "yes", off: "no")),
   (
     "Unordered set of unique space-separated tokens, ASCII case-insensitive, consisting of \"allow-forms\"\"allow-popups\"",
     .keywords(["allow-forms", "allow-popups"])
@@ -62,12 +64,72 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
 @Test func keywordEnumsAreNamedAsDecision16Says() throws {
   let names = Set(try Emitter(spec: readSpec(root: packageRoot)).enumNames.values)
   for want in [
-    "Dir", "InputType", "ButtonType", "FormAutocomplete", "FormMethod", "Enctype",
+    "Dir", "InputType", "ButtonType", "FormMethod", "Enctype",
   ] {
     #expect(names.contains(want), "no enum \(want) among \(names.sorted())")
   }
   #expect(!names.contains("Method"), "Method is Foundation's (the Objective-C runtime's)")
   #expect(!names.contains("Formmethod"), "formmethod shares method's list, so its enum")
+  for pair in ["FormAutocomplete", "Autocorrect", "Translate"] {
+    #expect(!names.contains(pair), "\(pair)'s list is a keyword pair, so a Bool")
+  }
+}
+
+@Test func eachSuffixedNameIsAFoundationType() {
+  let foundationTypes: [String: Any.Type] = ["data": Data.self, "progress": Progress.self]
+  #expect(Set(foundationTypes.keys) == suffixedNames)
+  #if canImport(ObjectiveC)
+    let enumTypes: [String: Any.Type] = ["Method": Method.self]
+    #expect(Set(enumTypes.keys) == foundationEnumNames)
+  #endif
+}
+
+@Test(arguments: [
+  (
+    "Roles: menuitemcheckbox, option or switch; button if used with aria-pressed. (checkbox is also allowed, but NOT RECOMMENDED.) Authors MUST NOT use the aria-checked attribute",
+    "el-input-checkbox",
+    #".only(["button", "checkbox", "menuitemcheckbox", "option", "switch"])"#
+  ),
+  (
+    "Roles: group, none or presentation. (If not a descendant of an article, then role=banner is also allowed, but NOT RECOMMENDED. Otherwise, role=generic is also allowed, but SHOULD NOT be used.) Naming Prohibited if exposed as generic.",
+    "el-header", #".only(["banner", "generic", "group", "none", "presentation"])"#
+  ),
+  (
+    "Roles: button or link. (img or image is also allowed, but NOT RECOMMENDED.) DPub Role: doc-cover",
+    "el-img", #".only(["button", "image", "img", "link"])"#
+  ),
+  ("No role other than link, which is NOT RECOMMENDED.", "el-area", #".only(["link"])"#),
+  ("No role Naming Prohibited Otherwise, global aria-* attributes.", "el-legend", ".noRole"),
+])
+func anARIAInHTMLCellGivesItsAllowedRoles(cell: String, row: String, want: String) {
+  #expect(allowedRoles(cell, row: row) == want)
+}
+
+@Test(arguments: [
+  (
+    "No role Naming Prohibited Otherwise, global aria-* attributes.",
+    #".forRole(namingProhibited: true, applicableRole: nil, extra: [])"#
+  ),
+  (
+    "Naming Prohibited if exposed as generic. Otherwise, global aria-* attributes",
+    #".forRole(namingProhibited: false, applicableRole: nil, extra: [])"#
+  ),
+  (
+    "Global aria-* attributes, aria-disabled, aria-invalid and aria-required attributes.",
+    #".forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled", "aria-invalid", "aria-required"])"#
+  ),
+  (
+    "Role: alertdialog. Global aria-* attributes and any aria-* attributes applicable to the dialog role.",
+    #".forRole(namingProhibited: false, applicableRole: "dialog", extra: [])"#
+  ),
+  ("No role or aria-* attributes", ".noAttributes"),
+  (
+    "Roles: none or presentation Authors MAY specify the aria-hidden attribute on the br element. Otherwise, no other allowed aria-* attributes.",
+    ".onlyHidden"
+  ),
+])
+func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
+  #expect(allowedARIA(cell) == want)
 }
 
 @Test func olTypeKeywordsAreNamedForTheirStates() throws {

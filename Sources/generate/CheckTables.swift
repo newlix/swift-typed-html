@@ -197,7 +197,7 @@ private let conditionalRoleRows: Set<String> = [
   "el-selectedcontent", "el-autonomous-custom-element", "el-form-associated-custom-element",
 ]
 
-private func allowedRoles(_ text: String, row: String) -> String {
+func allowedRoles(_ text: String, row: String) -> String {
   if conditionalRoleRows.contains(row) { return ".notJudged" }
   if text.hasPrefix("No role or aria-* attributes") { return ".noRole" }
   if text.hasPrefix("Any role") { return ".any" }
@@ -208,7 +208,6 @@ private func allowedRoles(_ text: String, row: String) -> String {
     text, ["Roles: ", "Role: ", "The following roles are allowed, but are NOT RECOMMENDED: "])
   {
     roles = roleList(listText(list))
-    // "Roles: menuitemcheckbox, option or switch; button if used with aria-pressed."
     if let rest = list.split(separator: ";", maxSplits: 1).dropFirst().first {
       roles += roleList(listText(rest).components(separatedBy: " if ")[0])
     }
@@ -217,7 +216,6 @@ private func allowedRoles(_ text: String, row: String) -> String {
   } else {
     return ".notJudged"
   }
-  // "(link is also allowed, but NOT RECOMMENDED.)", "role=banner is also allowed", "(img or image is also allowed".
   for piece in text.components(separatedBy: " is also allowed").dropLast() {
     var named = Substring(piece)
     for separator in ["(", "then ", "Otherwise, "] {
@@ -257,7 +255,7 @@ private func roleList(_ text: String) -> [String] {
     }
 }
 
-private func allowedARIA(_ text: String) -> String {
+func allowedARIA(_ text: String) -> String {
   if text.hasPrefix("No role or aria-* attributes") || text.contains("No aria-* attributes.") {
     return ".noAttributes"
   }
@@ -266,7 +264,6 @@ private func allowedARIA(_ text: String) -> String {
   {
     return ".onlyHidden"
   }
-  // "Naming Prohibited" alone, not "Naming Prohibited if exposed as generic", which hangs on a condition.
   let namingProhibited =
     text.contains("Naming Prohibited") && !text.contains("Naming Prohibited if")
   var applicable: String?
@@ -275,7 +272,6 @@ private func allowedARIA(_ text: String) -> String {
     let next = text[start.upperBound...].dropFirst(role.count)
     if next.hasPrefix(" role") && !next.hasPrefix(" roles") { applicable = String(role) }
   }
-  // "Global aria-* attributes, aria-disabled, aria-invalid and aria-required attributes."
   var extra: [String] = []
   if let start = text.range(of: "Global aria-* attributes", options: .caseInsensitive) {
     let sentence = text[start.upperBound...].prefix { $0 != "." }

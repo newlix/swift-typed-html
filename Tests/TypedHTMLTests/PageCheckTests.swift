@@ -440,6 +440,10 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     ])
 }
 
+@Test func aRoleARIAInHTMLAllowsButDoesNotRecommendPasses() {
+  #expect(lines(Dialog(role: .dialog, children: ["Saved"])) == [])
+}
+
 @Test func aRoleOnAnElementThatTakesNoneIsRefused() {
   let page = Input(type: .hidden, role: .button, fileID: "Pages/Jobs.swift", line: 42)
   #expect(
@@ -462,6 +466,13 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     lines(page) == [
       "Pages/Jobs.swift:42: br: aria-label on <br>: ARIA in HTML allows <br> only aria-hidden: drop it"
     ])
+}
+
+@Test func aPropertyTheRoleInheritsPasses() {
+  let page = Button(
+    role: .menuitemcheckbox, aria: ARIA(checked: .false, posinset: 2, setsize: 3),
+    children: ["Bold"])
+  #expect(lines(page) == [])
 }
 
 @Test func anARIAAttributeTheRoleDoesNotSupportIsRefused() {

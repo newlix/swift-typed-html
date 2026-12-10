@@ -50,8 +50,9 @@ does not type is written through `attributes:`, which refuses what it does type,
 which a file sees only with `@_spi(Raw) import TypedHTML`.
 
 Text that names something is `Words` (an `aria-label`, a `title`, an image's alt text, the page's title, a kit's
-label), never empty: `ARIA(label: "")` traps naming its line. A form control's `name` is a `FormName`, from a literal
-or from its id, `Input(name: FormName(email), id: email)`.
+label), never empty: `ARIA(label: "")` traps naming its line. Words join into Words, `"\(title) - \(site)"`, and
+are a `data-*` value, `DataAttribute(name: "label", value: label)`. A form control's `name` is a `FormName`, from a
+literal or from its id, `Input(name: FormName(email), id: email)`.
 
 A component is a part: a type conforming to `FlowPart` or `PhrasingPart` whose `content` is the list of nodes it
 writes, one element or siblings of different ones (a field's label, input and help line), each chosen at run time.

@@ -51,6 +51,13 @@ public struct DataAttribute: Sendable {
     self.value = value
   }
 
+  /// Traps on the name as `init(name:value:)` does, and on words empty or whitespace (decision 42).
+  public init(name: StaticString, value: Words, fileID: StaticString = #fileID, line: UInt = #line)
+  {
+    self.init(name: name, value: value.text, fileID: fileID, line: line)
+    value.check(at: CallSite(fileID: fileID, line: line))
+  }
+
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     writer.dataAttribute(name, value)
   }

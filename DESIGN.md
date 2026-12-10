@@ -80,10 +80,11 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     typechecking each bare name beside `import Foundation`. A standard-library name takes none: TypedHTML's `Span`
     shadows the standard library's with no ambiguity, which is `Swift.Span` in a file importing TypedHTML.
 15. **What TypedHTML refuses at compile time is tested**: each `Tests/CompileFail/*.swift` must fail to typecheck
-    against the built module with the error its first line names (`scripts/compile-fail.sh`, in the gate).
+    against the built module with the error its first line names (`scripts/compile-fail.sh`, in the gate). Warnings
+    are errors there, as in a consuming package's build, so a deprecated overload naming its fix is a refusal (42).
 16. **An attribute's keywords are one enum per keyword list**, named for the attribute (`Dir`, `Loading`); with its
     element's name in front when another row of the attributes table defines the same name (`InputType` and
-    `ButtonType`, `FormAutocomplete`) or when Foundation has the bare name (`FormMethod`: `Method` is the Objective-C
+    `ButtonType`) or when Foundation has the bare name (`FormMethod`: `Method` is the Objective-C
     runtime's, which Foundation re-exports). Attributes with one list share the enum of the shortest-named
     (`formmethod` takes `FormMethod`, `formenctype` `Enctype`), so an enum belongs to no element to nest in, and
     `Input.Type` would be the metatype. "The empty string", which the index lists beside the keyword it stands for,
@@ -151,8 +152,13 @@ a debug frame is `scripts/frame-sizes.sh`'s.
 24. **The global attributes** typed are the index's but `omittedGlobalAttributes` in `Sources/generate/Spec.swift`,
     each with its reason there, which a site writes through `attributes:` (decision 28). Event handler attributes
     (`onclick`) are not taken: they run inline script; htmx and a `Script` file take their place, and `attributes:`
-    refuses them. A keyword list of exactly `"true"` and `"false"` (`draggable`, `spellcheck`) is a `Bool?` written as
-    the keyword, as absent and false differ.
+    refuses them. A keyword list of a state and its negation, `"true"` and `"false"` (`draggable`, `spellcheck`), `"on"`
+    and `"off"` (`autocorrect`, a `form`'s `autocomplete`) or `"yes"` and `"no"` (`translate`), is a `Bool?` written
+    as the keyword, as absent and off differ (an `input` with no `autocorrect` takes its form's, interaction.html). As
+    enums, the on/off list would be one enum for the form's `autocomplete` and every element's `autocorrect` (16),
+    named for one and read wrong at the other; a `Bool` belongs to neither, and reads as `spellcheck:` beside it.
+    `autocorrect` is typed for totality's serial number field (`autocorrect="off"` beside `spellcheck` and
+    `autocapitalize`, its store page), which swift-ciderui's `TextField` wrote through `attributes:`.
 25. **`role` is one `Role` enum and the page check judges it per element.** `Role` holds WAI-ARIA 1.2's roles an
     author may write (not abstract, not deprecated). An element takes `role:` when a row of ARIA in HTML's table
     allows a role other than its implicit one, and `aria:` and `hx:` when a row allows any `aria-*`; an element with
@@ -443,6 +449,24 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     be empty. The rest of the strings stay `String`: their empty value is no name (`aria-placeholder`,
     `aria-valuetext`, `value`, `placeholder`). Not checked: `Words` standing bare in a part's content, outside any
     element, as no init takes it there and a part has no line; the page check below catches its usual harm.
+
+    Words join into Words: `Words`' interpolation takes `Words` and any `CustomStringConvertible` (a `String`, a
+    number), so `"\(title) - \(wordmark)"` is `Words`, and `Words` inside it that are empty or whitespace trap where
+    the whole is taken, as they would alone, though the rest has text (`" - Acme"`). An `ID`, a `URLValue` or an
+    optional does not interpolate, as it would write its debug form. `DataAttribute(name:value:)` takes `Words` too,
+    trapping at its line on empty words; a literal stays a `String`, which may be empty (`data-stack=""`). `Words` in
+    a `String`'s interpolation is deprecated, naming the fix, so an error under warnings as errors (15): a `String`
+    carries the words past every check, and without the overload it wrote `Words(text: …)`. Not unavailable: overload
+    resolution passes an unavailable overload over the standard library's generic `appendInterpolation`, so the
+    interpolation compiled with no error. An `ID` or `URLValue` in `Words`' own interpolation is unavailable, naming
+    the fix, as there it is the one overload that fits. Its need: swift-ciderui's
+    `ConsolePage` writes `<title>` as the content's title and the sidebar's wordmark ("Jobs - Acme"), and its stacked
+    table cell repeats the column's label in `data-label`; each took a `String` it made `Words` of, so a `String`
+    variable compiled where the kit's other words do not. Not taken: a public `text`, as `Class.name` is, nor `Words:
+    CustomStringConvertible`, the same getter as `description`: the kit joins and writes words, never reads them, and
+    a getter is a way back to a `String` no check sees. With this and decision 24's `autocorrect`, against the commit
+    before (fastest of five, alternated): `LargePageTests`' pages typecheck in 73, 70 and 373 ms against 71, 64 and
+    369.
 
     A name can also come out empty from parts that are each fine: a link of an icon alone. So the page check refuses
     an `a` with `href` and a `button` whose accessible name computes empty: wai-aria-1.2.html gives the link and

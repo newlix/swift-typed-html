@@ -72,13 +72,16 @@ public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation 
 /// Text a name requires (decision 42).
 public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
   let text: String
+  let holdsBlankWords: Bool
 
   public init(stringLiteral text: String) {
     self.text = text
+    holdsBlankWords = false
   }
 
-  public init(stringInterpolation: DefaultStringInterpolation) {
-    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+  public init(stringInterpolation: StringInterpolation) {
+    text = stringInterpolation.text
+    holdsBlankWords = stringInterpolation.holdsBlankWords
   }
 
   @available(
@@ -87,17 +90,75 @@ public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
   )
   public init(_ text: String) {
     self.text = text
+    holdsBlankWords = false
+  }
+
+  public struct StringInterpolation: StringInterpolationProtocol, Sendable {
+    let text: String
+    let holdsBlankWords: Bool
+
+    public init(literalCapacity: Int, interpolationCount: Int) {
+      text = ""
+      holdsBlankWords = false
+    }
+
+    private init(text: String, holdsBlankWords: Bool) {
+      self.text = text
+      self.holdsBlankWords = holdsBlankWords
+    }
+
+    public mutating func appendLiteral(_ literal: String) {
+      self = StringInterpolation(text: text + literal, holdsBlankWords: holdsBlankWords)
+    }
+
+    public mutating func appendInterpolation(_ words: Words) {
+      self = StringInterpolation(
+        text: text + words.text,
+        holdsBlankWords: holdsBlankWords || words.holdsBlankWords || words.isBlank)
+    }
+
+    @available(
+      *, unavailable, message: "an ID names an element, not words: write the words it stands for"
+    )
+    public mutating func appendInterpolation(_ id: ID) {}
+
+    @available(*, unavailable, message: "a URLValue is no words: write the words its link shows")
+    public mutating func appendInterpolation(_ url: URLValue) {}
+
+    public mutating func appendInterpolation<Value: CustomStringConvertible>(_ value: Value) {
+      self = StringInterpolation(
+        text: text + value.description, holdsBlankWords: holdsBlankWords)
+    }
   }
 
   public func render(into writer: inout HTMLWriter) {
     writer.text(text)
   }
 
+  var isBlank: Bool {
+    text.utf8.allSatisfy(isASCIIWhitespace)
+  }
+
   func check(at site: CallSite) {
     site.require(
-      text.utf8.contains { !isASCIIWhitespace($0) },
+      !isBlank,
       "Words \(text.debugDescription) are empty or whitespace: words name something, so write them, or leave out the parameter or child they stand in"
     )
+    site.require(
+      !holdsBlankWords,
+      "Words \(text.debugDescription) hold Words that are empty or whitespace: write those words, or leave them out of the interpolation"
+    )
+  }
+}
+
+extension DefaultStringInterpolation {
+  @available(
+    *, deprecated,
+    message:
+      "Words are not a String: give them where Words are taken, or interpolate them into Words (\"\\(words) - \\(other)\" as Words)"
+  )
+  public mutating func appendInterpolation(_ words: Words) {
+    appendLiteral(words.text)
   }
 }
 
