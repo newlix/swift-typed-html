@@ -235,9 +235,9 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     155,440, 133,664 and 129,280 bytes, about 260 bytes a node, so a page a few times larger overflows again; with
     `Storage` in every element, `ARIA` and `Hx`, each 8 bytes and the frames 38,752, 19,552 and 18,880, and 37,632,
     20,176 and 19,792 with decision 32's call sites (`ARIA` and
-    `Hx` holding their fields instead: 476,320, 481,648, 429,760, decision 23). The gate fails a page's frame over a
-    budget of about 4 times its measure (150,000, 80,000, 76,000), which the fields back in the elements' structs
-    exceed for all three. Rendering each page 1,000 times in release, the best of two runs of three: 22.3, 14.5 and
+    `Hx` holding their fields instead: 476,320, 481,648, 429,760, decision 23). The gate fails a page's frame over
+    64,000 bytes, half of musl's 128 KB thread stack below, the other half left to the render beneath it; the fields
+    back in the elements' structs exceed it for all three. Rendering each page 1,000 times in release, the best of two runs of three: 22.3, 14.5 and
     87.1 ms before, 22.4, 16.0 and 78.0 ms after, 21.7, 14.9 and 74.9 ms with decision 32's call sites. Not taken,
     for performance alone: children held in the struct beside an attributes `Storage` that is `nil` when every
     attribute is at its default, so a bare element fits an existential's 24-byte inline buffer and costs no
@@ -249,6 +249,19 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     sets (macOS 27.2, 2026-12-10, printed by a test and a program built for it). So **a site writes a page as
     parts**: a part's content is its own function (`FlowPart.content`, evaluated when the page renders), and a page
     function composes parts, so a frame holds one part's elements and frames nest only as deep as parts do.
+
+    On Linux (2026-12-10, arm64, a program printing `pthread_attr_getstacksize` of a new attribute and of
+    `pthread_getattr_np` inside a new pthread, a `DispatchQueue.global()` block and a `Task.detached`): in the
+    `swift:6.4.2` image, glibc, all four 8,388,608 bytes, glibc's default being `ulimit -s` (8,192 KB there); built
+    with the Static Linux SDK 0.1.0 (musl 1.2.5) and run in `alpine:3` and `ubuntu:24.04`, a new attribute 131,072
+    and each thread 133,736: **128 KB, the smallest**, and what a deployed site's handlers run on. A site raises it
+    at link time, `swift build -Xlinker -z -Xlinker stack-size=1048576` (or `linkerSettings: [.unsafeFlags(["-Xlinker",
+    "-z", "-Xlinker", "stack-size=1048576"])]` in its executable), which musl reads as the default of every new
+    thread: each form seen giving all three 1,051,240 bytes. `StackTests` runs its pages on a thread made with 128 KB,
+    so the claim holds in a debug build on either platform: the three `LargePageTests` pages render and check, and
+    nesting held, measured in debug on a 128 KB thread, 250 levels of render and 100 of the check on macOS, 200 and
+    75 under glibc (the check walks more frames per level); the tests assert 150 and 60, and 200 of both on 512 KB.
+    The Static Linux SDK has no Swift Testing module, so the suite itself runs under glibc (decision 34).
 32. **Every refusal names the caller's line.** Every element's init, generated or SVG's, and `ARIA`, `Hx`, `HxSwap`,
     `HxTrigger` (with `.every`), `Attribute` and `DataAttribute` end with `fileID: StaticString = #fileID, line: UInt =
     #line`, after the children, and an element keeps them in its `Storage`, so the page check names the line of the
@@ -287,6 +300,15 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     before a cell in its row, not rowspans from the rows above. A focusable element is interactive content but
     `label` and `details`, `summary`, or one with `tabindex` or `contenteditable`, not disabled: an approximation of
     html-aria.html's definition, which hangs on the browser.
+
+34. **Linux is proven by the gate.** `scripts/linux.sh` cross-compiles the library for `x86_64` and `aarch64`
+    with the swift.org toolchain 6.4.2 and the Static Linux SDK 0.1.0 (the binary a site deploys), into
+    `.build/static-linux`, apart from the Xcode toolchain's `.build`; a missing toolchain or SDK fails naming how to
+    install it. It then runs the whole suite in Docker's official `swift:6.4.2` image (Ubuntu 26.04, arm64 on this
+    Mac), the checkout mounted read-only and copied but its `.build` into the container, which builds and tests
+    there. Nothing differed: the first run on Linux passed every test, the exit tests' traps included. Not run on
+    Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's output, and
+    `x86_64` tests, as the image runs native.
 
 ## Built so far
 

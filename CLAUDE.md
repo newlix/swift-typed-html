@@ -11,5 +11,7 @@ Decisions and their reasons are in `DESIGN.md` (numbered and cited; a new one ta
   (never edited by hand; `GenerateTests` fails when one is stale) and prints what it leaves out.
 - `scripts/frame-sizes.sh` — the debug test binary's largest stack frames; the gate runs it with `--check` and each
   `LargePageTests` page's budget (decision 31).
+- `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift:6.4.2`
+  (decision 34); it needs the swift.org toolchain and the SDK it names, and Docker running.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with an error holding the text
   its first line names. A new refusal is added there before the code that makes it.
