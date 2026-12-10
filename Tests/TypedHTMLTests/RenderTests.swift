@@ -5,30 +5,31 @@ struct Greeting: PhrasingPart {
   let name: String
 
   var content: [any Phrasing] {
-    [Text("Hello, "), Text(name)]
+    ["Hello, ", name]
   }
 }
 
-@Test func textEscapesWhatWouldStartMarkup() {
-  #expect(Text("a < b & c > d \"e\"").render() == "a &lt; b &amp; c &gt; d \"e\"")
+@Test func aStringIsTextEscapedWhereItIsWritten() {
+  #expect(
+    P(children: ["a < b & c > d \"e\""]).render() == "<p>a &lt; b &amp; c &gt; d \"e\"</p>")
 }
 
-@Test func textKeepsNonASCIIAsWritten() {
-  #expect(Text("café — 日本").render() == "café — 日本")
+@Test func aStringKeepsNonASCIIAsWritten() {
+  #expect("café — 日本".render() == "café — 日本")
 }
 
-@Test func anAbsentNodeWritesNothing() {
+@Test func anAbsentStringWritesNothing() {
   let detail: String? = nil
-  #expect(detail.map { Text($0) }.render() == "")
+  #expect(Span(children: [detail]).render() == "<span></span>")
 }
 
 @Test func aPresentOptionalWritesItsNode() {
   let detail: String? = "x"
-  #expect(detail.map { Text($0) }.render() == "x")
+  #expect(Span(children: [detail]).render() == "<span>x</span>")
 }
 
 @Test func anArrayWritesItsNodesInOrder() {
-  #expect(["a", "b", "c"].map { Text($0) }.render() == "abc")
+  #expect(["a", "b", "c"].render() == "abc")
 }
 
 @Test func aPartWritesItsContentEscaped() {

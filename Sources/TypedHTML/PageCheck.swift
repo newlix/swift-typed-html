@@ -33,7 +33,7 @@ extension Node {
 }
 
 /// What the page check walks: each element, and `Optional` and `Array` of nodes. A part is walked through its
-/// `content`; `Text` holds no element; `Raw`'s markup is opaque but for the ids it writes (decision 36), and a node
+/// `content`; a `String` holds no element; `Raw`'s markup is opaque but for the ids it writes (decision 36), and a node
 /// type of a site's own that is not a part is opaque.
 protocol WalkedNode {
   func walk(_ walker: inout PageWalker)

@@ -84,14 +84,14 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
 
 @Test func aHiddenInputInALabelIsNotItsControl() {
   let page = Label(children: [
-    Input(name: "token", type: .hidden), Text("Email"), Input(name: "email", type: .email),
+    Input(name: "token", type: .hidden), "Email", Input(name: "email", type: .email),
   ])
   #expect(lines(page) == [])
 }
 
 @Test func aHiddenInputInALabelForAnotherControlPasses() {
   let page = Div(children: [
-    Label(for: "email", children: [Input(name: "token", type: .hidden), Text("Email")]),
+    Label(for: "email", children: [Input(name: "token", type: .hidden), "Email"]),
     Input(name: "email", type: .email, id: "email"),
   ])
   #expect(lines(page) == [])

@@ -21,7 +21,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 
 1. **One way to write each thing.** An element is its `init` with labeled arguments: no modifiers, no result builder,
    no second overload for the same markup. A parameter has a default only when the value may be absent (`nil`, an
-   empty list); a required one has none, so leaving it out does not compile.
+   empty list); a required one has none, so leaving it out does not compile. Children are an array literal, not a
+   result builder, by measurement (Swift 6.4.2, 2026-12-10, `-debug-time-function-bodies`, fastest of three): a
+   page of 40 sections, 361 elements and 320 strings, typechecks in 67 ms as arrays, 315 ms through a builder of
+   `buildExpression` and a variadic `buildBlock`, 672 ms with `buildPartialBlock`; the builder's misplaced child is
+   reported as well as the array's (an unavailable `buildExpression(_: any Flow)` names the fix as decision 5's
+   overload does), so it buys nothing an agent needs and costs five times the type check.
 2. **Content categories are protocols**: `Metadata`, `Flow`, `PhrasingOrHeading: Flow`, `Phrasing: PhrasingOrHeading`,
    `Heading: PhrasingOrHeading` (`h1` to `h6`). An element's children are typed by the category its specification
    allows (`P(children: [any Phrasing])`), so a `div` in a `p` does not compile.
@@ -67,7 +72,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     own types write, so nothing reaches the output unescaped but through `Raw` and the raw text of `InlineScript` and
    `Style`, refused when it would end its element (decision 29). Escaping works on bytes: `&`, `<`,
     `>` in text; `&`, `"` in a double-quoted attribute value. Rendering cannot fail and throws nothing.
-13. **No Foundation, no environment.** The library uses the standard library alone, so its names (`Text`, `Data` is
+13. **No Foundation, no environment.** The library uses the standard library alone, so its names (`Data` is
     `DataElement`) never collide with a site's imports and it builds fast on Linux; decision 35's source rules refuse
     any `import` under `Sources/TypedHTML`.
 14. **Elements are generated** from the WHATWG HTML index, ARIA in HTML and WAI-ARIA, pinned with their dates; generated files
@@ -97,7 +102,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `DlGroups`, `TableRows`, `FigureCaption`, `MediaResource`, `RubyParentheses`) and the protocols `TableCell` and
     `SelectOption` are written by hand in `Sources/TypedHTML/Structure.swift`. An element of no category (`Li`, `Td`,
     `Option`) conforms to `Node` alone, so it stands only in its parent's field, and has an unavailable `Flow`
-    conformance whose message names those parents (decision 5): `Div(children: [Text("x"), Td(…)])` reports "Td is
+    conformance whose message names those parents (decision 5): `Div(children: ["x", Td(…)])` reports "Td is
     not flow content: put it in Tr", where the compiler alone said "cannot convert value of type 'Td' to expected
     element type … 'any Flow'" (Swift 6.4.2). An unavailable `Div(children: [Td])` overload would not catch a `Td`
     in an array of mixed elements; the conformance does.
@@ -394,7 +399,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
       does not say whether it is `Sendable` does not compile (seen on `HTMLWriter`, now `Sendable`), and the
       conformance it states is checked, `@unchecked` being refused above.
     `DeterminismTests` renders and checks each page of the suite twice (the three large pages, README's, a clean
-    page and one with refusals) and compares; a random number planted in `Text`'s render and in each refusal's fix
+    page and one with refusals) and compares; a random number planted in text's render and in each refusal's fix
     failed both. Within one process: a `Dictionary`'s or `Set`'s order differs between processes, which exact
     outputs in the tests hold (README's page, each rule's line).
 
@@ -460,12 +465,14 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
 38. **An element or attribute is emitted when gomponents offers it or a site needed it.** The generator writes an
     element of the index, and an attribute on each element whose row of the index lists it, only when
     maragu.dev/gomponents' `html` package (v1.4.0) has the name, or when it is a row of
-    `Sources/generate/Additions.swift` naming the site or part that needs it. gomponents is what the owner's five
-    sites were written with, so its list is the evidence of what they use; its source is pinned in
+    `Sources/generate/Additions.swift` naming the site or part that needs it. The set is a choice of what to offer,
+    not a shape: gomponents' list is a curated set many real sites use, the owner's five among them, so it is the
+    evidence of need; how each name is written (its type, its parameter, its keyword enum) is this library's own,
+    from the index and the decisions above, never from the Go source. Its source is pinned in
     `spec/gomponents/` with its MIT license and `versions`, and the generator reads the names from its `g.El("…")`
-    and `g.Attr("…")` calls as text (`Aria` and `Data` write a prefix: `aria:` and `dataset:` here). The additions
-    are thtml's: `button`'s `command` and `commandfor` (ciderui's console dialog, which its button opens with no
-    script) and `meta`'s `http-equiv` (ferry's page reloading itself); everything decisions 3 and 19 build is
+    and `g.Attr("…")` calls as text (`Aria` and `Data` write a prefix: `aria:` and `dataset:` here). The additions,
+    each with its need: `button`'s `command` and `commandfor` (ciderui's console dialog, which its button opens with
+    no script) and `meta`'s `http-equiv` (ferry's page reloading itself); everything decisions 3 and 19 build is
     gomponents' already (`Document` is its `html`). The decisions before narrow it further (24's globals, 19's
     `charset`); ARIA (`aria:`, `role:`) and htmx (`hx:`) stay one parameter each (23, 25, 27), event handlers out.
     An addition gets in as a row with its need: an element of indices.html's elements table or an attribute of its
@@ -487,9 +494,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     `attributes:`. The content models stay the whole index's, and so do the page check's tables (judged later by
     evidence): an element left out is written only through `Raw`, so no typed child of it can be.
 
-    thtml, the Go sibling, made this cut first (its commit da30639): elements.go 49,981 lines to 11,017, `Button`
-    205 fields to 42, `Div` 191 to 30, most of them event handlers and ARIA flattened into each element. TypedHTML
-    had already left those out (23, 24, 27), so here the cut is small: `Elements.generated.swift` 17,052 lines to
+    The cut is small, as event handlers and ARIA were never parameters of each element here (23, 24, 27): `Elements.generated.swift` 17,052 lines to
     16,157, 116 types to 113, 29 keyword enums to 19; the init's parameters (with `fileID` and `line`) `Div` 26 and
     `Button` 40 unchanged (each global it types and `command`/`commandfor` are gomponents' or an addition), `Input`
     60 to 55. Measured as decisions 31 and 37 did (Swift 6.4.2, 2026-12-10, alternated with a worktree of the commit
@@ -506,13 +511,12 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
       joined: leave it out of one". A `Bool` that is false and an empty list set nothing, as they write nothing; `nil`
       joins to the value itself. Its need: swift-ciderui's `Field` sets `aria-describedby` and `aria-invalid` on its
       input and the page sets `aria-autocomplete` (ciderui's totality writes `aria-autocomplete="none"`), so the
-      `Field` took no `aria:` and dropped it. A trap, as ciderui's Go field panics on a page's `Describedby` or
-      `Invalid` (its `need.Unset`): a value one side writes and the other overwrites, or a list appended to, would
+      `Field` took no `aria:` and dropped it. A trap: a value one side writes and the other overwrites, or a list appended to, would
       let a page silently change what the kit wires (the help line's id). Not taken: a property-by-property shape
       the compiler checks, which needs a type per set of properties a part owns, and a `var` copy to assign to,
       which decision 35 refuses and which overwrites silently.
     - `Class.name` is public: swift-ciderui's kit cannot refuse a site's class in its own namespace (`cui-`, ciderui's
-      rule that thtml's analyzer holds in Go) without reading it. `URLValue` stays unreadable: a URL is compared with
+      rule for its classes) without reading it. `URLValue` stays unreadable: a URL is compared with
       `==` (it is `Equatable`), which is all the kit does with one.
     - `ID.extended(by: ID, fileID:line:) -> ID` is the page's id followed by the kit's suffix: `email` and `"-error"`
       give `email-error`, an `"-option-\(place)"` interpolated as any `ID` is. It traps, naming the caller's line (32),
@@ -531,7 +535,7 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     rules use (the `SourceRules` target, which the tool and `SourceRulesTests` share), counts in each function,
     `init`, computed property, accessor, stored property's initializer and closure body the inits it calls of
     TypedHTML's elements (`ElementNames.generated.swift`, which `swift run generate` writes from every type of
-    `Sources/TypedHTML` that the page check walks, `Raw` included, `Text` not) and of the types the scanned files
+    `Sources/TypedHTML` that the page check walks, `Raw` included; a `String` is no element) and of the types the scanned files
     declare `FlowPart` or `PhrasingPart` (a part's init builds its content where it is called), and prints
     `<file>:<line>: <name> builds <n> elements in one body (limit 100): split it into parts, each its own function`,
     exiting 1. A block of `if`, `for`, `switch` and the like is its body's; a closure is a body of its own, as it
@@ -580,17 +584,33 @@ an empty required value, 1; a heading level chosen by the caller, 1. 101 of thei
     consumer adds it the same way to its own targets no product holds, as a package used by URL refuses unsafe
     flags in what it builds.
 
+41. **A `String` is text.** `String` conforms to `Phrasing`, writing itself escaped, so a child that is text is the
+    string: `P(children: ["Read ", A(href: "/x", children: ["the note"]), "."])`, and an optional `String` writes
+    nothing when `nil` (8). Until stage 10 text was `Text("…")`, a type wrapping a `String`, a shape whose only
+    reason is a language whose string type cannot satisfy the library's interface; Swift lets the library conform the
+    standard library's type to its own protocol (not a retroactive conformance: the protocol is TypedHTML's). So
+    `Text` is gone, one way less, and kept as an unavailable type, itself phrasing so the compiler reports it before
+    any conversion: `Text("x")` written from habit says "a String is text: write "x" where Text("x") stood"
+    (`Tests/CompileFail/text-type.swift`). A `Substring`, a number or a `Character` is no text, so it does not compile
+    (`P(children: [3])`), as `Text(3)` did not. Measured against the commit before (Swift 6.4.2, 2026-12-10, runs
+    alternated with a worktree of it, fastest of fifteen; decision 37's command): `LargePageTests`' large and
+    structured pages, mostly text, typecheck in 71 and 66 ms from 111 and 107, the interactive page in 403 from 460;
+    92,815 constraint scopes to 92,761; the debug frames unchanged, 37,568, 20,160 and 18,784 bytes (a `String` and
+    `Text` are both 16 bytes, inside an existential's inline buffer).
+
 ## Built so far
 
 TypedHTML is complete for its scope: writing a page's HTML, htmx and ARIA from typed Swift values, refusing at compile
 time what a type can hold, at the first render what an init can check (32), and in a page's test what only the whole
-page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–40 hold it; stage 8
+page shows (33, 36), with the standard library alone, on macOS and on Linux (34). Decisions 1–41 hold it; stage 8
 answered the six lacks its first consumer, swift-ciderui, recorded (its decision 16): a part's content a list (9), an
 `SVGLength` (30), `DlDiv` (20), `ARIA.joined(with:)` and `Class.name` (39), `LanguageTag` (19); stage 9 the lacks of
 its console set: `SVG(preserveAspectRatio:)` and a `Line`'s ends as `SVGLength`, `.percent` among them (30), the
-SVG case of `attributes:` (28), `ID.extended(by:)` (39), and `typedhtml-lint`, the body size rule (40):
+SVG case of `attributes:` (28), `ID.extended(by:)` (39), and `typedhtml-lint`, the body size rule (40); stage 10 audited every shape for one taken from the Go libraries
+beside it rather than from Swift (`docs/go-audit.md`): a `String` is text (41), and decision 1 records why children
+are arrays, not a result builder:
 
-- The categories, `Text`, parts (their content a list, 9), `Optional` and `Array` as nodes, `HTMLWriter`, and 108
+- The categories, `String` as text (41), parts (their content a list, 9), `Optional` and `Array` as nodes, `HTMLWriter`, and 108
   elements of the index in 114 generated types (`ABlock`, `InsBlock`, `DelBlock`; `source` as `ImageSource` and
   `MediaSource`; `script` as `Script` and `InlineScript`; `div` as `Div` and `DlDiv`; `html` as `Document`), with 19 keyword enums, each element and attribute gomponents' or an
   addition with its need (38); `ol`'s `type` keywords are named for the states

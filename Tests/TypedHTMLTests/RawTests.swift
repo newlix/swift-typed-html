@@ -4,7 +4,7 @@ import Testing
 @Test func rawWritesItsHTMLUnescaped() {
   #expect(
     P(children: [
-      Text("a < b "), Raw(reason: "a vendor's badge", html: "<x-badge>&nbsp;</x-badge>"),
+      "a < b ", Raw(reason: "a vendor's badge", html: "<x-badge>&nbsp;</x-badge>"),
     ])
     .render() == "<p>a &lt; b <x-badge>&nbsp;</x-badge></p>")
 }
@@ -36,13 +36,13 @@ import Testing
 
 @Test func aTemplateHoldsAnyNode() {
   #expect(
-    Template(id: "row", children: [Tr(cells: [Td(children: [Text("x")])])]).render()
+    Template(id: "row", children: [Tr(cells: [Td(children: ["x"])])]).render()
       == #"<template id="row"><tr><td>x</td></tr></template>"#)
 }
 
 @Test func aNoscriptHoldsFlowFallback() {
   #expect(
-    Body(children: [Noscript(children: [P(children: [Text("Turn on JavaScript")])])]).render()
+    Body(children: [Noscript(children: [P(children: ["Turn on JavaScript"])])]).render()
       == "<body><noscript><p>Turn on JavaScript</p></noscript></body>")
 }
 

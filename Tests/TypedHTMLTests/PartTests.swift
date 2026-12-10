@@ -13,11 +13,11 @@ private struct Field: FlowPart {
     let input: ID = "\(name)"
     let helpID: ID = "\(name)-help"
     return [
-      Label(for: input, children: [Text(name)], fileID: "Kit/Field.swift", line: 7),
+      Label(for: input, children: [name], fileID: "Kit/Field.swift", line: 7),
       Input(
         name: name, type: .text, id: input, aria: ARIA(describedby: [helpID]),
         fileID: "Kit/Field.swift", line: 8),
-      P(id: helpID, children: [Text(help)], fileID: "Kit/Field.swift", line: 9),
+      P(id: helpID, children: [help], fileID: "Kit/Field.swift", line: 9),
     ]
   }
 }
@@ -29,9 +29,9 @@ private struct Pill: PhrasingPart {
 
   var content: [any Phrasing] {
     if let href {
-      return [A(href: href, children: [Text(label)])]
+      return [A(href: href, children: [label])]
     }
-    return [Button(type: .button, children: [Text(label)])]
+    return [Button(type: .button, children: [label])]
   }
 }
 
@@ -61,7 +61,7 @@ private struct Pill: PhrasingPart {
     lang: "en", head: Head(title: "Join"),
     body: Body(children: [
       Field(name: "email", help: "Once a month."),
-      P(aria: ARIA(describedby: ["email-help"]), children: [Text("See above.")]),
+      P(aria: ARIA(describedby: ["email-help"]), children: ["See above."]),
     ]))
   #expect(page.check().isEmpty)
 }

@@ -2,4 +2,4 @@
 import TypedHTML
 
 let s = "x"
-let label = Label(for: s, children: [Text("Email")])
+let label = Label(for: s, children: ["Email"])

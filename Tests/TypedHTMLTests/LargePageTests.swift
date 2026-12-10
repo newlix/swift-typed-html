@@ -10,452 +10,452 @@ func largePage() -> Main {
     Section(
       id: "s0", class: ["part"],
       children: [
-        H2(children: [Text("Part 0")]),
+        H2(children: ["Part 0"]),
         P(children: [
-          Text("Read "), A(href: "/p/0", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/0", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 0")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 0"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 0"), src: "/f/0.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 0")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 0"])]),
           ]),
         ABlock(
           href: "/more/0",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s1", class: ["part"],
       children: [
-        H2(children: [Text("Part 1")]),
+        H2(children: ["Part 1"]),
         P(children: [
-          Text("Read "), A(href: "/p/1", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/1", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 1")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 1"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 1"), src: "/f/1.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 1")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 1"])]),
           ]),
         ABlock(
           href: "/more/1",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s2", class: ["part"],
       children: [
-        H2(children: [Text("Part 2")]),
+        H2(children: ["Part 2"]),
         P(children: [
-          Text("Read "), A(href: "/p/2", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/2", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 2")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 2"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 2"), src: "/f/2.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 2")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 2"])]),
           ]),
         ABlock(
           href: "/more/2",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s3", class: ["part"],
       children: [
-        H2(children: [Text("Part 3")]),
+        H2(children: ["Part 3"]),
         P(children: [
-          Text("Read "), A(href: "/p/3", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/3", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 3")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 3"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 3"), src: "/f/3.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 3")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 3"])]),
           ]),
         ABlock(
           href: "/more/3",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s4", class: ["part"],
       children: [
-        H2(children: [Text("Part 4")]),
+        H2(children: ["Part 4"]),
         P(children: [
-          Text("Read "), A(href: "/p/4", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/4", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 4")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 4"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 4"), src: "/f/4.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 4")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 4"])]),
           ]),
         ABlock(
           href: "/more/4",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s5", class: ["part"],
       children: [
-        H2(children: [Text("Part 5")]),
+        H2(children: ["Part 5"]),
         P(children: [
-          Text("Read "), A(href: "/p/5", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/5", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 5")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 5"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 5"), src: "/f/5.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 5")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 5"])]),
           ]),
         ABlock(
           href: "/more/5",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s6", class: ["part"],
       children: [
-        H2(children: [Text("Part 6")]),
+        H2(children: ["Part 6"]),
         P(children: [
-          Text("Read "), A(href: "/p/6", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/6", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 6")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 6"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 6"), src: "/f/6.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 6")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 6"])]),
           ]),
         ABlock(
           href: "/more/6",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s7", class: ["part"],
       children: [
-        H2(children: [Text("Part 7")]),
+        H2(children: ["Part 7"]),
         P(children: [
-          Text("Read "), A(href: "/p/7", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/7", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 7")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 7"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 7"), src: "/f/7.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 7")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 7"])]),
           ]),
         ABlock(
           href: "/more/7",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s8", class: ["part"],
       children: [
-        H2(children: [Text("Part 8")]),
+        H2(children: ["Part 8"]),
         P(children: [
-          Text("Read "), A(href: "/p/8", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/8", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 8")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 8"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 8"), src: "/f/8.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 8")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 8"])]),
           ]),
         ABlock(
           href: "/more/8",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s9", class: ["part"],
       children: [
-        H2(children: [Text("Part 9")]),
+        H2(children: ["Part 9"]),
         P(children: [
-          Text("Read "), A(href: "/p/9", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/9", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 9")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 9"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 9"), src: "/f/9.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 9")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 9"])]),
           ]),
         ABlock(
           href: "/more/9",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s10", class: ["part"],
       children: [
-        H2(children: [Text("Part 10")]),
+        H2(children: ["Part 10"]),
         P(children: [
-          Text("Read "), A(href: "/p/10", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/10", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 10")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 10"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 10"), src: "/f/10.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 10")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 10"])]),
           ]),
         ABlock(
           href: "/more/10",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s11", class: ["part"],
       children: [
-        H2(children: [Text("Part 11")]),
+        H2(children: ["Part 11"]),
         P(children: [
-          Text("Read "), A(href: "/p/11", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/11", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 11")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 11"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 11"), src: "/f/11.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 11")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 11"])]),
           ]),
         ABlock(
           href: "/more/11",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s12", class: ["part"],
       children: [
-        H2(children: [Text("Part 12")]),
+        H2(children: ["Part 12"]),
         P(children: [
-          Text("Read "), A(href: "/p/12", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/12", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 12")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 12"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 12"), src: "/f/12.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 12")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 12"])]),
           ]),
         ABlock(
           href: "/more/12",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s13", class: ["part"],
       children: [
-        H2(children: [Text("Part 13")]),
+        H2(children: ["Part 13"]),
         P(children: [
-          Text("Read "), A(href: "/p/13", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/13", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 13")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 13"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 13"), src: "/f/13.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 13")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 13"])]),
           ]),
         ABlock(
           href: "/more/13",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s14", class: ["part"],
       children: [
-        H2(children: [Text("Part 14")]),
+        H2(children: ["Part 14"]),
         P(children: [
-          Text("Read "), A(href: "/p/14", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/14", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 14")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 14"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 14"), src: "/f/14.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 14")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 14"])]),
           ]),
         ABlock(
           href: "/more/14",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s15", class: ["part"],
       children: [
-        H2(children: [Text("Part 15")]),
+        H2(children: ["Part 15"]),
         P(children: [
-          Text("Read "), A(href: "/p/15", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/15", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 15")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 15"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 15"), src: "/f/15.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 15")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 15"])]),
           ]),
         ABlock(
           href: "/more/15",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s16", class: ["part"],
       children: [
-        H2(children: [Text("Part 16")]),
+        H2(children: ["Part 16"]),
         P(children: [
-          Text("Read "), A(href: "/p/16", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/16", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 16")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 16"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 16"), src: "/f/16.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 16")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 16"])]),
           ]),
         ABlock(
           href: "/more/16",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
     Section(
       id: "s17", class: ["part"],
       children: [
-        H2(children: [Text("Part 17")]),
+        H2(children: ["Part 17"]),
         P(children: [
-          Text("Read "), A(href: "/p/17", children: [Text("the part")]), Text(" and "),
-          Strong(children: [Text("its note")]), Text("."),
+          "Read ", A(href: "/p/17", children: ["the part"]), " and ",
+          Strong(children: ["its note"]), ".",
         ]),
         P(children: [
-          Em(children: [Text("Short")]), Text(" text "), Code(children: [Text("x < 17")]),
+          Em(children: ["Short"]), " text ", Code(children: ["x < 17"]),
         ]),
         Div(
           class: ["figure"],
           children: [
             Img(alt: .text("Figure 17"), src: "/f/17.png", width: 640, height: 480),
-            P(children: [Span(class: ["caption"], children: [Text("Caption 17")])]),
+            P(children: [Span(class: ["caption"], children: ["Caption 17"])]),
           ]),
         ABlock(
           href: "/more/17",
           children: [
-            H3(children: [Text("More")]),
-            P(children: [Text("Continue"), Br(), Small(children: [Text("2 min")])]),
+            H3(children: ["More"]),
+            P(children: ["Continue", Br(), Small(children: ["2 min"])]),
           ]),
-        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: [Text("10 Dec")])])]),
+        Footer(children: [P(children: [Time(datetime: "2026-12-10", children: ["10 Dec"])])]),
       ]),
   ])
 }
@@ -471,238 +471,238 @@ func largePage() -> Main {
 func structuredPage() -> Main {
   Main(children: [
     Table(
-      caption: Caption(children: [Text("Totals")]),
+      caption: Caption(children: ["Totals"]),
       head: Thead(rows: [
         Tr(cells: [
-          Th(scope: .col, children: [Text("Name")]), Th(scope: .col, children: [Text("Count")]),
-          Th(scope: .col, children: [Text("Double")]),
+          Th(scope: .col, children: ["Name"]), Th(scope: .col, children: ["Count"]),
+          Th(scope: .col, children: ["Double"]),
         ])
       ]),
       rows: .bodies([
         Tbody(rows: [
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 0")]), Td(children: [Text("0")]),
-            Td(children: [Strong(children: [Text("0")])]),
+            Th(scope: .row, children: ["Row 0"]), Td(children: ["0"]),
+            Td(children: [Strong(children: ["0"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 1")]), Td(children: [Text("1")]),
-            Td(children: [Strong(children: [Text("2")])]),
+            Th(scope: .row, children: ["Row 1"]), Td(children: ["1"]),
+            Td(children: [Strong(children: ["2"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 2")]), Td(children: [Text("2")]),
-            Td(children: [Strong(children: [Text("4")])]),
+            Th(scope: .row, children: ["Row 2"]), Td(children: ["2"]),
+            Td(children: [Strong(children: ["4"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 3")]), Td(children: [Text("3")]),
-            Td(children: [Strong(children: [Text("6")])]),
+            Th(scope: .row, children: ["Row 3"]), Td(children: ["3"]),
+            Td(children: [Strong(children: ["6"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 4")]), Td(children: [Text("4")]),
-            Td(children: [Strong(children: [Text("8")])]),
+            Th(scope: .row, children: ["Row 4"]), Td(children: ["4"]),
+            Td(children: [Strong(children: ["8"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 5")]), Td(children: [Text("5")]),
-            Td(children: [Strong(children: [Text("10")])]),
+            Th(scope: .row, children: ["Row 5"]), Td(children: ["5"]),
+            Td(children: [Strong(children: ["10"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 6")]), Td(children: [Text("6")]),
-            Td(children: [Strong(children: [Text("12")])]),
+            Th(scope: .row, children: ["Row 6"]), Td(children: ["6"]),
+            Td(children: [Strong(children: ["12"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 7")]), Td(children: [Text("7")]),
-            Td(children: [Strong(children: [Text("14")])]),
+            Th(scope: .row, children: ["Row 7"]), Td(children: ["7"]),
+            Td(children: [Strong(children: ["14"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 8")]), Td(children: [Text("8")]),
-            Td(children: [Strong(children: [Text("16")])]),
+            Th(scope: .row, children: ["Row 8"]), Td(children: ["8"]),
+            Td(children: [Strong(children: ["16"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 9")]), Td(children: [Text("9")]),
-            Td(children: [Strong(children: [Text("18")])]),
+            Th(scope: .row, children: ["Row 9"]), Td(children: ["9"]),
+            Td(children: [Strong(children: ["18"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 10")]), Td(children: [Text("10")]),
-            Td(children: [Strong(children: [Text("20")])]),
+            Th(scope: .row, children: ["Row 10"]), Td(children: ["10"]),
+            Td(children: [Strong(children: ["20"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 11")]), Td(children: [Text("11")]),
-            Td(children: [Strong(children: [Text("22")])]),
+            Th(scope: .row, children: ["Row 11"]), Td(children: ["11"]),
+            Td(children: [Strong(children: ["22"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 12")]), Td(children: [Text("12")]),
-            Td(children: [Strong(children: [Text("24")])]),
+            Th(scope: .row, children: ["Row 12"]), Td(children: ["12"]),
+            Td(children: [Strong(children: ["24"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 13")]), Td(children: [Text("13")]),
-            Td(children: [Strong(children: [Text("26")])]),
+            Th(scope: .row, children: ["Row 13"]), Td(children: ["13"]),
+            Td(children: [Strong(children: ["26"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 14")]), Td(children: [Text("14")]),
-            Td(children: [Strong(children: [Text("28")])]),
+            Th(scope: .row, children: ["Row 14"]), Td(children: ["14"]),
+            Td(children: [Strong(children: ["28"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 15")]), Td(children: [Text("15")]),
-            Td(children: [Strong(children: [Text("30")])]),
+            Th(scope: .row, children: ["Row 15"]), Td(children: ["15"]),
+            Td(children: [Strong(children: ["30"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 16")]), Td(children: [Text("16")]),
-            Td(children: [Strong(children: [Text("32")])]),
+            Th(scope: .row, children: ["Row 16"]), Td(children: ["16"]),
+            Td(children: [Strong(children: ["32"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 17")]), Td(children: [Text("17")]),
-            Td(children: [Strong(children: [Text("34")])]),
+            Th(scope: .row, children: ["Row 17"]), Td(children: ["17"]),
+            Td(children: [Strong(children: ["34"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 18")]), Td(children: [Text("18")]),
-            Td(children: [Strong(children: [Text("36")])]),
+            Th(scope: .row, children: ["Row 18"]), Td(children: ["18"]),
+            Td(children: [Strong(children: ["36"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 19")]), Td(children: [Text("19")]),
-            Td(children: [Strong(children: [Text("38")])]),
+            Th(scope: .row, children: ["Row 19"]), Td(children: ["19"]),
+            Td(children: [Strong(children: ["38"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 20")]), Td(children: [Text("20")]),
-            Td(children: [Strong(children: [Text("40")])]),
+            Th(scope: .row, children: ["Row 20"]), Td(children: ["20"]),
+            Td(children: [Strong(children: ["40"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 21")]), Td(children: [Text("21")]),
-            Td(children: [Strong(children: [Text("42")])]),
+            Th(scope: .row, children: ["Row 21"]), Td(children: ["21"]),
+            Td(children: [Strong(children: ["42"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 22")]), Td(children: [Text("22")]),
-            Td(children: [Strong(children: [Text("44")])]),
+            Th(scope: .row, children: ["Row 22"]), Td(children: ["22"]),
+            Td(children: [Strong(children: ["44"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 23")]), Td(children: [Text("23")]),
-            Td(children: [Strong(children: [Text("46")])]),
+            Th(scope: .row, children: ["Row 23"]), Td(children: ["23"]),
+            Td(children: [Strong(children: ["46"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 24")]), Td(children: [Text("24")]),
-            Td(children: [Strong(children: [Text("48")])]),
+            Th(scope: .row, children: ["Row 24"]), Td(children: ["24"]),
+            Td(children: [Strong(children: ["48"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 25")]), Td(children: [Text("25")]),
-            Td(children: [Strong(children: [Text("50")])]),
+            Th(scope: .row, children: ["Row 25"]), Td(children: ["25"]),
+            Td(children: [Strong(children: ["50"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 26")]), Td(children: [Text("26")]),
-            Td(children: [Strong(children: [Text("52")])]),
+            Th(scope: .row, children: ["Row 26"]), Td(children: ["26"]),
+            Td(children: [Strong(children: ["52"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 27")]), Td(children: [Text("27")]),
-            Td(children: [Strong(children: [Text("54")])]),
+            Th(scope: .row, children: ["Row 27"]), Td(children: ["27"]),
+            Td(children: [Strong(children: ["54"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 28")]), Td(children: [Text("28")]),
-            Td(children: [Strong(children: [Text("56")])]),
+            Th(scope: .row, children: ["Row 28"]), Td(children: ["28"]),
+            Td(children: [Strong(children: ["56"])]),
           ]),
           Tr(cells: [
-            Th(scope: .row, children: [Text("Row 29")]), Td(children: [Text("29")]),
-            Td(children: [Strong(children: [Text("58")])]),
+            Th(scope: .row, children: ["Row 29"]), Td(children: ["29"]),
+            Td(children: [Strong(children: ["58"])]),
           ]),
         ])
       ]),
-      foot: Tfoot(rows: [Tr(cells: [Td(colspan: 3, children: [Text("End")])])])),
+      foot: Tfoot(rows: [Tr(cells: [Td(colspan: 3, children: ["End"])])])),
     Ul(items: [
-      Li(children: [A(href: "/i/0", children: [Text("Item 0")])]),
-      Li(children: [A(href: "/i/1", children: [Text("Item 1")])]),
-      Li(children: [A(href: "/i/2", children: [Text("Item 2")])]),
-      Li(children: [A(href: "/i/3", children: [Text("Item 3")])]),
-      Li(children: [A(href: "/i/4", children: [Text("Item 4")])]),
-      Li(children: [A(href: "/i/5", children: [Text("Item 5")])]),
-      Li(children: [A(href: "/i/6", children: [Text("Item 6")])]),
-      Li(children: [A(href: "/i/7", children: [Text("Item 7")])]),
-      Li(children: [A(href: "/i/8", children: [Text("Item 8")])]),
-      Li(children: [A(href: "/i/9", children: [Text("Item 9")])]),
-      Li(children: [A(href: "/i/10", children: [Text("Item 10")])]),
-      Li(children: [A(href: "/i/11", children: [Text("Item 11")])]),
-      Li(children: [A(href: "/i/12", children: [Text("Item 12")])]),
-      Li(children: [A(href: "/i/13", children: [Text("Item 13")])]),
-      Li(children: [A(href: "/i/14", children: [Text("Item 14")])]),
-      Li(children: [A(href: "/i/15", children: [Text("Item 15")])]),
-      Li(children: [A(href: "/i/16", children: [Text("Item 16")])]),
-      Li(children: [A(href: "/i/17", children: [Text("Item 17")])]),
-      Li(children: [A(href: "/i/18", children: [Text("Item 18")])]),
-      Li(children: [A(href: "/i/19", children: [Text("Item 19")])]),
-      Li(children: [A(href: "/i/20", children: [Text("Item 20")])]),
-      Li(children: [A(href: "/i/21", children: [Text("Item 21")])]),
-      Li(children: [A(href: "/i/22", children: [Text("Item 22")])]),
-      Li(children: [A(href: "/i/23", children: [Text("Item 23")])]),
-      Li(children: [A(href: "/i/24", children: [Text("Item 24")])]),
-      Li(children: [A(href: "/i/25", children: [Text("Item 25")])]),
-      Li(children: [A(href: "/i/26", children: [Text("Item 26")])]),
-      Li(children: [A(href: "/i/27", children: [Text("Item 27")])]),
-      Li(children: [A(href: "/i/28", children: [Text("Item 28")])]),
-      Li(children: [A(href: "/i/29", children: [Text("Item 29")])]),
+      Li(children: [A(href: "/i/0", children: ["Item 0"])]),
+      Li(children: [A(href: "/i/1", children: ["Item 1"])]),
+      Li(children: [A(href: "/i/2", children: ["Item 2"])]),
+      Li(children: [A(href: "/i/3", children: ["Item 3"])]),
+      Li(children: [A(href: "/i/4", children: ["Item 4"])]),
+      Li(children: [A(href: "/i/5", children: ["Item 5"])]),
+      Li(children: [A(href: "/i/6", children: ["Item 6"])]),
+      Li(children: [A(href: "/i/7", children: ["Item 7"])]),
+      Li(children: [A(href: "/i/8", children: ["Item 8"])]),
+      Li(children: [A(href: "/i/9", children: ["Item 9"])]),
+      Li(children: [A(href: "/i/10", children: ["Item 10"])]),
+      Li(children: [A(href: "/i/11", children: ["Item 11"])]),
+      Li(children: [A(href: "/i/12", children: ["Item 12"])]),
+      Li(children: [A(href: "/i/13", children: ["Item 13"])]),
+      Li(children: [A(href: "/i/14", children: ["Item 14"])]),
+      Li(children: [A(href: "/i/15", children: ["Item 15"])]),
+      Li(children: [A(href: "/i/16", children: ["Item 16"])]),
+      Li(children: [A(href: "/i/17", children: ["Item 17"])]),
+      Li(children: [A(href: "/i/18", children: ["Item 18"])]),
+      Li(children: [A(href: "/i/19", children: ["Item 19"])]),
+      Li(children: [A(href: "/i/20", children: ["Item 20"])]),
+      Li(children: [A(href: "/i/21", children: ["Item 21"])]),
+      Li(children: [A(href: "/i/22", children: ["Item 22"])]),
+      Li(children: [A(href: "/i/23", children: ["Item 23"])]),
+      Li(children: [A(href: "/i/24", children: ["Item 24"])]),
+      Li(children: [A(href: "/i/25", children: ["Item 25"])]),
+      Li(children: [A(href: "/i/26", children: ["Item 26"])]),
+      Li(children: [A(href: "/i/27", children: ["Item 27"])]),
+      Li(children: [A(href: "/i/28", children: ["Item 28"])]),
+      Li(children: [A(href: "/i/29", children: ["Item 29"])]),
     ]),
     Dl(
       groups: .bare([
         DlGroup(
-          term: Dt(children: [Text("Term 0")]),
-          detail: Dd(children: [P(children: [Text("Detail 0")])])),
+          term: Dt(children: ["Term 0"]),
+          detail: Dd(children: [P(children: ["Detail 0"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 1")]),
-          detail: Dd(children: [P(children: [Text("Detail 1")])])),
+          term: Dt(children: ["Term 1"]),
+          detail: Dd(children: [P(children: ["Detail 1"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 2")]),
-          detail: Dd(children: [P(children: [Text("Detail 2")])])),
+          term: Dt(children: ["Term 2"]),
+          detail: Dd(children: [P(children: ["Detail 2"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 3")]),
-          detail: Dd(children: [P(children: [Text("Detail 3")])])),
+          term: Dt(children: ["Term 3"]),
+          detail: Dd(children: [P(children: ["Detail 3"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 4")]),
-          detail: Dd(children: [P(children: [Text("Detail 4")])])),
+          term: Dt(children: ["Term 4"]),
+          detail: Dd(children: [P(children: ["Detail 4"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 5")]),
-          detail: Dd(children: [P(children: [Text("Detail 5")])])),
+          term: Dt(children: ["Term 5"]),
+          detail: Dd(children: [P(children: ["Detail 5"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 6")]),
-          detail: Dd(children: [P(children: [Text("Detail 6")])])),
+          term: Dt(children: ["Term 6"]),
+          detail: Dd(children: [P(children: ["Detail 6"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 7")]),
-          detail: Dd(children: [P(children: [Text("Detail 7")])])),
+          term: Dt(children: ["Term 7"]),
+          detail: Dd(children: [P(children: ["Detail 7"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 8")]),
-          detail: Dd(children: [P(children: [Text("Detail 8")])])),
+          term: Dt(children: ["Term 8"]),
+          detail: Dd(children: [P(children: ["Detail 8"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 9")]),
-          detail: Dd(children: [P(children: [Text("Detail 9")])])),
+          term: Dt(children: ["Term 9"]),
+          detail: Dd(children: [P(children: ["Detail 9"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 10")]),
-          detail: Dd(children: [P(children: [Text("Detail 10")])])),
+          term: Dt(children: ["Term 10"]),
+          detail: Dd(children: [P(children: ["Detail 10"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 11")]),
-          detail: Dd(children: [P(children: [Text("Detail 11")])])),
+          term: Dt(children: ["Term 11"]),
+          detail: Dd(children: [P(children: ["Detail 11"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 12")]),
-          detail: Dd(children: [P(children: [Text("Detail 12")])])),
+          term: Dt(children: ["Term 12"]),
+          detail: Dd(children: [P(children: ["Detail 12"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 13")]),
-          detail: Dd(children: [P(children: [Text("Detail 13")])])),
+          term: Dt(children: ["Term 13"]),
+          detail: Dd(children: [P(children: ["Detail 13"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 14")]),
-          detail: Dd(children: [P(children: [Text("Detail 14")])])),
+          term: Dt(children: ["Term 14"]),
+          detail: Dd(children: [P(children: ["Detail 14"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 15")]),
-          detail: Dd(children: [P(children: [Text("Detail 15")])])),
+          term: Dt(children: ["Term 15"]),
+          detail: Dd(children: [P(children: ["Detail 15"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 16")]),
-          detail: Dd(children: [P(children: [Text("Detail 16")])])),
+          term: Dt(children: ["Term 16"]),
+          detail: Dd(children: [P(children: ["Detail 16"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 17")]),
-          detail: Dd(children: [P(children: [Text("Detail 17")])])),
+          term: Dt(children: ["Term 17"]),
+          detail: Dd(children: [P(children: ["Detail 17"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 18")]),
-          detail: Dd(children: [P(children: [Text("Detail 18")])])),
+          term: Dt(children: ["Term 18"]),
+          detail: Dd(children: [P(children: ["Detail 18"])])),
         DlGroup(
-          term: Dt(children: [Text("Term 19")]),
-          detail: Dd(children: [P(children: [Text("Detail 19")])])),
+          term: Dt(children: ["Term 19"]),
+          detail: Dd(children: [P(children: ["Detail 19"])])),
       ])),
     Details(
-      summary: Summary(children: [Text("Pick")]),
+      summary: Summary(children: ["Pick"]),
       children: [
         Fieldset(
-          legend: Legend(children: [Text("Choice")]),
+          legend: Legend(children: ["Choice"]),
           children: [
             Select(
               name: "choice",
@@ -751,7 +751,7 @@ func structuredPage() -> Main {
           ])
       ]),
     Figure(
-      caption: .last(Figcaption(children: [Text("A chart")])),
+      caption: .last(Figcaption(children: ["A chart"])),
       children: [
         Picture(
           sources: [ImageSource(type: "image/avif", srcset: "/c.avif")],
@@ -781,11 +781,11 @@ func interactivePage() -> Main {
             role: .tablist,
             items: [
               Li(children: [
-                A(href: "/", aria: ARIA(current: .page), children: [Text("All")])
+                A(href: "/", aria: ARIA(current: .page), children: ["All"])
               ]),
-              Li(children: [A(href: "/new", children: [Text("New")])]),
+              Li(children: [A(href: "/new", children: ["New"])]),
             ]),
-          Div(id: "cart", aria: ARIA(atomic: true, live: .polite), children: [Text("Cart empty")]),
+          Div(id: "cart", aria: ARIA(atomic: true, live: .polite), children: ["Cart empty"]),
         ]),
       Section(
         class: ["grid"], aria: ARIA(busy: false, label: "Products"),
@@ -793,8 +793,8 @@ func interactivePage() -> Main {
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-0-title"]),
             children: [
-              H3(id: "card-0-title", children: [Text("Product 0")]),
-              P(children: [Text("A short line about product 0.")]),
+              H3(id: "card-0-title", children: ["Product 0"]),
+              P(children: ["A short line about product 0."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-0-more"], expanded: false),
@@ -809,7 +809,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-0-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -817,11 +817,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "0"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-0", children: [Text("Quantity")]),
+                  Label(for: "qty-0", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-0", aria: ARIA(describedby: ["qty-0-help"])
                   ),
-                  Small(id: "qty-0-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-0-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -838,15 +838,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-1-title"]),
             children: [
-              H3(id: "card-1-title", children: [Text("Product 1")]),
-              P(children: [Text("A short line about product 1.")]),
+              H3(id: "card-1-title", children: ["Product 1"]),
+              P(children: ["A short line about product 1."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-1-more"], expanded: false),
@@ -861,7 +861,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-1-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -869,11 +869,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "1"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-1", children: [Text("Quantity")]),
+                  Label(for: "qty-1", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-1", aria: ARIA(describedby: ["qty-1-help"])
                   ),
-                  Small(id: "qty-1-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-1-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -890,15 +890,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-2-title"]),
             children: [
-              H3(id: "card-2-title", children: [Text("Product 2")]),
-              P(children: [Text("A short line about product 2.")]),
+              H3(id: "card-2-title", children: ["Product 2"]),
+              P(children: ["A short line about product 2."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-2-more"], expanded: false),
@@ -913,7 +913,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-2-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -921,11 +921,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "2"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-2", children: [Text("Quantity")]),
+                  Label(for: "qty-2", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-2", aria: ARIA(describedby: ["qty-2-help"])
                   ),
-                  Small(id: "qty-2-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-2-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -942,15 +942,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-3-title"]),
             children: [
-              H3(id: "card-3-title", children: [Text("Product 3")]),
-              P(children: [Text("A short line about product 3.")]),
+              H3(id: "card-3-title", children: ["Product 3"]),
+              P(children: ["A short line about product 3."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-3-more"], expanded: false),
@@ -965,7 +965,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-3-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -973,11 +973,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "3"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-3", children: [Text("Quantity")]),
+                  Label(for: "qty-3", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-3", aria: ARIA(describedby: ["qty-3-help"])
                   ),
-                  Small(id: "qty-3-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-3-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -994,15 +994,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-4-title"]),
             children: [
-              H3(id: "card-4-title", children: [Text("Product 4")]),
-              P(children: [Text("A short line about product 4.")]),
+              H3(id: "card-4-title", children: ["Product 4"]),
+              P(children: ["A short line about product 4."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-4-more"], expanded: false),
@@ -1017,7 +1017,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-4-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1025,11 +1025,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "4"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-4", children: [Text("Quantity")]),
+                  Label(for: "qty-4", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-4", aria: ARIA(describedby: ["qty-4-help"])
                   ),
-                  Small(id: "qty-4-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-4-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1046,15 +1046,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-5-title"]),
             children: [
-              H3(id: "card-5-title", children: [Text("Product 5")]),
-              P(children: [Text("A short line about product 5.")]),
+              H3(id: "card-5-title", children: ["Product 5"]),
+              P(children: ["A short line about product 5."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-5-more"], expanded: false),
@@ -1069,7 +1069,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-5-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1077,11 +1077,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "5"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-5", children: [Text("Quantity")]),
+                  Label(for: "qty-5", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-5", aria: ARIA(describedby: ["qty-5-help"])
                   ),
-                  Small(id: "qty-5-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-5-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1098,15 +1098,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-6-title"]),
             children: [
-              H3(id: "card-6-title", children: [Text("Product 6")]),
-              P(children: [Text("A short line about product 6.")]),
+              H3(id: "card-6-title", children: ["Product 6"]),
+              P(children: ["A short line about product 6."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-6-more"], expanded: false),
@@ -1121,7 +1121,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-6-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1129,11 +1129,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "6"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-6", children: [Text("Quantity")]),
+                  Label(for: "qty-6", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-6", aria: ARIA(describedby: ["qty-6-help"])
                   ),
-                  Small(id: "qty-6-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-6-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1150,15 +1150,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-7-title"]),
             children: [
-              H3(id: "card-7-title", children: [Text("Product 7")]),
-              P(children: [Text("A short line about product 7.")]),
+              H3(id: "card-7-title", children: ["Product 7"]),
+              P(children: ["A short line about product 7."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-7-more"], expanded: false),
@@ -1173,7 +1173,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-7-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1181,11 +1181,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "7"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-7", children: [Text("Quantity")]),
+                  Label(for: "qty-7", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-7", aria: ARIA(describedby: ["qty-7-help"])
                   ),
-                  Small(id: "qty-7-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-7-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1202,15 +1202,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-8-title"]),
             children: [
-              H3(id: "card-8-title", children: [Text("Product 8")]),
-              P(children: [Text("A short line about product 8.")]),
+              H3(id: "card-8-title", children: ["Product 8"]),
+              P(children: ["A short line about product 8."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-8-more"], expanded: false),
@@ -1225,7 +1225,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-8-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1233,11 +1233,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "8"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-8", children: [Text("Quantity")]),
+                  Label(for: "qty-8", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-8", aria: ARIA(describedby: ["qty-8-help"])
                   ),
-                  Small(id: "qty-8-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-8-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1254,15 +1254,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-9-title"]),
             children: [
-              H3(id: "card-9-title", children: [Text("Product 9")]),
-              P(children: [Text("A short line about product 9.")]),
+              H3(id: "card-9-title", children: ["Product 9"]),
+              P(children: ["A short line about product 9."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-9-more"], expanded: false),
@@ -1277,7 +1277,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-9-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1285,11 +1285,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "9"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-9", children: [Text("Quantity")]),
+                  Label(for: "qty-9", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-9", aria: ARIA(describedby: ["qty-9-help"])
                   ),
-                  Small(id: "qty-9-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-9-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1306,15 +1306,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-10-title"]),
             children: [
-              H3(id: "card-10-title", children: [Text("Product 10")]),
-              P(children: [Text("A short line about product 10.")]),
+              H3(id: "card-10-title", children: ["Product 10"]),
+              P(children: ["A short line about product 10."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-10-more"], expanded: false),
@@ -1329,7 +1329,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-10-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1337,11 +1337,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "10"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-10", children: [Text("Quantity")]),
+                  Label(for: "qty-10", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-10",
                     aria: ARIA(describedby: ["qty-10-help"])),
-                  Small(id: "qty-10-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-10-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1358,15 +1358,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-11-title"]),
             children: [
-              H3(id: "card-11-title", children: [Text("Product 11")]),
-              P(children: [Text("A short line about product 11.")]),
+              H3(id: "card-11-title", children: ["Product 11"]),
+              P(children: ["A short line about product 11."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-11-more"], expanded: false),
@@ -1381,7 +1381,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-11-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1389,11 +1389,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "11"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-11", children: [Text("Quantity")]),
+                  Label(for: "qty-11", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-11",
                     aria: ARIA(describedby: ["qty-11-help"])),
-                  Small(id: "qty-11-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-11-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1410,15 +1410,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-12-title"]),
             children: [
-              H3(id: "card-12-title", children: [Text("Product 12")]),
-              P(children: [Text("A short line about product 12.")]),
+              H3(id: "card-12-title", children: ["Product 12"]),
+              P(children: ["A short line about product 12."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-12-more"], expanded: false),
@@ -1433,7 +1433,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-12-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1441,11 +1441,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "12"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-12", children: [Text("Quantity")]),
+                  Label(for: "qty-12", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-12",
                     aria: ARIA(describedby: ["qty-12-help"])),
-                  Small(id: "qty-12-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-12-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1462,15 +1462,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-13-title"]),
             children: [
-              H3(id: "card-13-title", children: [Text("Product 13")]),
-              P(children: [Text("A short line about product 13.")]),
+              H3(id: "card-13-title", children: ["Product 13"]),
+              P(children: ["A short line about product 13."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-13-more"], expanded: false),
@@ -1485,7 +1485,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-13-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1493,11 +1493,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "13"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-13", children: [Text("Quantity")]),
+                  Label(for: "qty-13", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-13",
                     aria: ARIA(describedby: ["qty-13-help"])),
-                  Small(id: "qty-13-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-13-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1514,15 +1514,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-14-title"]),
             children: [
-              H3(id: "card-14-title", children: [Text("Product 14")]),
-              P(children: [Text("A short line about product 14.")]),
+              H3(id: "card-14-title", children: ["Product 14"]),
+              P(children: ["A short line about product 14."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-14-more"], expanded: false),
@@ -1537,7 +1537,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-14-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1545,11 +1545,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "14"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-14", children: [Text("Quantity")]),
+                  Label(for: "qty-14", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-14",
                     aria: ARIA(describedby: ["qty-14-help"])),
-                  Small(id: "qty-14-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-14-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1566,15 +1566,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-15-title"]),
             children: [
-              H3(id: "card-15-title", children: [Text("Product 15")]),
-              P(children: [Text("A short line about product 15.")]),
+              H3(id: "card-15-title", children: ["Product 15"]),
+              P(children: ["A short line about product 15."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-15-more"], expanded: false),
@@ -1589,7 +1589,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-15-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1597,11 +1597,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "15"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-15", children: [Text("Quantity")]),
+                  Label(for: "qty-15", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-15",
                     aria: ARIA(describedby: ["qty-15-help"])),
-                  Small(id: "qty-15-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-15-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1618,15 +1618,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-16-title"]),
             children: [
-              H3(id: "card-16-title", children: [Text("Product 16")]),
-              P(children: [Text("A short line about product 16.")]),
+              H3(id: "card-16-title", children: ["Product 16"]),
+              P(children: ["A short line about product 16."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-16-more"], expanded: false),
@@ -1641,7 +1641,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-16-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1649,11 +1649,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "16"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-16", children: [Text("Quantity")]),
+                  Label(for: "qty-16", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-16",
                     aria: ARIA(describedby: ["qty-16-help"])),
-                  Small(id: "qty-16-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-16-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1670,15 +1670,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-17-title"]),
             children: [
-              H3(id: "card-17-title", children: [Text("Product 17")]),
-              P(children: [Text("A short line about product 17.")]),
+              H3(id: "card-17-title", children: ["Product 17"]),
+              P(children: ["A short line about product 17."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-17-more"], expanded: false),
@@ -1693,7 +1693,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-17-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1701,11 +1701,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "17"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-17", children: [Text("Quantity")]),
+                  Label(for: "qty-17", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-17",
                     aria: ARIA(describedby: ["qty-17-help"])),
-                  Small(id: "qty-17-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-17-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1722,15 +1722,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-18-title"]),
             children: [
-              H3(id: "card-18-title", children: [Text("Product 18")]),
-              P(children: [Text("A short line about product 18.")]),
+              H3(id: "card-18-title", children: ["Product 18"]),
+              P(children: ["A short line about product 18."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-18-more"], expanded: false),
@@ -1745,7 +1745,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-18-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1753,11 +1753,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "18"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-18", children: [Text("Quantity")]),
+                  Label(for: "qty-18", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-18",
                     aria: ARIA(describedby: ["qty-18-help"])),
-                  Small(id: "qty-18-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-18-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1774,15 +1774,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-19-title"]),
             children: [
-              H3(id: "card-19-title", children: [Text("Product 19")]),
-              P(children: [Text("A short line about product 19.")]),
+              H3(id: "card-19-title", children: ["Product 19"]),
+              P(children: ["A short line about product 19."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-19-more"], expanded: false),
@@ -1797,7 +1797,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-19-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1805,11 +1805,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "19"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-19", children: [Text("Quantity")]),
+                  Label(for: "qty-19", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-19",
                     aria: ARIA(describedby: ["qty-19-help"])),
-                  Small(id: "qty-19-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-19-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1826,15 +1826,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-20-title"]),
             children: [
-              H3(id: "card-20-title", children: [Text("Product 20")]),
-              P(children: [Text("A short line about product 20.")]),
+              H3(id: "card-20-title", children: ["Product 20"]),
+              P(children: ["A short line about product 20."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-20-more"], expanded: false),
@@ -1849,7 +1849,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-20-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1857,11 +1857,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "20"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-20", children: [Text("Quantity")]),
+                  Label(for: "qty-20", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-20",
                     aria: ARIA(describedby: ["qty-20-help"])),
-                  Small(id: "qty-20-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-20-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1878,15 +1878,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-21-title"]),
             children: [
-              H3(id: "card-21-title", children: [Text("Product 21")]),
-              P(children: [Text("A short line about product 21.")]),
+              H3(id: "card-21-title", children: ["Product 21"]),
+              P(children: ["A short line about product 21."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-21-more"], expanded: false),
@@ -1901,7 +1901,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-21-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1909,11 +1909,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "21"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-21", children: [Text("Quantity")]),
+                  Label(for: "qty-21", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-21",
                     aria: ARIA(describedby: ["qty-21-help"])),
-                  Small(id: "qty-21-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-21-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1930,15 +1930,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-22-title"]),
             children: [
-              H3(id: "card-22-title", children: [Text("Product 22")]),
-              P(children: [Text("A short line about product 22.")]),
+              H3(id: "card-22-title", children: ["Product 22"]),
+              P(children: ["A short line about product 22."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-22-more"], expanded: false),
@@ -1953,7 +1953,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-22-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -1961,11 +1961,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "22"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-22", children: [Text("Quantity")]),
+                  Label(for: "qty-22", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-22",
                     aria: ARIA(describedby: ["qty-22-help"])),
-                  Small(id: "qty-22-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-22-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -1982,15 +1982,15 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),
           Article(
             class: ["card"], aria: ARIA(labelledby: ["card-23-title"]),
             children: [
-              H3(id: "card-23-title", children: [Text("Product 23")]),
-              P(children: [Text("A short line about product 23.")]),
+              H3(id: "card-23-title", children: ["Product 23"]),
+              P(children: ["A short line about product 23."]),
               Button(
                 type: .button,
                 aria: ARIA(controls: ["card-23-more"], expanded: false),
@@ -2005,7 +2005,7 @@ func interactivePage() -> Main {
                     fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
                     strokeLinejoin: .round, aria: ARIA(hidden: true),
                     children: [Path(d: "m6 9 6 6 6-6")]),
-                  Text("More"),
+                  "More",
                 ]),
               Div(id: "card-23-more", role: .region, aria: ARIA(live: .polite), children: []),
               Form(
@@ -2013,11 +2013,11 @@ func interactivePage() -> Main {
                   request: .post("/cart"), target: .id("cart"), swap: HxSwap(.outerHTML),
                   vals: ["product": "23"], disabledElt: [.find("button")]),
                 children: [
-                  Label(for: "qty-23", children: [Text("Quantity")]),
+                  Label(for: "qty-23", children: ["Quantity"]),
                   Input(
                     name: "qty", type: .number, id: "qty-23",
                     aria: ARIA(describedby: ["qty-23-help"])),
-                  Small(id: "qty-23-help", children: [Text("Up to 9")]),
+                  Small(id: "qty-23-help", children: ["Up to 9"]),
                   Button(
                     type: .submit,
                     children: [
@@ -2034,7 +2034,7 @@ func interactivePage() -> Main {
                               "M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"
                           ),
                         ]),
-                      Text("Add"),
+                      "Add",
                     ]),
                 ]),
             ]),

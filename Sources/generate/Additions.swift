@@ -12,8 +12,7 @@ struct Addition {
 let addedElements: [Addition] = []
 
 /// The attributes beyond gomponents', each on the elements whose row of spec/indices.html lists it (or, for an
-/// `hx-*` one, an attribute of htmx's reference that `Hx` types). The same three as thtml's
-/// (internal/gen/emitted.go).
+/// `hx-*` one, an attribute of htmx's reference that `Hx` types).
 let addedAttributes: [Addition] = [
   Addition(
     name: "command",

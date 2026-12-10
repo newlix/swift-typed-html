@@ -199,7 +199,7 @@ import TypedHTML
 @Test func aLanguageTagIsWrittenAsGivenFromALiteralOrAnInterpolation() {
   let region = "TW"
   #expect(
-    Span(lang: "zh-Hant-\(region)", children: [Text("你好")]).render()
+    Span(lang: "zh-Hant-\(region)", children: ["你好"]).render()
       == #"<span lang="zh-Hant-TW">你好</span>"#)
   #expect(
     Document(lang: "en", head: Head(title: "x"), body: Body()).render()
@@ -248,7 +248,7 @@ import TypedHTML
   let error = email.extended(by: "-error")
   let field = Div(children: [
     Input(name: "email", id: email, aria: ARIA(describedby: [error])),
-    P(id: error, children: [Text("Required")]),
+    P(id: error, children: ["Required"]),
   ])
   #expect(
     field.render()

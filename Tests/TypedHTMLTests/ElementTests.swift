@@ -21,7 +21,7 @@ import TypedHTML
 
 @Test func anEnumeratedAttributeWritesItsKeyword() {
   #expect(
-    Button(type: .submit, children: [Text("Send")]).render()
+    Button(type: .submit, children: ["Send"]).render()
       == #"<button type="submit">Send</button>"#)
 }
 
@@ -32,7 +32,7 @@ import TypedHTML
 @Test func aLabelRefersToItsControlByOneID() {
   let email: ID = "email"
   let html = Div(children: [
-    Label(for: email, children: [Text("Email")]),
+    Label(for: email, children: ["Email"]),
     Input(name: "email", type: .email, id: email),
   ]).render()
   #expect(
@@ -53,7 +53,7 @@ import TypedHTML
 
 @Test func attributeValuesAndTextAreEscaped() {
   #expect(
-    A(href: URLValue(#"/find?q="x"&n=1"#), children: [Text("<x> & y")]).render()
+    A(href: URLValue(#"/find?q="x"&n=1"#), children: ["<x> & y"]).render()
       == #"<a href="/find?q=&quot;x&quot;&amp;n=1">&lt;x&gt; &amp; y</a>"#)
 }
 
@@ -74,16 +74,16 @@ import TypedHTML
 
 @Test func phrasingNestsInAParagraph() {
   let html = P(children: [
-    Text("See "),
-    A(href: "/guide", children: [Span(class: ["key"], children: [Text("the guide")])]),
-    Text("."),
+    "See ",
+    A(href: "/guide", children: [Span(class: ["key"], children: ["the guide"])]),
+    ".",
   ]).render()
   #expect(html == #"<p>See <a href="/guide"><span class="key">the guide</span></a>.</p>"#)
 }
 
 @Test func aBlockLinkHoldsFlowInADiv() {
   let html = Div(children: [
-    ABlock(href: "/post", children: [H2(children: [Text("Post")]), P(children: [])])
+    ABlock(href: "/post", children: [H2(children: ["Post"]), P(children: [])])
   ])
   .render()
   #expect(html == #"<div><a href="/post"><h2>Post</h2><p></p></a></div>"#)

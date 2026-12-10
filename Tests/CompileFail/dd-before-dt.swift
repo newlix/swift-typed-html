@@ -3,5 +3,5 @@ import TypedHTML
 
 let list = Dl(
   groups: .bare([
-    DlGroup(term: Dd(children: [Text("Ann")]), detail: Dd(children: [Text("Bob")]))
+    DlGroup(term: Dd(children: ["Ann"]), detail: Dd(children: ["Bob"]))
   ]))

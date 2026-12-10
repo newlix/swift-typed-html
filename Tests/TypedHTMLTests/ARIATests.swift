@@ -8,7 +8,7 @@ import TypedHTML
     Button(
       type: .button,
       aria: ARIA(controls: [menu], describedby: [hint], expanded: false, haspopup: .menu),
-      children: [Text("Menu")]
+      children: ["Menu"]
     ).render()
       == #"<button type="button" aria-controls="menu" aria-describedby="hint" aria-expanded="false" aria-haspopup="menu">Menu</button>"#
   )
@@ -34,7 +34,7 @@ import TypedHTML
 
 @Test func theCurrentPageAndALiveRegionAreKeywords() {
   #expect(
-    A(href: "/", aria: ARIA(current: .page), children: [Text("Home")]).render()
+    A(href: "/", aria: ARIA(current: .page), children: ["Home"]).render()
       == #"<a href="/" aria-current="page">Home</a>"#)
   #expect(
     P(aria: ARIA(live: .polite, relevant: [.additions, .text]), children: []).render()

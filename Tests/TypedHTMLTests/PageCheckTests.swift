@@ -51,7 +51,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
   let page = Main(children: [
     Form(children: [
       Button(children: [
-        A(href: "/jobs", children: [Text("Jobs")], fileID: "Pages/Jobs.swift", line: 42)
+        A(href: "/jobs", children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)
       ])
     ])
   ])
@@ -109,8 +109,8 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aLabelsOwnControlInsideItPasses() {
-  #expect(lines(Label(for: "email", children: [Text("Email"), Input(id: "email")])) == [])
-  #expect(lines(Label(children: [Text("Email"), Input()])) == [])
+  #expect(lines(Label(for: "email", children: ["Email", Input(id: "email")])) == [])
+  #expect(lines(Label(children: ["Email", Input()])) == [])
 }
 
 @Test func aFooterInsideAHeaderIsRefused() {
@@ -236,7 +236,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func interactiveContentInsideASummaryPasses() {
   let page = Details(
-    summary: Summary(children: [Text("More"), A(href: "/help", children: [Text("help")])]))
+    summary: Summary(children: ["More", A(href: "/help", children: ["help"])]))
   #expect(lines(page) == [])
 }
 
@@ -285,7 +285,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 
 @Test func aReferenceToAMissingIDIsRefusedOnADocument() {
   let page = document([
-    Label(for: "email", children: [Text("Email")], fileID: "Pages/Jobs.swift", line: 42)
+    Label(for: "email", children: ["Email"], fileID: "Pages/Jobs.swift", line: 42)
   ])
   #expect(
     lines(page) == [
@@ -294,7 +294,7 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
 }
 
 @Test func aFragmentDoesNotJudgeReferences() {
-  #expect(lines(Label(for: "email", children: [Text("Email")])) == [])
+  #expect(lines(Label(for: "email", children: ["Email"])) == [])
 }
 
 @Test func anARIAReferenceToAMissingIDIsRefused() {
@@ -524,45 +524,45 @@ func jobsPage() -> Document {
           aria: ARIA(label: "Main"),
           children: [
             Ul(items: [
-              Li(children: [A(href: "/", children: [Text("Home")])]),
-              Li(children: [A(href: "#jobs", children: [Text("Jobs")])]),
+              Li(children: [A(href: "/", children: ["Home"])]),
+              Li(children: [A(href: "#jobs", children: ["Jobs"])]),
             ])
           ])
       ]),
       Main(children: [
-        H1(children: [Text("Jobs")]),
+        H1(children: ["Jobs"]),
         Form(
           action: "/jobs", method: .get,
           children: [
-            Label(for: search, children: [Text("Search")]),
+            Label(for: search, children: ["Search"]),
             Input(name: "q", type: .search, id: search, aria: ARIA(describedby: [hint])),
-            P(id: hint, children: [Text("A title or a city.")]),
+            P(id: hint, children: ["A title or a city."]),
             Button(
               type: .submit, hx: Hx(request: .get("/jobs"), target: .id(results)),
-              children: [Text("Search")]),
+              children: ["Search"]),
           ]),
         Section(
           id: "jobs",
           children: [
-            H2(children: [Text("Open")]),
+            H2(children: ["Open"]),
             Table(
-              caption: Caption(children: [Text("Open jobs")]),
+              caption: Caption(children: ["Open jobs"]),
               head: Thead(rows: [
                 Tr(cells: [
-                  Th(scope: .col, children: [Text("Title")]),
-                  Th(scope: .col, children: [Text("City")]),
+                  Th(scope: .col, children: ["Title"]),
+                  Th(scope: .col, children: ["City"]),
                 ])
               ]),
               rows: .bodies([
                 Tbody(
                   id: results,
                   rows: [
-                    Tr(cells: [Td(children: [Text("Baker")]), Td(children: [Text("Taipei")])])
+                    Tr(cells: [Td(children: ["Baker"]), Td(children: ["Taipei"])])
                   ])
               ])),
           ]),
       ]),
-      Footer(children: [P(children: [Small(children: [Text("2026")])])]),
+      Footer(children: [P(children: [Small(children: ["2026"])])]),
     ])
 }
 

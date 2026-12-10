@@ -12,10 +12,10 @@ private func refusedPage() -> Document {
     lang: "en", head: Head(title: "Refused"),
     body: Body(children: [
       Main(children: [
-        P(id: "twice", children: [Text("One")]),
-        P(id: "twice", children: [Text("Two")]),
-        Label(for: missing, children: [Text("Name")]),
-        A(href: "/x", children: [Button(type: .button, children: [Text("Go")])]),
+        P(id: "twice", children: ["One"]),
+        P(id: "twice", children: ["Two"]),
+        Label(for: missing, children: ["Name"]),
+        A(href: "/x", children: [Button(type: .button, children: ["Go"])]),
         Raw(reason: "a vendor's widget", html: "<div class=\"widget\"></div>"),
       ])
     ]))

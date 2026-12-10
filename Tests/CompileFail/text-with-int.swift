@@ -1,4 +1,4 @@
-// error: cannot convert value of type 'Int' to expected argument type 'String'
+// error: cannot convert value of type 'Int' to expected element type
 import TypedHTML
 
-let count = Text(3)
+let count = P(children: [3])

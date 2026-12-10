@@ -2,7 +2,7 @@ import Testing
 import TypedHTML
 
 @Test func anUnorderedListWritesItsItemsInOrder() {
-  let html = Ul(items: [Li(children: [Text("one")]), Li(children: [Text("two")])]).render()
+  let html = Ul(items: [Li(children: ["one"]), Li(children: ["two"])]).render()
   #expect(html == "<ul><li>one</li><li>two</li></ul>")
 }
 
@@ -12,16 +12,16 @@ import TypedHTML
 }
 
 @Test func aMenuTakesListItems() {
-  #expect(Menu(items: [Li(children: [Text("Copy")])]).render() == "<menu><li>Copy</li></menu>")
+  #expect(Menu(items: [Li(children: ["Copy"])]).render() == "<menu><li>Copy</li></menu>")
 }
 
 @Test func aDescriptionListWritesEachGroupsTermsThenDetails() {
   let html = Dl(
     groups: .bare([
-      DlGroup(term: Dt(children: [Text("Name")]), detail: Dd(children: [Text("Ann")])),
+      DlGroup(term: Dt(children: ["Name"]), detail: Dd(children: ["Ann"])),
       DlGroup(
-        term: Dt(children: [Text("Color")]), otherTerms: [Dt(children: [Text("Colour")])],
-        detail: Dd(children: [Text("Red")]), otherDetails: [Dd(children: [Text("Blue")])]),
+        term: Dt(children: ["Color"]), otherTerms: [Dt(children: ["Colour"])],
+        detail: Dd(children: ["Red"]), otherDetails: [Dd(children: ["Blue"])]),
     ])
   ).render()
   #expect(
@@ -34,9 +34,9 @@ import TypedHTML
     groups: .divs([
       DlDiv(
         class: ["row"],
-        group: DlGroup(term: Dt(children: [Text("Name")]), detail: Dd(children: [Text("Ann")]))),
+        group: DlGroup(term: Dt(children: ["Name"]), detail: Dd(children: ["Ann"]))),
       DlDiv(
-        group: DlGroup(term: Dt(children: [Text("Color")]), detail: Dd(children: [Text("Red")]))),
+        group: DlGroup(term: Dt(children: ["Color"]), detail: Dd(children: ["Red"]))),
     ])
   ).render()
   #expect(
@@ -47,21 +47,21 @@ import TypedHTML
 
 @Test func aTableWritesCaptionColumnsHeadBodiesAndFootInOrder() {
   let html = Table(
-    caption: Caption(children: [Text("Sales")]),
+    caption: Caption(children: ["Sales"]),
     colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],
     head: Thead(rows: [
       Tr(cells: [
-        Th(scope: .col, children: [Text("Month")]), Th(scope: .col, children: [Text("Total")]),
+        Th(scope: .col, children: ["Month"]), Th(scope: .col, children: ["Total"]),
       ])
     ]),
     rows: .bodies([
       Tbody(rows: [
         Tr(cells: [
-          Th(scope: .row, children: [Text("May")]), Td(children: [Text("3")]),
+          Th(scope: .row, children: ["May"]), Td(children: ["3"]),
         ])
       ])
     ]),
-    foot: Tfoot(rows: [Tr(cells: [Td(colspan: 2, children: [Text("3")])])])
+    foot: Tfoot(rows: [Tr(cells: [Td(colspan: 2, children: ["3"])])])
   ).render()
   #expect(
     html
@@ -72,7 +72,7 @@ import TypedHTML
 }
 
 @Test func aTablesRowsMayStandWithoutATbody() {
-  let html = Table(rows: .rows([Tr(cells: [Td(children: [Text("a")])])])).render()
+  let html = Table(rows: .rows([Tr(cells: [Td(children: ["a"])])])).render()
   #expect(html == "<table><tr><td>a</td></tr></table>")
 }
 
@@ -103,15 +103,15 @@ import TypedHTML
 
 @Test func detailsWriteTheirSummaryFirst() {
   let html = Details(
-    open: true, summary: Summary(children: [H2(children: [Text("More")])]),
-    children: [P(children: [Text("Hidden")])]
+    open: true, summary: Summary(children: [H2(children: ["More"])]),
+    children: [P(children: ["Hidden"])]
   ).render()
   #expect(html == "<details open><summary><h2>More</h2></summary><p>Hidden</p></details>")
 }
 
 @Test func aFieldsetWritesItsLegendFirst() {
   let html = Fieldset(
-    legend: Legend(children: [Text("Address")]), children: [Input(name: "street")]
+    legend: Legend(children: ["Address"]), children: [Input(name: "street")]
   ).render()
   #expect(
     html == #"<fieldset><legend>Address</legend><input name="street"></fieldset>"#)
@@ -120,9 +120,9 @@ import TypedHTML
 @Test func aFiguresCaptionStandsFirstOrLast() {
   let image = Img(alt: .text("A cat"), src: "/cat.png")
   let first = Figure(
-    caption: .first(Figcaption(children: [Text("Cat")])), children: [image]
+    caption: .first(Figcaption(children: ["Cat"])), children: [image]
   ).render()
-  let last = Figure(caption: .last(Figcaption(children: [Text("Cat")])), children: [image])
+  let last = Figure(caption: .last(Figcaption(children: ["Cat"])), children: [image])
     .render()
   #expect(
     first
@@ -152,7 +152,7 @@ import TypedHTML
           Attribute(name: "kind", value: "captions"), Attribute(name: "srclang", value: "en"),
         ])
     ],
-    fallback: [A(href: "/clip.mp4", children: [Text("Download")])]
+    fallback: [A(href: "/clip.mp4", children: ["Download"])]
   ).render()
   #expect(
     html
@@ -172,15 +172,15 @@ import TypedHTML
 
 @Test func aRubysParenthesesStandAroundItsAnnotation() {
   let html = Ruby(
-    base: [Text("漢")], parentheses: RubyParentheses(open: Rp(text: "("), close: Rp(text: ")")),
-    annotation: Rt(children: [Text("kan")])
+    base: ["漢"], parentheses: RubyParentheses(open: Rp(text: "("), close: Rp(text: ")")),
+    annotation: Rt(children: ["kan"])
   ).render()
   #expect(html == "<ruby>漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby>")
 }
 
 @Test func anHgroupWritesParagraphsAroundItsHeading() {
   let html = Hgroup(
-    heading: H1(children: [Text("Title")]), after: [P(children: [Text("Subtitle")])]
+    heading: H1(children: ["Title"]), after: [P(children: ["Subtitle"])]
   ).render()
   #expect(html == "<hgroup><h1>Title</h1><p>Subtitle</p></hgroup>")
 }
@@ -191,7 +191,7 @@ import TypedHTML
     head: Head(
       title: "Home & away",
       children: [Meta(name: "viewport", content: "width=device-width")]),
-    body: Body(class: ["dark"], children: [P(children: [Text("Hi")])])
+    body: Body(class: ["dark"], children: [P(children: ["Hi"])])
   ).render()
   #expect(
     html

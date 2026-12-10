@@ -33,7 +33,7 @@ private final class ResultBox<Value>: @unchecked Sendable {
 }
 
 private func nested(_ depth: Int) -> any Flow {
-  var node: any Flow = Text("leaf")
+  var node: any Flow = "leaf"
   for _ in 0..<depth {
     node = Div(children: [node])
   }

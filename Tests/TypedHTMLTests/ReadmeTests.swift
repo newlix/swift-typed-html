@@ -38,7 +38,7 @@ import TypedHTML
           Button(
             type: .submit,
             children: [
-              A(href: "/jobs", children: [Text("Jobs")], fileID: "Pages/Jobs.swift", line: 42)
+              A(href: "/jobs", children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)
             ])
         ])
       ])
