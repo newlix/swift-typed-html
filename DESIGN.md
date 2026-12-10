@@ -218,29 +218,29 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     `preserveAspectRatio="none"`. The other presentation attributes (`opacity`, `transform`, `fill-rule`) go through
     `attributes:`; a shape's own `title` child is not built.
 
-31. **An element is one reference.** Each element, generated or SVG's (`SVGTitle`, one `String`, aside), and `ARIA`
-    and `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value
-    outside, one reference inside, as `Array` and `String` hold a buffer. A public class was the alternative for
-    `ARIA` and `Hx` (one reference too), and is not taken: every public type stays a struct, so a caller never meets
-    identity. Root cause: a debug build keeps every value a one-expression page builds in that function's stack frame,
-    each element and each argument its init is given, defaulted ones included, and a test runs on a secondary thread
-    with a 512 KB stack, as a site's handler does on Dispatch's threads. Measured by `scripts/frame-sizes.sh` (the sum
-    of a function's `sub sp, sp, #…` in `objdump -d` of the debug test binary), the interactive, large and structured
-    pages of `LargePageTests`: with elements holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table`
-    1,168, the frames 155,440, 133,664 and 129,280 bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the
-    frames 38,752, 19,552 and 18,880. The gate fails a page's frame over 64,000 bytes, half of musl's 128 KB thread
-    stack below, the other half left to the render beneath it. Rendering each page 1,000 times in release, the best of
-    two runs of three: 22.3, 14.5 and 87.1 ms with fields, 22.4, 16.0 and 78.0 ms with `Storage`. Not taken, for
-    performance alone: children held in the struct beside an attributes `Storage` that is `nil` when every attribute
-    is at its default, so a bare element fits an existential's 24-byte inline buffer and costs no allocation; every
-    element keeps where it was written instead (32).
+31. **An element is one reference.** Each element, generated or SVG's (`SVGTitle`, one `String`, aside), and `ARIA` and
+    `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value outside,
+    one reference inside, as `Array` and `String` hold a buffer. A public class was the alternative for `ARIA` and `Hx`
+    (one reference too), and is not taken: every public type stays a struct, so a caller never meets identity. Root
+    cause: a debug build keeps every value a one-expression page builds in that function's stack frame, each element and
+    each argument its init is given, defaulted ones included, and a test runs on a secondary thread with a 512 KB stack,
+    as a site's handler does on Dispatch's threads. Measured by `scripts/frame-sizes.sh` (the sum of a function's `sub
+    sp, sp, #…` in `objdump -d` of the debug test binary), the interactive, large and structured pages of
+    `LargePageTests`: with elements holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the
+    frames 155,440, 133,664 and 129,280 bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the frames
+    38,752, 19,552 and 18,880. The gate fails a page's frame over 64,000 bytes, half of musl's 128 KB thread stack
+    below, the other half left to the render loop beneath it and the site's handler below that. Rendering each page
+    1,000 times in release, the best of two runs of three: 22.3, 14.5 and 87.1 ms with fields, 22.4, 16.0 and 78.0 ms
+    with `Storage`. Not taken, for performance alone: children held in the struct beside an attributes `Storage` that is
+    `nil` when every attribute is at its default, so a bare element fits an existential's 24-byte inline buffer and
+    costs no allocation; every element keeps where it was written instead (32).
 
     The 512 KB: `pthread_attr_getstacksize` of a new attribute gives 524,288 bytes, and `pthread_get_stacksize_np` of
     the current thread gives 536,576 inside a Swift Testing test (synchronous and `async`), a Foundation `Thread` and
     a `DispatchQueue.global()` block, against 8,372,224 on the main thread, which is what `ulimit -s` (8,176 KB)
     sets (printed by a test and a program built for it). So **a site writes a page as parts**: a part's content is
-    its own function (`FlowPart.content`, evaluated when the page renders), and a page function composes parts, so a
-    frame holds one part's elements and frames nest only as deep as parts do.
+    its own function (`FlowPart.content`, evaluated when the render or the check reaches the part), and a page
+    function composes parts, so a frame holds one part's elements.
 
     On Linux (arm64, a program printing `pthread_attr_getstacksize` of a new attribute and of `pthread_getattr_np`
     inside a new pthread, a `DispatchQueue.global()` block and a `Task.detached`): in the `swift:6.4.2` image, glibc,
@@ -250,18 +250,38 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     -z -Xlinker stack-size=1048576` (or `linkerSettings: [.unsafeFlags(["-Xlinker", "-z", "-Xlinker",
     "stack-size=1048576"])]` in its executable), which musl reads as the default of every new thread: each form seen
     giving all three 1,051,240 bytes. `StackTests` runs its pages on a thread made with 128 KB, so the claim holds in
-    a debug build on either platform; its nesting depths are measured in its own comment. The Static Linux SDK has no
-    Swift Testing module, so the suite itself runs under glibc (decision 34).
-32. **Every refusal names the caller's line.** Every init that can trap, and every element's, ends with `fileID:
-    StaticString = #fileID, line: UInt = #line`, after the children; an element keeps them in its `Storage`, so the
-    page check names the line of the element a refusal is about. A trap passes them to
-    `precondition(_:_:file:line:)`, which prints `<fileID>:<line>: Precondition failed: <message>`: the line starts
-    with the caller's place and a crash report points at it. Traps, not typed throws, which would put `try` on every
-    element for errors only a programmer's literal causes. `ID`, `Class`, `CSSSelector`, `LanguageTag`, `Words` and
-    `FormName` are literals, whose init cannot take its caller's line, and checking a literal's text at compile time
-    needs a macro, whose swift-syntax dependency decisions 35 and 40 refuse; so they are checked where an element,
-    `ARIA` or `Hx` takes them and trap naming that line. In an exit test the body runs in a function the macro writes,
-    so `#line` there is the `#expect`'s line, which the tests assert.
+    a debug build on either platform. The Static Linux SDK has no Swift Testing module, so the suite itself runs
+    under glibc (decision 34).
+
+    **Nesting depth costs heap, not stack.** The render and the page check are loops over a stack of steps of their own
+    (`HTMLWriter`'s and `PageWalker`'s, decision 35's accumulators): an element writes its start tag and attributes at
+    once, gives each child to `child` or `visit`, and what it writes after its first child (its end tag, a field after
+    its children) waits on that stack behind them. The check's tree holds each child unowned, all its elements owned by
+    one array, and its rules run in one pass over the elements in document order, the ancestors and the path's segments
+    kept on stacks and a path's text joined only for a refusal. `StackTests` renders and checks 10,000 nested elements
+    on a 128 KB thread in debug; each recursed once per element before, holding 250 (render) and 100 (check) levels
+    there on macOS, 200 and 75 under glibc. Release, each page of `LargePageTests` (interactive, large, structured)
+    1,000 renders and 100 checks, the best of three runs alternated with the recursive walk: render 80.1, 22.4 and 14.5
+    ms recursive, 106.3, 42.8 and 28.8 as a loop (each element a step and its end tag another); check 104.2, 66.9 and
+    63.0 ms recursive, 71.5, 42.0 and 34.0 as a loop (a visit had copied its ancestors and its path's text). Taken for
+    correctness, which the priorities above put before performance: a page however deep no longer kills a handler's
+    thread while it renders or is checked.
+
+    What stays bounded by the stack: freeing a tree. A `Storage`'s release frees its children within it, one nesting per
+    level; in debug on a 128 KB thread a tree 200 elements deep was freed and one 400 deep died of SIGBUS; `StackTests`
+    builds, renders, checks and frees one 150 deep there. Freeing children in a loop needs a `deinit` that takes them
+    out of a stored `var`, which decision 35 refuses in a class, or a queue of releases outside the node; so the
+    10,000-level tree is a global, never freed, and a site whose tree is hundreds of elements deep raises its threads'
+    stack at link time as above. 32. **Every refusal names the caller's line.** Every init that can trap, and every
+    element's, ends with `fileID: StaticString = #fileID, line: UInt = #line`, after the children; an element keeps them
+    in its `Storage`, so the page check names the line of the element a refusal is about. A trap passes them to
+    `precondition(_:_:file:line:)`, which prints `<fileID>:<line>: Precondition failed: <message>`: the line starts with
+    the caller's place and a crash report points at it. Traps, not typed throws, which would put `try` on every element
+    for errors only a programmer's literal causes. `ID`, `Class`, `CSSSelector`, `LanguageTag`, `Words` and `FormName`
+    are literals, whose init cannot take its caller's line, and checking a literal's text at compile time needs a macro,
+    whose swift-syntax dependency decisions 35 and 40 refuse; so they are checked where an element, `ARIA` or `Hx` takes
+    them and trap naming that line. In an exit test the body runs in a function the macro writes, so `#line` there is
+    the `#expect`'s line, which the tests assert.
 
     The place is kept in release builds too, unlike Flutter's track-widget-creation, Jetpack Compose's source
     information and React's `__source` and owner stacks, which keep it in development builds only: a crash report
@@ -422,6 +442,34 @@ a debug frame is `scripts/frame-sizes.sh`'s.
     ms alone and 628 to 640 ms in the gate's parallel build), so it is no rule, only a catch for an expression
     some ten times over the limit's that the count misses (closures, or no elements at all). A consumer adds it the
     same way to its own targets no product holds, as a package used by URL refuses unsafe flags in what it builds.
+
+    **A refusal names the cut.** The tool builds each body's tree of calls from how their argument lists nest, and an
+    over-limit body's refusal names the subtree to move: `<file>:<line>: <name> builds <n> elements in one body (limit
+    <m>): move the <Element> at line <l> (<k> elements, class "<c>") into a part, e.g. <PartName>`. Only an element of a
+    `children:` list is named: a typed field (`items: [Li]`, `summary:`) takes no part. Moving k elements leaves the
+    part's one call, so the subtree named brings the body to the limit (n - k + 1 <= m) and is itself within it; of
+    those, the one nearest the body's top, then the smaller. When none is enough, the largest within the limit, which
+    shrinks the body most, and the next run names the next. A single element is no cut, its part's call counting as
+    much, so a body of single elements keeps "split it into parts, each its own function". The name comes from the first
+    class literal inside the subtree (a class names a kind, as a part does), else the first id, in UpperCamelCase, with
+    `Part` after it when an element or a counted part has that name (class "header" gives HeaderPart); `class` and
+    `e.g.` are left out when there is none. On `LargePageTests`' pages it names a `Section` (class "part"), an `Article`
+    (class "card") and a `Ul`.
+
+    **Siblings of one shape are refused**: three or more calls side by side in one list whose trees of element names
+    match, each of two elements or more: `<file>:<line>: <k> siblings at lines <a>–<b> have one shape (<shape>): write
+    one part and map an array of their values`, the shape written `Li(A)`, and `at line <a>` for a run on one line. A
+    refusal, not a note, as nothing it names was valid to leave: on TypedHTML's sources and tests (but `LargePageTests`)
+    and swift-ciderui's at af7c919 it names nothing, and on `LargePageTests` five runs, each a list written out by hand
+    for the measurements (18 sections, 30 rows, 30 links, 4 groups of options, 24 cards). Counting single elements would
+    name 9 runs here and 1,225 in swift-ciderui (icons' paths, a row's cells, a list of badges), which differ in their
+    text alone; so two elements at least.
+
+    `--example <path>` names a file of the consumer's that shows a part, written at the end of every refusal as
+    `(see <path>)`; the tool refuses a path with no file. TypedHTML ships none: a part's shape is the consumer's kit's.
+
+    The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
+    is 31 elements and swift-ciderui's 20, and a lower limit has no measured harm behind it.
 
 41. **A `String` is text.** `String` conforms to `Phrasing`, writing itself escaped, so a child that is text is the
     string: `P(children: ["Read ", A(href: "/x", children: ["the note"]), "."])`, and an optional `String` writes

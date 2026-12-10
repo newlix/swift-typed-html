@@ -70,10 +70,13 @@ it returns `[]`. A trap names its caller's line the same way.
 
 A page built in one function body costs a debug stack frame and a type check that grow with it, so a page is written
 as parts, each its own function. `swift run typedhtml-lint Sources` in a package that depends on TypedHTML refuses a
-body that builds more than 100 elements, naming its line:
+body that builds more than 100 elements, naming its line and the subtree to move into a part:
 
 ```
-Sources/Site/Jobs.swift:12: jobsPage builds 140 elements in one body (limit 100): split it into parts, each its own function
+Sources/Site/Jobs.swift:12: jobsPage builds 141 elements in one body (limit 100): move the Section at line 15 (88 elements, class "job-list") into a part, e.g. JobList
 ```
+
+It refuses three or more siblings of one shape too, which one part mapped over an array writes once, and with
+`--example <path>` each refusal names a file of the site's that shows a part.
 
 `DESIGN.md` holds the decisions and their reasons.

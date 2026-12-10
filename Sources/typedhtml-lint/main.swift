@@ -24,6 +24,10 @@ func swiftFiles(under path: String) throws -> [String] {
 
 func run(_ arguments: [String]) throws -> Int32 {
   let arguments = try LintArguments(arguments)
+  if let example = arguments.example, !FileManager.default.fileExists(atPath: example) {
+    throw LintUsageError(
+      description: "--example \(example): no such file; name the file that shows a part")
+  }
   let files = try arguments.paths.flatMap(swiftFiles(under:)).map {
     (path: $0, text: try String(contentsOfFile: $0, encoding: .utf8))
   }

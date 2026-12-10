@@ -12,11 +12,14 @@ public struct LintArguments: Equatable, Sendable {
   public let paths: [String]
   public let excluded: [String: String]
   public let counts: Bool
+  /// A file of the consumer's that shows a part, named in each finding.
+  public let example: String?
 
   public init(_ arguments: [String]) throws(LintUsageError) {
     var paths: [String] = []
     var excluded: [String: String] = [:]
     var counts = false
+    var example: String?
     var remaining = arguments[...]
     while let argument = remaining.popFirst() {
       switch argument {
@@ -30,6 +33,11 @@ public struct LintArguments: Equatable, Sendable {
             description: "--exclude takes <path>=<reason>: say why the file is left out")
         }
         excluded[String(value[..<equals])] = String(value[value.index(after: equals)...])
+      case "--example":
+        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
+          throw LintUsageError(description: "--example takes the path of a file that shows a part")
+        }
+        example = value
       case _ where argument.hasPrefix("-"):
         throw LintUsageError(description: "unknown option \(argument)")
       default:
@@ -38,13 +46,17 @@ public struct LintArguments: Equatable, Sendable {
     }
     guard !paths.isEmpty else {
       throw LintUsageError(
-        description: "usage: typedhtml-lint [--counts] [--exclude <path>=<reason>]... <path>...")
+        description: usage)
     }
     self.paths = paths
     self.excluded = excluded
     self.counts = counts
+    self.example = example
   }
 }
+
+let usage =
+  "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... <path>..."
 
 public struct LintResult: Equatable, Sendable {
   public let output: [String]
@@ -67,8 +79,10 @@ public func lint(_ files: [(path: String, text: String)], _ arguments: LintArgum
   var findings: [String] = []
   var sizes: [(file: String, size: BodySize)] = []
   for file in tokens where arguments.excluded[file.path] == nil {
-    findings += bodySizeFindings(file.tokens, builders: builders).map { "\(file.path):\($0)" }
-    sizes += bodySizes(file.tokens, builders: builders).map { (file.path, $0) }
+    let scanned = SourceRules.findings(
+      file.tokens, builders: builders, example: arguments.example)
+    findings += scanned.findings.map { "\(file.path):\($0.text)" }
+    sizes += scanned.sizes.map { (file.path, $0) }
   }
   sizes.sort {
     ($0.size.elements, $1.file, $1.size.line) > ($1.size.elements, $0.file, $0.size.line)

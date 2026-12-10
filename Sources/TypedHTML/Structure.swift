@@ -14,10 +14,10 @@ public struct DlGroup: Sendable {
 
   func render(into writer: inout HTMLWriter) {
     for term in terms {
-      term.render(into: &writer)
+      writer.child(term)
     }
     for detail in details {
-      detail.render(into: &writer)
+      writer.child(detail)
     }
   }
 
@@ -40,7 +40,7 @@ public enum DlGroups: Sendable {
       }
     case .divs(let divs):
       for div in divs {
-        div.render(into: &writer)
+        writer.child(div)
       }
     }
   }
@@ -65,11 +65,11 @@ public enum TableRows: Sendable {
     switch self {
     case .bodies(let bodies):
       for body in bodies {
-        body.render(into: &writer)
+        writer.child(body)
       }
     case .rows(let rows):
       for row in rows {
-        row.render(into: &writer)
+        writer.child(row)
       }
     }
   }
@@ -89,13 +89,13 @@ public enum FigureCaption: Sendable {
 
   func renderBefore(into writer: inout HTMLWriter) {
     if case .first(let caption) = self {
-      caption.render(into: &writer)
+      writer.child(caption)
     }
   }
 
   func renderAfter(into writer: inout HTMLWriter) {
     if case .last(let caption) = self {
-      caption.render(into: &writer)
+      writer.child(caption)
     }
   }
 
@@ -126,7 +126,7 @@ public enum MediaResource: Sendable {
   func render(into writer: inout HTMLWriter) {
     if case .sources(let sources) = self {
       for source in sources {
-        source.render(into: &writer)
+        writer.child(source)
       }
     }
   }
@@ -148,11 +148,11 @@ public struct RubyParentheses: Sendable {
   }
 
   func renderBefore(into writer: inout HTMLWriter) {
-    open.render(into: &writer)
+    writer.child(open)
   }
 
   func renderAfter(into writer: inout HTMLWriter) {
-    close.render(into: &writer)
+    writer.child(close)
   }
 
   func walkBefore(_ walker: inout PageWalker) {

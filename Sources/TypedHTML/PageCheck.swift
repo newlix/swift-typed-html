@@ -15,8 +15,11 @@ extension Node {
   /// Decision 33. Off a `Document`, a reference to an id is not judged: its target may stand outside the fragment.
   public func check() -> [Refusal] {
     var walker = PageWalker()
-    walker.visit(self)
-    return checkFragment(walker.finish(), isDocument: self is Document)
+    walker.run(self)
+    let tree = walker.finish()
+    return withExtendedLifetime(tree.elements) {
+      checkFragments(tree.roots, isDocument: self is Document)
+    }
   }
 }
 
@@ -40,24 +43,54 @@ extension Array: WalkedNode where Element: Node {
   }
 }
 
-/// Noncopyable, so what it gathers has one owner (decision 35).
+/// Noncopyable, so what it gathers has one owner (decision 35). It walks as `HTMLWriter` renders, over its own stack
+/// (decision 31): a node's `walk` enters its element at once and gives its children with `visit`, and what it does
+/// after its first child waits behind them.
 struct PageWalker: ~Copyable {
+  private var elements: [CheckedElement] = []
   private var roots: [CheckedElement] = []
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
   private var openContent: [(text: Bool, opaque: Bool)] = []
+  private var stack: [Step] = []
+  /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
+  private var deferredFrom = 0
 
-  mutating func visit(_ node: any Node) {
+  enum Step {
+    case node(any Node)
+    case enter(name: String, attributes: CheckedAttributes, site: CallSite)
+    case exit
+    case text(String)
+    case raw(ids: [String], site: CallSite)
+  }
+
+  private var isDeferring: Bool {
+    stack.count > deferredFrom
+  }
+
+  mutating func run(_ root: any Node) {
+    stack.append(.node(root))
+    while let step = stack.popLast() {
+      deferredFrom = stack.count
+      switch step {
+      case .node(let node):
+        dispatch(node)
+        stack.reverseSuffix(from: deferredFrom)
+      case .enter(let name, let attributes, let site): enter(name, attributes, at: site)
+      case .exit: exit()
+      case .text(let value): text(value)
+      case .raw(let ids, let site): raw(ids: ids, at: site)
+      }
+    }
+  }
+
+  private mutating func dispatch(_ node: any Node) {
     if let walked = node as? any WalkedNode {
       walked.walk(&self)
     } else if let part = node as? any FlowPart {
-      for child in part.content {
-        visit(child)
-      }
+      visitAll(part.content)
     } else if let part = node as? any PhrasingPart {
-      for child in part.content {
-        visit(child)
-      }
+      visitAll(part.content)
     } else if let text = node as? String {
       self.text(text)
     } else if let words = node as? Words {
@@ -67,12 +100,8 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  /// ASCII whitespace alone is no text: accname 1.2 trims a name.
-  mutating func text(_ value: String) {
-    guard !openContent.isEmpty, value.utf8.contains(where: { !isASCIIWhitespace($0) }) else {
-      return
-    }
-    openContent[openContent.count - 1].text = true
+  mutating func visit(_ node: any Node) {
+    stack.append(.node(node))
   }
 
   mutating func visitAll(_ nodes: [any Node]) {
@@ -81,33 +110,51 @@ struct PageWalker: ~Copyable {
     }
   }
 
+  /// ASCII whitespace alone is no text: accname 1.2 trims a name.
+  mutating func text(_ value: String) {
+    guard !isDeferring else { return stack.append(.text(value)) }
+    guard !openContent.isEmpty, value.utf8.contains(where: { !isASCIIWhitespace($0) }) else {
+      return
+    }
+    openContent[openContent.count - 1].text = true
+  }
+
   mutating func enter(
     _ name: StaticString, _ attributes: consuming ElementAttributes, at site: CallSite
   ) {
-    open.append((name.description, attributes.finish(), site))
+    enter(name.description, attributes.finish(), at: site)
+  }
+
+  private mutating func enter(_ name: String, _ attributes: CheckedAttributes, at site: CallSite) {
+    guard !isDeferring else {
+      return stack.append(.enter(name: name, attributes: attributes, site: site))
+    }
+    open.append((name, attributes, site))
     openChildren.append([])
     openContent.append((text: false, opaque: false))
   }
 
   mutating func exit() {
+    guard !isDeferring else { return stack.append(.exit) }
     let entered = open.removeLast()
     let content = openContent.removeLast()
-    let element = CheckedElement(
-      name: entered.name, attributes: entered.attributes, site: entered.site,
-      children: openChildren.removeLast(),
-      content: CheckedContent(text: content.text, opaque: content.opaque))
-    if openChildren.isEmpty {
-      roots.append(element)
-    } else {
-      openChildren[openChildren.count - 1].append(element)
-    }
+    add(
+      CheckedElement(
+        name: entered.name, attributes: entered.attributes, site: entered.site,
+        children: openChildren.removeLast(),
+        content: CheckedContent(text: content.text, opaque: content.opaque)))
   }
 
   mutating func raw(ids: [String], at site: CallSite) {
-    let element = CheckedElement(
-      name: CheckedElement.raw, attributes: CheckedAttributes(values: [:], references: []),
-      site: site,
-      children: [], rawIDs: ids)
+    guard !isDeferring else { return stack.append(.raw(ids: ids, site: site)) }
+    add(
+      CheckedElement(
+        name: CheckedElement.raw, attributes: CheckedAttributes(values: [:], references: []),
+        site: site, children: [], rawIDs: ids))
+  }
+
+  private mutating func add(_ element: CheckedElement) {
+    elements.append(element)
     if openChildren.isEmpty {
       roots.append(element)
     } else {
@@ -115,9 +162,16 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  consuming func finish() -> [CheckedElement] {
-    roots
+  consuming func finish() -> CheckedTree {
+    CheckedTree(roots: roots, elements: elements)
   }
+}
+
+/// `elements` owns every element: an element holds its children unowned, so freeing a deep tree recurses no deeper
+/// than one element (decision 31).
+struct CheckedTree {
+  let roots: [CheckedElement]
+  let elements: [CheckedElement]
 }
 
 final class CheckedElement {
@@ -127,7 +181,7 @@ final class CheckedElement {
   let name: String
   let attributes: CheckedAttributes
   let site: CallSite
-  let children: [CheckedElement]
+  private let childReferences: [ChildReference]
   let content: CheckedContent
   let rawIDs: [String]
 
@@ -138,9 +192,13 @@ final class CheckedElement {
     self.name = name
     self.attributes = attributes
     self.site = site
-    self.children = children
+    self.childReferences = children.map(ChildReference.init)
     self.content = content
     self.rawIDs = rawIDs
+  }
+
+  var children: [CheckedElement] {
+    childReferences.map(\.element)
   }
 
   var ids: [String] {
@@ -155,12 +213,22 @@ final class CheckedElement {
     attributes.values[attribute] != nil
   }
 
-  /// Not a template's contents: they are a fragment of their own.
+  /// In document order; not a template's contents: they are a fragment of their own.
   var descendants: [CheckedElement] {
-    children.flatMap { child in
-      child.name == "template" ? [child] : [child] + child.descendants
+    var found: [CheckedElement] = []
+    var pending = Array(children.reversed())
+    while let element = pending.popLast() {
+      found.append(element)
+      if element.name != "template" {
+        pending += element.children.reversed()
+      }
     }
+    return found
   }
+}
+
+private struct ChildReference {
+  unowned let element: CheckedElement
 }
 
 struct CheckedContent {
@@ -208,54 +276,85 @@ struct ElementAttributes: AttributeWriter, ~Copyable {
   }
 }
 
-private func checkFragment(
-  _ roots: [CheckedElement], isDocument: Bool, isTemplate: Bool = false
-) -> [Refusal] {
-  var visits: [Visit] = []
-  var templates: [CheckedElement] = []
-  let idCounts = Dictionary(
-    (roots + roots.flatMap(\.descendants)).flatMap(\.ids).map { ($0, 1) },
-    uniquingKeysWith: +)
-  func collect(_ siblings: [CheckedElement], ancestors: [CheckedElement], path: String) {
-    for element in siblings {
-      let segment = pathSegment(element, siblings: siblings, idCounts: idCounts)
-      let elementPath = path.isEmpty ? segment : path + " > " + segment
-      visits.append(Visit(element: element, ancestorsNearestFirst: ancestors, path: elementPath))
-      if element.name == "template" {
-        templates.append(element)
-      } else {
-        collect(element.children, ancestors: [element] + ancestors, path: elementPath)
-      }
-    }
-  }
-  // A document's path starts at head or body: every path would start with html.
-  if isDocument, let html = roots.first {
-    visits.append(Visit(element: html, ancestorsNearestFirst: [], path: "html"))
-    collect(html.children, ancestors: [html], path: "")
-  } else {
-    collect(roots, ancestors: [], path: "")
-  }
+/// A template's contents are checked after the fragment holding it, in document order.
+private func checkFragments(_ roots: [CheckedElement], isDocument: Bool) -> [Refusal] {
   var refusals: [Refusal] = []
-  // forms.html, the label element: its for "must be the ID of a labelable element", which it labels.
-  let labelledIDs = Set(visits.compactMap { $0.element.name == "label" ? $0.element["for"] : nil })
-  var page = PageState(labelledIDs: labelledIDs, judgesNames: !isTemplate)
-  for visit in visits {
-    refusals += pageRules(visit, page: &page, isDocument: isDocument).map {
-      Refusal(visit, $0)
-    }
-  }
-  if isDocument {
-    let ids = Set(idCounts.keys)
-    for visit in visits {
-      refusals += referenceRule(visit, ids: ids).map {
-        Refusal(visit, $0)
-      }
-    }
-  }
-  for template in templates {
-    refusals += checkFragment(template.children, isDocument: false, isTemplate: true)
+  var pending: [(roots: [CheckedElement], isTemplate: Bool)] = [(roots, false)]
+  while let fragment = pending.popLast() {
+    let checked = checkFragment(
+      fragment.roots, isDocument: isDocument && !fragment.isTemplate,
+      isTemplate: fragment.isTemplate)
+    refusals += checked.refusals
+    pending += checked.templates.reversed().map { ($0.children, true) }
   }
   return refusals
+}
+
+/// One element of a fragment in document order, at its depth below the fragment's roots.
+private struct Entry {
+  let element: CheckedElement
+  let depth: Int
+  let siblings: [CheckedElement]
+}
+
+private func checkFragment(
+  _ roots: [CheckedElement], isDocument: Bool, isTemplate: Bool
+) -> (refusals: [Refusal], templates: [CheckedElement]) {
+  var entries: [Entry] = []
+  var pending = roots.reversed().map { Entry(element: $0, depth: 0, siblings: roots) }
+  while let entry = pending.popLast() {
+    entries.append(entry)
+    let element = entry.element
+    if element.name != "template" {
+      let children = element.children
+      pending += children.reversed().map {
+        Entry(element: $0, depth: entry.depth + 1, siblings: children)
+      }
+    }
+  }
+  let idCounts = Dictionary(
+    entries.flatMap(\.element.ids).map { ($0, 1) }, uniquingKeysWith: +)
+  // forms.html, the label element: its for "must be the ID of a labelable element", which it labels.
+  let labelledIDs = Set(entries.compactMap { $0.element.name == "label" ? $0.element["for"] : nil })
+  var page = PageState(labelledIDs: labelledIDs, judgesNames: !isTemplate)
+  let ids = Set(idCounts.keys)
+  var refusals: [Refusal] = []
+  var referenceRefusals: [Refusal] = []
+  var templates: [CheckedElement] = []
+  var ancestors: [CheckedElement] = []
+  var ruledAncestors: [CheckedElement] = []
+  var ruledDepths: [Int] = []
+  var segments: [String] = []
+  for entry in entries {
+    ancestors.removeLast(ancestors.count - entry.depth)
+    while let depth = ruledDepths.last, depth >= entry.depth {
+      ruledDepths.removeLast()
+      ruledAncestors.removeLast()
+    }
+    segments.removeLast(segments.count - entry.depth)
+    segments.append(
+      isDocument && entry.depth == 0
+        ? "html" : pathSegment(entry.element, siblings: entry.siblings, idCounts: idCounts))
+    do {
+      // A document's path starts at head or body: every path would start with html.
+      let visit = Visit(
+        element: entry.element, ancestors: ancestors, ruledAncestors: ruledAncestors,
+        segments: isDocument && entry.depth > 0 ? segments.dropFirst() : segments[...])
+      refusals += pageRules(visit, page: &page, isDocument: isDocument).map { Refusal(visit, $0) }
+      if isDocument {
+        referenceRefusals += referenceRule(visit, ids: ids).map { Refusal(visit, $0) }
+      }
+    }
+    ancestors.append(entry.element)
+    if ruledAncestorNames.contains(entry.element.name) {
+      ruledAncestors.append(entry.element)
+      ruledDepths.append(entry.depth)
+    }
+    if entry.element.name == "template" {
+      templates.append(entry.element)
+    }
+  }
+  return (refusals + referenceRefusals, templates)
 }
 
 extension Refusal {
@@ -267,10 +366,21 @@ extension Refusal {
   }
 }
 
+/// Its ancestors and path share the walk's stacks, so a visit costs nothing per level above it.
 struct Visit {
   let element: CheckedElement
-  let ancestorsNearestFirst: [CheckedElement]
-  let path: String
+  let ancestors: [CheckedElement]
+  /// Those named in `ruledAncestorNames`, nearest last.
+  let ruledAncestors: [CheckedElement]
+  let segments: ArraySlice<String>
+
+  var ancestorsNearestFirst: ReversedCollection<[CheckedElement]> {
+    ancestors.reversed()
+  }
+
+  var path: String {
+    segments.joined(separator: " > ")
+  }
 }
 
 /// Names are not judged in a template's contents, which a script fills before they are shown. Noncopyable, so what

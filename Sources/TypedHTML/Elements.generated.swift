@@ -419,7 +419,7 @@ public struct A: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("a")
     }
@@ -578,7 +578,7 @@ public struct ABlock: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("a")
     }
@@ -734,7 +734,7 @@ public struct Abbr: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("abbr")
     }
@@ -857,7 +857,7 @@ public struct Address: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("address")
     }
@@ -1128,7 +1128,7 @@ public struct Article: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("article")
     }
@@ -1251,7 +1251,7 @@ public struct Aside: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("aside")
     }
@@ -1428,10 +1428,10 @@ public struct Audio: Phrasing, WalkedNode {
       writer.markup(">")
       resource.render(into: &writer)
       for child in tracks {
-        child.render(into: &writer)
+        writer.child(child)
       }
       for child in fallback {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("audio")
     }
@@ -1589,7 +1589,7 @@ public struct B: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("b")
     }
@@ -1839,7 +1839,7 @@ public struct Blockquote: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("blockquote")
     }
@@ -1961,7 +1961,7 @@ public struct Body: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("body")
     }
@@ -2334,7 +2334,7 @@ public struct Button: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("button")
     }
@@ -2504,7 +2504,7 @@ public struct Canvas: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("canvas")
     }
@@ -2626,7 +2626,7 @@ public struct Caption: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("caption")
     }
@@ -2785,7 +2785,7 @@ public struct Cite: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("cite")
     }
@@ -2941,7 +2941,7 @@ public struct Code: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("code")
     }
@@ -3172,7 +3172,7 @@ public struct Colgroup: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in cols {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("colgroup")
     }
@@ -3338,7 +3338,7 @@ public struct DataElement: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("data")
     }
@@ -3457,7 +3457,7 @@ public struct Datalist: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("datalist")
     }
@@ -3579,7 +3579,7 @@ public struct Dd: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("dd")
     }
@@ -3752,7 +3752,7 @@ public struct Del: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("del")
     }
@@ -3887,7 +3887,7 @@ public struct DelBlock: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("del")
     }
@@ -4027,7 +4027,7 @@ public struct Details: Flow, WalkedNode {
       writer.markup(">")
       summary.render(into: &writer)
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("details")
     }
@@ -4184,7 +4184,7 @@ public struct Dfn: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("dfn")
     }
@@ -4313,7 +4313,7 @@ public struct Dialog: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("dialog")
     }
@@ -4436,7 +4436,7 @@ public struct Div: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("div")
     }
@@ -4803,7 +4803,7 @@ public struct Dt: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("dt")
     }
@@ -4962,7 +4962,7 @@ public struct Em: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("em")
     }
@@ -5247,7 +5247,7 @@ public struct Fieldset: Flow, WalkedNode {
       writer.markup(">")
       legend?.render(into: &writer)
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("fieldset")
     }
@@ -5371,7 +5371,7 @@ public struct Figcaption: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("figcaption")
     }
@@ -5503,7 +5503,7 @@ public struct Figure: Flow, WalkedNode {
       writer.markup(">")
       caption?.renderBefore(into: &writer)
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       caption?.renderAfter(into: &writer)
       writer.endTag("figure")
@@ -5629,7 +5629,7 @@ public struct Footer: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("footer")
     }
@@ -5794,7 +5794,7 @@ public struct Form: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("form")
     }
@@ -5950,7 +5950,7 @@ public struct H1: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h1")
     }
@@ -6106,7 +6106,7 @@ public struct H2: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h2")
     }
@@ -6262,7 +6262,7 @@ public struct H3: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h3")
     }
@@ -6418,7 +6418,7 @@ public struct H4: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h4")
     }
@@ -6574,7 +6574,7 @@ public struct H5: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h5")
     }
@@ -6730,7 +6730,7 @@ public struct H6: Flow, Heading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("h6")
     }
@@ -6858,7 +6858,7 @@ public struct Head: Node, WalkedNode {
       writer.text(title.text)
       writer.endTag("title")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("head")
     }
@@ -6987,7 +6987,7 @@ public struct Header: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("header")
     }
@@ -7119,11 +7119,11 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in before {
-        child.render(into: &writer)
+        writer.child(child)
       }
       heading.render(into: &writer)
       for child in after {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("hgroup")
     }
@@ -7519,7 +7519,7 @@ public struct I: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("i")
     }
@@ -8308,7 +8308,7 @@ public struct Ins: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("ins")
     }
@@ -8443,7 +8443,7 @@ public struct InsBlock: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("ins")
     }
@@ -8599,7 +8599,7 @@ public struct Kbd: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("kbd")
     }
@@ -8763,7 +8763,7 @@ public struct Label: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("label")
     }
@@ -8885,7 +8885,7 @@ public struct Legend: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("legend")
     }
@@ -9017,7 +9017,7 @@ public struct Li: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("li")
     }
@@ -9305,7 +9305,7 @@ public struct Main: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("main")
     }
@@ -9461,7 +9461,7 @@ public struct Mark: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("mark")
     }
@@ -9583,7 +9583,7 @@ public struct Menu: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("menu")
     }
@@ -9885,7 +9885,7 @@ public struct Meter: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("meter")
     }
@@ -10008,7 +10008,7 @@ public struct Nav: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("nav")
     }
@@ -10128,7 +10128,7 @@ public struct Noscript: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("noscript")
     }
@@ -10320,7 +10320,7 @@ public struct Object: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("object")
     }
@@ -10448,7 +10448,7 @@ public struct Ol: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("ol")
     }
@@ -10582,7 +10582,7 @@ public struct Optgroup: SelectOption, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("optgroup")
     }
@@ -10907,7 +10907,7 @@ public struct Output: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("output")
     }
@@ -11063,7 +11063,7 @@ public struct P: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("p")
     }
@@ -11189,7 +11189,7 @@ public struct Picture: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in sources {
-        child.render(into: &writer)
+        writer.child(child)
       }
       img.render(into: &writer)
       writer.endTag("picture")
@@ -11347,7 +11347,7 @@ public struct Pre: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("pre")
     }
@@ -11515,7 +11515,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("progress")
     }
@@ -11678,7 +11678,7 @@ public struct Q: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("q")
     }
@@ -11957,7 +11957,7 @@ public struct Rt: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("rt")
     }
@@ -12093,7 +12093,7 @@ public struct Ruby: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in base {
-        child.render(into: &writer)
+        writer.child(child)
       }
       parentheses?.renderBefore(into: &writer)
       annotation.render(into: &writer)
@@ -12255,7 +12255,7 @@ public struct S: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("s")
     }
@@ -12411,7 +12411,7 @@ public struct Samp: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("samp")
     }
@@ -12816,7 +12816,7 @@ public struct Search: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("search")
     }
@@ -12939,7 +12939,7 @@ public struct Section: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("section")
     }
@@ -13099,7 +13099,7 @@ public struct Select: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in options {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("select")
     }
@@ -13256,7 +13256,7 @@ public struct Slot: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("slot")
     }
@@ -13412,7 +13412,7 @@ public struct Small: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("small")
     }
@@ -13836,7 +13836,7 @@ public struct Span: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("span")
     }
@@ -13992,7 +13992,7 @@ public struct Strong: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("strong")
     }
@@ -14265,7 +14265,7 @@ public struct Sub: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("sub")
     }
@@ -14388,7 +14388,7 @@ public struct Summary: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("summary")
     }
@@ -14547,7 +14547,7 @@ public struct Sup: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("sup")
     }
@@ -14690,7 +14690,7 @@ public struct Table: Flow, WalkedNode {
       writer.markup(">")
       caption?.render(into: &writer)
       for child in colgroups {
-        child.render(into: &writer)
+        writer.child(child)
       }
       head?.render(into: &writer)
       rows.render(into: &writer)
@@ -14819,7 +14819,7 @@ public struct Tbody: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("tbody")
     }
@@ -14957,7 +14957,7 @@ public struct Td: TableCell, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("td")
     }
@@ -15085,7 +15085,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("template")
     }
@@ -15394,7 +15394,7 @@ public struct Tfoot: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("tfoot")
     }
@@ -15538,7 +15538,7 @@ public struct Th: TableCell, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("th")
     }
@@ -15663,7 +15663,7 @@ public struct Thead: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in rows {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("thead")
     }
@@ -15829,7 +15829,7 @@ public struct Time: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("time")
     }
@@ -15951,7 +15951,7 @@ public struct Tr: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in cells {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("tr")
     }
@@ -16235,7 +16235,7 @@ public struct U: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("u")
     }
@@ -16357,7 +16357,7 @@ public struct Ul: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in items {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("ul")
     }
@@ -16513,7 +16513,7 @@ public struct Var: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("var")
     }
@@ -16714,10 +16714,10 @@ public struct Video: Phrasing, WalkedNode {
       writer.markup(">")
       resource.render(into: &writer)
       for child in tracks {
-        child.render(into: &writer)
+        writer.child(child)
       }
       for child in fallback {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("video")
     }

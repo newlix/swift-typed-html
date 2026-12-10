@@ -15,7 +15,7 @@ public protocol Heading: PhrasingOrHeading {}
 extension Node {
   public func render() -> String {
     var writer = HTMLWriter()
-    render(into: &writer)
+    writer.run(self)
     return writer.string
   }
 }
@@ -23,7 +23,7 @@ extension Node {
 extension Optional: Node where Wrapped: Node {
   public func render(into writer: inout HTMLWriter) {
     if case .some(let node) = self {
-      node.render(into: &writer)
+      writer.child(node)
     }
   }
 }
@@ -36,7 +36,7 @@ extension Optional: Phrasing where Wrapped: Phrasing {}
 extension Array: Node where Element: Node {
   public func render(into writer: inout HTMLWriter) {
     for node in self {
-      node.render(into: &writer)
+      writer.child(node)
     }
   }
 }

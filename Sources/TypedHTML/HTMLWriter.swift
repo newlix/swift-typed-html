@@ -1,6 +1,20 @@
-/// Decision 12.
+/// Decision 12. It renders a tree as a loop over its own stack, so nesting depth costs heap, not the thread's stack
+/// (decision 31): an element writes its start tag at once and gives its children with `child`, and what it writes
+/// after its first child waits on that stack behind them.
 public struct HTMLWriter: ~Copyable, Sendable {
   private var bytes: [UInt8] = []
+  private var stack: [Step] = []
+  /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
+  private var deferredFrom = 0
+
+  enum Step {
+    case node(any Node)
+    case markup(StaticString)
+    case endTag(StaticString)
+    case text(String)
+    case attributeValue(String)
+    case raw(String)
+  }
 
   init() {}
 
@@ -8,7 +22,33 @@ public struct HTMLWriter: ~Copyable, Sendable {
     String(decoding: bytes, as: UTF8.self)
   }
 
+  fileprivate var isDeferring: Bool {
+    stack.count > deferredFrom
+  }
+
+  mutating func run(_ root: any Node) {
+    stack.append(.node(root))
+    while let step = stack.popLast() {
+      deferredFrom = stack.count
+      switch step {
+      case .node(let node):
+        node.render(into: &self)
+        stack.reverseSuffix(from: deferredFrom)
+      case .markup(let value): markup(value)
+      case .endTag(let name): endTag(name)
+      case .text(let value): text(value)
+      case .attributeValue(let value): attributeValue(value)
+      case .raw(let value): raw(value)
+      }
+    }
+  }
+
+  mutating func child(_ node: any Node) {
+    stack.append(.node(node))
+  }
+
   mutating func text(_ value: String) {
+    guard !isDeferring else { return stack.append(.text(value)) }
     for byte in value.utf8 {
       switch byte {
       case UInt8(ascii: "&"): bytes.append(contentsOf: "&amp;".utf8)
@@ -20,6 +60,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
   }
 
   mutating func attributeValue(_ value: String) {
+    guard !isDeferring else { return stack.append(.attributeValue(value)) }
     for byte in value.utf8 {
       switch byte {
       case UInt8(ascii: "&"): bytes.append(contentsOf: "&amp;".utf8)
@@ -30,16 +71,18 @@ public struct HTMLWriter: ~Copyable, Sendable {
   }
 
   mutating func markup(_ value: StaticString) {
+    guard !isDeferring else { return stack.append(.markup(value)) }
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
 
   mutating func raw(_ value: String) {
+    guard !isDeferring else { return stack.append(.raw(value)) }
     bytes.append(contentsOf: value.utf8)
   }
 
   /// Unescaped: its element's init refused what would end the element (decision 29).
   mutating func rawText(_ value: String) {
-    bytes.append(contentsOf: value.utf8)
+    raw(value)
   }
 }
 
@@ -50,6 +93,7 @@ extension HTMLWriter {
   }
 
   mutating func endTag(_ name: StaticString) {
+    guard !isDeferring else { return stack.append(.endTag(name)) }
     markup("</")
     markup(name)
     markup(">")
@@ -139,5 +183,19 @@ extension AttributeWriter where Self: ~Copyable {
   mutating func tokens(_ name: StaticString, _ values: [String]) {
     guard !values.isEmpty else { return }
     attribute(name, values.joined(separator: " "))
+  }
+}
+
+extension Array {
+  /// What a step gave, in the order it gave it, to be taken off the stack first to last. A loop of swaps, as
+  /// `self[start...].reverse()` measured slower in release (decision 31).
+  mutating func reverseSuffix(from start: Int) {
+    var low = start
+    var high = count - 1
+    while low < high {
+      swapAt(low, high)
+      low += 1
+      high -= 1
+    }
   }
 }

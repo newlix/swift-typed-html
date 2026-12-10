@@ -7,8 +7,6 @@ import TypedHTML
 
 /// musl's default thread stack (musl 1.2.5 of the Static Linux SDK 0.1.0, decision 31).
 let muslThreadStack = 131_072
-/// macOS's default thread stack (decision 31).
-let darwinThreadStack = 524_288
 
 func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -> Result) -> Result
 {
@@ -38,6 +36,10 @@ private func nested(_ depth: Int) -> any Flow {
   return node
 }
 
+/// A global, built on first use and never freed: freeing a node frees its children inside its own release, so a tree
+/// that deep is freed only on a large stack (decision 31).
+private let tenThousandLevels = nested(10_000)
+
 @Test func theLargePagesRenderAndCheckOnMuslsThreadStack() {
   let got = onThread(stackSize: muslThreadStack) {
     [largePage(), structuredPage(), interactivePage()].map {
@@ -48,19 +50,21 @@ private func nested(_ depth: Int) -> any Flow {
   #expect(got == want)
 }
 
-/// Render and the page check recurse once per element. Measured in debug on a 128 KB thread (Swift 6.4.2,
-/// 2026-12-10): render held 250 levels on macOS and 200 under glibc, the check 100 and 75 (decision 31).
-@Test func nestedElementsRenderAndCheckOnMuslsThreadStack() {
-  let rendered = onThread(stackSize: muslThreadStack) { nested(150).render() }
-  #expect(rendered.hasPrefix(String(repeating: "<div>", count: 150) + "leaf"))
-  let refusals = onThread(stackSize: muslThreadStack) { nested(60).check().map(\.description) }
+@Test func tenThousandNestedElementsRenderAndCheckOnMuslsThreadStack() {
+  let (rendered, refusals) = onThread(stackSize: muslThreadStack) {
+    (tenThousandLevels.render(), tenThousandLevels.check().map(\.description))
+  }
+  #expect(
+    rendered == String(repeating: "<div>", count: 10_000) + "leaf"
+      + String(repeating: "</div>", count: 10_000))
   #expect(refusals == [])
 }
 
-@Test func twoHundredNestedElementsRenderAndCheckOnDarwinsThreadStack() {
-  let rendered = onThread(stackSize: darwinThreadStack) { nested(200).render() }
-  #expect(rendered.hasPrefix(String(repeating: "<div>", count: 200) + "leaf"))
-  #expect(rendered.hasSuffix("leaf" + String(repeating: "</div>", count: 200)))
-  let refusals = onThread(stackSize: darwinThreadStack) { nested(200).check().map(\.description) }
-  #expect(refusals == [])
+/// Freeing is what still recurses (decision 31): 200 levels were freed in debug on a 128 KB thread and 400 were not.
+@Test func aTreeOneHundredFiftyDeepIsBuiltAndFreedOnMuslsThreadStack() {
+  let rendered = onThread(stackSize: muslThreadStack) { () -> Int in
+    let tree = nested(150)
+    return tree.render().count + tree.check().count
+  }
+  #expect(rendered == 150 * "<div></div>".count + "leaf".count)
 }

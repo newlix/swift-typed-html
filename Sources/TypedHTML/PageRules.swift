@@ -130,11 +130,15 @@ private let descendantRules: [DescendantRule] = [
   DescendantRule(ancestors: ["noscript"], refuses: named(["noscript"])),
 ]
 
+/// The names an ancestor must have for a descendant rule or a label to judge an element under it, so the walk keeps
+/// those ancestors apart (`Visit.ruledAncestors`) and the rules every element meets cost no step per other ancestor.
+let ruledAncestorNames = Set(descendantRules.flatMap(\.ancestors) + ["label"])
+
 private func descendantRules(_ visit: Visit) -> [Broken] {
   var broken: [Broken] = []
   let element = visit.element
   var judged: Set<Int> = []
-  for ancestor in visit.ancestorsNearestFirst {
+  for ancestor in visit.ruledAncestors.reversed() {
     for (index, rule) in descendantRules.enumerated()
     where rule.ancestors.contains(ancestor.name) && !judged.contains(index) {
       guard let what = rule.refuses(element) else { continue }
@@ -157,7 +161,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
 private func labelRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
   guard isLabelable(element),
-    let label = visit.ancestorsNearestFirst.first(where: { $0.name == "label" })
+    let label = visit.ruledAncestors.last(where: { $0.name == "label" })
   else { return [] }
   if let target = label["for"] {
     guard element["id"] != target else { return [] }
@@ -317,10 +321,10 @@ private func scopeRules(_ visit: Visit) -> [Broken] {
     }
     return []
   case "colgroup":
-    guard visit.ancestorsNearestFirst.count > 1,
+    guard let group = visit.ancestorsNearestFirst.dropFirst().first,
       let table = visit.ancestorsNearestFirst.first(where: { $0.name == "table" })
     else { return [] }
-    let column = column(of: cell, inRowsOf: visit.ancestorsNearestFirst[1])
+    let column = column(of: cell, inRowsOf: group)
     let grouped = table.children.filter { $0.name == "colgroup" }.reduce(0) { total, group in
       total + max(1, group.children.reduce(0) { $0 + span($1["span"]) })
     }
@@ -530,7 +534,7 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
     return []
   }
   if element.name == "button"
-    && (visit.ancestorsNearestFirst.contains { $0.name == "label" }
+    && (visit.ruledAncestors.contains { $0.name == "label" }
       || element["id"].map(page.labelledIDs.contains) == true)
   {
     return []
@@ -543,21 +547,33 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
   ]
 }
 
-/// accname-1.2.html's Name From Content.
+/// accname-1.2.html's Name From Content: the element's text, or a descendant whose steps give a name.
 private func namesFromContent(_ element: CheckedElement) -> Bool {
-  element.content.text || element.content.opaque || element.children.contains(where: givesName)
+  var pending = [element]
+  while let node = pending.popLast() {
+    if node.content.text || node.content.opaque { return true }
+    for child in node.children {
+      switch nameStep(child) {
+      case .some(true): return true
+      case .some(false): continue
+      case .none: pending.append(child)
+      }
+    }
+  }
+  return false
 }
 
-/// accname-1.2.html's steps. The text an aria-labelledby names is not computed: a missed refusal at worst. A `Raw`
-/// may hold text the walk cannot read, so it gives a name.
-private func givesName(_ node: CheckedElement) -> Bool {
+/// accname-1.2.html's steps for one descendant, nil when its name comes from its own content. The text an
+/// aria-labelledby names is not computed: a missed refusal at worst. A `Raw` may hold text the walk cannot read, so
+/// it gives a name.
+private func nameStep(_ node: CheckedElement) -> Bool? {
   if node.name == CheckedElement.raw { return true }
   if node.name == "template" || node.has("hidden") || node["aria-hidden"] == "true" {
     return false
   }
   if node.has("aria-label") || node.has("aria-labelledby") || node.has("title") { return true }
   if node.name == "img" { return (node["alt"] ?? "") != "" }
-  return namesFromContent(node)
+  return nil
 }
 
 /// interaction.html, popover.html (hidden until shown) and interactive-elements.html.

@@ -336,7 +336,7 @@ struct Emitter {
     }
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
-      render += "    for child in children {\n      child.render(into: &writer)\n    }\n"
+      render += "    for child in children {\n      writer.child(child)\n    }\n"
     case .children(.text):
       render += "    writer.text(text)\n"
     case .children(.nothing):
@@ -419,7 +419,7 @@ struct Emitter {
         after = "    \(name)\(optional).renderAfter(into: &writer)\n"
         continue
       case .content where field.type.hasPrefix("["):
-        out += "    for child in \(name) {\n      child.render(into: &writer)\n    }\n"
+        out += "    for child in \(name) {\n      writer.child(child)\n    }\n"
       case .content, .attributesAndContent:
         out += "    \(name)\(optional).render(into: &writer)\n"
       case .text:

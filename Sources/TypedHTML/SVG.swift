@@ -258,7 +258,7 @@ public struct SVG: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("svg")
     }
@@ -327,7 +327,7 @@ public struct G: SVGContent, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("g")
     }
@@ -390,7 +390,7 @@ public struct Defs: SVGContent, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       for child in children {
-        child.render(into: &writer)
+        writer.child(child)
       }
       writer.endTag("defs")
     }

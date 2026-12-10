@@ -1,6 +1,7 @@
 // Not swift-syntax, which a consuming package would download and build for one check (decision 40).
 
-/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string literal.
+/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string literal,
+/// whose text is what stands between its delimiters, as written.
 public struct Token: Equatable, Sendable {
   public enum Kind: Sendable {
     case word
@@ -138,8 +139,11 @@ private struct Lexer: ~Copyable {
       + Array(repeating: UInt8(ascii: "#"), count: hashes)
     let escape = [UInt8(ascii: "\\")] + Array(repeating: UInt8(ascii: "#"), count: hashes)
     var inner: [Token] = []
+    let contentStart = position
+    var contentEnd = bytes.count
     while byte() != nil {
       if matches(delimiter) {
+        contentEnd = position
         for _ in delimiter { advance() }
         break
       }
@@ -159,7 +163,10 @@ private struct Lexer: ~Copyable {
       }
       advance()
     }
-    tokens.append(Token(kind: .string, text: "\"", line: startLine))
+    tokens.append(
+      Token(
+        kind: .string, text: String(decoding: bytes[contentStart..<contentEnd], as: UTF8.self),
+        line: startLine))
     tokens += inner
   }
 
