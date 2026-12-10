@@ -43,7 +43,7 @@ public struct DataAttribute: Sendable {
     CallSite(fileID: fileID, line: line).require(
       !text.isEmpty && !text.hasPrefix("data-")
         && text.utf8.allSatisfy {
-          isASCIILower($0) || ($0 >= 0x30 && $0 <= 0x39) || $0 == 0x2D || $0 == 0x5F || $0 == 0x2E
+          isASCIILower($0) || isASCIIDigit($0) || $0 == 0x2D || $0 == 0x5F || $0 == 0x2E
         },
       "DataAttribute name \"\(text)\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
     )
@@ -112,11 +112,3 @@ private func isEventHandler(_ name: String) -> Bool {
 
 /// The syntax refuses all but `<`, which no name needs.
 private let forbiddenInName: Set<UInt8> = [0x22, 0x27, 0x3E, 0x2F, 0x3D, 0x3C]
-
-private func isASCIIUpper(_ byte: UInt8) -> Bool {
-  byte >= 0x41 && byte <= 0x5A
-}
-
-private func isASCIILower(_ byte: UInt8) -> Bool {
-  byte >= 0x61 && byte <= 0x7A
-}

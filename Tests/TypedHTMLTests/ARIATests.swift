@@ -42,12 +42,13 @@ import TypedHTML
 }
 
 @Test func anEmptyIDAReferenceNamesTrapsAtTheARIA() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = ARIA(describedby: [""])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:45: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
 }

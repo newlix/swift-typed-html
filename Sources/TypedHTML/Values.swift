@@ -169,10 +169,26 @@ func isASCIIWhitespace(_ byte: UInt8) -> Bool {
   byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }
 
-private func isASCIILetter(_ byte: UInt8) -> Bool {
-  (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A)
+func isASCIIUpper(_ byte: UInt8) -> Bool {
+  byte >= 0x41 && byte <= 0x5A
 }
 
-private func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {
-  isASCIILetter(byte) || (byte >= 0x30 && byte <= 0x39)
+func isASCIILower(_ byte: UInt8) -> Bool {
+  byte >= 0x61 && byte <= 0x7A
+}
+
+func isASCIILetter(_ byte: UInt8) -> Bool {
+  isASCIIUpper(byte) || isASCIILower(byte)
+}
+
+func isASCIIDigit(_ byte: UInt8) -> Bool {
+  byte >= 0x30 && byte <= 0x39
+}
+
+func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {
+  isASCIILetter(byte) || isASCIIDigit(byte)
+}
+
+func asciiLowercased(_ byte: UInt8) -> UInt8 {
+  isASCIIUpper(byte) ? byte + 0x20 : byte
 }

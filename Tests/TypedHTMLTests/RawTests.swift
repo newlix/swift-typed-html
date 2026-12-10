@@ -47,34 +47,37 @@ import Testing
 }
 
 @Test func anInlineScriptHoldingAnEndTagInAnyCaseTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = InlineScript(reason: "test", source: "let s = '</SCRIPT>'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:50: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</script\""), "stderr: \(stderr)")
 }
 
 @Test func anInlineScriptHoldingACommentOpenerTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = InlineScript(reason: "test", source: "let s = '<!--'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:61: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"<!--\""), "stderr: \(stderr)")
 }
 
 @Test func aStyleHoldingItsEndTagTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Style(source: "a::after { content: '</Style>' }")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:72: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</style\""), "stderr: \(stderr)")
 }

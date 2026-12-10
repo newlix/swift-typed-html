@@ -86,56 +86,61 @@ import TypedHTML
 }
 
 @Test func aCSSSelectorThatIsOneIDTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Hx(target: .css("#list"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:89: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("use .id(\"list\")"), "stderr: \(stderr)")
 }
 
 @Test func aCSSSelectorStartingWithAnHtmxKeywordTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Hx(target: .css("closest tr"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:100: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("use .closest"), "stderr: \(stderr)")
 }
 
 @Test func anInheritedTargetTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Hx(target: .inherit)
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:111: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("stands only in include"), "stderr: \(stderr)")
 }
 
 @Test func thisInAListOfDisabledElementsTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Hx(disabledElt: [.this, .find("button")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:122: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("takes .this alone"), "stderr: \(stderr)")
 }
 
 @Test func aCustomEventWithASpaceTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = HxTrigger(.custom("item saved"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:133: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event name holds no whitespace"), "stderr: \(stderr)")
 }

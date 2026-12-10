@@ -36,14 +36,14 @@ func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
   }
 }
 
-private func containsIgnoringASCIICase(_ text: String, _ lowercase: String) -> Bool {
+private func containsIgnoringASCIICase(_ text: String, _ sought: String) -> Bool {
   let bytes = Array(text.utf8)
-  let needle = Array(lowercase.utf8)
+  let needle = sought.utf8.map(asciiLowercased)
   guard bytes.count >= needle.count else { return false }
   return (0...(bytes.count - needle.count)).contains { start in
     needle.indices.allSatisfy { offset in
       let byte = bytes[start + offset]
-      return (byte >= 0x41 && byte <= 0x5A ? byte + 0x20 : byte) == needle[offset]
+      return asciiLowercased(byte) == needle[offset]
     }
   }
 }

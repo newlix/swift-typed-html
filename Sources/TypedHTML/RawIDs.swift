@@ -108,14 +108,6 @@ private let rawTextElements: Set<String> = [
   "script", "style", "textarea", "title", "iframe", "noembed", "noframes", "xmp",
 ]
 
-private func isASCIILetter(_ byte: UInt8) -> Bool {
-  (byte | 0x20) >= 0x61 && (byte | 0x20) <= 0x7A
-}
-
-func asciiLowercased(_ byte: UInt8) -> UInt8 {
-  byte >= 0x41 && byte <= 0x5A ? byte + 0x20 : byte
-}
-
 private func asciiLowercasedString(_ bytes: [UInt8]) -> String {
   String(decoding: bytes.map(asciiLowercased), as: UTF8.self)
 }

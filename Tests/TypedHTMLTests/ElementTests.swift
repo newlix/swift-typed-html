@@ -102,6 +102,7 @@ import TypedHTML
 }
 
 @Test func aClassHoldingASpaceTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -110,10 +111,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("a Class is one class name"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:105: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyIDTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -122,5 +124,5 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:117: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }

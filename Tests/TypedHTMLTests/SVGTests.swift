@@ -52,35 +52,38 @@ import TypedHTML
 }
 
 @Test func aLengthThatIsNotFiniteTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = SVG(width: .em(.nan))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:55: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
 @Test func aNumberThatIsNotFiniteTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Circle(r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:66: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
 }
 
 @Test func anSVGAttributeTypedOnTheElementTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:77: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
 }
 
@@ -103,24 +106,26 @@ import TypedHTML
 
 @Test func aTypedSVGNameInLowercaseThroughAttributesTraps() async {
   // Decision 28: the HTML parser gives an SVG attribute back its capitals.
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = SVG(attributes: [Attribute(name: "preserveaspectratio", value: "none")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:106: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as preserveAspectRatio:"), "stderr: \(stderr)")
 }
 
 @Test func anSVGNameWithCapitalsTrapsNamingItsLowercase() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Path(d: "M0 0", attributes: [Attribute(name: "pathLength", value: "1")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:117: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("write it as \"pathlength\""), "stderr: \(stderr)")
 }
 

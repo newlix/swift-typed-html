@@ -30,6 +30,7 @@ import TypedHTML
 }
 
 @Test func emptyWordsInARIATrap() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -38,10 +39,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"Words "" are empty or whitespace"#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:33: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func aWhitespaceTitleTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -50,10 +52,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("Words \" \\n\" are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:45: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyAltTextTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -62,10 +65,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:57: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyDocumentTitleTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -74,10 +78,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:69: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func emptyWordsAsAChildTrap() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -86,10 +91,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:81: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptySVGTitleTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -98,10 +104,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:93: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyFormNameTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -110,10 +117,11 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"FormName "": a form control's name is"#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:105: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func theFormNameIsindexTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -122,5 +130,5 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"FormName "isindex""#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:117: "), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }

@@ -24,6 +24,10 @@ import TypedHTML
       + #"</form></body></html>"#)
 }
 
+@Test func readmesExamplePassesTheCheck() {
+  #expect(page.check() == [])
+}
+
 @Test func readmesRefusalLineIsWhatTheCheckWrites() throws {
   let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent().path

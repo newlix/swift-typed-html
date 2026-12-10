@@ -136,7 +136,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
   var broken: [Broken] = []
   let element = visit.element
   var judged: Set<Int> = []
-  for ancestor in visit.ancestors {
+  for ancestor in visit.ancestorsNearestFirst {
     for (index, rule) in descendantRules.enumerated()
     where rule.ancestors.contains(ancestor.name) && !judged.contains(index) {
       guard let what = rule.refuses(element) else { continue }
@@ -159,7 +159,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
 private func labelRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
   guard isLabelable(element),
-    let label = visit.ancestors.first(where: { $0.name == "label" })
+    let label = visit.ancestorsNearestFirst.first(where: { $0.name == "label" })
   else { return [] }
   if let target = label["for"] {
     guard element["id"] != target else { return [] }
@@ -197,7 +197,7 @@ private func mainRules(_ visit: Visit, page: inout PageState, isDocument: Bool) 
   let named = { (form: CheckedElement) in
     form.has("aria-label") || form.has("aria-labelledby") || form.has("title")
   }
-  if let wrong = visit.ancestors.first(where: { ancestor in
+  if let wrong = visit.ancestorsNearestFirst.first(where: { ancestor in
     !["html", "body", "div"].contains(ancestor.name)
       && !(ancestor.name == "form" && !named(ancestor))
   }) {
@@ -308,7 +308,7 @@ private func scopeRules(_ visit: Visit) -> [Broken] {
   let cell = visit.element
   switch cell["scope"] {
   case "rowgroup":
-    let group = visit.ancestors.dropFirst().first
+    let group = visit.ancestorsNearestFirst.dropFirst().first
     guard let group, ["thead", "tbody", "tfoot"].contains(group.name) else {
       return [
         (
@@ -319,10 +319,10 @@ private func scopeRules(_ visit: Visit) -> [Broken] {
     }
     return []
   case "colgroup":
-    guard visit.ancestors.count > 1,
-      let table = visit.ancestors.first(where: { $0.name == "table" })
+    guard visit.ancestorsNearestFirst.count > 1,
+      let table = visit.ancestorsNearestFirst.first(where: { $0.name == "table" })
     else { return [] }
-    let column = column(of: cell, inRowsOf: visit.ancestors[1])
+    let column = column(of: cell, inRowsOf: visit.ancestorsNearestFirst[1])
     let grouped = table.children.filter { $0.name == "colgroup" }.reduce(0) { total, group in
       total + max(1, group.children.reduce(0) { $0 + span($1["span"]) })
     }
@@ -483,7 +483,9 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
 /// interaction.html.
 private func isFocusable(_ visit: Visit) -> Bool {
   let element = visit.element
-  if ([element] + visit.ancestors).contains(where: { $0.has("hidden") || $0.has("inert") }) {
+  if ([element] + visit.ancestorsNearestFirst).contains(where: {
+    $0.has("hidden") || $0.has("inert")
+  }) {
     return false
   }
   if element.has("tabindex")
@@ -504,7 +506,7 @@ private func isDisabled(_ visit: Visit) -> Bool {
   guard ["button", "input", "select", "textarea"].contains(element.name) else { return false }
   if element.has("disabled") { return true }
   var below = element
-  for ancestor in visit.ancestors {
+  for ancestor in visit.ancestorsNearestFirst {
     if ancestor.name == "fieldset" && ancestor.has("disabled")
       && ancestor.children.first(where: { $0.name == "legend" }) !== below
     {
@@ -530,7 +532,7 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
     return []
   }
   if element.name == "button"
-    && (visit.ancestors.contains { $0.name == "label" }
+    && (visit.ancestorsNearestFirst.contains { $0.name == "label" }
       || element["id"].map(page.labelledIDs.contains) == true)
   {
     return []
@@ -562,7 +564,7 @@ private func givesName(_ node: CheckedElement) -> Bool {
 
 /// interaction.html, popover.html (hidden until shown) and interactive-elements.html.
 private func isRenderedAtLoad(_ visit: Visit) -> Bool {
-  let path = [visit.element] + visit.ancestors
+  let path = [visit.element] + visit.ancestorsNearestFirst
   if path.contains(where: {
     $0.has("hidden") || $0.has("inert") || $0.has("popover") || $0["aria-hidden"] == "true"
   }) {

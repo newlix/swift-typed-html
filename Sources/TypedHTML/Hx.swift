@@ -560,6 +560,5 @@ func cssIdentifier(_ id: String) -> String {
 }
 
 private func isCSSNameByte(_ byte: UInt8) -> Bool {
-  (byte >= 0x61 && byte <= 0x7A) || (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x30 && byte <= 0x39)
-    || byte == 0x2D || byte == 0x5F
+  isASCIIAlphanumeric(byte) || byte == 0x2D || byte == 0x5F
 }

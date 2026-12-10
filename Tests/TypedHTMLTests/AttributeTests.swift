@@ -50,72 +50,85 @@ import TypedHTML
 
 // An exit test's trap names its `#expect` line: the macro moves the body into a function of its own (decision 32).
 @Test func anAttributeTheElementTypesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = A(href: "/", attributes: [Attribute(name: "href", value: "/other")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:53: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for A"), "stderr: \(stderr)")
 }
 
 @Test func aGlobalAttributeThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Div(attributes: [Attribute(name: "title", value: "x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:64: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Div"), "stderr: \(stderr)")
 }
 
 @Test func anARIAAttributeThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Div(attributes: [Attribute(name: "aria-label", value: "x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:75: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as role: or aria:"), "stderr: \(stderr)")
 }
 
 @Test func aTypedHtmxAttributeThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Div(attributes: [Attribute(name: "hx-get", value: "/x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:86: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as hx:"), "stderr: \(stderr)")
 }
 
 @Test func anEventHandlerThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Button(attributes: [Attribute(name: "onclick", value: "go()")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:97: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
 @Test func aDataAttributeThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Div(attributes: [Attribute(name: "data-plan", value: "pro")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:108: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as dataset:"), "stderr: \(stderr)")
 }
 
 @Test func anAttributeGivenTwiceTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -124,62 +137,73 @@ import TypedHTML
       children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:119: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("x-data twice"), "stderr: \(stderr)")
 }
 
 @Test func anAttributeNameWithACapitalTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Attribute(name: "xData", value: nil)
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:132: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("write it as \"xdata\""), "stderr: \(stderr)")
 }
 
 @Test func aDataNameWithACapitalTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = DataAttribute(name: "userId", value: "7")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:143: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("give the part after data-"), "stderr: \(stderr)")
 }
 
 @Test func aDataNameHtmxReadsAsATypedAttributeTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Div(dataset: [DataAttribute(name: "hx-post", value: "/x")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:154: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which htmx reads as hx-post"), "stderr: \(stderr)")
 }
 
 @Test func anHtmxEventHandlerThroughAttributesTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Button(attributes: [Attribute(name: "hx-on:click", value: "go()")], children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:165: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
 @Test func anAttributeTheElementLeavesOutByADecisionTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Option(attributes: [Attribute(name: "label", value: "x")], text: "x")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:176: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which TypedHTML decides for Option"), "stderr: \(stderr)")
 }
 
@@ -217,13 +241,15 @@ import TypedHTML
 }
 
 @Test func anEmptyLanguageTagTrapsAtTheDocument() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = Document(lang: "", head: Head(title: "x"), body: Body())
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:220: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       #"LanguageTag "": a language tag is BCP 47's: subtags of 1 to 8 ASCII letters or digits joined by "-", the first of letters, such as "en" or "zh-Hant-TW""#
@@ -231,13 +257,15 @@ import TypedHTML
 }
 
 @Test func aMalformedLanguageTagTrapsAtTheElement() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
     _ = P(lang: "en_US", children: [])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:234: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains(#"LanguageTag "en_US": a language tag is BCP 47's"#), "stderr: \(stderr)")
 }
 
@@ -257,6 +285,7 @@ import TypedHTML
 }
 
 @Test func anIDExtendedFromAnEmptyIDTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -264,11 +293,13 @@ import TypedHTML
     _ = page.extended(by: "-help")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:260: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \"\": an id is one token"), "stderr: \(stderr)")
 }
 
 @Test func anIDExtendedByASuffixWithASpaceTraps() async {
+  let expectLine = #line + 1
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -276,6 +307,7 @@ import TypedHTML
     _ = page.extended(by: " help")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/AttributeTests.swift:272: "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \" help\": an id is one token"), "stderr: \(stderr)")
 }

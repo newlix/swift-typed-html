@@ -220,7 +220,7 @@ private func checkFragment(
     for element in siblings {
       let segment = pathSegment(element, siblings: siblings, idCounts: idCounts)
       let elementPath = path.isEmpty ? segment : path + " > " + segment
-      visits.append(Visit(element: element, ancestors: ancestors, path: elementPath))
+      visits.append(Visit(element: element, ancestorsNearestFirst: ancestors, path: elementPath))
       if element.name == "template" {
         templates.append(element)
       } else {
@@ -230,7 +230,7 @@ private func checkFragment(
   }
   // A document's path starts at head or body: every path would start with html.
   if isDocument, let html = roots.first {
-    visits.append(Visit(element: html, ancestors: [], path: "html"))
+    visits.append(Visit(element: html, ancestorsNearestFirst: [], path: "html"))
     collect(html.children, ancestors: [html], path: "")
   } else {
     collect(roots, ancestors: [], path: "")
@@ -267,10 +267,9 @@ extension Refusal {
   }
 }
 
-/// `ancestors` nearest first.
 struct Visit {
   let element: CheckedElement
-  let ancestors: [CheckedElement]
+  let ancestorsNearestFirst: [CheckedElement]
   let path: String
 }
 
