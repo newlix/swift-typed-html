@@ -1,16 +1,16 @@
 // Decision 40's body size rule.
 
 /// Measured in decision 40.
-package let bodyElementLimit = 100
+let bodyElementLimit = 100
 
 /// One body and the elements it builds: `elements` counts the inits written directly in the body, not in a closure
 /// inside it.
-package struct BodySize: Equatable, Sendable {
+struct BodySize {
   /// What the body belongs to: a function's or property's name, `init`, or `a closure in <name>`.
-  package let name: String
+  let name: String
   /// The declaration's line, or its closure's `{`.
-  package let line: Int
-  package let elements: Int
+  let line: Int
+  let elements: Int
 }
 
 /// One init call a body counts, placed in the tree its argument lists nest.
@@ -26,22 +26,18 @@ struct ElementCall {
   let firstToken: Int
 }
 
-/// Each type whose inheritance clause names `FlowPart` or `PhrasingPart`, by the name its call writes, at its
+/// Each type whose inheritance clause names one of `partProtocolNames`, by the name its call writes, at its
 /// keyword's line, in the order written.
 package func partDeclarations(in tokens: [Token]) -> [(name: String, line: Int)] {
   declarations(in: tokens).filter { declaration in
     declaration.keyword != "protocol"
       && declaration.inherited.contains {
-        typedHTMLName($0, declared: []).map(partProtocols.contains) ?? false
+        typedHTMLName($0, declared: []).map(partProtocolNames.contains) ?? false
       }
   }.map { ($0.callName, $0.line) }
 }
 
-package func bodySizes(_ tokens: [Token], builders: Set<String>) -> [BodySize] {
-  scan(tokens, builders: builders).sizes
-}
-
-func scan(_ tokens: [Token], builders: Set<String>) -> (
+private func scan(_ tokens: [Token], builders: Set<String>) -> (
   sizes: [BodySize], calls: [ElementCall], callEnds: [Int: Int]
 ) {
   var counter = BodyCounter(tokens: tokens, builders: builders)
@@ -51,26 +47,16 @@ func scan(_ tokens: [Token], builders: Set<String>) -> (
 
 /// One refusal of a file: `text` follows its line.
 struct Finding {
-  enum Rule {
-    case bodySize
-    case repeatedShape
-    /// `consumerFindings`'.
-    case consumer
-  }
-
-  let rule: Rule
   let line: Int
   let text: String
-
-  var lineAndText: String {
-    "\(line): \(text)"
-  }
 }
 
-/// Both rules over one scan of a file, and the sizes `--counts` prints.
-func bodyRuleFindings(
-  _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String?
-) -> (sizes: [BodySize], findings: [Finding]) {
+/// Both rules over one scan of a file, the body sizes' refusals before the shapes', and the sizes `--counts` prints.
+/// `example` is the `<file>:<line>` of a part (`examplePlace`), named at the end of each finding.
+func bodyRuleFindings(_ tokens: [Token], builders: Set<String>, example: String?) -> (
+  sizes: [BodySize], findings: [Finding]
+) {
+  let limit = bodyElementLimit
   let scanned = scan(tokens, builders: builders)
   let tree = CallTree(calls: scanned.calls)
   var found: [Finding] = []
@@ -80,7 +66,7 @@ func bodyRuleFindings(
     guard let cut = tree.cut(body: body, elements: size.elements, limit: limit) else {
       found.append(
         Finding(
-          rule: .bodySize, line: size.line,
+          line: size.line,
           text: over + ": split it into parts, each its own function" + see(example)))
       continue
     }
@@ -91,7 +77,7 @@ func bodyRuleFindings(
       literal.flatMap { partName($0.value, taken: builders) }.map { ", e.g. \($0)" } ?? ""
     found.append(
       Finding(
-        rule: .bodySize, line: size.line,
+        line: size.line,
         text: over
           + ": move the \(call.name) at line \(call.line) (\(tree.subtreeSize(cut)) elements\(described)) into a part\(suggested)"
           + see(example)))
@@ -102,31 +88,12 @@ func bodyRuleFindings(
     let lines = first.line == last.line ? "line \(first.line)" : "lines \(first.line)–\(last.line)"
     found.append(
       Finding(
-        rule: .repeatedShape, line: first.line,
+        line: first.line,
         text:
           "\(run.count) siblings at \(lines) have one shape (\(tree.shape(run[0]))): write one part and map an array of their values"
           + see(example)))
   }
-  let ordered = found.enumerated().sorted {
-    ($0.element.line, $0.offset) < ($1.element.line, $1.offset)
-  }
-  return (scanned.sizes, ordered.map(\.element))
-}
-
-/// `example` is the `<file>:<line>` of a part (`examplePlace`), named at the end of each finding.
-package func bodySizeFindings(
-  _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String? = nil
-) -> [String] {
-  bodyRuleFindings(tokens, builders: builders, limit: limit, example: example).findings
-    .filter { $0.rule == .bodySize }.map(\.lineAndText)
-}
-
-/// Runs of `repeatedShapeMinimum.siblings` or more calls side by side in one list whose element trees match.
-package func repeatedShapeFindings(
-  _ tokens: [Token], builders: Set<String>, example: String? = nil
-) -> [String] {
-  bodyRuleFindings(tokens, builders: builders, example: example).findings
-    .filter { $0.rule == .repeatedShape }.map(\.lineAndText)
+  return (scanned.sizes, found)
 }
 
 /// At least 3 siblings of at least 2 elements each: a list of single elements (cells, items of text) differs in its
@@ -220,6 +187,7 @@ struct CallTree {
     return calls[call].name + (inner.isEmpty ? "" : "(" + inner.joined(separator: ", ") + ")")
   }
 
+  /// Runs of `repeatedShapeMinimum.siblings` or more calls side by side in one list whose element trees match.
   func repeatedShapes() -> [[Int]] {
     var groups: [String: [Int]] = [:]
     var order: [String] = []
@@ -248,8 +216,6 @@ struct CallTree {
     return runs.sorted { calls[$0[0]].firstToken < calls[$1[0]].firstToken }
   }
 }
-
-private let partProtocols: Set<String> = ["FlowPart", "PhrasingPart"]
 
 /// The words after which the next `{` opens a block of the body around it, not a body: a type's scope too.
 private let blockKeywords = typeKeywords.union([

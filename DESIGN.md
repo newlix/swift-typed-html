@@ -557,6 +557,8 @@ writes the same pages, rendering the same bytes, as parts.
     function returning the elements, given to the field that takes them (`Head(children:)` for `Metadata`, the
     `H1`…`H6` for `Heading`, `Tr(cells:)`, `Select(options:)`, `SVG(children:)` or `G(children:)`). A test holds a
     fix for each generated name, so a protocol TypedHTML adds is refused only once its fix is written. The part
+    protocols themselves are one list, the generator's `partProtocolNames`, written into the same generated file for
+    the part finder; the generator stops when the library no longer declares one refining `Node`. The part
     finder reads the same inheritance clause, after the name and its generic parameters and before `where` or `{`:
     a generic parameter's constraint (`List<Item: Flow>: FlowPart`) and a `where` clause are not the type's
     conformance.

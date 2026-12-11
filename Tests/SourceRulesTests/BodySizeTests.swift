@@ -4,10 +4,19 @@ import Testing
 
 // Decision 40.
 
-private func sizes(_ source: String, parts: Bool = true) -> [String] {
-  let tokens = lex(source)
-  let builders = elementTypeNames.union(parts ? partDeclarations(in: tokens).map(\.name) : [])
-  return bodySizes(tokens, builders: builders).map { "\($0.line): \($0.name): \($0.elements)" }
+/// `--counts`' lines for `source` as `Page.swift`, the summary left out: each body building an element, largest
+/// first.
+private func sizes(_ source: String) -> [String] {
+  lint([(path: "Page.swift", text: source)], partSources: [], printsCounts: true, target: nil)
+    .output.filter { !$0.hasPrefix("typedhtml-lint: ") }
+}
+
+/// The refusals of `source` as `Page.swift`, beside `others`.
+private func refusals(_ source: String, others: [(path: String, text: String)] = []) -> [String] {
+  lint(
+    [(path: "Page.swift", text: source)] + others, partSources: [], printsCounts: false,
+    target: nil
+  ).findings
 }
 
 @Test func aClosureIsABodyOfItsOwn() {
@@ -18,7 +27,7 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
       }))
     }
     """
-  #expect(sizes(source) == ["1: table: 1", "2: a closure in table: 3"])
+  #expect(sizes(source) == ["Page.swift:2: a closure in table: 3", "Page.swift:1: table: 1"])
 }
 
 @Test func aKeywordAsALabelIsALabel() {
@@ -28,7 +37,7 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
       return SVG(class: `class`, children: [Path(d: "M0 0")])
     }
     """
-  #expect(sizes(source) == ["1: icon: 3", "2: a closure in icon: 1"])
+  #expect(sizes(source) == ["Page.swift:1: icon: 3", "Page.swift:2: a closure in icon: 1"])
 }
 
 @Test func aBlockBelongsToTheBodyAroundIt() {
@@ -51,7 +60,7 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
       return out + [Em(children: [])]
     }
     """
-  #expect(sizes(source) == ["1: f: 6", "14: a closure in f: 0"])
+  #expect(sizes(source) == ["Page.swift:1: f: 6"])
 }
 
 @Test func eachDeclarationIsItsBody() {
@@ -75,7 +84,8 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
     """
   #expect(
     sizes(source) == [
-      "1: banner: 2", "4: rule: 1", "5: body: 2", "8: title: 0", "9: init: 1", "13: render: 1",
+      "Page.swift:1: banner: 2", "Page.swift:5: body: 2", "Page.swift:4: rule: 1",
+      "Page.swift:9: init: 1", "Page.swift:13: render: 1",
     ])
 }
 
@@ -92,8 +102,10 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
       Main(children: [Card(title: "a"), Card(title: "b"), P(children: [Badge()])])
     }
     """
-  #expect(sizes(source) == ["3: init: 2", "8: page: 5"])
-  #expect(sizes(source, parts: false) == ["3: init: 2", "8: page: 2"])
+  #expect(sizes(source) == ["Page.swift:8: page: 5", "Page.swift:3: init: 2"])
+  let noParts = source.replacingOccurrences(of: ": FlowPart", with: "")
+    .replacingOccurrences(of: ": PhrasingPart", with: "")
+  #expect(sizes(noParts) == ["Page.swift:3: init: 2", "Page.swift:8: page: 2"])
 }
 
 /// Only the type's own inheritance clause makes a part: not a generic parameter's constraint, a `where` clause, a
@@ -122,8 +134,8 @@ func aPartIsATypeWhoseInheritanceClauseNamesOne(source: String, want: [String]) 
       return Div(children: [a])
     }
     """
-  #expect(sizes(source) == ["1: f: 2"])
-  #expect(sizes("extension Kit {\n  func Div(children: [Int]) -> Int { 0 }\n}") == ["2: Div: 0"])
+  #expect(sizes(source) == ["Page.swift:1: f: 2"])
+  #expect(sizes("extension Kit {\n  func Div(children: [Int]) -> Int { 0 }\n}") == [])
 }
 
 @Test func aBodyOverTheLimitIsRefusedNamingItsFix() {
@@ -131,10 +143,11 @@ func aPartIsATypeWhoseInheritanceClauseNamesOne(source: String, want: [String]) 
   let source =
     "func short() -> P { P(children: []) }\nfunc page() -> P {\n  P(children: [\(calls)])\n}\n"
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames) == [
-      "2: page builds 102 elements in one body (limit 100): split it into parts, each its own function"
+    refusals(source) == [
+      "Page.swift:2: error: page builds 102 elements in one body (limit 100): split it into parts, each its own function"
     ])
-  #expect(bodySizeFindings(lex(source), builders: elementTypeNames, limit: 102) == [])
+  let atLimit = Array(repeating: "Br()", count: 99).joined(separator: ", ")
+  #expect(refusals("func page() -> P {\n  P(children: [\(atLimit)])\n}\n") == [])
 }
 
 private func brs(_ count: Int) -> String {
@@ -156,9 +169,8 @@ private func brs(_ count: Int) -> String {
       }
       """
   let lines = lint(
-    [(path: "/work/site/Sources/Site/Jobs.swift", text: source)],
-    arguments: try LintArguments(["."]),
-    partSources: [], config: .empty, manifest: nil
+    [(path: "/work/site/Sources/Site/Jobs.swift", text: source)], partSources: [],
+    printsCounts: false, target: nil
   ).findings
   #expect(
     lines == [
@@ -181,8 +193,8 @@ private func brs(_ count: Int) -> String {
   // 108 elements: the second Section (45) leaves 64; the first (62) is as near the top but larger; the Ul (61) is
   // deeper. A class inside names a kind, where the Section's own id names one.
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames) == [
-      "1: page builds 108 elements in one body (limit 100): move the Section at line 6 (45 elements, class \"job-list\") into a part, e.g. JobList"
+    refusals(source) == [
+      "Page.swift:1: error: page builds 108 elements in one body (limit 100): move the Section at line 6 (45 elements, class \"job-list\") into a part, e.g. JobList"
     ])
 }
 
@@ -200,8 +212,8 @@ private func brs(_ count: Int) -> String {
     """
   // 117 elements: the second Div (10) leaves 108; the Caption (31) would leave 87, but a typed field takes no part.
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames) == [
-      "1: page builds 117 elements in one body (limit 100): move the Div at line 6 (10 elements) into a part"
+    refusals(source) == [
+      "Page.swift:1: error: page builds 117 elements in one body (limit 100): move the Div at line 6 (10 elements) into a part"
     ])
 }
 
@@ -216,8 +228,8 @@ private func brs(_ count: Int) -> String {
     """
   // 109 elements: each Li is nearer the top, but items: takes an Li, not a part. With no class, the id names it.
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames) == [
-      "1: list builds 109 elements in one body (limit 100): move the Div at line 3 (61 elements, id \"open-jobs\") into a part, e.g. OpenJobs"
+    refusals(source) == [
+      "Page.swift:1: error: list builds 109 elements in one body (limit 100): move the Div at line 3 (61 elements, id \"open-jobs\") into a part, e.g. OpenJobs"
     ])
 }
 
@@ -228,18 +240,18 @@ private func brs(_ count: Int) -> String {
     }
     """
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames) == [
-      "1: page builds 107 elements in one body (limit 100): move the Div at line 2 (61 elements, class \"header\") into a part, e.g. HeaderPart"
+    refusals(source) == [
+      "Page.swift:1: error: page builds 107 elements in one body (limit 100): move the Div at line 2 (61 elements, class \"header\") into a part, e.g. HeaderPart"
     ])
 }
 
 @Test func aBodyOfSingleElementsHasNoCut() {
   let source = "func page() -> P {\n  P(children: [\(brs(101))])\n}\n"
+  let card = (path: "Card.swift", text: "struct Card: FlowPart {}\n")
   #expect(
-    bodySizeFindings(lex(source), builders: elementTypeNames, example: "Sources/Site/Card.swift")
-      == [
-        "1: page builds 102 elements in one body (limit 100): split it into parts, each its own function (see Sources/Site/Card.swift)"
-      ])
+    refusals(source, others: [card]) == [
+      "Page.swift:1: error: page builds 102 elements in one body (limit 100): split it into parts, each its own function (see Card.swift:1)"
+    ])
 }
 
 @Test func siblingsOfOneShapeAreNamed() {
@@ -253,12 +265,11 @@ private func brs(_ count: Int) -> String {
       ])
     }
     """
+  let item = (path: "Item.swift", text: "struct Item: PhrasingPart {}\n")
   #expect(
-    repeatedShapeFindings(
-      lex(source), builders: elementTypeNames, example: "Sources/Site/Nav.swift")
-      == [
-        "3: 3 siblings at lines 3–5 have one shape (Li(A)): write one part and map an array of their values (see Sources/Site/Nav.swift)"
-      ])
+    refusals(source, others: [item]) == [
+      "Page.swift:3: error: 3 siblings at lines 3–5 have one shape (Li(A)): write one part and map an array of their values (see Item.swift:1)"
+    ])
 }
 
 @Test(arguments: [
@@ -275,5 +286,5 @@ private func brs(_ count: Int) -> String {
 ])
 func aRepeatedShapeNeedsThreeSiblingsOfTwoElementsSideBySide(body: String) {
   let source = "func f() {\n  _ = \(body)\n}\n"
-  #expect(repeatedShapeFindings(lex(source), builders: elementTypeNames) == [])
+  #expect(refusals(source) == [])
 }

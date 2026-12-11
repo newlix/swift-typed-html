@@ -28,6 +28,23 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
   }
 }
 
+@Test func theToolsArgumentsAreReadIntoTheRunsValues() throws {
+  let plain = try LintArguments(["Sources", "Tests"])
+  #expect(plain.paths == ["Sources", "Tests"])
+  #expect(!plain.printsCounts)
+  #expect(plain.partsFrom == [])
+  #expect(plain.target == nil)
+  let plugin = try LintArguments([
+    "--counts", "--manifest", "/p/Package.swift", "--parts-from", "/p/Kit", "--target", "Site",
+    "--parts-from", "/p/Util", "/p/Site",
+  ])
+  #expect(plugin.paths == ["/p/Site"])
+  #expect(plugin.printsCounts)
+  #expect(plugin.partsFrom == ["/p/Kit", "/p/Util"])
+  #expect(plugin.target?.name == "Site")
+  #expect(plugin.target?.manifest == "/p/Package.swift")
+}
+
 /// The options a run takes from typedhtml-lint.txt alone, --help and a mistyped one are named, with the usage below.
 @Test(arguments: ["--example", "--exclude", "--config", "--help", "--limit"])
 func anUnknownOptionIsNamedWithTheUsage(option: String) {
@@ -95,6 +112,14 @@ enum ConfigRead: Equatable, Sendable {
   case refusal(String)
 }
 
+/// The plugin's run of target Site, whose manifest builds it with warnings as errors.
+private func site(config: LintConfig = .empty) -> LintTarget {
+  let manifest =
+    "let package = Package(name: \"site\", targets: [.target(name: \"Site\", swiftSettings: [.treatAllWarnings(as: .error)])])\n"
+  return LintTarget(
+    name: "Site", manifest: (path: "/p/Package.swift", text: manifest), config: config)
+}
+
 private func brs(_ count: Int) -> String {
   Array(repeating: "Br()", count: count).joined(separator: ", ")
 }
@@ -109,19 +134,16 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
     (path: "/p/Big.swift", text: big),
     (path: "/p/Card.swift", text: "struct Card: FlowPart {\n  init() {}\n}\n"),
   ]
-  let refused = lint(
-    files, arguments: try LintArguments(["."]), partSources: [], config: .empty, manifest: nil)
+  let refused = lint(files, partSources: [], printsCounts: false, target: nil)
   #expect(
     refused.findings == [
       "/p/Big.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see /p/Card.swift:1)"
     ])
-  let excluded = lint(
-    files, arguments: try LintArguments(["--counts", "."]), partSources: [], config: config,
-    manifest: nil)
+  let excluded = lint(files, partSources: [], printsCounts: true, target: site(config: config))
   #expect(excluded.findings == [])
   #expect(
     excluded.output == [
-      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (/p/Big.swift: a fixture); consumer rules off: no --target"
+      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (/p/Big.swift: a fixture); target Site builds with warnings as errors"
     ])
 }
 
@@ -133,34 +155,28 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
     "--exclude ./Sources//Kit/../Site/Big.swift=a fixture",
     file: configPath(manifest: "./Package.swift"), pathKind: { _ in .file })
   let result = lint(
-    [(path: scanned, text: big)], arguments: try LintArguments(["."]), partSources: [],
-    config: config,
-    manifest: nil)
+    [(path: scanned, text: big)], partSources: [], printsCounts: false,
+    target: site(config: config))
   #expect(result.findings == [])
   #expect(
     result.output == [
-      "typedhtml-lint: 0 files, largest body none, limit 100; 1 excluded (\(scanned): a fixture); consumer rules off: no --target"
+      "typedhtml-lint: 0 files, largest body none, limit 100; 1 excluded (\(scanned): a fixture); target Site builds with warnings as errors"
     ])
 }
 
-@Test func theSummarySaysWhetherTheConsumerRulesRan() throws {
+@Test func theSummarySaysWhetherTheConsumerRulesRan() {
   let file = [(path: "Page.swift", text: "func page() {}\n")]
-  func summary(_ arguments: [String]) throws -> [String] {
-    lint(
-      file, arguments: try LintArguments(arguments), partSources: [], config: .empty, manifest: nil
-    ).output
-  }
   #expect(
-    try summary(["."]) == [
+    lint(file, partSources: [], printsCounts: false, target: nil).output == [
       "typedhtml-lint: 1 files, largest body none, limit 100; consumer rules off: no --target"
     ])
   #expect(
-    try summary(["--manifest", "Package.swift", "--target", "Site", "."]) == [
-      "typedhtml-lint: 1 files, largest body none, limit 100"
+    lint(file, partSources: [], printsCounts: false, target: site()).output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; target Site builds with warnings as errors"
     ])
 }
 
-@Test func aRefusalNamesTheFirstPartItFinds() throws {
+@Test func aRefusalNamesTheFirstPartItFinds() {
   let page = (path: "/p/Site/Page.swift", text: big)
   let zeta = (path: "/p/Site/Zeta.swift", text: "struct Zeta: FlowPart {\n  init() {}\n}\n")
   let alpha = (
@@ -168,54 +184,40 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
   )
   let card = (path: "/p/Kit/Card.swift", text: "public struct Card: FlowPart {}\n")
   func see(_ files: [(path: String, text: String)], partsFrom: [(path: String, text: String)])
-    throws -> [String]
+    -> [String]
   {
-    lint(
-      files, arguments: try LintArguments(["."]), partSources: partsFrom, config: .empty,
-      manifest: nil
-    )
-    .findings
+    lint(files, partSources: partsFrom, printsCounts: false, target: nil).findings
   }
   let over =
     "/p/Site/Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function"
   // The scanned files by path, before the modules depended on.
   #expect(
-    try see([page, zeta, alpha], partsFrom: [card]) == [over + " (see /p/Site/Alpha.swift:3)"])
-  #expect(try see([page], partsFrom: [card]) == [over + " (see /p/Kit/Card.swift:1)"])
-  #expect(try see([page], partsFrom: []) == [over])
+    see([page, zeta, alpha], partsFrom: [card]) == [over + " (see /p/Site/Alpha.swift:3)"])
+  #expect(see([page], partsFrom: [card]) == [over + " (see /p/Kit/Card.swift:1)"])
+  #expect(see([page], partsFrom: []) == [over])
 }
 
-@Test func aPartOfAModuleDependedOnCountsWhereItIsCalled() throws {
+@Test func aPartOfAModuleDependedOnCountsWhereItIsCalled() {
   let page =
     "func page() -> Div {\n  Div(children: ["
     + Array(repeating: "Card()", count: 100).joined(separator: ", ") + "])\n}\n"
   let files = [(path: "Page.swift", text: page)]
-  #expect(
-    lint(files, arguments: try LintArguments(["."]), partSources: [], config: .empty, manifest: nil)
-      .findings
-      == [])
+  #expect(lint(files, partSources: [], printsCounts: false, target: nil).findings == [])
   let card = (
     path: "Kit/Card.swift", text: "public struct Card: FlowPart {\n  public init() {}\n}\n"
   )
   #expect(
-    lint(
-      files, arguments: try LintArguments(["."]), partSources: [card], config: .empty, manifest: nil
-    )
-    .findings == [
+    lint(files, partSources: [card], printsCounts: false, target: nil).findings == [
       "Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see Kit/Card.swift:1)"
     ])
 }
 
 /// A consumer's run: the plugin always gives a target. `kit` is a module it depends on (`--parts-from`).
-private func consumerLint(_ source: String, target: Bool = true, kit: String? = nil) throws
-  -> [String]
-{
-  let arguments =
-    target ? ["--manifest", "/p/Package.swift", "--target", "Site", "."] : ["."]
-  return lint(
-    [(path: "Page.swift", text: source)], arguments: try LintArguments(arguments),
-    partSources: kit.map { [(path: "Kit/Kit.swift", text: $0)] } ?? [], config: .empty,
-    manifest: nil
+private func consumerLint(_ source: String, target: Bool = true, kit: String? = nil) -> [String] {
+  lint(
+    [(path: "Page.swift", text: source)],
+    partSources: kit.map { [(path: "Kit/Kit.swift", text: $0)] } ?? [], printsCounts: false,
+    target: target ? site() : nil
   ).findings
 }
 
@@ -277,7 +279,7 @@ private func node(
   ("protocol Tile: Flow {}\nstruct Card: Tile {}", 1, node("Tile", "Flow", verb: "refines")),
 ])
 func aNodeOfTheSitesOwnIsRefusedAtItsDeclaration(source: String, line: Int, want: String) throws {
-  #expect(try consumerLint(source) == ["Page.swift:\(line): error: \(want)"])
+  #expect(consumerLint(source) == ["Page.swift:\(line): error: \(want)"])
 }
 
 @Test(arguments: [
@@ -289,7 +291,7 @@ func aNodeOfTheSitesOwnIsRefusedAtItsDeclaration(source: String, line: Int, want
   "final class Kit {\n  class func make() -> any Flow { Div() }\n}",
 ])
 func aPartOrAConstraintIsNoNodeOfTheSitesOwn(source: String) throws {
-  #expect(try consumerLint(source) == [])
+  #expect(consumerLint(source) == [])
 }
 
 /// A protocol or type of the same name the site or a module it depends on declares is its own, not TypedHTML's;
@@ -315,7 +317,7 @@ func aPartOrAConstraintIsNoNodeOfTheSitesOwn(source: String) throws {
   ),
 ])
 func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) throws {
-  #expect(try consumerLint(source, kit: kit) == want)
+  #expect(consumerLint(source, kit: kit) == want)
 }
 
 @Test(arguments: [
@@ -410,7 +412,7 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
 ])
 func aLiteralTheRenderWouldTrapOnIsRefused(expression: String, want: String) throws {
   let source = "func page() {\n  _ = \(expression)\n}\n"
-  #expect(try consumerLint(source) == ["Page.swift:2: error: " + want])
+  #expect(consumerLint(source) == ["Page.swift:2: error: " + want])
 }
 
 @Test(arguments: [
@@ -424,7 +426,7 @@ func aLiteralTheRenderWouldTrapOnIsRefused(expression: String, want: String) thr
   "Div(id: \"jobs\", class: [\"card\", \"wide\"])",
 ])
 func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws {
-  #expect(try consumerLint("func page() {\n  _ = \(expression)\n}\n") == [])
+  #expect(consumerLint("func page() {\n  _ = \(expression)\n}\n") == [])
 }
 
 /// TypedHTML's own sources and tests declare nodes and write trapping literals on purpose, and the gate's run of them
@@ -432,8 +434,8 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
 @Test func theConsumerRulesApplyOnlyInARunGivenATarget() throws {
   let source =
     "private struct Badge: Phrasing {}\nlet a = Div(attributes: [Attribute(name: \"aria-label\", value: \"x\")])\n"
-  #expect(try consumerLint(source, target: false) == [])
-  #expect(try consumerLint(source).count == 2)
+  #expect(consumerLint(source, target: false) == [])
+  #expect(consumerLint(source).count == 2)
 }
 
 /// A protocol TypedHTML adds that refines `Node` needs its fix written before the lint refuses it.
@@ -446,7 +448,7 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
 @Test func aLiteralTheLintRefusesTrapsWithTheSameText() async throws {
   let source =
     "func page() {\n  _ = Button(attributes: [Attribute(name: \"hx-on:click\", value: \"go()\")], children: [])\n}\n"
-  let found = try consumerLint(source)
+  let found = consumerLint(source)
   #expect(
     found == [
       "Page.swift:2: error: Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file"

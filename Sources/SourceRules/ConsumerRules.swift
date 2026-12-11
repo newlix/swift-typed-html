@@ -44,7 +44,7 @@ private func conformanceFindings(_ tokens: [Token], declared: Set<String>) -> [F
       let verb = declaration.keyword == "protocol" ? "refines" : "conforms to"
       found.append(
         Finding(
-          rule: .consumer, line: declaration.line,
+          line: declaration.line,
           text: "\(declaration.name) \(verb) \(name), whose content check() cannot see: \(fix)"))
     }
   }
@@ -67,7 +67,7 @@ private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Findi
   for (index, token) in tokens.enumerated() {
     guard token.isCode else {
       if token.kind == .string, let text = literalRefusal(at: index, in: tokens, open: open) {
-        found.append(Finding(rule: .consumer, line: token.line, text: text))
+        found.append(Finding(line: token.line, text: text))
       }
       continue
     }

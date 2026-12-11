@@ -104,38 +104,41 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
   }
 }
 
-@Test func lintRefusesTheTargetAtTheManifestsLine() throws {
-  let arguments = try LintArguments(["--manifest", "/p/Package.swift", "--target", "Site", "."])
+@Test func lintRefusesTheTargetAtTheManifestsLine() {
+  let target = LintTarget(
+    name: "Site", manifest: (path: "/p/Package.swift", text: manifest("")), config: .empty)
   let result = lint(
-    [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")], arguments: arguments,
-    partSources: [],
-    config: .empty, manifest: (path: "/p/Package.swift", text: manifest("")))
+    [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")], partSources: [],
+    printsCounts: false, target: target)
   #expect(result.findings == ["/p/Package.swift:9: error: " + refusal])
 }
 
 @Test func aPassingRunSaysWhatItReadOfTheManifest() throws {
-  let arguments = try LintArguments(["--manifest", "/p/Package.swift", "--target", "Site", "."])
   let files = [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")]
   let config = try LintConfig(
     "--exclude B.swift=generated\n--exclude A.swift=a fixture", file: "/p/typedhtml-lint.txt",
     pathKind: { _ in .file })
   let set = lint(
-    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")], arguments: arguments,
-    partSources: [], config: config,
-    manifest: (
-      path: "/p/Package.swift",
-      text: manifest(", swiftSettings: [.treatAllWarnings(as: .error)]")
-    ))
+    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")], partSources: [],
+    printsCounts: false,
+    target: LintTarget(
+      name: "Site",
+      manifest: (
+        path: "/p/Package.swift",
+        text: manifest(", swiftSettings: [.treatAllWarnings(as: .error)]")
+      ), config: config))
   #expect(
     set.output == [
       "typedhtml-lint: 1 files, largest body none, limit 100; 2 excluded (/p/A.swift: a fixture; /p/B.swift: generated); target Site builds with warnings as errors"
     ])
   let unread = lint(
-    files, arguments: arguments, partSources: [], config: .empty,
-    manifest: (
-      path: "/p/Package.swift",
-      text: manifest("").replacingOccurrences(of: "name: \"Site\"", with: "name: siteName")
-    ))
+    files, partSources: [], printsCounts: false,
+    target: LintTarget(
+      name: "Site",
+      manifest: (
+        path: "/p/Package.swift",
+        text: manifest("").replacingOccurrences(of: "name: \"Site\"", with: "name: siteName")
+      ), config: .empty))
   #expect(
     unread.output == [
       "typedhtml-lint: 1 files, largest body none, limit 100; target Site's settings not read: /p/Package.swift declares it other than as .target(name: \"Site\", …)"
@@ -143,7 +146,10 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
 }
 
 @Test func aManifestWithoutItsTargetIsAUsageError() {
-  #expect(throws: LintUsageError("--manifest and --target go together: give both")) {
+  #expect(throws: LintUsageError.commandLine("--manifest and --target go together: give both")) {
     try LintArguments(["--manifest", "Package.swift", "."])
+  }
+  #expect(throws: LintUsageError.commandLine("--manifest and --target go together: give both")) {
+    try LintArguments(["--target", "Site", "."])
   }
 }

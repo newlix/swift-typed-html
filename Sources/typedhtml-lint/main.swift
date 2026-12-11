@@ -2,18 +2,16 @@ import Foundation
 import SourceRules
 
 func swiftFiles(under path: String) throws -> [String] {
-  var isDirectory: ObjCBool = false
-  guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
-    throw LintUsageError("\(path): no such file or directory")
+  switch pathKind(path) {
+  case .missing: throw LintUsageError.commandLine("\(path): no such file or directory")
+  case .file: return [path]
+  case .folder: break
   }
-  guard isDirectory.boolValue else { return [path] }
   var files: [String] = []
   for entry in try FileManager.default.contentsOfDirectory(atPath: path).sorted()
   where !entry.hasPrefix(".") {
     let child = path.hasSuffix("/") ? path + entry : path + "/" + entry
-    var childIsDirectory: ObjCBool = false
-    _ = FileManager.default.fileExists(atPath: child, isDirectory: &childIsDirectory)
-    if childIsDirectory.boolValue {
+    if pathKind(child) == .folder {
       files += try swiftFiles(under: child)
     } else if entry.hasSuffix(".swift") {
       files.append(child)
@@ -38,14 +36,17 @@ func run(_ arguments: [String]) throws -> Int32 {
   let arguments = try LintArguments(arguments)
   let files = try arguments.paths.flatMap(swiftFiles(under:)).map(read)
   let partSources = try arguments.partsFrom.flatMap(swiftFiles(under:)).map(read)
-  let manifest = try arguments.manifest.map(read)
-  var config = LintConfig.empty
-  if let manifest = arguments.manifest, pathKind(configPath(manifest: manifest)) == .file {
-    let file = try read(configPath(manifest: manifest))
-    config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
+  let target = try arguments.target.map { target in
+    let manifest = try read(target.manifest)
+    var config = LintConfig.empty
+    if pathKind(configPath(manifest: target.manifest)) == .file {
+      let file = try read(configPath(manifest: target.manifest))
+      config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
+    }
+    return LintTarget(name: target.name, manifest: manifest, config: config)
   }
   let result = lint(
-    files, arguments: arguments, partSources: partSources, config: config, manifest: manifest)
+    files, partSources: partSources, printsCounts: arguments.printsCounts, target: target)
   for line in result.output {
     print(line)
   }

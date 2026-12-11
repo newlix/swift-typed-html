@@ -115,13 +115,27 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
     "public protocol Node: Sendable {\n  func render()\n}\npublic protocol Flow: Node {}\n",
     "public protocol Tile: Flow, Sendable {}\npublic protocol FlowPart: Flow {\n}\npublic protocol Other {}\n",
     "protocol Hidden: Node {}\npublic protocol Cell: Tile where Self: Sendable {}\n",
+    "public protocol PhrasingPart: Tile {}\n",
   ]
-  #expect(nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
+  #expect(try nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
   let source = try #require(try generatedSources()[elementNamesPath])
   #expect(
     source.contains(
-      #"package let nodeProtocolNames: Set<String> = ["Flow", "Heading", "Metadata", "Node", "Phrasing", "PhrasingOrHeading", "SVGContent", "SelectOption", "TableCell"]"#
+      #"let partProtocolNames: Set<String> = ["FlowPart", "PhrasingPart"]"# + "\n\n"
+        + #"package let nodeProtocolNames: Set<String> = ["Flow", "Heading", "Metadata", "Node", "Phrasing", "PhrasingOrHeading", "SVGContent", "SelectOption", "TableCell"]"#
         + "\n"))
+}
+
+/// The lint finds a part by these names: one the library no longer declares as a node protocol stops the generator.
+@Test func aPartProtocolTheLibraryDoesNotDeclareStopsTheGenerator() {
+  let sources = [
+    "public protocol Node {}\npublic protocol Flow: Node {}\npublic protocol FlowPart: Flow {}\n"
+  ]
+  let error = #expect(throws: SpecError.self) { try nodeProtocolNames(in: sources) }
+  #expect(
+    error?.description
+      == "Sources/TypedHTML: no public protocol refining Node named PhrasingPart; correct partProtocolNames in Sources/generate/Generate.swift"
+  )
 }
 
 @Test func theElementNamesAreEveryElementType() throws {
