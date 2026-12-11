@@ -1,183 +1,167 @@
 // `typedhtml-lint`'s work but reading files and printing, here so a test holds its refusals.
 
-public struct LintUsageError: Error, Equatable, CustomStringConvertible {
-  public let description: String
+/// `description` is what the tool prints: a config line's refusal at its place, as the compiler's errors are, and the
+/// command line's after the tool's name, with the usage line below it where `showsUsage`.
+package struct LintUsageError: Error, Equatable, CustomStringConvertible {
+  /// `<file>:<line>` of a config line, or nil for the command line.
+  package let place: String?
+  package let message: String?
+  package let showsUsage: Bool
 
-  public init(description: String) {
-    self.description = description
+  package init(place: String? = nil, _ message: String?, showsUsage: Bool = false) {
+    self.place = place
+    self.message = message
+    self.showsUsage = showsUsage
+  }
+
+  package var description: String {
+    if let place { return "\(place): error: \(message ?? "")" }
+    return [message.map { "typedhtml-lint: \($0)" }, showsUsage ? usage : nil].compactMap(\.self)
+      .joined(separator: "\n")
   }
 }
 
-public struct LintArguments: Equatable, Sendable {
-  public let paths: [String]
-  public let excluded: [String: String]
-  public let counts: Bool
-  /// A file of the consumer's that shows a part, named in each finding.
-  public let example: String?
+/// The command line. A part to show is found (`examplePlace`) and a file left out is a line of the config, so neither
+/// is an option: each is given in one place.
+package struct LintArguments: Equatable, Sendable {
+  package let paths: [String]
+  package let counts: Bool
   /// Files or folders read only for the part types they declare: the modules the linted one depends on.
-  public let partsFrom: [String]
-  /// A file of options, `LintConfig`'s, which the build plugin passes.
-  public let config: String?
-  /// The path of the package's manifest, which the build plugin passes with `target` (decision 46).
-  public let manifest: String?
-  /// The target the files are, checked in `manifest`.
-  public let target: String?
+  package let partsFrom: [String]
+  /// The path of the package's manifest, which the build plugin passes with `target` (decision 46); the config is the
+  /// `typedhtml-lint.txt` beside it (`configPath`).
+  package let manifest: String?
+  /// The target the files are, checked in `manifest`. A run given one judges a consumer's sources
+  /// (`consumerFindings`), as the plugin's does.
+  package let target: String?
 
-  public init(_ arguments: [String]) throws(LintUsageError) {
+  package init(_ arguments: [String]) throws(LintUsageError) {
     var paths: [String] = []
-    var excluded: [String: String] = [:]
     var counts = false
-    var example: String?
     var partsFrom: [String] = []
-    var config: String?
     var manifest: String?
     var target: String?
     var remaining = arguments[...]
     while let argument = remaining.popFirst() {
-      switch argument {
-      case "--counts":
+      if argument == "--counts" {
         counts = true
-      case "--exclude":
-        guard let value = remaining.popFirst(), let equals = value.firstIndex(of: "="),
-          !value[value.index(after: equals)...].allSatisfy(\.isWhitespace)
-        else {
-          throw LintUsageError(
-            description: "--exclude takes <path>=<reason>: say why the file is left out")
-        }
-        excluded[String(value[..<equals])] = String(value[value.index(after: equals)...])
-      case "--example":
-        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
-          throw LintUsageError(description: "--example takes the path of a file that shows a part")
-        }
-        example = value
-      case "--parts-from":
-        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
-          throw LintUsageError(
-            description: "--parts-from takes the path of a file or folder whose parts count")
-        }
-        partsFrom.append(value)
-      case "--config":
-        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
-          throw LintUsageError(description: "--config takes the path of a typedhtml-lint.txt")
-        }
-        config = value
-      case "--manifest":
-        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
-          throw LintUsageError(
-            description: "--manifest takes the path of the package's Package.swift")
-        }
-        manifest = value
-      case "--target":
-        guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
-          throw LintUsageError(description: "--target takes the name of the target the files are")
-        }
-        target = value
-      case _ where argument.hasPrefix("-"):
-        throw LintUsageError(description: "unknown option \(argument)")
-      default:
+        continue
+      }
+      guard argument.hasPrefix("-") else {
         paths.append(argument)
+        continue
+      }
+      guard let takes = optionValues[argument] else {
+        throw LintUsageError("unknown option \(argument)", showsUsage: true)
+      }
+      guard let value = remaining.popFirst(), !value.hasPrefix("-") else {
+        throw LintUsageError("\(argument) takes \(takes)")
+      }
+      switch argument {
+      case "--parts-from": partsFrom.append(value)
+      case "--manifest": manifest = value
+      default: target = value
       }
     }
-    guard !paths.isEmpty else {
-      throw LintUsageError(
-        description: usage)
-    }
+    guard !paths.isEmpty else { throw LintUsageError(nil, showsUsage: true) }
     guard (manifest == nil) == (target == nil) else {
-      throw LintUsageError(description: "--manifest and --target go together: give both")
+      throw LintUsageError("--manifest and --target go together: give both")
     }
     self.paths = paths
-    self.excluded = excluded
     self.counts = counts
-    self.example = example
     self.partsFrom = partsFrom
-    self.config = config
     self.manifest = manifest
     self.target = target
   }
 }
 
-let usage =
-  "usage: typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]... [--config <path>] [--manifest <path> --target <name>] <path>..."
+/// Each option that takes a value, and what its refusal says it takes.
+private let optionValues = [
+  "--parts-from": "the path of a file or folder whose parts count",
+  "--manifest": "the path of the package's Package.swift",
+  "--target": "the name of the target the files are",
+]
 
-public struct LintResult: Equatable, Sendable {
-  public let output: [String]
-  public let findings: [String]
+let usage =
+  "usage: typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>..."
+
+package struct LintResult: Equatable, Sendable {
+  package let output: [String]
+  package let findings: [String]
 }
 
-/// `typedhtml-lint.txt`: a line each, `--example <path>` or `--exclude <path>=<reason>`, the command line's words,
-/// paths from the file's folder (decision 40).
-public struct LintConfig: Equatable, Sendable {
-  public let example: String?
+/// The config a run reads, when it is there: `typedhtml-lint.txt` beside the manifest (decision 40).
+package func configPath(manifest: String) -> String {
+  guard let slash = manifest.lastIndex(of: "/") else { return "typedhtml-lint.txt" }
+  return manifest[...slash] + "typedhtml-lint.txt"
+}
+
+/// `typedhtml-lint.txt`: a line each, `--exclude <path>=<reason>`, paths from the file's folder (decision 40).
+package struct LintConfig: Equatable, Sendable {
+  package enum PathKind: Sendable {
+    case file
+    case folder
+    case missing
+  }
+
   /// Left out where a run scans them, as the plugin runs once a target.
-  public let excluded: [String: String]
+  package let excluded: [String: String]
 
-  public static let empty = LintConfig(example: nil, excluded: [:])
+  package static let empty = LintConfig(excluded: [:])
 
-  init(example: String?, excluded: [String: String]) {
-    self.example = example
+  init(excluded: [String: String]) {
     self.excluded = excluded
   }
 
-  /// `file` names the config in a refusal; `root` is its folder.
-  public init(_ text: String, file: String, root: String) throws(LintUsageError) {
-    var example: String?
+  /// `file` is the config's path, named in a refusal with the line; `kind` says what is at a path a line names.
+  package init(_ text: String, file: String, kind: (String) -> PathKind) throws(LintUsageError) {
+    // A config in the current folder names paths as a run there scans them, with no folder before them.
+    let folder = file.lastIndex(of: "/").map { String(file[...$0]) } ?? ""
     var excluded: [String: String] = [:]
     for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
     where !line.allSatisfy(\.isWhitespace) {
       let place = "\(file):\(index + 1)"
-      let words = line.split(separator: " ", maxSplits: 1).map(String.init)
-      let arguments = try lineArguments(words + ["."], at: place)
-      guard arguments.excluded.count + (arguments.example == nil ? 0 : 1) == 1 else {
+      let words = line.split(separator: " ", maxSplits: 1)
+      guard words.count == 2, words[0] == "--exclude" else {
+        throw LintUsageError(place: place, "write --exclude <path>=<reason>")
+      }
+      guard let equals = words[1].firstIndex(of: "="),
+        !words[1][words[1].index(after: equals)...].allSatisfy(\.isWhitespace)
+      else {
         throw LintUsageError(
-          description: "\(place): write --example <path> or --exclude <path>=<reason>")
+          place: place, "--exclude takes <path>=<reason>: say why the file is left out")
       }
-      if let path = arguments.example {
-        guard example == nil else {
-          throw LintUsageError(description: "\(place): a second --example; keep one")
-        }
-        example = root + "/" + path
-      }
-      for (path, reason) in arguments.excluded {
-        excluded[root + "/" + path] = reason
+      let written = words[1][..<equals]
+      let path = folder + written
+      switch kind(path) {
+      case .file:
+        excluded[path] = String(words[1][words[1].index(after: equals)...])
+      case .folder:
+        throw LintUsageError(place: place, "--exclude \(written) is a folder; name each file")
+      case .missing:
+        throw LintUsageError(place: place, "--exclude \(written): no such file")
       }
     }
-    self.init(example: example, excluded: excluded)
-  }
-}
-
-private func lineArguments(_ words: [String], at place: String) throws(LintUsageError)
-  -> LintArguments
-{
-  do {
-    return try LintArguments(words)
-  } catch {
-    throw LintUsageError(description: "\(place): \(error.description)")
+    self.init(excluded: excluded)
   }
 }
 
 /// Part names come from every file, the excluded ones and `partSources` too, so a part declared in an excluded file
 /// or a module depended on still counts where it is called (decision 40). `manifest` is the file `arguments.manifest`
 /// names, read.
-public func lint(
+package func lint(
   _ files: [(path: String, text: String)], _ arguments: LintArguments,
-  partSources: [String], config: LintConfig, manifest: (path: String, text: String)?
-) throws(LintUsageError) -> LintResult {
-  let paths = Set(files.map(\.path))
-  for path in arguments.excluded.keys.sorted() where !paths.contains(path) {
-    throw LintUsageError(description: "--exclude \(path): no file scanned has that path; remove it")
-  }
-  if arguments.example != nil && config.example != nil {
-    throw LintUsageError(description: "--example is in the config too; give it in one place")
-  }
-  let excluded = arguments.excluded.merging(config.excluded) { command, _ in command }
-  let example = arguments.example ?? config.example
+  partSources: [(path: String, text: String)], config: LintConfig,
+  manifest: (path: String, text: String)?
+) -> LintResult {
+  let excluded = config.excluded
   let tokens = files.map { (path: $0.path, tokens: lex($0.text)) }
-  var builders = tokens.reduce(into: elementTypeNames) {
-    $0.formUnion(partTypeNames(in: $1.tokens))
+  let partTokens = partSources.map { (path: $0.path, tokens: lex($0.text)) }
+  let builders = (tokens + partTokens).reduce(into: elementTypeNames) {
+    $0.formUnion(partDeclarations(in: $1.tokens).map(\.name))
   }
-  for source in partSources {
-    builders.formUnion(partTypeNames(in: lex(source)))
-  }
+  let scanned = tokens.filter { excluded[$0.path] == nil }
+  let example = examplePlace(scanned, partsFrom: partTokens)
   var findings: [String] = []
   var settings: String?
   if let manifest, let target = arguments.target {
@@ -192,11 +176,14 @@ public func lint(
     }
   }
   var sizes: [(file: String, size: BodySize)] = []
-  for file in tokens where excluded[file.path] == nil {
-    let scanned = SourceRules.findings(
-      file.tokens, builders: builders, example: example)
-    findings += scanned.findings.map { "\(file.path):\($0.line): error: \($0.text)" }
-    sizes += scanned.sizes.map { (file.path, $0) }
+  for file in scanned {
+    let found = SourceRules.findings(file.tokens, builders: builders, example: example)
+    let consumer = arguments.target == nil ? [] : consumerFindings(file.tokens)
+    let ordered = (found.findings + consumer).enumerated().sorted {
+      ($0.element.line, $0.offset) < ($1.element.line, $1.offset)
+    }
+    findings += ordered.map { "\(file.path):\($0.element.line): error: \($0.element.text)" }
+    sizes += found.sizes.map { (file.path, $0) }
   }
   sizes.sort {
     ($0.size.elements, $1.file, $1.size.line) > ($1.size.elements, $0.file, $0.size.line)
@@ -224,4 +211,19 @@ public func lint(
     output.append(summary)
   }
   return LintResult(output: output, findings: findings)
+}
+
+/// The part each refusal points to, `<file>:<line>`: the first `FlowPart` or `PhrasingPart` declared in the files the
+/// run scans, by path, else in those of `--parts-from`; none, and a refusal names none.
+func examplePlace(
+  _ scanned: [(path: String, tokens: [Token])], partsFrom: [(path: String, tokens: [Token])]
+) -> String? {
+  for files in [scanned, partsFrom] {
+    for file in files.sorted(by: { $0.path < $1.path }) {
+      if let first = partDeclarations(in: file.tokens).first {
+        return "\(file.path):\(first.line)"
+      }
+    }
+  }
+  return nil
 }

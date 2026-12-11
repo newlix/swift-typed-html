@@ -9,11 +9,10 @@ written for agents.
 - `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
 - `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift`, `ARIA.generated.swift` and
-  `Check.generated.swift` from `spec/`, and `Sources/SourceRules/ElementNames.generated.swift`, the names
-  `typedhtml-lint` counts, and prints what it leaves out. A change to a generated file is made in `Sources/generate`
+  `Check.generated.swift` from `spec/`, `Sources/SourceRules/ElementNames.generated.swift`, the names
+  `typedhtml-lint` counts, and `AttributeNames.generated.swift`, the attribute names it refuses in a literal, and prints what it leaves out. A change to a generated file is made in `Sources/generate`
   or `spec/` and then this; `GenerateTests` fails while one is stale.
-- `swift run typedhtml-lint [--counts] [--example <path>] [--exclude <path>=<reason>]... [--parts-from <path>]...
-  [--config <path>] [--manifest <path> --target <name>] <path>...` — decision 40's body size and repeated shape
+- `swift run typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>...` — decision 40's body size and repeated shape
   rules, and decision 46's warnings-as-errors check of a target in its manifest; the gate runs it on
   `Sources/TypedHTML` and `Tests/TypedHTMLTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on
   every build, configured by a `typedhtml-lint.txt` at its root.

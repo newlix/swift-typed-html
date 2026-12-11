@@ -1,15 +1,15 @@
 // Decision 40's body size rule.
 
 /// Measured in decision 40.
-public let bodyElementLimit = 100
+package let bodyElementLimit = 100
 
 /// `elements` counts the inits written directly in the body, not in a closure inside it.
-public struct BodySize: Equatable, Sendable {
+package struct BodySize: Equatable, Sendable {
   /// What the body belongs to: a function's or property's name, `init`, or `a closure in <name>`.
-  public let name: String
+  package let name: String
   /// The declaration's line, or its closure's `{`.
-  public let line: Int
-  public let elements: Int
+  package let line: Int
+  package let elements: Int
 }
 
 /// One init call a body counts, placed in the tree its argument lists nest.
@@ -25,8 +25,9 @@ struct ElementCall {
   let firstToken: Int
 }
 
-public func partTypeNames(in tokens: [Token]) -> Set<String> {
-  var names: Set<String> = []
+/// Each type declared `FlowPart` or `PhrasingPart`, at its keyword's line, in the order written.
+package func partDeclarations(in tokens: [Token]) -> [(name: String, line: Int)] {
+  var declarations: [(name: String, line: Int)] = []
   for (index, token) in tokens.enumerated()
   where token.kind == .word && typeKeywords.contains(token.text) && index + 1 < tokens.count {
     let name = tokens[index + 1]
@@ -34,16 +35,16 @@ public func partTypeNames(in tokens: [Token]) -> Set<String> {
     var position = index + 2
     while position < tokens.count, tokens[position].text != "{", tokens[position].text != "}" {
       if partProtocols.contains(tokens[position].text) {
-        names.insert(name.text)
+        declarations.append((name.text, token.line))
         break
       }
       position += 1
     }
   }
-  return names
+  return declarations
 }
 
-public func bodySizes(_ tokens: [Token], builders: Set<String>) -> [BodySize] {
+package func bodySizes(_ tokens: [Token], builders: Set<String>) -> [BodySize] {
   scan(tokens, builders: builders).sizes
 }
 
@@ -60,6 +61,8 @@ struct Finding {
   enum Rule {
     case bodySize
     case repeatedShape
+    /// `consumerFindings`'.
+    case consumer
   }
 
   let rule: Rule
@@ -117,8 +120,8 @@ func findings(
   return (scanned.sizes, ordered.map(\.element))
 }
 
-/// `example` is a file of the consumer's that shows a part, named at the end of each finding.
-public func bodySizeFindings(
+/// `example` is the `<file>:<line>` of a part (`examplePlace`), named at the end of each finding.
+package func bodySizeFindings(
   _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String? = nil
 ) -> [String] {
   findings(tokens, builders: builders, limit: limit, example: example).findings
@@ -126,7 +129,7 @@ public func bodySizeFindings(
 }
 
 /// Runs of `repeatedShapeMinimum.siblings` or more calls side by side in one list whose element trees match.
-public func repeatedShapeFindings(
+package func repeatedShapeFindings(
   _ tokens: [Token], builders: Set<String>, example: String? = nil
 ) -> [String] {
   findings(tokens, builders: builders, example: example).findings

@@ -1,5 +1,5 @@
 /// Decision 46: what a package's manifest says of a target the plugin lints.
-public enum WarningsAsErrors: Equatable, Sendable {
+package enum WarningsAsErrors: Equatable, Sendable {
   case set
   case refused(line: Int, text: String)
   /// Declared where this does not read (not as `.target(name: "<target>"`, or `executableTarget`, `testTarget`):
@@ -7,7 +7,7 @@ public enum WarningsAsErrors: Equatable, Sendable {
   case unread
 }
 
-public func warningsAsErrors(manifest: String, target: String) -> WarningsAsErrors {
+package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErrors {
   let tokens = lex(manifest)
   for index in tokens.indices.dropFirst().dropLast()
   where tokens[index].text == "swiftSettings" && tokens[index - 1].text == "."

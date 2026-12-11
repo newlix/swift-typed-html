@@ -1,7 +1,7 @@
 // TypedHTML's decisions 35 and 37, which a package building on it applies to its own library too.
 
 /// `open` is refused only as a call, `open(`, as it is also an access modifier.
-public let impureNames: [String: String] = [
+package let impureNames: [String: String] = [
   "Date": "a clock",
   "ContinuousClock": "a clock",
   "SuspendingClock": "a clock",

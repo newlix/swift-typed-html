@@ -29,6 +29,29 @@ import Testing
   #expect(
     namesGot == namesWant,
     "Sources/SourceRules/ElementNames.generated.swift is stale: run swift run generate")
+  let hx = try String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8)
+  let attributesGot = try String(
+    contentsOfFile: packageRoot + "/" + attributeNamesPath, encoding: .utf8)
+  #expect(
+    try attributesGot == attributeNamesSource(elements: want, svg: svg, hx: hx),
+    "Sources/SourceRules/AttributeNames.generated.swift is stale: run swift run generate")
+}
+
+@Test func theAttributeNamesAreEachElementsTypedNames() throws {
+  let source = try attributeNamesSource(
+    elements: Emitter(spec: readSpec(root: packageRoot)).source,
+    svg: String(contentsOfFile: packageRoot + "/Sources/TypedHTML/SVG.swift", encoding: .utf8),
+    hx: String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8))
+  for row in [
+    "  \"A\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\", \"download\": \"pass it as download:\", \"rel\": \"pass it as rel:\", \"type\": \"pass it as type:\", \"referrerpolicy\": \"pass it as referrerpolicy:\"], globals: htmlTypedGlobals, aria: true),\n",
+    "  \"SVG\": TypedAttributes(own: [\"viewBox\": \"pass it as viewBox:\", \"preserveAspectRatio\": \"pass it as preserveAspectRatio:\", \"width\": \"pass it as width:\", \"height\": \"pass it as height:\"], globals: svgTypedGlobals, aria: true),\n",
+    "  \"G\": TypedAttributes(own: [:], globals: svgTypedGlobals, aria: false),\n",
+    "\"fill\": \"a line has no inside to fill: leave it out\"",
+    "  \"hx-get\",\n", "  \"tabindex\": \"pass it as tabindex:\",\n",
+    "  \"stroke-width\": \"pass it as strokeWidth:\",\n",
+  ] {
+    #expect(source.contains(row), "no \(row)")
+  }
 }
 
 @Test func theElementNamesAreEveryElementType() throws {

@@ -20,6 +20,31 @@ import Testing
   #expect(findings == [])
 }
 
+/// What a consumer applies the rules with; the rest is `package`, `typedhtml-lint`'s and this package's tests'.
+@Test func thePublicSurfaceIsTheLexerAndTheRules() throws {
+  let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent().deletingLastPathComponent().appending(path: "Sources/SourceRules")
+  var declared: Set<String> = []
+  for file in try FileManager.default.contentsOfDirectory(atPath: sources.path)
+  where file.hasSuffix(".swift") {
+    let tokens = lex(try String(contentsOf: sources.appending(path: file), encoding: .utf8))
+    for (index, token) in tokens.enumerated() where token.kind == .word && token.text == "public" {
+      guard
+        let keyword = tokens[(index + 1)...].firstIndex(where: {
+          ["struct", "enum", "func", "let", "var", "init", "class", "protocol", "typealias"]
+            .contains($0.text)
+        })
+      else { continue }
+      declared.insert(tokens[keyword].text == "init" ? "init" : tokens[keyword + 1].text)
+    }
+  }
+  #expect(
+    declared == [
+      "Token", "Kind", "kind", "text", "line", "lex", "SourceFinding", "problem", "fix", "init",
+      "description", "sourceFindings",
+    ])
+}
+
 @Test(
   arguments: [
     ("struct A {\n  var x: Int\n}", "2: stored var x in A"),

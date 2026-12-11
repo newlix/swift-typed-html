@@ -358,9 +358,11 @@ writes the same pages, rendering the same bytes, as parts.
       `impureNames` lists with what each reaches). The rules are `sourceFindings` in the `SourceRules` product, with the
       small lexer decision 40's tool shares (not swift-syntax, which a consumer would download and build for one test),
       so a package building parts on TypedHTML applies them to its own library from its tests, naming the modules it may
-      import and adding its own rules over the same tokens (a string token keeps its literal's text). No compile-time
-      check was found: the compiler accepts a stored `var` in a `Sendable` struct. Swift 6 already refuses a stored
-      `static var`, so that rule only says why earlier.
+      import and adding its own rules over the same tokens (a string token keeps its literal's text). That is the
+      product's public surface, `lex`, `Token`, `SourceFinding` and `sourceFindings` (what ciderui's Swift kit uses);
+      what only `typedhtml-lint` and this package's tests use is `package`, so it can change with them. No
+      compile-time check was found: the compiler accepts a stored `var` in a `Sendable` struct. Swift 6 already
+      refuses a stored `static var`, so that rule only says why earlier.
     - The one exception is by shape, not by name: a stored `var` stands in a `~Copyable` struct, whose one owner is
       the only one to see it change. Those are the accumulators of one pass (`HTMLWriter`, the page check's walker);
       what they gather comes out as `let`s.
@@ -504,26 +506,60 @@ writes the same pages, rendering the same bytes, as parts.
     name 9 runs here and 1,225 in swift-ciderui (icons' paths, a row's cells, a list of badges), which differ in their
     text alone; so two elements at least.
 
-    `--example <path>` names a file of the consumer's that shows a part, written at the end of every refusal as
-    `(see <path>)`; the tool refuses a path with no file. TypedHTML ships none: a part's shape is the consumer's kit's.
+    A body's or a shape's refusal ends `(see <file>:<line>)`, the first `FlowPart` or `PhrasingPart` declaration the
+    run finds, in the files it scans by path, excluded ones left out, else in those of `--parts-from`; with none, no
+    `(see …)`. Found, not named in an
+    option, so there is no path to keep in step with a moved file: a part's shape is the consumer's kit's, and the
+    target or the module it depends on holds one wherever it has parts.
+
+    **A node of the site's own is refused**: a declaration (`struct`, `enum`, `class`, `actor` or an `extension`)
+    whose inheritance clause names `Node`, `Metadata`, `Flow`, `PhrasingOrHeading`, `Phrasing` or `Heading`, bare or
+    as `TypedHTML.<name>`: `<file>:<line>: error: <name> conforms to <Protocol>, whose content check() cannot see:
+    conform to FlowPart (or PhrasingPart) and give its content`, at the keyword's line. Its `render(into:)` writes
+    what the page check cannot walk, which decision 36 lets pass; a part gives its content as typed nodes the check
+    reads. A generic parameter's constraint (`List<Item: Flow>: FlowPart`) and a `where` clause are not the type's
+    conformance.
+
+    **A literal the first render would trap on is refused** at its line with the library's trap text: an element's
+    `id:` argument, or an item of its `class:` list, empty or holding whitespace (`ID "…"` and `Class "…"`'s words);
+    an `Attribute(name:` the init refuses (a space, quote, `>`, `/` or `=`; a capital), and one the element's
+    `attributes:` refuses where the call is an item of an element's `attributes: [` (the names it types,
+    `Sources/SourceRules/AttributeNames.generated.swift`, generated from the library's sources; `aria-*` and `role`;
+    htmx's typed names; `data-*`; an event handler); out of an element's list, only what every element refuses, in
+    the trap's words with `an element's attributes` for the element's and `id` or `class` decided `for every element`; a
+    `DataAttribute(name:` its init refuses (`data-` written for it). Only a plain literal (no escape, no
+    interpolation, one line) followed by the argument's `,` or `)` (`]` for a list item) is read; anything else passes,
+    as the check lets pass what it cannot read (36). A trap's place is a line in a test run; the build's is the same
+    line before any run.
+
+    Both rules judge a consumer's sources, so they apply in a run given `--target`, which the plugin always gives;
+    the gate's run on `Sources/TypedHTML` and `Tests/TypedHTMLTests` gives none, as the library declares those
+    conformances itself and its tests declare a node of a site's own (`PageCheckTests`' `Badge`, `StackTests`'
+    `Opaque`) and write trapping literals (`AttributeTests`) to hold its fallback and its traps. Not an import rule:
+    the tests import TypedHTML as a consumer does.
 
     **The plugin.** A SwiftPM build tool plugin runs `typedhtml-lint` over the target's Swift files as one build
     command, every module it depends on given with `--parts-from`; each refusal is a line `<file>:<line>: error:
     <message>`, which the build prints as the compiler's errors are, and its exit status fails the build. The command's
     inputs are those files, so it runs again when one changes and not on a build that changed none (seen: no run on a
     second `swift build`, one after a `touch`). A build tool plugin on the command line asks no permission; macOS runs
-    it in a sandbox that may read the package. Its options are a file, `typedhtml-lint.txt` at the package's root, a
-    line each: `--example <path>` and `--exclude <path>=<reason>`, paths from the root, the command line's words so one
-    spelling serves both; the plugin passes it as `--config`, and the tool reads it (`LintConfig`, one parser for both).
-    A file and not the manifest, as a build tool plugin takes no arguments from its use site. A path with no file is
-    refused; an excluded file the run does not scan is left to the run that does, as the plugin runs once a target, so
-    an exclude naming a file no target lints is not refused. On a failure SwiftPM also prints the command line it ran,
-    the sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a package
-    depending on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its `Kit` target
-    declares, so it is over the limit only as the plugin reads `Kit`; another file of 120 is excluded, and `Kit`'s part
-    is the example. The build fails with the first's line and `(see …)`, and not the second's, on macOS and in the Linux
-    container. The executable stays, for the gates that run it on paths (this package's own, as its library target holds
-    no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
+    it in a sandbox that may read the package. Its one option is a file, `typedhtml-lint.txt` beside the manifest
+    `--manifest` names, read when it is there: a line each, `--exclude <path>=<reason>`, paths from its folder. A file
+    and not the manifest, as a build tool plugin takes no arguments from its use site; and not a command-line option
+    too, so a file left out is said in one place. The plugin declares it an input when it is there (an input that is
+    not fails the build), so an edit runs the command again. A line naming no file or a folder is refused at that
+    line, as written: `<config>:<line>: error: --exclude <path>: no such file` (`… is a folder; name each file`); an
+    excluded file the run does not scan is left to the run that does, as the plugin runs once a target. A usage
+    error with a place is printed at it as the compiler's errors are; one without, after `typedhtml-lint:`, and an
+    unknown option (`--help` too) with the usage line below. On a failure SwiftPM also prints the command line it
+    ran, the sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a
+    package depending on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its
+    `Kit` target declares, so it is over the limit only as the plugin reads `Kit`, whose part the refusal names;
+    another file of 120 is excluded; a third declares a `Phrasing` of its own and a class literal with a space. The
+    build fails with the first's line and `(see <Kit's Card.swift>:3)`, the third's two, and not the second's, on
+    macOS and in the Linux container. The executable stays, for the gates that run it on paths (this package's own,
+    as its library target holds no plugin: a consumer building TypedHTML would run it on TypedHTML) and for
+    `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
     is 31 elements and swift-ciderui's at af7c919 20, and a lower limit has no measured harm behind it.
@@ -682,5 +718,5 @@ writes the same pages, rendering the same bytes, as parts.
     warn, and so is one a later `as: .warning` for every warning or the deprecation's undoes. Not read: a
     `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build
     command, so an edit to it runs the check again. `scripts/plugin.sh`'s fixture's `Site` target sets none, and its
-    build fails with this line beside its body's, on macOS and in the Linux container; with the setting added, with its
-    body's alone (run by hand).
+    build fails with this line beside decision 40's, on macOS and in the Linux container; with the setting added, with
+    decision 40's alone (run by hand).

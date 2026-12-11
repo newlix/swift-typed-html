@@ -357,11 +357,13 @@ public struct G: SVGContent, WalkedNode {
   }
 }
 
-private let defsLeftOut = Dictionary(
-  uniqueKeysWithValues: ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].map
-  {
-    ($0, "Defs draws nothing: give it to the shapes inside")
-  })
+private let defsLeftOut: [String: String] = [
+  "fill": "Defs draws nothing: give it to the shapes inside",
+  "stroke": "Defs draws nothing: give it to the shapes inside",
+  "stroke-width": "Defs draws nothing: give it to the shapes inside",
+  "stroke-linecap": "Defs draws nothing: give it to the shapes inside",
+  "stroke-linejoin": "Defs draws nothing: give it to the shapes inside",
+]
 
 public struct Defs: SVGContent, WalkedNode {
   let storage: Storage
@@ -752,7 +754,7 @@ public struct Rect: SVGContent, WalkedNode {
   }
 }
 
-private let lineLeftOut = [
+private let lineLeftOut: [String: String] = [
   "fill": "a line has no inside to fill: leave it out",
   "stroke-linejoin": "a line has no joins: leave it out",
 ]

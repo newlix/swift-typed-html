@@ -4,7 +4,7 @@ import SourceRules
 func swiftFiles(under path: String) throws -> [String] {
   var isDirectory: ObjCBool = false
   guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
-    throw LintUsageError(description: "\(path): no such file or directory")
+    throw LintUsageError("\(path): no such file or directory")
   }
   guard isDirectory.boolValue else { return [path] }
   var files: [String] = []
@@ -22,33 +22,29 @@ func swiftFiles(under path: String) throws -> [String] {
   return files
 }
 
+func pathKind(_ path: String) -> LintConfig.PathKind {
+  var isDirectory: ObjCBool = false
+  guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
+    return .missing
+  }
+  return isDirectory.boolValue ? .folder : .file
+}
+
+func read(_ path: String) throws -> (path: String, text: String) {
+  (path, try String(contentsOfFile: path, encoding: .utf8))
+}
+
 func run(_ arguments: [String]) throws -> Int32 {
   let arguments = try LintArguments(arguments)
-  if let example = arguments.example, !FileManager.default.fileExists(atPath: example) {
-    throw LintUsageError(
-      description: "--example \(example): no such file; name the file that shows a part")
-  }
-  let files = try arguments.paths.flatMap(swiftFiles(under:)).map {
-    (path: $0, text: try String(contentsOfFile: $0, encoding: .utf8))
-  }
-  let partSources = try arguments.partsFrom.flatMap(swiftFiles(under:)).map {
-    try String(contentsOfFile: $0, encoding: .utf8)
-  }
+  let files = try arguments.paths.flatMap(swiftFiles(under:)).map(read)
+  let partSources = try arguments.partsFrom.flatMap(swiftFiles(under:)).map(read)
+  let manifest = try arguments.manifest.map(read)
   var config = LintConfig.empty
-  if let path = arguments.config {
-    let root = (path as NSString).deletingLastPathComponent
-    config = try LintConfig(
-      String(contentsOfFile: path, encoding: .utf8), file: path, root: root.isEmpty ? "." : root)
-    for named in [config.example].compactMap(\.self) + config.excluded.keys.sorted()
-    where !FileManager.default.fileExists(atPath: named) {
-      throw LintUsageError(
-        description: "\(path): \(named): no such file; name it from the file's folder")
-    }
+  if let manifest = arguments.manifest, pathKind(configPath(manifest: manifest)) == .file {
+    let file = try read(configPath(manifest: manifest))
+    config = try LintConfig(file.text, file: file.path, kind: pathKind)
   }
-  let manifest = try arguments.manifest.map {
-    (path: $0, text: try String(contentsOfFile: $0, encoding: .utf8))
-  }
-  let result = try lint(
+  let result = lint(
     files, arguments, partSources: partSources, config: config, manifest: manifest)
   for line in result.output {
     print(line)
@@ -61,6 +57,9 @@ func run(_ arguments: [String]) throws -> Int32 {
 
 do {
   exit(try run(Array(CommandLine.arguments.dropFirst())))
+} catch let error as LintUsageError {
+  FileHandle.standardError.write(Data("\(error)\n".utf8))
+  exit(2)
 } catch {
   FileHandle.standardError.write(Data("typedhtml-lint: \(error)\n".utf8))
   exit(2)

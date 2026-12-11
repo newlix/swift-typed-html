@@ -2,7 +2,8 @@ import Foundation
 import PackagePlugin
 
 /// Decision 40: `typedhtml-lint` over the target's sources on every build, its refusals the build's errors; decision
-/// 46: the target's settings in the manifest.
+/// 46: the target's settings in the manifest. The tool reads the `typedhtml-lint.txt` beside the manifest, an input
+/// here so an edit to it runs the command again.
 @main
 struct TypedHTMLLint: BuildToolPlugin {
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
@@ -10,17 +11,15 @@ struct TypedHTMLLint: BuildToolPlugin {
     let sources = module.sourceFiles(withSuffix: "swift").map(\.url)
     guard !sources.isEmpty else { return [] }
     let dependencies = module.recursiveTargetDependencies.compactMap(\.sourceModule)
-    let config = context.package.directoryURL.appending(path: "typedhtml-lint.txt")
     let manifest = context.package.directoryURL.appending(path: "Package.swift")
-    var arguments =
+    let config = context.package.directoryURL.appending(path: "typedhtml-lint.txt")
+    let arguments =
       ["--manifest", manifest.path, "--target", target.name]
       + dependencies.flatMap { ["--parts-from", $0.directoryURL.path] }
-    var inputs =
-      sources + [manifest] + dependencies.flatMap { $0.sourceFiles(withSuffix: "swift").map(\.url) }
-    if FileManager.default.fileExists(atPath: config.path) {
-      arguments += ["--config", config.path]
-      inputs.append(config)
-    }
+    // An input that is not there fails the build ("Build input file cannot be found").
+    let inputs =
+      sources + [manifest] + (FileManager.default.fileExists(atPath: config.path) ? [config] : [])
+      + dependencies.flatMap { $0.sourceFiles(withSuffix: "swift").map(\.url) }
     return [
       .buildCommand(
         displayName: "typedhtml-lint \(target.name)",

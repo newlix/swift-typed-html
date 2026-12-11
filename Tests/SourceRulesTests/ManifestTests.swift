@@ -106,7 +106,7 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
 
 @Test func lintRefusesTheTargetAtTheManifestsLine() throws {
   let arguments = try LintArguments(["--manifest", "/p/Package.swift", "--target", "Site", "."])
-  let result = try lint(
+  let result = lint(
     [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")], arguments, partSources: [],
     config: .empty, manifest: (path: "/p/Package.swift", text: manifest("")))
   #expect(result.findings == ["/p/Package.swift:9: error: " + refusal])
@@ -115,12 +115,12 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
 @Test func aPassingRunSaysWhatItReadOfTheManifest() throws {
   let arguments = try LintArguments(["--manifest", "/p/Package.swift", "--target", "Site", "."])
   let files = [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")]
-  let set = try lint(
-    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")],
-    LintArguments([
-      "--manifest", "/p/Package.swift", "--target", "Site", "--exclude", "/p/B.swift=generated",
-      "--exclude", "/p/A.swift=a fixture", ".",
-    ]), partSources: [], config: .empty,
+  let config = try LintConfig(
+    "--exclude B.swift=generated\n--exclude A.swift=a fixture", file: "/p/typedhtml-lint.txt",
+    kind: { _ in .file })
+  let set = lint(
+    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")], arguments,
+    partSources: [], config: config,
     manifest: (
       path: "/p/Package.swift",
       text: manifest(", swiftSettings: [.treatAllWarnings(as: .error)]")
@@ -129,7 +129,7 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
     set.output == [
       "typedhtml-lint: 1 files, largest body none, limit 100; 2 excluded (/p/A.swift: a fixture; /p/B.swift: generated); target Site builds with warnings as errors"
     ])
-  let unread = try lint(
+  let unread = lint(
     files, arguments, partSources: [], config: .empty,
     manifest: (
       path: "/p/Package.swift",
@@ -142,7 +142,7 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
 }
 
 @Test func aManifestWithoutItsTargetIsAUsageError() {
-  #expect(throws: LintUsageError(description: "--manifest and --target go together: give both")) {
+  #expect(throws: LintUsageError("--manifest and --target go together: give both")) {
     try LintArguments(["--manifest", "Package.swift", "."])
   }
 }
