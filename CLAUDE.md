@@ -10,11 +10,11 @@ written for agents.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
 - `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift`, `ARIA.generated.swift` and
   `Check.generated.swift` from `spec/`; `SVG.generated.swift` from `Sources/generate/SVGTable.swift`;
-  `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint` counts, the part protocols it
-  finds a part by, and the node protocols it refuses a site's own type; and
+  `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint` counts, the part protocols it finds a
+  part by, and the node protocols it refuses a site's own type; and
   `Sources/AttributeRules/AttributeNames.generated.swift`, each element's typed attribute names, which the library's
-  trap and the lint's literal refusal read through `AttributeRules`' functions; and prints what it leaves out. A change to a generated file is made in `Sources/generate` or `spec/` and then
-  this; `GenerateTests` fails while one is stale.
+  trap and the lint's literal refusal read through `AttributeRules`' functions; and prints what it leaves out. A change
+  to a generated file is made in `Sources/generate` or `spec/` and then this; `GenerateTests` fails while one is stale.
 - `swift run typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>...` —
   decision 40's body size and repeated shape rules, its consumer rules when given `--target`, and decision 46's
   warnings-as-errors check of a target in its manifest; the gate runs it on `Sources/TypedHTML` and

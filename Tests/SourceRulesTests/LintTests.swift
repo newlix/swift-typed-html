@@ -42,7 +42,7 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
   #expect(plugin.printsCounts)
   #expect(plugin.partsFrom == ["/p/Kit", "/p/Util"])
   #expect(plugin.target?.name == "Site")
-  #expect(plugin.target?.manifest == "/p/Package.swift")
+  #expect(plugin.target?.manifestPath == "/p/Package.swift")
 }
 
 /// The options a run takes from typedhtml-lint.txt alone, --help and a mistyped one are named, with the usage below.

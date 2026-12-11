@@ -179,38 +179,38 @@ writes the same pages, rendering the same bytes, as parts.
     `Optional.none` and only warns, so `Video(preload: .none)` wrote nothing. Its case is `no` and the enum's name
     (`Preload.noPreload`); a hand-written enum the same way (`Paint.noPaint`, `HxSwapStyle.noSwap`). `Role` has no
     `none`: it is `presentation`'s synonym, which `Role` has.
-27. **htmx is `Hx`**, the `hx:` of every HTML element that takes `aria:` (no SVG element's, 30), from htmx's pinned pages (`spec/htmx/`). One
-    request at most, so the verb and URL are one value, `request: .post("/x")`. An element named by htmx's extended
-    selector is an `HxSelector`: `.id(ID)` writes `#id` escaped as `CSS.escape` does, the element's own value; htmx's
-    bare `next` and `previous` are `.nextSibling` and `.previousSibling`, as Swift refuses `case next` beside `case
-    next(_:)` ("invalid redeclaration"). Timings are the standard library's `Duration`, which is why the package needs
-    macOS 13. `vals` and `headers` are `[String: String]` written as JSON in key order, so no value is spliced into
-    JSON by hand. What the pages leave open stays `String`: a `CSSSelector`'s text, a `Paint.color`, an event filter.
-    `hx-on*` is not taken (inline script): `attributes:` refuses it, and `dataset:` `data-hx-on*`, as an event
-    handler, its fix a Script file, which `hx:` is not. The htmx attributes `Hx` lacks (`hx-swap-oob`, `hx-ext`, …)
-    go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute` (13), which its render
-    writes and the refusals of 28 and 40 read.
-28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not
-    type, after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init traps on
-    a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or `role`,
-    a name `Hx` writes, any `data-*`, an event handler, a name given twice, or a name with a capital or a character a
-    name cannot hold. Each rule but the repeat, with its text, is a function of `AttributeRules` (13) over its table
-    the generator writes, one row an element type, which decision 40's lint calls on a literal too. A name a
-    parameter writes or a decision leaves out traps naming its fix in the init's own words,
-    which the generator writes per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type
-    that takes it (`InlineScript`'s `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names
-    `resource: .src(…)`); the generator stops at a refused name it has no fix for. On an element that takes no
-    `aria:` or no `hx:`, a role, `aria-*` or htmx name (in `dataset:` too) traps saying so, naming no parameter the
-    element lacks: `Col's attributes give hx-get, but Col takes no htmx attributes`, and for role and `aria-*` the
-    reason the generator writes per element, ARIA in HTML's for HTML's and the subset's for SVG's (30). A capital is refused on SVG's elements too, its fix the name in lowercase: the tokenizer lowers
-    every attribute name and gives an SVG element's back its capitals (parsing.html, "adjust SVG attributes"), so the
-    lowercase spelling is the same attribute and the one way; an SVG element compares its typed names without case,
-    so `preserveaspectratio` on an `SVG` traps naming `preserveAspectRatio:`. Accepting SVG's own capitals instead
-    would need that table pinned and give each such name two spellings. `dataset: [DataAttribute]` writes `data-*`;
-    not `data:`, the name of `object`'s own `data` attribute, and refused when htmx would read it as an `Hx` attribute
-    (`data-hx-post`). A runtime trap, not a compile error, as a literal's text is not checked at compile time without
-    a macro (32): the trap fires on the first render of the page, in its test. `Raw` (decision 10) stays the one way
-    to write markup.
+27. **htmx is `Hx`**, the `hx:` of every HTML element that takes `aria:` (no SVG element's, 30), from htmx's pinned
+    pages (`spec/htmx/`). One request at most, so the verb and URL are one value, `request: .post("/x")`. An element
+    named by htmx's extended selector is an `HxSelector`: `.id(ID)` writes `#id` escaped as `CSS.escape` does, the
+    element's own value; htmx's bare `next` and `previous` are `.nextSibling` and `.previousSibling`, as Swift refuses
+    `case next` beside `case next(_:)` ("invalid redeclaration"). Timings are the standard library's `Duration`, which
+    is why the package needs macOS 13. `vals` and `headers` are `[String: String]` written as JSON in key order, so no
+    value is spliced into JSON by hand. What the pages leave open stays `String`: a `CSSSelector`'s text, a
+    `Paint.color`, an event filter. `hx-on*` is not taken (inline script): `attributes:` refuses it, and `dataset:`
+    `data-hx-on*`, as an event handler, its fix a Script file, which `hx:` is not. The htmx attributes `Hx` lacks
+    (`hx-swap-oob`, `hx-ext`, …) go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute`
+    (13), which its render writes and the refusals of 28 and 40 read.
+28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not type,
+    after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init
+    traps on a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or
+    `role`, a name `Hx` writes, any `data-*`, an event handler, a name given twice, or a name with a capital or a
+    character a name cannot hold. Each rule but the repeat, with its text, is a function of `AttributeRules` (13) over
+    its table the generator writes, one row an element type, which decision 40's lint calls on a literal too. A name a
+    parameter writes or a decision leaves out traps naming its fix in the init's own words, which the generator writes
+    per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type that takes it (`InlineScript`'s
+    `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names `resource: .src(…)`); the generator
+    stops at a refused name it has no fix for. On an element that takes no `aria:` or no `hx:`, a role, `aria-*` or htmx
+    name (in `dataset:` too) traps saying so, naming no parameter the element lacks: `Col's attributes give hx-get, but
+    Col takes no htmx attributes`, and for role and `aria-*` the reason the generator writes per element, ARIA in HTML's
+    for HTML's and the subset's for SVG's (30). A capital is refused on SVG's elements too, its fix the name in
+    lowercase: the tokenizer lowers every attribute name and gives an SVG element's back its capitals (parsing.html,
+    "adjust SVG attributes"), so the lowercase spelling is the same attribute and the one way; an SVG element compares
+    its typed names without case, so `preserveaspectratio` on an `SVG` traps naming `preserveAspectRatio:`. Accepting
+    SVG's own capitals instead would need that table pinned and give each such name two spellings. `dataset:
+    [DataAttribute]` writes `data-*`; not `data:`, the name of `object`'s own `data` attribute, and refused when htmx
+    would read it as an `Hx` attribute (`data-hx-post`). A runtime trap, not a compile error, as a literal's text is not
+    checked at compile time without a macro (32): the trap fires on the first render of the page, in its test. `Raw`
+    (decision 10) stays the one way to write markup.
 29. **Raw text elements.** A `script` with a `src` and one with its source require different things
     (scripting.html), so they are two types (decision 20): `Script(src:…)`, `src` required; `InlineScript(type:…,
     reason:, source:)`, behind the Raw SPI with a reason as `Raw` is, because its source runs as code, as dangerous as
@@ -223,47 +223,47 @@ writes the same pages, rendering the same bytes, as parts.
     on scripting being off).
 30. **SVG is a subset chosen by hand**, as no pinned index lists SVG's elements: what sites draw and icon sets use.
     `Sources/generate/SVGTable.swift` lists its 12 elements, each with its own parameters (a label that is the SVG
-    attribute it writes, so decision 28's capital rule reads it, and an `SVGValue` type), the order it writes them
-    where that is not label order (`SVG`'s `width`, `height`, `viewBox`, `preserveAspectRatio`), which shared
-    parameters it takes, each shared attribute it leaves out with its fix, and the elements that hold it. The
-    generator emits them into `SVG.generated.swift` as it emits HTML's (31's `Storage`, 32's line, 45's value
-    refusals) and gives the lint their names and refused attributes from the same table, so it reads no
-    hand-written Swift for SVG. The table is Swift in `Sources/generate`, as decision 18's structure table is, not
-    a file under `spec/`, which holds pinned upstream pages only; an `SVGValue` case is what a parameter may be, so a
-    type the emitter cannot write does not compile. The value types (`Paint`, `ViewBox`, `SVGLength`,
-    `PreserveAspectRatio`, the stroke keywords) are hand-written in `Sources/TypedHTML/SVG.swift`, each beside its
-    text and its check. ARIA in HTML has no rule for SVG's shapes: role and `aria-*` are taken by `SVG` alone, the
-    subset's choice, and `attributes:` refuses them on another element saying the element takes none (`Path takes
-    no role or aria-* attribute`). No SVG element takes `hx:` (27). Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`,
-    `ellipse`, `polyline` and `polygon` and the attributes the subset types (lucide-static 1.61.0's
-    `icon-nodes.json`, counted 2026-12-10). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's
-    HTML numbers: each is a plain number in SVG's grammar, as in the source an icon is copied from; one not finite
-    traps naming its element and parameter (`Rect width nan`). A common attribute an element takes no parameter for
-    traps through `attributes:` saying why (`Line`'s `fill`: a line has no inside). An `SVG`'s `width`
-    and `height` and a `Line`'s ends are an `SVGLength`, `.number(_:)`, `.em(_:)` or `.percent(_:)`: every Lucide icon
-    is `width="1em"`, ciderui's field error glyph `1.171em`, and ciderui's console chart draws its grid as `line`s
-    across a box of no `viewBox`, `x2="100%"`. The other shapes' coordinates stay numbers until a site needs one
-    otherwise. No `.px` (a plain number is CSS pixels already). No available literal conformance, so `width: 16`
-    does not compile and a size says its unit (an unavailable one names the cases, decision 45): measured on
-    `LargePageTests`' 48 SVGs written so, 92,524 constraint scopes to 92,719 and the interactive page 433 to 469 ms
-    (fastest of five, near noise). `SVG(preserveAspectRatio:)` is `.noAlignment` (SVG's `none`, decision 26) or
-    `.align(SVGAlignment, SVGMeetOrSlice)`, the attribute's grammar whole, as decision 16 types a keyword list whole;
-    its need: ciderui's chart stretches its bars with `preserveAspectRatio="none"`. The other presentation attributes
-    (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title` child is not built.
+    attribute it writes, so decision 28's capital rule reads it, and an `SVGValue` type), the order it writes them where
+    that is not label order (`SVG`'s `width`, `height`, `viewBox`, `preserveAspectRatio`), which shared parameters it
+    takes, each shared attribute it leaves out with its fix, and the elements that hold it. The generator emits them
+    into `SVG.generated.swift` as it emits HTML's (31's `Storage`, 32's line, 45's value refusals) and gives the lint
+    their names and refused attributes from the same table, so it reads no hand-written Swift for SVG. The table is
+    Swift in `Sources/generate`, as decision 18's structure table is, not a file under `spec/`, which holds pinned
+    upstream pages only; an `SVGValue` case is what a parameter may be, so a type the emitter cannot write does not
+    compile. The value types (`Paint`, `ViewBox`, `SVGLength`, `PreserveAspectRatio`, the stroke keywords) are
+    hand-written in `Sources/TypedHTML/SVG.swift`, each beside its text and its check. ARIA in HTML has no rule for
+    SVG's shapes: role and `aria-*` are taken by `SVG` alone, the subset's choice, and `attributes:` refuses them on
+    another element saying the element takes none (`Path takes no role or aria-* attribute`). No SVG element takes `hx:`
+    (27). Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`, `ellipse`, `polyline` and
+    `polygon` and the attributes the subset types (lucide-static 1.61.0's `icon-nodes.json`, counted 2026-12-10).
+    Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's HTML numbers: each is a plain number in
+    SVG's grammar, as in the source an icon is copied from; one not finite traps naming its element and parameter (`Rect
+    width nan`). A common attribute an element takes no parameter for traps through `attributes:` saying why (`Line`'s
+    `fill`: a line has no inside). An `SVG`'s `width` and `height` and a `Line`'s ends are an `SVGLength`,
+    `.number(_:)`, `.em(_:)` or `.percent(_:)`: every Lucide icon is `width="1em"`, ciderui's field error glyph
+    `1.171em`, and ciderui's console chart draws its grid as `line`s across a box of no `viewBox`, `x2="100%"`. The
+    other shapes' coordinates stay numbers until a site needs one otherwise. No `.px` (a plain number is CSS pixels
+    already). No available literal conformance, so `width: 16` does not compile and a size says its unit (an unavailable
+    one names the cases, decision 45): measured on `LargePageTests`' 48 SVGs written so, 92,524 constraint scopes to
+    92,719 and the interactive page 433 to 469 ms (fastest of five, near noise). `SVG(preserveAspectRatio:)` is
+    `.noAlignment` (SVG's `none`, decision 26) or `.align(SVGAlignment, SVGMeetOrSlice)`, the attribute's grammar whole,
+    as decision 16 types a keyword list whole; its need: ciderui's chart stretches its bars with
+    `preserveAspectRatio="none"`. The other presentation attributes (`opacity`, `transform`, `fill-rule`) go through
+    `attributes:`; a shape's own `title` child is not built.
 
-31. **An element is one reference.** Each element, HTML's or SVG's, and `ARIA` and `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value outside,
-    one reference inside, as `Array` and `String` hold a buffer. A public class was the alternative for `ARIA` and `Hx`
-    (one reference too), and is not taken: every public type stays a struct, so a caller never meets identity. Root
-    cause: a debug build keeps every value a one-expression page builds in that function's stack frame, each element and
-    each argument its init is given, defaulted ones included, and a test runs on a secondary thread with a 512 KB stack,
-    as a site's handler does on Dispatch's threads. Measured by `scripts/frame-sizes.sh` (the sum of a function's `sub
-    sp, sp, #…` in `objdump -d` of the debug test binary), the interactive, large and structured pages of
-    `LargePageTests`: with elements holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the
-    frames 155,440, 133,664 and 129,280 bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the frames
-    38,752, 19,552 and 18,880. Decision 40's limit now refuses such a body; `LargePageTests` writes the same pages as
-    parts of 20 elements at most, whose debug frames are 3,248 bytes (a product card), 2,080 (a section) and 1,072 (a
-    table), and the gate fails each over about twice that, as an element's fields back in its struct would put some
-    260 bytes a node there. Rendering each page
+31. **An element is one reference.** Each element, HTML's or SVG's, and `ARIA` and `Hx`, is a struct holding one
+    internal `final class Storage: Sendable` of `let`s, which renders it: a value outside, one reference inside, as
+    `Array` and `String` hold a buffer. A public class was the alternative for `ARIA` and `Hx` (one reference too), and
+    is not taken: every public type stays a struct, so a caller never meets identity. Root cause: a debug build keeps
+    every value a one-expression page builds in that function's stack frame, each element and each argument its init is
+    given, defaulted ones included, and a test runs on a secondary thread with a 512 KB stack, as a site's handler does
+    on Dispatch's threads. Measured by `scripts/frame-sizes.sh` (the sum of a function's `sub sp, sp, #…` in `objdump
+    -d` of the debug test binary), the interactive, large and structured pages of `LargePageTests`: with elements
+    holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the frames 155,440, 133,664 and 129,280
+    bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the frames 38,752, 19,552 and 18,880. Decision 40's
+    limit now refuses such a body; `LargePageTests` writes the same pages as parts of 20 elements at most, whose debug
+    frames are 3,248 bytes (a product card), 2,080 (a section) and 1,072 (a table), and the gate fails each over about
+    twice that, as an element's fields back in its struct would put some 260 bytes a node there. Rendering each page
     1,000 times in release, the best of two runs of three: 22.3, 14.5 and 87.1 ms with fields, 22.4, 16.0 and 78.0 ms
     with `Storage`. Not taken, for performance alone: children held in the struct beside an attributes `Storage` that is
     `nil` when every attribute is at its default, so a bare element fits an existential's 24-byte inline buffer and
@@ -304,37 +304,34 @@ writes the same pages, rendering the same bytes, as parts.
     level, and so does a check's element (`CheckedElement`), freed when `check()` returns. In debug on macOS
     (2026-12-11; the stack asked of `Thread`, which gives 24,576 bytes more, found in 4 KB steps), `check()` alone of a
     tree at the cap built on another thread needs 53,248 bytes, as building, rendering, checking and freeing it on one
-    thread does; it needed 20,480 when the check's tree held each child unowned, all its elements owned by one array. So
-    the check's free goes as deep as the node tree's and no deeper, and the cap's margin below holds for both; musl is
-    not measured. 100 checks of the three large pages took 73.7, 42.2 and 33.4 ms with the array, 71.6, 37.3 and 31.5
-    without (best of three, alternated). In debug on a
-    128 KB thread, a `Div` chain built, rendered and dropped: on macOS 295 levels freed and 300
-    died of SIGBUS; under glibc in the `swift:6.4.2` image 205 freed and 210 died of SIGSEGV; under musl (the Static
-    Linux SDK's binary on its own default thread in `alpine:3`) 210 freed in 10 runs of 10, 215 died in 6 of 10, and
-    past that a run sometimes passed, the overflow landing in memory that was mapped. Freeing children in a loop needs a
-    `deinit` that takes them out of a stored `var`, which decision 35 refuses in a class, or a queue of releases outside
-    the node; neither is taken, as real HTML is tens of levels deep.
+    thread does: the check's free goes as deep as the node tree's and no deeper, so the cap's margin below holds for
+    both (a flat array owning the check's elements needed 20,480, and bought nothing the node tree's free does not
+    already spend); musl is not measured. In debug on a 128 KB thread, a `Div` chain built, rendered and dropped: on
+    macOS 295 levels freed and 300 died of SIGBUS; under glibc in the `swift:6.4.2` image 205 freed and 210 died of
+    SIGSEGV; under musl (the Static Linux SDK's binary on its own default thread in `alpine:3`) 210 freed in 10 runs of
+    10, 215 died in 6 of 10, and past that a run sometimes passed, the overflow landing in memory that was mapped.
+    Freeing children in a loop needs a `deinit` that takes them out of a stored `var`, which decision 35 refuses in a
+    class, or a queue of releases outside the node; neither is taken, as real HTML is tens of levels deep.
 
     **So the render and the check trap past 128 levels**, an element and a part each a level (`nestingLimit`). Real
     pages are far below: ciderui's 74 example fragments nest at most 8 deep (console-table/selected, footer/directory),
     so a whole page is some 15 to 20; and the deepest tree accepted is one a 128 KB thread frees with about 40% of the
     stack left to the handler's own frames below it (128 of musl's 210). Without the cap, a part that contains itself
-    grew the walk's heap until the process was killed, and a part whose content is itself looped forever. The trap is
-    at the recorded line of the deepest open element, and names the levels' first three and last four, each element
-    with its line, and the parts met more than once on the path: `<site>: nested deeper than 128 elements and parts at
-    main (Site.swift:9) > Comments > div (Comments.swift:4) > … > Comments > div (Comments.swift:4): Comments contains
-    itself; give its content a case that holds no Comments`, or `A and B contain each other` for two. A part records
-    no line (it is a site's own type), so a part whose content is itself, with no element between, traps at
-    TypedHTML's line, naming the part. The render counts an element whose end tag waits on its children and a part with
-    content; reaching the cap it traps with the check's walk's first level past it (`nestingRefusal(in:)`, a value the
-    walk stops at), which counts every element it enters and names the path, so an empty element one level past the cap
-    is refused by the check alone, and a site's own node that
-    renders elements the walk cannot see traps in the render without a path, at the line of the element whose level
-    passed the cap (a part records none). `StackTests` builds, renders, checks and
-    frees a tree at the cap on a 128 KB thread, and traps one level past it, on parts that contain themselves or each
-    other, and in those two cases. The count cost nothing measured: 1,000 renders 103.9, 41.5 and 28.3 ms against
-    105.9, 41.8 and 27.7, 100 checks 71.7, 43.2 and 34.5 against 74.3, 43.6 and 34.1 (best of two runs of three,
-    alternated).
+    grew the walk's heap until the process was killed, and a part whose content is itself looped forever. The trap is at
+    the recorded line of the deepest open element, and names the levels' first three and last four, each element with
+    its line, and the parts met more than once on the path: `<site>: nested deeper than 128 elements and parts at main
+    (Site.swift:9) > Comments > div (Comments.swift:4) > … > Comments > div (Comments.swift:4): Comments contains
+    itself; give its content a case that holds no Comments`, or `A and B contain each other` for two. A part records no
+    line (it is a site's own type), so a part whose content is itself, with no element between, traps at TypedHTML's
+    line (`NestingRefusal.trap`, for the check and the render alike), naming the part. The render counts an element
+    whose end tag waits on its children and a part with content; reaching the cap it traps with the check's walk's first
+    level past it (`nestingRefusal(in:)`, a value the walk stops at), which counts every element it enters and names the
+    path, so an empty element one level past the cap is refused by the check alone, and a site's own node that renders
+    elements the walk cannot see traps in the render without a path, at the line of the element whose level passed the
+    cap (a part records none). `StackTests` builds, renders, checks and frees a tree at the cap on a 128 KB thread, and
+    traps one level past it, on parts that contain themselves or each other, and in those two cases. The count cost
+    nothing measured: 1,000 renders 103.9, 41.5 and 28.3 ms against 105.9, 41.8 and 27.7, 100 checks 71.7, 43.2 and 34.5
+    against 74.3, 43.6 and 34.1 (best of two runs of three, alternated).
 
 32. **Every refusal names the caller's line.** Every init that can trap, and every
     element's, ends with `fileID: StaticString = #fileID, line: UInt = #line`, after the children; an element keeps them
@@ -363,11 +360,11 @@ writes the same pages, rendering the same bytes, as parts.
     `everyNodeTypeOfTheLibraryIsWalked` (`SourceRulesTests`) reads each declaration of `Sources/TypedHTML` that conforms
     to a node protocol, unavailable ones aside.
 
-    Generated from the pinned pages where they are tables: indices.html's content categories, ARIA in HTML's rules
-    table and WAI-ARIA 1.2's role characteristics. The generator keys each row of the rules table by what reads it
-    (an element's name, an `input`'s type, or a constant for a row a condition chooses, `a` without `href`), and stops
-    on a row it cannot key, so the page check names no row id. Hand-written in `PageRules.swift`, each citing its section: the
-    rules the specifications give in prose (refused descendants, ids, `aria-hidden` on what is focusable, …).
+    Generated from the pinned pages where they are tables: indices.html's content categories, ARIA in HTML's rules table
+    and WAI-ARIA 1.2's role characteristics. The generator keys each row of the rules table by what reads it (an
+    element's name, an `input`'s type, or a constant for a row a condition chooses, `a` without `href`), and stops on a
+    row it cannot key, so the page check names no row id. Hand-written in `PageRules.swift`, each citing its section:
+    the rules the specifications give in prose (refused descendants, ids, `aria-hidden` on what is focusable, …).
 
     Not judged, each by a reason: interactive content in `summary` (its content model, phrasing and headings,
     restricts none); ARIA in HTML's rows whose roles hang on what the walk does not model (`li`, `td`, `th`, `tr`
@@ -376,26 +373,26 @@ writes the same pages, rendering the same bytes, as parts.
     html-aria.html's definition, which hangs on the browser.
 
 34. **Linux is proven by the gate.** `scripts/linux.sh` cross-compiles the library for `x86_64` and `aarch64` with the
-    swift.org toolchain and the Static Linux SDK (the binary a site deploys), into `.build/static-linux`, apart from
-    the Xcode toolchain's `.build`. It then runs the whole suite in Docker's official `swift` image (arm64 on this
-    Mac), the checkout copied but its `.build` into the container, whose `.build` is a named volume, one per checkout, so the
-    Linux build is incremental and two checkouts' runs build apart. Not run on Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's
-    output, and `x86_64` tests, as the image runs native.
+    swift.org toolchain and the Static Linux SDK (the binary a site deploys), into `.build/static-linux`, apart from the
+    Xcode toolchain's `.build`. It then runs the whole suite in Docker's official `swift` image (arm64 on this Mac), the
+    checkout copied but its `.build` into the container, whose `.build` is a named volume, one per checkout, so the
+    Linux build is incremental and two checkouts' runs build apart. Not run on Linux: the compile-fail snippets and the
+    frame sizes, which read the Xcode toolchain's output, and `x86_64` tests, as the image runs native.
 
 35. **A value never changes, and a render or a check reads nothing but the node.** So a page writes the same bytes
     and the same refusals in every run, and a value is safe to share across threads without a lock. Held three
     ways:
     - `Tests/SourceRulesTests` reads every file of `Sources/TypedHTML` and `Sources/AttributeRules` (13) and refuses
-      what can change a value or reach outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a
-      public class, any `import` but 13's, and the names `impureNames` lists with what each reaches). The rules are `sourceFindings` in the `SourceRules` product, with the
-      small lexer decision 40's tool shares (not swift-syntax, which a consumer would download and build for one test),
-      so a package building parts on TypedHTML applies them to its own library from its tests, naming the modules it may
-      import and adding its own rules over the same tokens (a string or regex token keeps its literal's text, which
-      the rules do not read as code, and any bytes lex without a trap). That is the product's public surface, `lex`,
-      `Token`, `SourceFinding` and `sourceFindings` (what ciderui's Swift kit uses); what only `typedhtml-lint` and
-      this package's tests use is `package`, so it can change with them. No compile-time check was found: the compiler
-      accepts a stored `var` in a `Sendable` struct. Swift 6 already refuses a stored `static var`, so that rule only
-      says why earlier.
+      what can change a value or reach outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a public
+      class, any `import` but 13's, and the names `impureNames` lists with what each reaches). The rules are
+      `sourceFindings` in the `SourceRules` product, with the small lexer decision 40's tool shares (not swift-syntax,
+      which a consumer would download and build for one test), so a package building parts on TypedHTML applies them to
+      its own library from its tests, naming the modules it may import and adding its own rules over the same tokens (a
+      string or regex token keeps its literal's text, which the rules do not read as code, and any bytes lex without a
+      trap). That is the product's public surface, `lex`, `Token`, `SourceFinding` and `sourceFindings` (what ciderui's
+      Swift kit uses); what only `typedhtml-lint` and this package's tests use is `package`, so it can change with them.
+      No compile-time check was found: the compiler accepts a stored `var` in a `Sendable` struct. Swift 6 already
+      refuses a stored `static var`, so that rule only says why earlier.
     - The one exception is by shape, not by name: a stored `var` stands in a `~Copyable` struct, whose one owner is
       the only one to see it change. Those are the accumulators of one pass (`HTMLWriter`, the page check's walker);
       what they gather comes out as `let`s.
@@ -467,10 +464,10 @@ writes the same pages, rendering the same bytes, as parts.
       interpolation, `"\(id.value)-error"`, a second way to build one, with the suffix unchecked at the kit's line;
       nothing the kit does needs to read an id, only to derive one, and `ID` is `Equatable`. A control's name from the
       same `ID` is `FormName(id)` (43).
-    - `DataAttribute` stays unreadable. A part that writes `data-*` takes no `dataset:`; page data a kit needs is a
-      type of the kit's own (ciderui's Swift kit's `ConsoleButton.ScriptData(name:value:)`), which refuses a name the part
-      writes on that value's line. A getter here would let the kit read the page's attributes after the fact and
-      refuse at the part's line, not the value's; and `dataset:` already traps on a name given twice.
+    - `DataAttribute` stays unreadable. A part that writes `data-*` takes no `dataset:`; page data a kit needs is a type
+      of the kit's own (ciderui's Swift kit's `ConsoleButton.ScriptData(name:value:)`), which refuses a name the part
+      writes on that value's line. A getter here would let the kit read the page's attributes after the fact and refuse
+      at the part's line, not the value's; and `dataset:` already traps on a name given twice.
 
 40. **One body builds at most 100 elements**, held by `typedhtml-lint`, which a consuming package runs as the
     `TypedHTMLLint` build plugin on each target that builds pages, so the build itself refuses (no swift-syntax,
@@ -664,16 +661,16 @@ writes the same pages, rendering the same bytes, as parts.
     before (fastest of five, alternated): `LargePageTests`' pages typecheck in 73, 70 and 373 ms against 71, 64 and
     369.
 
-    A name can also come out empty from parts that are each fine: a link of an icon alone. So the page check refuses
-    an `a` with `href` and a `button` whose accessible name computes empty: wai-aria-1.2.html gives the link and
-    button roles "Accessible Name Required: True", and html-aam-1.0.html computes their name from `aria-label` or
-    `aria-labelledby`, a button's associated `label`s, the subtree (accname-1.2.html's Name From Content), then
-    `title`. Under decision 36, what it cannot read passes: a `Raw` or a site's own node in the subtree, the text an
+    A name can also come out empty from parts that are each fine: a link of an icon alone. So the page check refuses an
+    `a` with `href` and a `button` whose accessible name computes empty: wai-aria-1.2.html gives the link and button
+    roles "Accessible Name Required: True", and html-aam-1.0.html computes their name from `aria-label` or
+    `aria-labelledby`, a button's associated `label`s, the subtree (accname-1.2.html's Name From Content), then `title`.
+    Under decision 36, what it cannot read passes: a `Raw` or a site's own node in the subtree, the text an
     `aria-labelledby` names (not computed), CSS generated content (a name only there fails WCAG 2's F87 anyway). Not
     judged: an element not rendered when the page loads, which a script may fill before it is shown (in or under
     `hidden`, `inert`, `aria-hidden="true"` or `popover`, in a `dialog` without `open`, in a closed `details` outside
-    its `summary`, in a `template`), as ciderui's Swift kit's `ConsoleButton(action:id:)` is written empty for the page's
-    script to name before its dialog opens; an `input` button, whose `value` names it; other roles that require a
+    its `summary`, in a `template`), as ciderui's Swift kit's `ConsoleButton(action:id:)` is written empty for the
+    page's script to name before its dialog opens; an `input` button, whose `value` names it; other roles that require a
     name. Measured against the commit before it (fastest of five): `LargePageTests`' pages typecheck in 72, 67 and 374
     ms against 71, 65 and 397, debug frames unchanged.
 
@@ -698,15 +695,15 @@ writes the same pages, rendering the same bytes, as parts.
     a kit's element from a site's (a part passes the site's line to the elements it builds), so such a rule is a
     source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
 
-45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md`
-    lists 116 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
-    a `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out,
-    habits from other libraries, a `Raw` reason from a `String`), each a `Tests/CompileFail` fixture but the 3 typos,
-    which test Swift. Before, 27 first errors named the fix; now 109. The 7 left cannot be: a misspelled type or label (the compiler names no
-    candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public declaration of
-    the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an unavailable default
-    `content` is not taken as the protocol's witness, tried). Each fix is an unavailable declaration, so none is a
-    second way to write anything:
+45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md` lists
+    116 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind, a
+    `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out, habits
+    from other libraries, a `Raw` reason from a `String`), each a `Tests/CompileFail` fixture but the 3 typos, which
+    test Swift. Before, 27 first errors named the fix; now 109. The 7 left cannot be: a misspelled type or label (the
+    compiler names no candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public
+    declaration of the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an
+    unavailable default `content` is not taken as the protocol's witness, tried). Each fix is an unavailable
+    declaration, so none is a second way to write anything:
     - Beside each element's init, generated (`Sources/generate/Refusals.swift`): an init with one parameter typed as
       the mistake, required, so it matches only a call that makes it. A `String` for an `ID`, `[ID]`, `[Class]`,
       `Words`, `LanguageTag`, `URLValue` or `FormName` (on `ARIA` too), and a `Double` for an `SVGLength` (SVG's

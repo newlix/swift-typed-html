@@ -41,10 +41,10 @@ func run(_ arguments: [String]) throws -> Int32 {
   let files = try arguments.paths.flatMap(swiftFiles(under:)).map(read)
   let partSources = try arguments.partsFrom.flatMap(swiftFiles(under:)).map(read)
   let target = try arguments.target.map { target in
-    let manifest = try read(target.manifest)
+    let manifest = try read(target.manifestPath)
     var config = LintConfig.empty
-    if pathKind(configPath(manifest: target.manifest)) != .missing {
-      let file = try read(configPath(manifest: target.manifest))
+    if pathKind(configPath(manifest: target.manifestPath)) != .missing {
+      let file = try read(configPath(manifest: target.manifestPath))
       config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
     }
     return LintTarget(name: target.name, manifest: manifest, config: config)

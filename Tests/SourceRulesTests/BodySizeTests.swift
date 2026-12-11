@@ -55,12 +55,12 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
         default: break
         }
       }
-      guard let first = items.first(where: { $0 > 1 }) else { return out }
+      guard let first = items.first(where: { _ = Br(); return $0 > 1 }) else { return out }
       do { out.append(Span(children: [])) } catch {}
       return out + [Em(children: [])]
     }
     """
-  #expect(sizes(source) == ["Page.swift:1: f: 6"])
+  #expect(sizes(source) == ["Page.swift:1: f: 6", "Page.swift:14: a closure in f: 1"])
 }
 
 @Test func eachDeclarationIsItsBody() {
@@ -72,7 +72,7 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
       var body: Main {
         get { Main(children: [Div(children: [])]) }
       }
-      var title: Text { Text("x") }
+      var title: Span { Span(children: []) }
       init(id: ID) {
         self.id = id
         _ = Span(children: [])
@@ -85,7 +85,7 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
   #expect(
     sizes(source) == [
       "Page.swift:1: banner: 2", "Page.swift:5: body: 2", "Page.swift:4: rule: 1",
-      "Page.swift:9: init: 1", "Page.swift:13: render: 1",
+      "Page.swift:8: title: 1", "Page.swift:9: init: 1", "Page.swift:13: render: 1",
     ])
 }
 
@@ -135,7 +135,10 @@ func aPartIsATypeWhoseInheritanceClauseNamesOne(source: String, want: [String]) 
     }
     """
   #expect(sizes(source) == ["Page.swift:1: f: 2"])
-  #expect(sizes("extension Kit {\n  func Div(children: [Int]) -> Int { 0 }\n}") == [])
+  #expect(
+    sizes("extension Kit {\n  func Div(children: [Int]) -> Hr { Hr() }\n}") == [
+      "Page.swift:2: Div: 1"
+    ])
 }
 
 @Test func aBodyOverTheLimitIsRefusedNamingItsFix() {

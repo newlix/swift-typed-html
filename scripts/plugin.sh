@@ -19,24 +19,26 @@ fi
 lint=$(swift build --product typedhtml-lint --scratch-path .build/lint-only --show-bin-path)/typedhtml-lint
 # A file the tool reads that is missing or a folder is refused at its path, as a usage error.
 odd=$(mktemp -d "${TMPDIR:-/tmp}/plugin-odd.XXXXXX")
+trap 'rm -rf "$odd"' EXIT
 mkdir "$odd/typedhtml-lint.txt"
 touch "$odd/Package.swift"
-usage=(
-  "$odd/Missing.swift:typedhtml-lint: $odd/Missing.swift: no such file or directory"
-  "$odd/Package.swift --manifest $odd/None.swift --target Site:typedhtml-lint: $odd/None.swift: no such file or directory"
-  "$odd/Package.swift --manifest $odd/Package.swift --target Site:typedhtml-lint: $odd/typedhtml-lint.txt: a folder, where a file is read"
-)
-for case in "${usage[@]}"; do
+refuse() {
+  local want=$1 said code
+  shift
   set +e
-  said=$("$lint" ${case%%:*} 2>&1 >/dev/null)
+  said=$("$lint" "$@" 2>&1 >/dev/null)
   code=$?
   set -e
-  [[ $code == 2 && $said == "${case#*:}" ]] || {
-    echo "plugin: typedhtml-lint ${case%%:*} exited $code saying \"$said\", not 2 saying \"${case#*:}\"" >&2
+  [[ $code == 2 && $said == "$want" ]] || {
+    echo "plugin: typedhtml-lint $* exited $code saying \"$said\", not 2 saying \"$want\"" >&2
     exit 1
   }
-done
-rm -rf "$odd"
+}
+refuse "typedhtml-lint: $odd/Missing.swift: no such file or directory" "$odd/Missing.swift"
+refuse "typedhtml-lint: $odd/None.swift: no such file or directory" \
+  "$odd/Package.swift" --manifest "$odd/None.swift" --target Site
+refuse "typedhtml-lint: $odd/typedhtml-lint.txt: a folder, where a file is read" \
+  "$odd/Package.swift" --manifest "$odd/Package.swift" --target Site
 # One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
 # Its stderr alone: the progress lines go to stdout, and in one pipe one was once written inside a diagnostic line.
 out=

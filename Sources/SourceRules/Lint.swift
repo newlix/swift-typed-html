@@ -29,7 +29,7 @@ package struct LintArguments: Sendable {
   /// `--target` and `--manifest`, which go together: the target the files are, checked in the package's manifest
   /// (decision 46), beside which is the config (`configPath`). A run given one judges a consumer's sources
   /// (`consumerFindings`), as the plugin's does.
-  package let target: (name: String, manifest: String)?
+  package let target: (name: String, manifestPath: String)?
 
   package init(_ arguments: [String]) throws(LintUsageError) {
     var paths: [String] = []
