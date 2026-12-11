@@ -1,19 +1,31 @@
 #!/usr/bin/env bash
-# Decision 40: a package using the plugin fails its build on an over-limit body, as the compiler's error, naming the
-# part it finds, on a node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt
-# beside its manifest; decision 46: on a target its manifest builds without warnings as errors. Run by the gate on
-# macOS and by scripts/linux.sh in the container.
+# Decision 40: a package using the plugin fails its build on an over-limit body (one over the limit, with the cut it
+# names; one at the limit passes), on siblings of one shape, as the compiler's error, naming the part it finds, on a
+# node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt beside its
+# manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them.
+# Run by the gate on macOS and by scripts/linux.sh in the container.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fixture="Tests/PluginFixture"
-if out=$(swift build --package-path "$fixture" --scratch-path .build/plugin-fixture 2>&1); then
-  echo "plugin: the fixture built, where its Page.swift is over the limit" >&2
-  exit 1
-fi
+# One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
+out=
+for target in Site Settled; do
+  if built=$(swift build --package-path "$fixture" --scratch-path .build/plugin-fixture --target "$target" 2>&1); then
+    echo "plugin: the fixture's $target built, where it holds refusals" >&2
+    exit 1
+  fi
+  out+=$built$'\n'
+done
 want=(
   "$fixture/Sources/Site/Page.swift:5: error: page builds 120 elements in one body (limit 100): split it into parts, each its own function (see $PWD/$fixture/Sources/Kit/Card.swift:3)"
   "$fixture/Sources/Site/Badge.swift:4: error: Badge conforms to Phrasing, whose content check() cannot see: conform to FlowPart (or PhrasingPart) and give its content"
   "$fixture/Sources/Site/Badge.swift:9: error: Class \"badge wide\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
+  "$fixture/Sources/Site/Cut.swift:4: error: cut builds 101 elements in one body (limit 100): move the Ul at line 96 (11 elements, class \"job-list\") into a part, e.g. JobList (see $PWD/$fixture/Sources/Kit/Card.swift:3)"
+  "$fixture/Sources/Site/Shapes.swift:6: error: 3 siblings at lines 6–8 have one shape (Li(A)): write one part and map an array of their values (see $PWD/$fixture/Sources/Kit/Card.swift:3)"
+  "$fixture/Sources/Site/Badge.swift:15: error: ID \"two words\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
+  "$fixture/Sources/Site/Badge.swift:16: error: DataAttribute name \"Wide\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
+  "$fixture/Sources/Site/Badge.swift:17: error: Div's attributes give title, which TypedHTML decides for Div: pass it as title:"
+  "$fixture/Sources/Settled/Settled.swift:5: error: Class \"two words\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
   "$fixture/Package.swift:11: error: target Site must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
 )
 for line in "${want[@]}"; do
@@ -23,8 +35,17 @@ for line in "${want[@]}"; do
     exit 1
   }
 done
-grep -q 'Measured.swift' <<<"$(grep 'error:' <<<"$out" | grep -v 'Command line')" && {
-  echo "plugin: Measured.swift, excluded in typedhtml-lint.txt, was refused" >&2
-  exit 1
-}
-echo "plugin: the fixture's build failed on Page.swift's body, Badge.swift's node and class, and Site's settings"
+refusals=$(grep 'error:' <<<"$out" | grep -v 'Command line')
+passes=(
+  "Measured.swift:excluded in typedhtml-lint.txt"
+  "AtLimit.swift:its body is at the limit"
+  "Own.swift:its Node is the site's own protocol"
+  "target Settled must build:Settled builds with warnings as errors"
+)
+for pass in "${passes[@]}"; do
+  grep -qF "${pass%%:*}" <<<"$refusals" && {
+    echo "plugin: ${pass%%:*} was refused, where ${pass#*:}" >&2
+    exit 1
+  }
+done
+echo "plugin: the fixture's build failed on Page.swift's and Cut.swift's bodies, Shapes.swift's siblings, Badge.swift's node and literals, and Site's settings"

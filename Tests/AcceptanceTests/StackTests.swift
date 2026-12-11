@@ -189,3 +189,23 @@ private struct Opaque: Flow {
   #expect(stderr.contains("> div (AcceptanceTests/StackTests.swift:"), "stderr: \(stderr)")
   #expect(stderr.contains("> br (AcceptanceTests/StackTests.swift:"), "stderr: \(stderr)")
 }
+
+private struct Shell: FlowPart {
+  let inner: any Flow
+
+  var content: [any Flow] {
+    [inner]
+  }
+}
+
+@Test func aPartMetTwiceOnADeepPathIsNamedAsContainingItself() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Shell(inner: Shell(inner: nested(130))).render()
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Shell contains itself; give its content a case that holds no Shell"),
+    "stderr: \(stderr)")
+}

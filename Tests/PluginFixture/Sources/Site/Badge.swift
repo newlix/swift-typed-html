@@ -8,3 +8,12 @@ struct Badge: Phrasing {
 func badges() -> P {
   P(class: ["badge wide"], children: [Badge()])
 }
+
+// An id, a data attribute's name and an attribute's name the first render would trap on.
+func tags() -> Div {
+  Div(
+    id: "two words",
+    dataset: [DataAttribute(name: "Wide", value: "x")],
+    attributes: [Attribute(name: "title", value: "x")],
+    children: [])
+}

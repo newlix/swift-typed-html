@@ -144,3 +144,64 @@ import TypedHTML
   #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event name holds no whitespace"), "stderr: \(stderr)")
 }
+
+@Test func eachRequestVerbWritesItsOwnAttribute() {
+  let requests: [HxRequest] = [.get("/a"), .post("/a"), .put("/a"), .patch("/a"), .delete("/a")]
+  #expect(
+    requests.map { Div(hx: Hx(request: $0), children: []).render() } == [
+      #"<div hx-get="/a"></div>"#, #"<div hx-post="/a"></div>"#, #"<div hx-put="/a"></div>"#,
+      #"<div hx-patch="/a"></div>"#, #"<div hx-delete="/a"></div>"#,
+    ], "each verb writes hx-<verb>")
+}
+
+@Test func hxWritesItsAttributesInTheInitsOrder() {
+  #expect(
+    Div(
+      hx: Hx(
+        request: .post("/save"), target: .closest("tr"), swap: HxSwap(.outerHTML),
+        trigger: [HxTrigger(.submit)], select: "main", vals: ["a": "1"], confirm: "Sure?",
+        indicator: [.find(".spinner")], pushURL: .false, boost: false, disabledElt: [.this],
+        include: [.closest("form")], params: .noParams, headers: ["X": "y"],
+        sync: HxSync(.closest("form"), strategy: .abort)),
+      children: []
+    ).render()
+      == #"<div hx-post="/save" hx-target="closest tr" hx-swap="outerHTML" hx-trigger="submit" hx-select="main" hx-vals="{&quot;a&quot;:&quot;1&quot;}" hx-confirm="Sure?" hx-indicator="find .spinner" hx-push-url="false" hx-boost="false" hx-disabled-elt="this" hx-include="closest form" hx-params="none" hx-headers="{&quot;X&quot;:&quot;y&quot;}" hx-sync="closest form:abort"></div>"#,
+    "Hx writes its attributes in its parameters' order, so a page writes the same bytes")
+}
+
+@Test func aTriggerTargetWithASpaceIsParenthesized() {
+  #expect(
+    Div(hx: Hx(trigger: [HxTrigger(.click, target: "tr td")]), children: []).render()
+      == #"<div hx-trigger="click target:(tr td)"></div>"#,
+    "htmx reads target: up to a space unless the selector is in parentheses")
+}
+
+@Test func anIDStartingWithADashAndADigitIsEscaped() {
+  #expect(
+    Div(hx: Hx(target: .id("-1x")), children: []).render()
+      == ##"<div hx-target="#-\31 x"></div>"##, "CSS.escape escapes a digit after a leading dash")
+}
+
+@Test func aNegativeTimingTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxSwap(.innerHTML, swapDelay: .seconds(-1))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("give a duration of zero or more"), "stderr: \(stderr)")
+}
+
+@Test func aCustomEventWithACommaTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxTrigger(.custom("saved,closed"))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("an event name holds no whitespace, comma"), "stderr: \(stderr)")
+}

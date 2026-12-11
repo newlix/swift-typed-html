@@ -11,5 +11,10 @@ let package = Package(
       name: "Site",
       dependencies: ["Kit", .product(name: "TypedHTML", package: "swift-typed-html")],
       plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]),
+    .target(
+      name: "Settled",
+      dependencies: [.product(name: "TypedHTML", package: "swift-typed-html")],
+      swiftSettings: [.treatAllWarnings(as: .error)],
+      plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]),
   ]
 )

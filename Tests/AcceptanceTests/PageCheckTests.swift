@@ -670,3 +670,52 @@ func jobsPage() -> Document {
   #expect(lines(structuredPage()) == [])
   #expect(lines(interactivePage()) == [])
 }
+
+@Test func aRowGroupHeaderInATbodyPasses() {
+  let page = Table(
+    rows: .bodies([Tbody(rows: [Tr(cells: [Th(scope: .rowgroup, children: ["Q1"])])])]))
+  #expect(lines(page) == [], "a tbody is a row group")
+}
+
+@Test func aSourceWithATypeBeforeAnotherPasses() {
+  let page = Picture(
+    sources: [ImageSource(type: "image/avif", srcset: "/a.avif"), ImageSource(srcset: "/a.webp")],
+    img: Img(alt: .text("Logo"), src: "/a.png"))
+  #expect(lines(page) == [], "a type lets the browser pass over the source")
+}
+
+@Test func aSourceWhoseMediaIsAllBeforeAnotherIsRefused() {
+  let page = Picture(
+    sources: [
+      ImageSource(srcset: "/a.avif", attributes: [Attribute(name: "media", value: " ALL ")]),
+      ImageSource(srcset: "/a.webp"),
+    ],
+    img: Img(alt: .text("Logo"), src: "/a.png"), fileID: "Pages/Jobs.swift", line: 42)
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: picture: <source> 1 is followed by another source but has no media or type, so the ones after it are never chosen: give it type:, or attributes: [Attribute(name: \"media\", value: …)]"
+    ], "media all, in any case and trimmed, is no media")
+}
+
+@Test func aDocumentsReferenceRefusalsFollowItsOtherRefusals() {
+  let page = document([
+    A(href: "#nowhere", children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 41),
+    Img(alt: .text("Logo"), fileID: "Pages/Jobs.swift", line: 42),
+  ])
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: body > img: <img> without src or srcset: give it src: or srcset:",
+      "Pages/Jobs.swift:41: body > a: href \"#nowhere\" names an id no element has: give the element it means id \"nowhere\", or link elsewhere",
+    ])
+}
+
+@Test func anElementsARIARefusalsAreInNameOrder() {
+  let page = Input(
+    type: .hidden, aria: ARIA(keyshortcuts: "k", label: "Id", roledescription: "r", selected: true),
+    fileID: "Pages/Jobs.swift", line: 42)
+  #expect(
+    lines(page)
+      == ["aria-keyshortcuts", "aria-label", "aria-roledescription", "aria-selected"].map {
+        "Pages/Jobs.swift:42: input: \($0) on <input>: ARIA in HTML allows <input> no aria-* attribute: drop it"
+      }, "refusals come in the same order on every run")
+}

@@ -361,3 +361,37 @@ import TypedHTML
     stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \" help\": an id is one token"), "stderr: \(stderr)")
 }
+
+@Test func aDataNameStartingWithDataTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = DataAttribute(name: "data-id", value: "7")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("give the part after data-"), "stderr: \(stderr)")
+}
+
+@Test func aDataNameHtmxReadsAsAnEventHandlerTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(dataset: [DataAttribute(name: "hx-on-click", value: "x")], children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Div's dataset gives data-hx-on-click, which htmx reads as hx-on-click"),
+    "stderr: \(stderr)")
+}
+
+@Test func aLanguageSubtagOfEightCharactersIsTaken() {
+  #expect(
+    Span(lang: "en-x-private1", children: []).render() == #"<span lang="en-x-private1"></span>"#,
+    "a subtag holds 1 to 8 characters")
+}

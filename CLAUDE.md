@@ -19,8 +19,8 @@ written for agents.
   warnings-as-errors check of a target in its manifest; the gate runs it on `Sources/TypedHTML` and
   `Tests/AcceptanceTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on every build, configured
   by a `typedhtml-lint.txt` at its root.
-- `scripts/plugin.sh` — builds `Tests/PluginFixture`, a package using the plugin, and expects its over-limit body
-  refused as a compiler error; the gate runs it, and `scripts/linux.sh` in the container.
+- `scripts/plugin.sh` — builds `Tests/PluginFixture`, a package using the plugin, and expects each refusal its sources
+  plant as a compiler error, and none of what they plant to pass; the gate runs it, and `scripts/linux.sh` in the container.
 - `scripts/frame-sizes.sh` — the debug test binary's largest stack frames; the gate runs it with `--check` and each
   budget of `LargePageTests`' largest parts (decision 31).
 - `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift` image

@@ -160,3 +160,15 @@ import TypedHTML
       == #"<svg xmlns="http://www.w3.org/2000/svg" class="grid" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="0"/><line x1="0" y1="50%" x2="100%" y2="50%"/></svg>"#
   )
 }
+
+@Test func aPaintURLNamingAnIDWithASpaceTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = G(fill: .url("two words"), children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("ID \"two words\": an id is one token"), "stderr: \(stderr)")
+}
