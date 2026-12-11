@@ -383,7 +383,7 @@ writes the same pages, rendering the same bytes, as parts.
     default, made inline at the call; any other default is a value the call keeps a debug stack slot for, one per
     parameter of every element (decision 31's cause again). Why `nil` costs more scopes is a guess, not read in the
     compiler's source (a `nil` default seems to enter each call's constraint system as a literal). Correctness ranks
-    above how fast an error is reported, so `SourceRulesTests` refuses a parameter defaulted to `.none`.
+    above how fast an error is reported, so decision 35's `sourceFindings` refuses a parameter defaulted to `.none`.
 
     Why the interactive page took four times the others: a one-expression page is one constraint system, and its
     cost grows faster than its size. The same page with 6, 12 and 24 of its cards typechecks in 38, 110 and 394 ms
@@ -519,7 +519,7 @@ writes the same pages, rendering the same bytes, as parts.
     no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
-    is 31 elements and swift-ciderui's 20, and a lower limit has no measured harm behind it.
+    is 31 elements and swift-ciderui's at af7c919 20, and a lower limit has no measured harm behind it.
 
 41. **A `String` is text.** `String` conforms to `Phrasing`, writing itself escaped, so a child that is text is the
     string: `P(children: ["Read ", A(href: "/x", children: ["the note"]), "."])`, and an optional `String` writes
