@@ -379,6 +379,14 @@ private struct BodyCounter: ~Copyable {
         && next?.kind == .word:
         pending = Pending(
           body: (next?.text ?? "", token.line), depth: depth, isProperty: true, line: token.line)
+      case _
+      where ["var", "let"].contains(token.text) && !patternBefore.contains(previous)
+        && next?.text == "(":
+        // A tuple pattern's initializer is one body, named for the pattern: `let (a, b) = …` is "(a, b)".
+        let names = tokens[(index + 2)...].prefix { $0.text != ")" }.filter { $0.kind == .word }
+        pending = Pending(
+          body: ("(" + names.map(\.text).joined(separator: ", ") + ")", token.line), depth: depth,
+          isProperty: true, line: token.line)
       case _ where blockKeywords.contains(token.text):
         pending = Pending(body: nil, depth: depth, isProperty: false, line: token.line)
       case _ where accessors.contains(token.text) && next?.text == "{":

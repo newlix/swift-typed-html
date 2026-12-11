@@ -390,3 +390,7 @@ func aRepeatedShapeNeedsThreeSiblingsOfTwoElementsSideBySide(body: String) {
       "Page.swift:2: error: 3 siblings at line 2 have one shape (P(Em)): \(fix)",
     ])
 }
+
+@Test func aTuplePatternsInitializerIsOneBody() {
+  #expect(sizes("let (a, b) = (Div(children: []), Hr())") == ["Page.swift:1: (a, b): 2"])
+}
