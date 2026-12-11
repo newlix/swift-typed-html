@@ -16,6 +16,20 @@ import Testing
   }
 }
 
+/// What `swift run generate` prints first: a line for each file it wrote, with what it counted.
+@Test func generateReportsEachFileWithWhatItCounted() throws {
+  let reports = try generate(Inputs(root: packageRoot)).files.map(\.report)
+  #expect(
+    reports == [
+      "wrote Sources/TypedHTML/Elements.generated.swift: 111 elements",
+      "wrote Sources/TypedHTML/ARIA.generated.swift: 46 states and properties, 80 roles",
+      "wrote Sources/TypedHTML/Check.generated.swift",
+      "wrote Sources/TypedHTML/SVG.generated.swift: 12 elements",
+      "wrote Sources/SourceRules/ElementNames.generated.swift",
+      "wrote Sources/AttributeRules/AttributeNames.generated.swift",
+    ])
+}
+
 /// The sources `generate` builds, by path.
 private func generatedSources() throws -> [String: String] {
   Dictionary(
@@ -118,6 +132,10 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
     "public protocol PhrasingPart: Tile {}\n",
   ]
   #expect(try nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
+}
+
+/// The lint reads the part protocols and the node protocols TypedHTML declares now.
+@Test func theElementNamesListThePartAndNodeProtocols() throws {
   let source = try #require(try generatedSources()[elementNamesPath])
   #expect(
     source.contains(
@@ -164,6 +182,8 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
   ("\"true\"; \"false\"; the empty string", .keywordPair(on: "true", off: "false")),
   ("\"on\"; \"off\"", .keywordPair(on: "on", off: "off")),
   ("\"yes\"; \"no\"; the empty string", .keywordPair(on: "yes", off: "no")),
+  ("\"\"; \"a\"", .text),
+  ("Set of space-separated tokens consisting of \"a\" \"\"", .keywords(["a"])),
   (
     "Unordered set of unique space-separated tokens, ASCII case-insensitive, consisting of \"allow-forms\"\"allow-popups\"",
     .keywords(["allow-forms", "allow-popups"])
@@ -212,25 +232,31 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
   ),
   ("No role other than link, which is NOT RECOMMENDED.", "el-area", #".only(["link"])"#),
   ("No role Naming Prohibited Otherwise, global aria-* attributes.", "el-legend", ".noRole"),
+  ("Roles: doc-cover or img", "el-x", #".only(["img"])"#),
+  ("Roles: button or link DPub Role: doc-cover", "el-x", #".only(["button", "link"])"#),
 ])
 func anARIAInHTMLCellGivesItsAllowedRoles(cell: String, row: String, want: String) throws {
   #expect(try allowedRoles(cell, row: row) == want)
 }
 
-/// A cell the generator does not read stops it, where it would judge nothing or misjudge.
-@Test func anARIAInHTMLCellNotReadStopsTheGenerator() {
-  let roles = #expect(throws: SpecError.self) {
+/// A cell whose roles the generator does not read stops it, where the page check would judge nothing.
+@Test func anARIAInHTMLCellWhoseRolesAreNotReadStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) {
     try allowedRoles("Authors choose.", row: "el-x")
   }
   #expect(
-    roles?.description
+    error?.description
       == #"spec: html-aria.html: row el-x's roles are not read from "Authors choose.": read them in allowedRoles, or name the row in conditionalRoleRows"#
   )
-  let aria = #expect(throws: SpecError.self) {
+}
+
+/// A cell naming no `aria-*` stops it, where the page check would misread the default as the global attributes.
+@Test func anARIAInHTMLCellNamingNoARIAStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) {
     try allowedARIA("Authors choose.", row: "el-x")
   }
   #expect(
-    aria?.description
+    error?.description
       == #"spec: html-aria.html: row el-x names no aria-* attribute in "Authors choose.": read it in allowedARIA"#
   )
 }
@@ -324,14 +350,40 @@ func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
 
 /// What `generate` prints after the files: each attribute recorded once, where several types of one element read
 /// the same row.
-@Test func theNotesNameWhatIsLeftOutOnce() throws {
+@Test func theNotesNameEachAttributeNotEmittedOnce() throws {
   let notes = try generate(Inputs(root: packageRoot)).notes
-  #expect(notes.contains("no attributes-table row, typed String: form's rel"))
   let prefix = "not emitted, attributes: "
   let line = try #require(notes.first { $0.hasPrefix(prefix) })
   let names = line.dropFirst(prefix.count).components(separatedBy: ", ")
   #expect(names.contains("input's size"))
   #expect(names.count == Set(names).count, "a name twice in \(names)")
+}
+
+/// What `generate` prints after the files: each element and attribute it leaves out, with the reason.
+@Test func theNotesNameWhatIsLeftOutAndWhy() throws {
+  let notes = try generate(Inputs(root: packageRoot)).notes
+  #expect(
+    notes.filter { $0.hasPrefix("not mapped: ") } == [
+      "not mapped: selectedcontent: a button in a select, where the button and its selectedcontent are not built (decision 22)",
+      "not mapped: svg: the subset of SVG sites draw, chosen by hand in Sources/generate/SVGTable.swift (decision 30)",
+      "not mapped: title: Head writes it from its required title (decision 19)",
+      "not mapped: autonomous custom elements: the row names no element",
+    ])
+  #expect(
+    notes.filter { $0.hasPrefix("open keyword list") } == [
+      "open keyword list, typed String: command (button)",
+      "open keyword list, typed String: type (script)",
+    ])
+  for note in [
+    "no attributes-table row, typed String: form's rel",
+    "not taken: global accesskey: its shortcuts collide with those of the browser and of screen readers, and no site of the evidence uses one",
+    "not taken: global writingsuggestions: new to the specification; no site uses it",
+    "not taken: meta's charset: Head writes <meta charset=\"utf-8\"> first (decision 19)",
+    "not taken: colgroup's span: a second way to write a <col span> inside it (decision 21)",
+    "not emitted (neither gomponents' nor an addition, decision 38), elements: bdi, bdo, map, math",
+  ] {
+    #expect(notes.contains(note), "no note \(note)")
+  }
   let handlers = try #require(notes.first { $0.hasPrefix("event handlers, not typed: ") })
   #expect(handlers.contains("body's onafterprint, body's onbeforeprint"))
 }
@@ -370,15 +422,9 @@ func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
   }
 }
 
-@Test func theAdditionsAreRowsOfThePinnedPagesWithTheirNeeds() throws {
-  let inputs = try Inputs(root: packageRoot)
-  let spec = try Spec(inputs)
-  let got = additionProblems(
-    elements: addedElements, attributes: addedAttributes, emitted: spec.emitted,
-    indexElements: spec.indexElements, indexAttributes: Set(spec.attributeRows.map(\.name)),
-    htmxReference: inputs.htmxReference)
-  #expect(got == [])
-}
+/// gomponents' names as `Emitted` reads them from a Go source of one element and one attribute.
+private let oneOfEach = try! Emitted(
+  elementsSource: #"g.El("div")"#, attributesSource: #"g.Attr("class")"#)
 
 @Test(arguments: [
   (
@@ -395,22 +441,19 @@ func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
     "attribute hx-swap-oob: no row of spec/indices.html's attributes table or of htmx's reference: correct the name"
   ),
 ])
-func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) throws {
-  let spec = try Spec(Inputs(root: packageRoot))
+func anAttributeAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) {
   let got = additionProblems(
-    elements: [], attributes: [addition], emitted: spec.emitted, indexElements: spec.indexElements,
-    indexAttributes: Set(spec.attributeRows.map(\.name)), htmxReference: "")
+    elements: [], attributes: [addition], emitted: oneOfEach, indexElements: [],
+    indexAttributes: ["command"], htmxReference: "")
   #expect(got == [want])
 }
 
-@Test func anElementAdditionIsARowOfTheIndexGomponentsLacks() throws {
-  let spec = try Spec(Inputs(root: packageRoot))
+@Test func anElementAdditionIsARowOfTheIndexGomponentsLacks() {
   let got = additionProblems(
     elements: [
       Addition(name: "bdi", need: "x"), Addition(name: "div", need: "x"),
       Addition(name: "marquee", need: "x"),
-    ], attributes: [], emitted: spec.emitted, indexElements: spec.indexElements,
-    indexAttributes: [],
+    ], attributes: [], emitted: oneOfEach, indexElements: ["bdi", "div"], indexAttributes: [],
     htmxReference: "")
   #expect(
     got == [
@@ -419,14 +462,29 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
     ])
 }
 
-@Test func anHtmxAdditionIsARowOfHtmxsReference() throws {
-  let inputs = try Inputs(root: packageRoot)
-  let spec = try Spec(inputs)
-  let reference = inputs.htmxReference
+@Test func anElementAdditionWithoutANeedIsRefused() {
   let got = additionProblems(
-    elements: [], attributes: [Addition(name: "hx-swap-oob", need: "x")], emitted: spec.emitted,
-    indexElements: spec.indexElements, indexAttributes: [], htmxReference: reference)
-  #expect(got == [])
+    elements: [Addition(name: "bdi", need: " ")], attributes: [], emitted: oneOfEach,
+    indexElements: ["bdi"], indexAttributes: [], htmxReference: "")
+  #expect(got == ["bdi: no need written: name the site or part that needs it, and why"])
+}
+
+/// An `hx-` addition is a row of htmx's reference; any other a row of the index, even one the reference names.
+@Test(arguments: [
+  ("hx-swap-oob", [String]()),
+  (
+    "tooltip",
+    [
+      "attribute tooltip: no row of spec/indices.html's attributes table or of htmx's reference: correct the name"
+    ]
+  ),
+])
+func anAttributeAdditionIsARowOfItsOwnPage(name: String, want: [String]) {
+  let reference = #"<a href="/attributes/\#(name)/"><code>\#(name)</code></a>"#
+  let got = additionProblems(
+    elements: [], attributes: [Addition(name: name, need: "x")], emitted: oneOfEach,
+    indexElements: [], indexAttributes: [], htmxReference: reference)
+  #expect(got == want)
 }
 
 @Test func gomponentsNamesAreReadFromItsGoSource() throws {
@@ -436,9 +494,19 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
   #expect(emitted.gomponentsElements.isSuperset(of: ["div", "html", "data", "slot", "style"]))
   #expect(!emitted.gomponentsAttributes.contains("aria-"))
   #expect(!emitted.gomponentsAttributes.contains("data-"))
-  #expect(throws: SpecError.self) {
-    try Emitted(elementsSource: "func Div() {}", attributesSource: "g.Attr(\"class\")")
+}
+
+/// A Go source whose calls are no longer read stops the generator, where it would emit nothing.
+@Test(arguments: [
+  ("func Div() {}", #"g.Attr("class")"#), (#"g.El("div")"#, "func Class() {}"),
+])
+func gomponentsSourceOfAnotherShapeStopsTheGenerator(elements: String, attributes: String) {
+  let error = #expect(throws: SpecError.self) {
+    try Emitted(elementsSource: elements, attributesSource: attributes)
   }
+  #expect(
+    error?.description
+      == #"spec/gomponents: no g.El("…") or g.Attr("…") call read: the Go source changed shape"#)
 }
 
 // Decision 24.

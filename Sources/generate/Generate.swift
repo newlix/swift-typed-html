@@ -14,18 +14,19 @@ enum Generate {
   }
 }
 
-/// What the generator reads, each file once: the pinned pages under spec/ and TypedHTML's hand-written sources.
+/// What the generator reads, each file once: the pinned pages under spec/ and TypedHTML's hand-written sources. A
+/// test changes one page to reach a refusal the committed pages never do.
 struct Inputs {
-  let indices: String
-  let input: String
-  let groupingContent: String
-  let htmlARIA: String
-  let waiARIA: String
-  let htmxReference: String
-  let gomponentsElements: String
-  let gomponentsAttributes: String
+  var indices: String
+  var input: String
+  var groupingContent: String
+  var htmlARIA: String
+  var waiARIA: String
+  var htmxReference: String
+  var gomponentsElements: String
+  var gomponentsAttributes: String
   /// Sources/TypedHTML's Swift files but the generated ones, by file name.
-  let librarySources: [String]
+  var librarySources: [String]
 
   init(root: String) throws {
     func page(_ path: String) throws -> String {

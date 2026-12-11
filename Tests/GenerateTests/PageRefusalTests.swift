@@ -1,0 +1,188 @@
+import Foundation
+import Testing
+
+@testable import generate
+
+// Each page the generator reads, changed or cut to the shape it cannot read: it stops, naming the page and what to
+// correct, where it would otherwise write a library that judges nothing or misjudges.
+
+@Test(arguments: [
+  ("<p>no table</p>", #"spec: no table captioned "List of elements""#),
+  (
+    "<table><caption>List of elements</caption><tr><td>a</table>",
+    #"spec: table "List of elements" has no tbody"#
+  ),
+])
+func aListTableThatCannotBeFoundStopsTheGenerator(page: String, want: String) {
+  let error = #expect(throws: SpecError.self) {
+    try tableRows(captioned: "List of elements", in: page)
+  }
+  #expect(error?.description == want)
+}
+
+@Test func anInputPageWithoutItsTypeTableStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) { try inputTypeKeywords(in: "<p>input</p>") }
+  #expect(error?.description == "spec: input.html has no table with id attr-input-type-keywords")
+}
+
+@Test func aGroupingPageWithoutOlStatesStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) { try olTypeStates(in: "<p>ol</p>") }
+  #expect(error?.description == "spec: grouping-content.html has no ids attr-ol-type-keyword-")
+}
+
+/// A WAI-ARIA page of one property section, whose Value row reads `value`.
+private func ariaPage(property: String, value: String?) -> String {
+  let row = value.map {
+    #"<tr><th class="property-value-head" scope="row">Value:</th><td>\#($0)</td></tr>"#
+  }
+  return #"<section class="property" id="\#(property)"><table>\#(row ?? "")</table></section>"#
+}
+
+@Test(arguments: [
+  (
+    ariaPage(property: "aria-label", value: nil),
+    "spec: wai-aria-1.2.html: aria-label has no Value row"
+  ),
+  (
+    ariaPage(property: "aria-label", value: "colour"),
+    #"spec: wai-aria-1.2.html: aria-label's value type "colour""#
+  ),
+  (
+    ariaPage(property: "aria-busy", value: "true/false"),
+    "spec: wai-aria-1.2.html: no aria-label section"
+  ),
+])
+func anARIAPropertyThatCannotBeReadStopsTheGenerator(page: String, want: String) {
+  let error = #expect(throws: SpecError.self) { try ariaProperties(in: page) }
+  #expect(error?.description == want)
+}
+
+@Test func aWAIARIAPageWithoutRoleSectionsStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) {
+    try ariaRoles(in: #"<section class="role" id="button"></section>"#)
+  }
+  #expect(error?.description == "spec: wai-aria-1.2.html: no role sections")
+}
+
+@Test(arguments: [
+  (
+    "<table><tr><th id=\"el-div\">div<td>generic</table>", "spec: html-aria.html has no rules table"
+  ),
+  (
+    "Rules of ARIA attribute usage by HTML element<table><tr><th id=\"el-div\">div<td>generic<td>Any role<td>more</table>",
+    "spec: html-aria.html: row el-div has 3 cells"
+  ),
+])
+func anARIAInHTMLTableThatCannotBeReadStopsTheGenerator(page: String, want: String) {
+  let error = #expect(throws: SpecError.self) {
+    try htmlARIATableRows(in: page, elements: ["div"], inputTypes: [])
+  }
+  #expect(error?.description == want)
+}
+
+@Test func anElementOfNoARIAInHTMLRowStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) { try ariaAllowance(for: "div", rows: []) }
+  #expect(error?.description == "spec: html-aria.html has no row for div")
+}
+
+/// An indices page whose categories table holds one interactive row, its exceptions `exceptions`.
+private func categoriesPage(interactiveExceptions exceptions: String) -> String {
+  "<table><caption>List of element content categories</caption><tbody>"
+    + "<tr><td>Interactive content<td><code>button</code><td>\(exceptions)</table>"
+}
+
+@Test(arguments: [
+  (
+    "<table><caption>List of element content categories</caption><tbody></table>",
+    "spec: indices.html's categories table has no Interactive content"
+  ),
+  (
+    categoriesPage(interactiveExceptions: "img"),
+    #"spec: indices.html: interactive "img" has no condition"#
+  ),
+  (
+    categoriesPage(interactiveExceptions: "img (if the alt attribute is present)"),
+    #"spec: indices.html: interactive img's condition "if the alt attribute is present" is not read"#
+  ),
+])
+func aCategoriesTableThePageCheckCannotReadStopsTheGenerator(indices: String, want: String) {
+  let error = #expect(throws: SpecError.self) {
+    try CheckTablesEmitter(indices: indices, waiARIA: "", htmlARIARows: [])
+  }
+  #expect(error?.description == want)
+}
+
+@Test(arguments: [
+  (
+    #"<section class="role" id="generic"><td class="role-disallowed"></td></section>"#,
+    "spec: wai-aria-1.2.html: generic prohibits no aria-label"
+  ),
+  (
+    #"<section class="role" id="generic"><td class="role-disallowed"><code>aria-label</code></td></section>"#,
+    "spec: wai-aria-1.2.html: roletype supports no aria-hidden"
+  ),
+])
+func aRoleTableThePageCheckReliesOnMissingStopsTheGenerator(waiARIA: String, want: String) throws {
+  let indices = try Inputs(root: packageRoot).indices
+  let error = #expect(throws: SpecError.self) {
+    try CheckTablesEmitter(indices: indices, waiARIA: waiARIA, htmlARIARows: [])
+  }
+  #expect(error?.description == want)
+}
+
+@Test func aRequiredParameterOfATypeWithNoPhraseStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) {
+    try requiredRefusals(of: "Box", parameters: ["shape: Shape"])
+  }
+  #expect(
+    error?.description == "no phrase for Shape: add how one is written to Refusals.swift's phrases")
+}
+
+/// An `el-input-` row of no input type keys nothing, so the page check would read no rule for it.
+@Test func anARIAInHTMLInputRowOfNoTypeStopsTheGenerator() {
+  let error = #expect(throws: SpecError.self) {
+    try htmlARIARowKey("el-input-colour", elements: ["input"], inputTypes: ["color"])
+  }
+  #expect(
+    error?.description
+      == "spec: html-aria.html: row el-input-colour is no element of indices.html, no input type and no row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+  )
+}
+
+@Test func aCellsTextIsItsWordsWithEntitiesDecoded() {
+  let cell = Cell(html: "<a href=x>Tom &amp; Jerry</a>\n  &lt;b&gt; &quot;q&quot; &amp;lt;")
+  #expect(cell.text == #"Tom & Jerry <b> "q" &lt;"#)
+}
+
+/// Each keyword once, in the table's order, though the table names each more than once.
+@Test func theInputTypesAreTheKeywordTablesKeywords() throws {
+  let page =
+    "<table id=attr-input-type-keywords><tr><td><a href=#attr-input-type-text-keyword>text</a>"
+    + "<a href=#attr-input-type-text-keyword>text</a><tr><td><a href=#attr-input-type-search-keyword>"
+    + "search</a></table><a href=#attr-input-type-week-keyword>week</a>"
+  #expect(try inputTypeKeywords(in: page) == ["text", "search"])
+}
+
+/// A section whose own tag has no id is no property, though an element inside it has one.
+@Test func aSectionWithoutItsOwnIdIsNoProperty() throws {
+  let page =
+    #"<section class="property"><p id="aria-x">x</p></section>"#
+    + #"<section class="property" id="aria-label"><table><tr><th class="property-value-head" scope="row">Value:</th><td>string</td></tr></table></section>"#
+  #expect(try ariaProperties(in: page).map(\.name) == ["aria-label"])
+}
+
+/// Whether a row of html-aria.html allows a role at all, by the words that open its list.
+@Test(arguments: [
+  ("Any role", true),
+  ("Roles: button or link.", true),
+  ("Role: alertdialog. Global aria-* attributes.", true),
+  (
+    "The following roles are allowed, but are NOT RECOMMENDED: button. Global aria-* attributes.",
+    true
+  ),
+  ("No role Naming Prohibited Otherwise, global aria-* attributes.", false),
+])
+func anARIAInHTMLRowAllowsARoleWhenItListsOne(rules: String, want: Bool) {
+  let row = HTMLARIATableRow(id: "el-x", key: .elements(["x"]), implicitRole: "", rules: rules)
+  #expect(row.allowance.allowsRole == want)
+}
