@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 /// `reason` is never read: it explains each use where it stands, so it traps empty, as `Words` do (decision 10).
 @_spi(Raw)
 public struct Raw: Phrasing, WalkedNode {

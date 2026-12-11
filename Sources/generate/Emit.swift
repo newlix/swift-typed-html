@@ -30,7 +30,7 @@ struct Emitter {
     ])
   }
 
-  /// typedhtml-lint's row of each element type.
+  /// The row of each element type in `AttributeRules`' table, which TypedHTML's trap and typedhtml-lint read.
   var typedAttributesRows: [TypedAttributesRow] {
     spec.elements.flatMap { element in
       typeNames(element).map { name in
@@ -193,11 +193,6 @@ struct Emitter {
     out += "    for attribute in dataset {\n      attribute.render(into: &writer)\n    }\n"
     out += "    for attribute in attributes {\n      attribute.render(into: &writer)\n    }\n"
     out += "  }\n}\n"
-    out +=
-      "\n/// `attributes:` refuses these on every element (decision 28).\n"
-    out += "let typedGlobalAttributes: [String: String] = [\n"
-    out += htmlGlobals.map { "  \"\($0.key)\": \"\($0.value)\"," }.joined(separator: "\n")
-    out += "\n]\n"
     return out
   }
 
@@ -234,15 +229,6 @@ struct Emitter {
     if let note = structure?.note { out += "/// \(note)\n" }
     if let spi = structure?.spi { out += "@_spi(\(spi))\n" }
     out += "public struct \(typeName): \(protocols), WalkedNode {\n"
-    out += "  static let refusedAttributes: [String: String] = ["
-    out +=
-      element.refusedAttributes.isEmpty
-      ? ":"
-      : "\n"
-        + element.refusedAttributes.map { "    \"\($0.name)\": \(swiftLiteral($0.fix)),\n" }
-        .joined()
-        + "  "
-    out += "]\n"
     out += "  let storage: Storage\n"
     var stored = element.attributes.map {
       (name: identifier(lowerCamel($0.name)), type: storedType($0, element: element.name))
@@ -282,13 +268,7 @@ struct Emitter {
     out += (parameters + initLocation).map { "    \($0)" }.joined(separator: ",\n")
     out += "\n  ) {\n"
     out += "    let site = CallSite(fileID: fileID, line: line)\n"
-    out += "    checkUntyped(\n"
-    out +=
-      "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.refusedAttributes,\n"
-    let refusal = ariaRefusal(element, typeName: typeName).map(swiftLiteral) ?? "nil"
-    out +=
-      "      globals: typedGlobalAttributes, ariaRefusal: \(refusal), hx: \(element.allowance.allowsARIA),\n"
-    out += "      at: site)\n"
+    out += "    checkUntyped(attributes, dataset: dataset, element: \"\(typeName)\", at: site)\n"
     for attribute in element.attributes + globals {
       if let check = valueCheck(attribute, element: element.name) { out += "    \(check)\n" }
     }

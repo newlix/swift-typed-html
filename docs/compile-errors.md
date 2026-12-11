@@ -135,5 +135,6 @@ cannot be improved, each for the reason in its row. A new mistake gets a fixture
 An attribute TypedHTML types, given through `attributes:` (`Div(attributes: [Attribute(name: "id", value: "x")])`),
 compiles: an `Attribute`'s name is a `StaticString`, whose text the compiler does not check without a macro (decision
 28). Its init traps on the first render, at the caller's line (decision 32): `Div's attributes give id, which
-TypedHTML decides for Div: pass it as the init's parameter`; an `aria-*` or `role` name, an `hx-*` name, a `data-*`
-name and an event handler each trap naming the parameter that takes it.
+TypedHTML decides for Div: pass it as id:`; an `aria-*` or `role` name, an `hx-*` name and a `data-*` name each
+trap naming the parameter that takes it (or saying the element takes none), and an event handler (`on*`, `hx-on*`)
+names a Script file.

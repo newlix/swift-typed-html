@@ -302,7 +302,10 @@ import TypedHTML
   let handler = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Circle(r: 1, attributes: [Attribute(name: "hx-on:click", value: "go()")])
   }
-  let stderr = [attribute, dataset, handler].map {
+  let dataHandler = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = G(dataset: [DataAttribute(name: "hx-on-click", value: "go()")])
+  }
+  let stderr = [attribute, dataset, handler, dataHandler].map {
     String(decoding: $0?.standardErrorContent ?? [], as: UTF8.self)
   }
   #expect(
@@ -317,4 +320,8 @@ import TypedHTML
     stderr[2].contains(
       "Circle's attributes give hx-on:click, an event handler, which runs inline script: use a Script file\n"
     ), "\(stderr[2])")
+  #expect(
+    stderr[3].contains(
+      "G's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file\n"
+    ), "\(stderr[3])")
 }

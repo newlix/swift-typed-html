@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 /// htmx 2.0.11, pinned in spec/htmx/ (decision 27). What `Hx` lacks (`hx-swap-oob`, `hx-ext`) goes through
 /// `attributes:`.
 public struct Hx: Sendable {
@@ -112,27 +114,28 @@ public struct Hx: Sendable {
 
     func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
       request?.render(into: &writer)
-      writer.attribute("hx-target", target?.text)
-      writer.namedIDs("hx-target", target.map { $0.ids } ?? [])
-      writer.attribute("hx-swap", swap?.text)
+      writer.attribute(HxAttribute.target.name, target?.text)
+      writer.namedIDs(HxAttribute.target.name, target.map { $0.ids } ?? [])
+      writer.attribute(HxAttribute.swap.name, swap?.text)
       writer.attribute(
-        "hx-trigger", trigger.isEmpty ? nil : trigger.map(\.text).joined(separator: ", "))
-      writer.namedIDs("hx-trigger", trigger.flatMap(\.ids))
-      writer.attribute("hx-select", select?.value)
-      writer.attribute("hx-vals", vals.isEmpty ? nil : json(vals))
-      writer.attribute("hx-confirm", confirm)
-      writer.attribute("hx-indicator", commaSeparated(indicator))
-      writer.namedIDs("hx-indicator", indicator.flatMap(\.ids))
-      writer.attribute("hx-push-url", pushURL?.text)
-      writer.keywordPair("hx-boost", boost, on: "true", off: "false")
-      writer.attribute("hx-disabled-elt", commaSeparated(disabledElt))
-      writer.namedIDs("hx-disabled-elt", disabledElt.flatMap(\.ids))
-      writer.attribute("hx-include", commaSeparated(include))
-      writer.namedIDs("hx-include", include.flatMap(\.ids))
-      writer.attribute("hx-params", params?.text)
-      writer.attribute("hx-headers", headers.isEmpty ? nil : json(headers))
-      writer.attribute("hx-sync", sync?.text)
-      writer.namedIDs("hx-sync", sync.map { $0.element.ids } ?? [])
+        HxAttribute.trigger.name,
+        trigger.isEmpty ? nil : trigger.map(\.text).joined(separator: ", "))
+      writer.namedIDs(HxAttribute.trigger.name, trigger.flatMap(\.ids))
+      writer.attribute(HxAttribute.select.name, select?.value)
+      writer.attribute(HxAttribute.vals.name, vals.isEmpty ? nil : json(vals))
+      writer.attribute(HxAttribute.confirm.name, confirm)
+      writer.attribute(HxAttribute.indicator.name, commaSeparated(indicator))
+      writer.namedIDs(HxAttribute.indicator.name, indicator.flatMap(\.ids))
+      writer.attribute(HxAttribute.pushURL.name, pushURL?.text)
+      writer.keywordPair(HxAttribute.boost.name, boost, on: "true", off: "false")
+      writer.attribute(HxAttribute.disabledElt.name, commaSeparated(disabledElt))
+      writer.namedIDs(HxAttribute.disabledElt.name, disabledElt.flatMap(\.ids))
+      writer.attribute(HxAttribute.include.name, commaSeparated(include))
+      writer.namedIDs(HxAttribute.include.name, include.flatMap(\.ids))
+      writer.attribute(HxAttribute.params.name, params?.text)
+      writer.attribute(HxAttribute.headers.name, headers.isEmpty ? nil : json(headers))
+      writer.attribute(HxAttribute.sync.name, sync?.text)
+      writer.namedIDs(HxAttribute.sync.name, sync.map { $0.element.ids } ?? [])
     }
 
     private func commaSeparated(_ selectors: [HxSelector]) -> String? {
@@ -140,14 +143,6 @@ public struct Hx: Sendable {
     }
   }
 }
-
-/// `dataset:` refuses them too: htmx reads `data-hx-*` as `hx-*` (decision 28).
-let hxAttributeNames: Set<String> = [
-  "hx-get", "hx-post", "hx-put", "hx-patch", "hx-delete", "hx-target", "hx-swap", "hx-trigger",
-  "hx-select", "hx-vals", "hx-confirm", "hx-indicator", "hx-push-url", "hx-boost",
-  "hx-disabled-elt",
-  "hx-include", "hx-params", "hx-headers", "hx-sync",
-]
 
 public enum HxRequest: Sendable {
   case get(URLValue)
@@ -158,11 +153,11 @@ public enum HxRequest: Sendable {
 
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
     switch self {
-    case .get(let url): writer.url("hx-get", url)
-    case .post(let url): writer.url("hx-post", url)
-    case .put(let url): writer.url("hx-put", url)
-    case .patch(let url): writer.url("hx-patch", url)
-    case .delete(let url): writer.url("hx-delete", url)
+    case .get(let url): writer.url(HxAttribute.get.name, url)
+    case .post(let url): writer.url(HxAttribute.post.name, url)
+    case .put(let url): writer.url(HxAttribute.put.name, url)
+    case .patch(let url): writer.url(HxAttribute.patch.name, url)
+    case .delete(let url): writer.url(HxAttribute.delete.name, url)
     }
   }
 }

@@ -36,26 +36,8 @@ struct SVGCommon: Sendable {
   }
 }
 
-/// `attributes:` refuses these on every SVG element (decision 28).
-let svgTypedAttributes: [String: String] = [
-  "id": "pass it as id:",
-  "class": "pass it as class:",
-  "fill": "pass it as fill:",
-  "stroke": "pass it as stroke:",
-  "stroke-width": "pass it as strokeWidth:",
-  "stroke-linecap": "pass it as strokeLinecap:",
-  "stroke-linejoin": "pass it as strokeLinejoin:",
-  "xmlns": "SVG writes it: leave it out",
-]
-
 /// `<svg>`.
 public struct SVG: Phrasing, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "viewBox": "pass it as viewBox:",
-    "preserveAspectRatio": "pass it as preserveAspectRatio:",
-    "width": "pass it as width:",
-    "height": "pass it as height:",
-  ]
   let storage: Storage
 
   public init(
@@ -79,10 +61,7 @@ public struct SVG: Phrasing, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "SVG", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: nil, hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "SVG", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -279,7 +258,6 @@ public struct SVG: Phrasing, WalkedNode {
 
 /// `<g>`.
 public struct G: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -297,10 +275,7 @@ public struct G: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "G", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "G takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "G", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -416,13 +391,6 @@ extension G: Flow {}
 
 /// `<defs>`.
 public struct Defs: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "fill": "Defs draws nothing: give it to the shapes inside",
-    "stroke": "Defs draws nothing: give it to the shapes inside",
-    "stroke-width": "Defs draws nothing: give it to the shapes inside",
-    "stroke-linecap": "Defs draws nothing: give it to the shapes inside",
-    "stroke-linejoin": "Defs draws nothing: give it to the shapes inside",
-  ]
   let storage: Storage
 
   public init(
@@ -435,10 +403,7 @@ public struct Defs: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Defs", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Defs takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Defs", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -611,9 +576,6 @@ extension SVGTitle: Flow {}
 
 /// `<path>`.
 public struct Path: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "d": "pass it as d:",
-  ]
   let storage: Storage
 
   public init(
@@ -631,10 +593,7 @@ public struct Path: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Path", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Path takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Path", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -744,11 +703,6 @@ extension Path: Flow {}
 
 /// `<circle>`.
 public struct Circle: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "cx": "pass it as cx:",
-    "cy": "pass it as cy:",
-    "r": "pass it as r:",
-  ]
   let storage: Storage
 
   public init(
@@ -768,10 +722,7 @@ public struct Circle: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Circle", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Circle takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Circle", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -898,12 +849,6 @@ extension Circle: Flow {}
 
 /// `<ellipse>`.
 public struct Ellipse: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "cx": "pass it as cx:",
-    "cy": "pass it as cy:",
-    "rx": "pass it as rx:",
-    "ry": "pass it as ry:",
-  ]
   let storage: Storage
 
   public init(
@@ -924,10 +869,7 @@ public struct Ellipse: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Ellipse", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Ellipse takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Ellipse", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1062,14 +1004,6 @@ extension Ellipse: Flow {}
 
 /// `<rect>`.
 public struct Rect: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "x": "pass it as x:",
-    "y": "pass it as y:",
-    "width": "pass it as width:",
-    "height": "pass it as height:",
-    "rx": "pass it as rx:",
-    "ry": "pass it as ry:",
-  ]
   let storage: Storage
 
   public init(
@@ -1092,10 +1026,7 @@ public struct Rect: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Rect", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Rect takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Rect", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1246,14 +1177,6 @@ extension Rect: Flow {}
 
 /// `<line>`.
 public struct Line: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "x1": "pass it as x1:",
-    "y1": "pass it as y1:",
-    "x2": "pass it as x2:",
-    "y2": "pass it as y2:",
-    "fill": "a line has no inside to fill: leave it out",
-    "stroke-linejoin": "a line has no joins: leave it out",
-  ]
   let storage: Storage
 
   public init(
@@ -1272,10 +1195,7 @@ public struct Line: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Line", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Line takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Line", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1481,9 +1401,6 @@ extension Line: Flow {}
 
 /// `<polyline>`.
 public struct Polyline: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "points": "pass it as points:",
-  ]
   let storage: Storage
 
   public init(
@@ -1501,10 +1418,7 @@ public struct Polyline: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Polyline", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Polyline takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Polyline", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1614,9 +1528,6 @@ extension Polyline: Flow {}
 
 /// `<polygon>`.
 public struct Polygon: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "points": "pass it as points:",
-  ]
   let storage: Storage
 
   public init(
@@ -1634,10 +1545,7 @@ public struct Polygon: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Polygon", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Polygon takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Polygon", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1747,13 +1655,6 @@ extension Polygon: Flow {}
 
 /// `<use>`.
 public struct Use: SVGContent, WalkedNode {
-  static let refusedAttributes: [String: String] = [
-    "href": "pass it as href:",
-    "x": "pass it as x:",
-    "y": "pass it as y:",
-    "width": "pass it as width:",
-    "height": "pass it as height:",
-  ]
   let storage: Storage
 
   public init(
@@ -1775,10 +1676,7 @@ public struct Use: SVGContent, WalkedNode {
     line: UInt = #line
   ) {
     let site = CallSite(fileID: fileID, line: line)
-    checkUntyped(
-      attributes, dataset: dataset, element: "Use", typed: Self.refusedAttributes,
-      globals: svgTypedAttributes, ariaRefusal: "Use takes no role or aria-* attribute", hx: false,
-      at: site)
+    checkUntyped(attributes, dataset: dataset, element: "Use", at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)

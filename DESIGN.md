@@ -78,7 +78,9 @@ writes the same pages, rendering the same bytes, as parts.
     `Style`, refused when it would end its element (decision 29). Rendering cannot fail and throws nothing.
 13. **No Foundation, no environment.** The library uses the standard library alone, so its names never collide with a
     site's imports and it builds fast on Linux; decision 35's source rules refuse any `import` under
-    `Sources/TypedHTML`.
+    `Sources/TypedHTML` but `internal import AttributeRules`, a target of this package and no product, itself with no
+    `import` at all: the name rules and their texts the library shares with decision 40's lint, the names `Hx`
+    writes (27), and infra's ASCII bytes. Internal, so a consumer builds it but never imports it or sees its names.
 14. **Elements are generated** from the WHATWG HTML index, ARIA in HTML and WAI-ARIA, pinned with their dates
     (`spec/`); a test compares the generated files with what the generator writes. Names are the specification's in
     UpperCamelCase; a name Foundation declares takes the suffix `Element` (`DataElement`, `ProgressElement`), found by
@@ -184,13 +186,17 @@ writes the same pages, rendering the same bytes, as parts.
     next(_:)` ("invalid redeclaration"). Timings are the standard library's `Duration`, which is why the package needs
     macOS 13. `vals` and `headers` are `[String: String]` written as JSON in key order, so no value is spliced into
     JSON by hand. What the pages leave open stays `String`: a `CSSSelector`'s text, a `Paint.color`, an event filter.
-    `hx-on*` is not taken (inline script) and `attributes:` refuses it; the htmx attributes `Hx` lacks (`hx-swap-oob`,
-    `hx-ext`, …) go through `attributes:`.
+    `hx-on*` is not taken (inline script): `attributes:` refuses it, and `dataset:` `data-hx-on*`, as an event
+    handler, its fix a Script file, which `hx:` is not. The htmx attributes `Hx` lacks (`hx-swap-oob`, `hx-ext`, …)
+    go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute` (13), which its render
+    writes and the refusals of 28 and 40 read.
 28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not
     type, after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init traps on
     a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or `role`,
     a name `Hx` writes, any `data-*`, an event handler, a name given twice, or a name with a capital or a character a
-    name cannot hold. A name a parameter writes or a decision leaves out traps naming its fix in the init's own words,
+    name cannot hold. Each rule but the repeat, with its text, is a function of `AttributeRules` (13) over its table
+    the generator writes, one row an element type, which decision 40's lint calls on a literal too. A name a
+    parameter writes or a decision leaves out traps naming its fix in the init's own words,
     which the generator writes per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type
     that takes it (`InlineScript`'s `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names
     `resource: .src(…)`); the generator stops at a refused name it has no fix for. On an element that takes no
@@ -367,9 +373,9 @@ writes the same pages, rendering the same bytes, as parts.
 35. **A value never changes, and a render or a check reads nothing but the node.** So a page writes the same bytes
     and the same refusals in every run, and a value is safe to share across threads without a lock. Held three
     ways:
-    - `Tests/SourceRulesTests` reads every file of `Sources/TypedHTML` and refuses what can change a value or reach
-      outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a public class, any `import`, and the names
-      `impureNames` lists with what each reaches). The rules are `sourceFindings` in the `SourceRules` product, with the
+    - `Tests/SourceRulesTests` reads every file of `Sources/TypedHTML` and `Sources/AttributeRules` (13) and refuses
+      what can change a value or reach outside the node (`@unchecked`, `nonisolated(unsafe)`, a stored `var`, a
+      public class, any `import` but 13's, and the names `impureNames` lists with what each reaches). The rules are `sourceFindings` in the `SourceRules` product, with the
       small lexer decision 40's tool shares (not swift-syntax, which a consumer would download and build for one test),
       so a package building parts on TypedHTML applies them to its own library from its tests, naming the modules it may
       import and adding its own rules over the same tokens (a string or regex token keeps its literal's text, which
@@ -547,7 +553,7 @@ writes the same pages, rendering the same bytes, as parts.
     `id:` argument, or an item of its `class:` list, empty or holding whitespace (`ID "…"` and `Class "…"`'s words);
     an `Attribute(name:` the init refuses (a space, quote, `>`, `/` or `=`; a capital), and one the element's
     `attributes:` refuses where the call is an item of an element's `attributes: [` (the names it types,
-    `Sources/SourceRules/AttributeNames.generated.swift`, from the generator's tables and `Hx.swift`'s names, with
+    `Sources/AttributeRules/AttributeNames.generated.swift`, from the generator's tables, and `HxAttribute`'s, with
     whether the element takes `aria:` and `hx:` and the words its trap says when not; `aria-*` and `role`; htmx's
     typed names; `data-*`; an event handler); out of an element's list, only what every element refuses, in
     the trap's words with `an element's attributes` for the element's and `id` or `class` decided `for every element`; a
@@ -563,9 +569,12 @@ writes the same pages, rendering the same bytes, as parts.
     without one; the gate's run on `Sources/TypedHTML` and `Tests/AcceptanceTests` gives none, as the library declares
     those conformances itself and its tests declare a node of a site's own (`PageCheckTests`' `Badge`, `StackTests`'
     `Opaque`) and write trapping literals (`AttributeTests`) to hold its fallback and its traps. Not an import rule:
-    the tests import TypedHTML as a consumer does. The literal rule's name checks repeat the library's predicates
-    (`isOneToken`, `isAttributeNameSyntax`, `isDataAttributeName`), and a test compares the two over every byte form
-    they tell apart.
+    the tests import TypedHTML as a consumer does. The literal rule and the library's traps call one set of functions
+    with their texts, the `AttributeRules` target below both (`idRefusal`, `classRefusal`, `attributeNameRefusal`,
+    `dataAttributeNameRefusal`, `attributeRefusal`, with the element's row of the generated table, and the trap's
+    `datasetRefusal`), so the build's refusal is the first render's trap (a test runs both on one literal), and the
+    plugin builds that target without TypedHTML (a clean build of the tool takes about 5 s; `scripts/plugin.sh`
+    fails when building it builds TypedHTML).
 
     **The plugin.** A SwiftPM build tool plugin runs `typedhtml-lint` over the target's Swift files as one build
     command, every module it depends on given with `--parts-from` but TypedHTML (it declares no part, and its names read

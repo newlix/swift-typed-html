@@ -1,8 +1,8 @@
+import AttributeRules
 import Foundation
 import SourceRules
 import Testing
-
-@testable import TypedHTML
+import TypedHTML
 
 // Decision 40: the tool's command line, its config, the part it names, and the rules over a consumer's sources.
 
@@ -436,55 +436,47 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
   #expect(try consumerLint(source).count == 2)
 }
 
-/// Each literal refusal's fixed words are the library's trap's, so the build says what the first render would.
-@Test func theLiteralRefusalsUseTheLibrarysTrapWords() throws {
-  let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-    .deletingLastPathComponent().appending(path: "Sources/TypedHTML")
-  let library = try ["Attributes.swift", "Values.swift"].map {
-    try String(contentsOf: root.appending(path: $0), encoding: .utf8)
-  }.joined()
-  for words in [
-    "an id is one token, not empty and without whitespace; write it as one word such as",
-    "a Class is one class name; write each as its own value, as in",
-    "a name holds no space, quote,",
-    "the HTML parser lowers a name (and gives SVG's its capitals back): write it as",
-    "give the part after data-, in lowercase ASCII letters, digits,",
-    "which the HTML parser reads as SVG's",
-    "which TypedHTML decides for",
-    "pass it as role: or aria: ARIA(…)", "pass it as hx: Hx(…)", "takes no htmx attributes",
-    "pass it as dataset: [DataAttribute(name:value:)]",
-    "an event handler, which runs inline script: ", "use htmx (hx:) or a Script file",
-    "use a Script file",
-  ] {
-    #expect(library.contains(words), "\(words)")
-  }
-}
-
 /// A protocol TypedHTML adds that refines `Node` needs its fix written before the lint refuses it.
 @Test func eachNodeProtocolHasItsFix() {
   #expect(Set(nodeProtocolFixes.keys) == nodeProtocolNames)
 }
 
-/// The lint's literal rule refuses what the library's traps refuse: each name of every byte form a check tells apart.
-@Test func theLiteralChecksTakeWhatTheLibrarysTake() {
-  let bytes: [UInt8] = [
-    0x00, 0x09, 0x0A, 0x0C, 0x0D, 0x1F, 0x20, 0x22, 0x27, 0x2D, 0x2E, 0x2F, 0x30, 0x3C, 0x3D, 0x3E,
-    0x41, 0x5A,
-    0x5F, 0x61, 0x7A, 0x7F, 0xC3,
-  ]
-  var names = ["", "data-", "data-x", "datax", "é", "a\u{0B}b"]
-  for byte in bytes {
-    for form in [[byte], [0x61, byte], [byte, 0x61], [0x61, byte, 0x62]] {
-      names.append(String(decoding: form, as: UTF8.self))
+/// The lint's refusal of a literal and the library's trap on it are one function's text (`AttributeRules`), so the
+/// build says what the first render would.
+@Test func aLiteralTheLintRefusesTrapsWithTheSameText() async throws {
+  let source =
+    "func page() {\n  _ = Button(attributes: [Attribute(name: \"hx-on:click\", value: \"go()\")], children: [])\n}\n"
+  let found = try consumerLint(source)
+  #expect(
+    found == [
+      "Page.swift:2: error: Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file"
+    ])
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Button(attributes: [Attribute(name: "hx-on:click", value: "go()")], children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  let text = try #require(found.first?.split(separator: "error: ", maxSplits: 1).last)
+  #expect(stderr.contains(String(text)), "stderr: \(stderr)")
+}
+
+/// The htmx names the library's trap and the lint refuse are the ones `Hx` writes, every field and verb set.
+@Test func theRefusedHtmxNamesAreTheOnesHxWrites() {
+  let full = Div(
+    hx: Hx(
+      request: .post("/save"), target: .closest("tr"), swap: HxSwap(.outerHTML),
+      trigger: [HxTrigger(.submit)], select: "main", vals: ["a": "1"], confirm: "Sure?",
+      indicator: [.find(".spinner")], pushURL: .false, boost: false, disabledElt: [.this],
+      include: [.closest("form")], params: .noParams, headers: ["X": "y"],
+      sync: HxSync(.closest("form"), strategy: .abort)),
+    children: []
+  ).render()
+  let verbs = [HxRequest.get("/a"), .put("/a"), .patch("/a"), .delete("/a")].map {
+    Div(hx: Hx(request: $0), children: []).render()
+  }
+  let written = ([full] + verbs).flatMap { html in
+    html.split(separator: " ").compactMap { word in
+      word.hasPrefix("hx-") ? word.split(separator: "=").first.map(String.init) : nil
     }
   }
-  for name in names {
-    #expect(SourceRules.isOneToken(name) == TypedHTML.isOneToken(name), "\(name.debugDescription)")
-    #expect(
-      SourceRules.isAttributeNameSyntax(name) == TypedHTML.isAttributeNameSyntax(name),
-      "\(name.debugDescription)")
-    #expect(
-      SourceRules.isDataAttributeName(name) == TypedHTML.isDataAttributeName(name),
-      "\(name.debugDescription)")
-  }
+  #expect(Set(written) == hxAttributeNames)
 }

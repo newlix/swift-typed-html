@@ -22,16 +22,21 @@ let package = Package(
     .plugin(name: "TypedHTMLLint", targets: ["TypedHTMLLint"]),
   ],
   targets: [
-    .target(name: "TypedHTML", swiftSettings: library),
+    // The attribute-name rules and their texts, which TypedHTML's traps and typedhtml-lint's literal refusals both
+    // call, so the plugin builds them without the library (DESIGN.md decision 40). The standard library alone.
+    .target(name: "AttributeRules", swiftSettings: strict),
+    .target(name: "TypedHTML", dependencies: ["AttributeRules"], swiftSettings: library),
     .executableTarget(name: "generate", swiftSettings: gated),
     // Decision 35's rules and decision 40's body size rule, and the lexer they share.
-    .target(name: "SourceRules", swiftSettings: strict),
+    .target(name: "SourceRules", dependencies: ["AttributeRules"], swiftSettings: strict),
     .executableTarget(name: "typedhtml-lint", dependencies: ["SourceRules"], swiftSettings: strict),
     .plugin(name: "TypedHTMLLint", capability: .buildTool(), dependencies: ["typedhtml-lint"]),
     .testTarget(name: "AcceptanceTests", dependencies: ["TypedHTML"], swiftSettings: gated),
     .testTarget(name: "GenerateTests", dependencies: ["generate"], swiftSettings: gated),
-    // TypedHTML: its name checks, which the lint's literal rule repeats, compared in a test.
+    // TypedHTML: a name the lint refuses in a literal traps with the same text at the first render; AttributeRules:
+    // the htmx names it refuses are those Hx writes.
     .testTarget(
-      name: "SourceRulesTests", dependencies: ["SourceRules", "TypedHTML"], swiftSettings: gated),
+      name: "SourceRulesTests", dependencies: ["SourceRules", "TypedHTML", "AttributeRules"],
+      swiftSettings: gated),
   ]
 )

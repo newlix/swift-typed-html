@@ -12,7 +12,7 @@ import Testing
     (ariaGeneratedPath, readARIA(root: packageRoot).source),
     (checkGeneratedPath, readCheckTables(root: packageRoot).source), (svgGeneratedPath, svg.source),
     (elementNamesPath, elementNamesSource(root: packageRoot, emitter: emitter, svg: svg)),
-    (attributeNamesPath, attributeNamesSource(root: packageRoot, emitter: emitter, svg: svg)),
+    (attributeNamesPath, attributeNamesSource(emitter: emitter, svg: svg)),
   ] {
     let got = try String(contentsOfFile: packageRoot + "/" + path, encoding: .utf8)
     #expect(got == want, "\(path) is stale: run swift run generate")
@@ -21,19 +21,33 @@ import Testing
 
 @Test func theAttributeNamesAreEachElementsTypedNames() throws {
   let source = try attributeNamesSource(
-    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
-    svg: SVGEmitter(elements: svgElements))
+    emitter: Emitter(spec: readSpec(root: packageRoot)), svg: SVGEmitter(elements: svgElements))
   for row in [
     "  \"A\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\", \"download\": \"pass it as download:\", \"rel\": \"pass it as rel:\", \"type\": \"pass it as type:\", \"referrerpolicy\": \"pass it as referrerpolicy:\"], globals: htmlTypedGlobals, ariaRefusal: nil, takesHx: true),\n",
     "  \"Base\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\"], globals: htmlTypedGlobals, ariaRefusal: \"ARIA in HTML allows Base no role or aria-* attribute\", takesHx: false),\n",
     "  \"SVG\": TypedAttributes(own: [\"viewBox\": \"pass it as viewBox:\", \"preserveAspectRatio\": \"pass it as preserveAspectRatio:\", \"width\": \"pass it as width:\", \"height\": \"pass it as height:\"], globals: svgTypedGlobals, ariaRefusal: nil, takesHx: false),\n",
     "  \"G\": TypedAttributes(own: [:], globals: svgTypedGlobals, ariaRefusal: \"G takes no role or aria-* attribute\", takesHx: false),\n",
     "\"fill\": \"a line has no inside to fill: leave it out\"",
-    "  \"hx-get\",\n", "  \"tabindex\": \"pass it as tabindex:\",\n",
+    "  \"tabindex\": \"pass it as tabindex:\",\n",
     "  \"stroke-width\": \"pass it as strokeWidth:\",\n",
     "  \"xmlns\": \"SVG writes it: leave it out\",\n",
   ] {
     #expect(source.contains(row), "no \(row)")
+  }
+}
+
+/// Each element's init traps through its row of `AttributeRules`' table, so none falls back to the rule for an
+/// element not read.
+@Test func eachElementCheckingItsAttributesHasARow() throws {
+  let emitter = try Emitter(spec: readSpec(root: packageRoot))
+  let svg = try SVGEmitter(elements: svgElements)
+  let rows = attributeNamesSource(emitter: emitter, svg: svg)
+  let marker = "checkUntyped(attributes, dataset: dataset, element: \""
+  let inits = try [emitter.source, svg.source].joined().components(separatedBy: marker).dropFirst()
+  #expect(inits.count > 100)
+  for call in inits {
+    let name = String(call.prefix { $0 != "\"" })
+    #expect(rows.contains("  \"\(name)\": TypedAttributes("), "no row for \(name)")
   }
 }
 

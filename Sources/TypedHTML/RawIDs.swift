@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 /// An approximation of parsing.html's tokenizer, enough for a start tag's id (decision 36); a named character
 /// reference beyond the five XML ones is kept as written.
 func markupIDs(_ html: String) -> [String] {

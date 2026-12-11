@@ -4,18 +4,28 @@ import Testing
 
 // Decision 35.
 
-@Test func theLibraryBreaksNoSourceRule() throws {
+/// TypedHTML imports the rules it shares with the lint, `AttributeRules`, which imports nothing (decision 13).
+@Test(
+  arguments: [("TypedHTML", ["AttributeRules"]), ("AttributeRules", [])] as [(String, Set<String>)])
+func theLibraryBreaksNoSourceRule(target: String, allowedImports: Set<String>) throws {
   let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
     .deletingLastPathComponent()
-    .deletingLastPathComponent().appendingPathComponent("Sources/TypedHTML")
+    .deletingLastPathComponent().appendingPathComponent("Sources/\(target)")
   let files = try FileManager.default.contentsOfDirectory(atPath: sources.path).filter {
     $0.hasSuffix(".swift")
   }
-  #expect(files.count > 10)
+  #expect(files.count >= 2)
   var findings: [String] = []
   for file in files.sorted() {
     let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
-    findings += sourceFindings(lex(source)).map { "Sources/TypedHTML/\(file):\($0)" }
+    findings += sourceFindings(lex(source), allowedImports: allowedImports).map {
+      "Sources/\(target)/\(file):\($0)"
+    }
+    // A consumer of TypedHTML never imports the module or sees its names.
+    for line in source.split(separator: "\n") where line.contains("import AttributeRules") {
+      #expect(
+        line == "internal import AttributeRules", "\(file): write internal import AttributeRules")
+    }
   }
   #expect(findings == [])
 }

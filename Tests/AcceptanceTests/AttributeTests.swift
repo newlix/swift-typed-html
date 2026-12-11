@@ -205,7 +205,12 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
+  // Hx takes no hx-on*, so the fix is a Script file alone.
+  #expect(
+    stderr.contains(
+      "Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file\n"
+    ),
+    "stderr: \(stderr)")
 }
 
 @Test func anAttributeTheElementLeavesOutByADecisionTraps() async {
@@ -385,8 +390,11 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  // Hx takes no hx-on*, so the fix is a Script file, not hx:.
   #expect(
-    stderr.contains("Div's dataset gives data-hx-on-click, which htmx reads as hx-on-click"),
+    stderr.contains(
+      "Div's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file\n"
+    ),
     "stderr: \(stderr)")
 }
 

@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 // Decision 33. "whole document" marks a rule judged only on a `Document`.
 
 /// When an element of indices.html's interactive content is interactive.

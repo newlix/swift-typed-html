@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 // Decision 40's rules over a consumer's sources, which a run given a target applies: a node the page check cannot see,
 // and a literal TypedHTML would trap on at the first render, refused by the build.
 
@@ -113,119 +115,22 @@ private func literalRefusal(at index: Int, in tokens: [Token], open: [OpenBracke
   let isArgument =
     previous == ":" && ["(", ","].contains(tokens[index - 3].text) && [",", ")"].contains(next)
   switch tokens[index - 2].text {
-  case "id"
-  where isArgument && top.label == nil && elementTypeNames.contains(top.callee ?? "")
-    && !isOneToken(text):
-    return
-      "ID \"\(text)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
+  case "id" where isArgument && top.label == nil && elementTypeNames.contains(top.callee ?? ""):
+    return idRefusal(text)
   case "name" where isArgument && tokens[index - 3].text == "(" && next == ",":
     if top.callee == "DataAttribute" {
-      return dataAttributeRefusal(text)
+      return dataAttributeNameRefusal(text)
     }
     guard top.callee == "Attribute" else { return nil }
     let list = open.count >= 3 ? open[open.count - 2] : nil
     let element =
       list?.label == "attributes" && isListItem(call: top.index, in: tokens)
       ? open[open.count - 3].callee : nil
-    return attributeRefusal(text, element: element)
+    return attributeNameRefusal(text) ?? attributeRefusal(text, element: element)
   default:
     guard top.label == "class", ["[", ","].contains(previous), [",", "]"].contains(next),
-      open.count >= 2, elementTypeNames.contains(open[open.count - 2].callee ?? ""),
-      !isOneToken(text)
+      open.count >= 2, elementTypeNames.contains(open[open.count - 2].callee ?? "")
     else { return nil }
-    return
-      "Class \"\(text)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
+    return classRefusal(text)
   }
 }
-
-/// Not empty and without the ASCII whitespace `ID` and `Class` refuse (TypedHTML's `isOneToken`).
-package func isOneToken(_ text: String) -> Bool {
-  !text.isEmpty && !text.utf8.contains { [0x20, 0x09, 0x0A, 0x0C, 0x0D].contains($0) }
-}
-
-/// What `DataAttribute.init` takes (TypedHTML's `isDataAttributeName`).
-package func isDataAttributeName(_ name: String) -> Bool {
-  !name.isEmpty && !name.hasPrefix("data-")
-    && name.utf8.allSatisfy {
-      (0x61...0x7A).contains($0) || (0x30...0x39).contains($0) || [0x2D, 0x5F, 0x2E].contains($0)
-    }
-}
-
-/// What the HTML syntax takes as a name, which `Attribute.init` requires (TypedHTML's `isAttributeNameSyntax`).
-package func isAttributeNameSyntax(_ name: String) -> Bool {
-  !name.isEmpty && name.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }
-}
-
-private func dataAttributeRefusal(_ name: String) -> String? {
-  isDataAttributeName(name)
-    ? nil
-    : "DataAttribute name \"\(name)\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
-}
-
-/// `Attribute.init`'s traps, then those of `element`'s `attributes:` (TypedHTML's `checkUntyped`) in its order. With no
-/// element read (`nil`, or a site's own part), only what every element refuses.
-private func attributeRefusal(_ name: String, element: String?) -> String? {
-  if !isAttributeNameSyntax(name) {
-    return
-      "Attribute name \"\(name)\": a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
-  }
-  if name.utf8.contains(where: { (0x41...0x5A).contains($0) }) {
-    return
-      "Attribute name \"\(name)\": the HTML parser lowers a name (and gives SVG's its capitals back): write it as \"\(name.lowercased())\""
-  }
-  let typed = element.flatMap { typedAttributes[$0] }
-  let who = typed == nil ? "an element's attributes" : "\(element ?? "")'s attributes"
-  if let typed, let element {
-    if let svgName = typed.own.keys.first(where: { $0 != name && $0.lowercased() == name }) {
-      return
-        "\(who) give \(name), which the HTML parser reads as SVG's \(svgName): pass it as \(svgName):"
-    }
-    if let fix = typed.own[name] ?? typed.globals[name] {
-      return "\(who) give \(name), which TypedHTML decides for \(element): \(fix)"
-    }
-  } else if let fix = typedByEveryElement[name] {
-    return "\(who) give \(name), which TypedHTML decides for every element: \(fix)"
-  }
-  if name.hasPrefix("aria-") || name == "role" {
-    return typed?.ariaRefusal.map { "\(who) give \(name), but \($0)" }
-      ?? "\(who) give \(name): pass it as role: or aria: ARIA(…)"
-  }
-  // An element not read is taken to take `hx:`, as most do.
-  let takesHx = typed?.takesHx ?? true
-  if hxAttributeNames.contains(name) {
-    return takesHx
-      ? "\(who) give \(name): pass it as hx: Hx(…)"
-      : "\(who) give \(name), but \(element ?? "") takes no htmx attributes"
-  }
-  if name.hasPrefix("data-") {
-    return "\(who) give \(name): pass it as dataset: [DataAttribute(name:value:)]"
-  }
-  if name.hasPrefix("hx-on")
-    || (name.hasPrefix("on") && name.utf8.dropFirst(2).allSatisfy { (0x61...0x7A).contains($0) })
-  {
-    return "\(who) give \(name), an event handler, which runs inline script: "
-      + (takesHx ? "use htmx (hx:) or a Script file" : "use a Script file")
-  }
-  return nil
-}
-
-/// What an element's `attributes:` refuses as typed: its own names, SVG's in their case, and the globals it takes.
-/// Each name with the fix TypedHTML's trap names for it. `ariaRefusal`: nil when it takes `aria:`, else why it takes
-/// no role or aria-*.
-struct TypedAttributes: Sendable {
-  let own: [String: String]
-  let globals: [String: String]
-  let ariaRefusal: String?
-  let takesHx: Bool
-}
-
-/// The names every element refuses, with HTML's fix for each.
-private let typedByEveryElement: [String: String] = {
-  let names =
-    typedAttributes.values.map { Set($0.own.keys).union($0.globals.keys) }
-    .reduce(nil as Set<String>?) { $0?.intersection($1) ?? $1 } ?? []
-  return htmlTypedGlobals.filter { names.contains($0.key) }
-}()
-
-/// The syntax refuses all but `<`, which no name needs.
-private let forbiddenInName: Set<UInt8> = [0x22, 0x27, 0x3E, 0x2F, 0x3D, 0x3C]

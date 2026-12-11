@@ -3,14 +3,24 @@
 # names; one at the limit passes), on siblings of one shape, as the compiler's error, naming the part it finds, on a
 # node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt beside its
 # manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them.
+# The tool itself builds without TypedHTML.
 # Run by the gate on macOS and by scripts/linux.sh in the container.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fixture="Tests/PluginFixture"
+# Decision 40: the tool the plugin builds for the host shares the name rules through AttributeRules, not TypedHTML.
+# A fresh path, so a module left by an earlier build is not read as this one.
+rm -rf .build/lint-only
+swift build --product typedhtml-lint --scratch-path .build/lint-only >/dev/null
+if find .build/lint-only -name 'TypedHTML.swiftmodule' | grep -q .; then
+  echo "plugin: building typedhtml-lint built TypedHTML: depend on AttributeRules for what the lint shares" >&2
+  exit 1
+fi
 # One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
+# Its stderr alone: the progress lines go to stdout, and in one pipe one was once written inside a diagnostic line.
 out=
 for target in Site Settled; do
-  if built=$(swift build --package-path "$fixture" --scratch-path .build/plugin-fixture --target "$target" 2>&1); then
+  if built=$(swift build --package-path "$fixture" --scratch-path .build/plugin-fixture --target "$target" 2>&1 >/dev/null); then
     echo "plugin: the fixture's $target built, where it holds refusals" >&2
     exit 1
   fi
@@ -30,8 +40,10 @@ want=(
 )
 for line in "${want[@]}"; do
   grep -qxF "$PWD/$line" <<<"$out" || {
+    log=$(mktemp "${TMPDIR:-/tmp}/plugin-fixture-build.XXXXXX")
+    printf '%s' "$out" >"$log"
     grep -E 'error|warning' <<<"$out" | cut -c1-400 >&2
-    echo "plugin: no line \"$PWD/$line\" in the fixture's build" >&2
+    echo "plugin: no line \"$PWD/$line\" in the fixture's build; its whole output is $log" >&2
     exit 1
   }
 done

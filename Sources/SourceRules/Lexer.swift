@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 // Not swift-syntax, which a consuming package would download and build for one check (decision 40).
 
 /// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string or regex
@@ -45,9 +47,7 @@ private struct Lexer: ~Copyable {
   }
 
   private func isWordByte(_ byte: UInt8) -> Bool {
-    (byte >= 0x30 && byte <= 0x39) || (byte >= 0x41 && byte <= 0x5A)
-      || (byte >= 0x61 && byte <= 0x7A)
-      || byte == 0x5F || byte >= 0x80
+    isASCIIAlphanumeric(byte) || byte == 0x5F || byte >= 0x80
   }
 
   private mutating func advance() {

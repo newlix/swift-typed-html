@@ -28,7 +28,7 @@ enum Generate {
     let names = try elementNamesSource(root: root, emitter: emitter, svg: svg)
     try names.write(toFile: root + "/" + elementNamesPath, atomically: true, encoding: .utf8)
     print("wrote \(elementNamesPath)")
-    try attributeNamesSource(root: root, emitter: emitter, svg: svg).write(
+    try attributeNamesSource(emitter: emitter, svg: svg).write(
       toFile: root + "/" + attributeNamesPath, atomically: true, encoding: .utf8)
     print("wrote \(attributeNamesPath)")
     for skipped in spec.unmapped {
@@ -144,11 +144,10 @@ func additionProblems(spec: Spec, root: String) throws -> [String] {
     htmxReference: try String(contentsOfFile: root + "/spec/htmx/reference.html", encoding: .utf8))
 }
 
-func attributeNamesSource(root: String, emitter: Emitter, svg: SVGEmitter) throws -> String {
-  try attributeNamesSource(
+func attributeNamesSource(emitter: Emitter, svg: SVGEmitter) -> String {
+  attributeNamesSource(
     rows: emitter.typedAttributesRows + svg.typedAttributesRows, htmlGlobals: emitter.htmlGlobals,
-    svgGlobals: svg.svgGlobals,
-    hx: String(contentsOfFile: root + "/Sources/TypedHTML/Hx.swift", encoding: .utf8))
+    svgGlobals: svg.svgGlobals)
 }
 
 func readARIA(root: String) throws -> ARIAEmitter {

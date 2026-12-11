@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 /// Checked where an element, `ARIA` or `Hx` takes it, not here: a literal's init cannot take its caller's line
 /// (decision 32).
 public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
@@ -16,10 +18,9 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   }
 
   func check(at site: CallSite) {
-    site.require(
-      isOneToken(value),
-      "ID \"\(value)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
-    )
+    if let refusal = idRefusal(value) {
+      site.fail(refusal)
+    }
   }
 
   public init(stringInterpolation: DefaultStringInterpolation) {
@@ -36,10 +37,9 @@ public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
   }
 
   func check(at site: CallSite) {
-    site.require(
-      isOneToken(name),
-      "Class \"\(name)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
-    )
+    if let refusal = classRefusal(name) {
+      site.fail(refusal)
+    }
   }
 }
 
@@ -223,38 +223,4 @@ public enum Alt: Hashable, Sendable {
       words.check(at: site)
     }
   }
-}
-
-/// What `ID` and `Class` take: not empty, and no ASCII whitespace.
-func isOneToken(_ text: String) -> Bool {
-  !text.isEmpty && !text.utf8.contains(where: isASCIIWhitespace)
-}
-
-/// infra's ASCII whitespace.
-func isASCIIWhitespace(_ byte: UInt8) -> Bool {
-  byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
-}
-
-func isASCIIUpper(_ byte: UInt8) -> Bool {
-  byte >= 0x41 && byte <= 0x5A
-}
-
-func isASCIILower(_ byte: UInt8) -> Bool {
-  byte >= 0x61 && byte <= 0x7A
-}
-
-func isASCIILetter(_ byte: UInt8) -> Bool {
-  isASCIIUpper(byte) || isASCIILower(byte)
-}
-
-func isASCIIDigit(_ byte: UInt8) -> Bool {
-  byte >= 0x30 && byte <= 0x39
-}
-
-func isASCIIAlphanumeric(_ byte: UInt8) -> Bool {
-  isASCIILetter(byte) || isASCIIDigit(byte)
-}
-
-func asciiLowercased(_ byte: UInt8) -> UInt8 {
-  isASCIIUpper(byte) ? byte + 0x20 : byte
 }

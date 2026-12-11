@@ -1,3 +1,5 @@
+internal import AttributeRules
+
 public struct Refusal: Equatable, Sendable, CustomStringConvertible {
   public let fileID: String
   public let line: UInt
