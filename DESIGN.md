@@ -689,13 +689,13 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
 
 45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md` lists
-    116 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind, a
+    the mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind, a
     `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out, habits
     from other libraries, a `Raw` reason from a `String`), each a `Tests/CompileFail` fixture but the 3 typos, which
-    test Swift. Before, 27 first errors named the fix; now 109. The 7 left cannot be: a misspelled type or label (the
-    compiler names no candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public
-    declaration of the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an
-    unavailable default `content` is not taken as the protocol's witness, tried). Each fix is an unavailable
+    test Swift, with how many first errors named the fix before and now. Those left cannot be: a misspelled type or
+    label (the compiler names no candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init
+    (a public declaration of the name would redeclare it), and a part's `content` of the wrong type (a site's own type;
+    an unavailable default `content` is not taken as the protocol's witness, tried). Each fix is an unavailable
     declaration, so none is a second way to write anything:
     - Beside each element's init, generated (`Sources/generate/Refusals.swift`): an init with one parameter typed as
       the mistake, required, so it matches only a call that makes it. A `String` for an `ID`, `[ID]`, `[Class]`,

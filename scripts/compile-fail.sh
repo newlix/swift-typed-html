@@ -26,6 +26,15 @@ for snippet in Tests/CompileFail/*.swift; do
   grep -q "^| $(basename "$snippet" .swift) |" docs/compile-errors.md \
     || failures+=$'\n'"$snippet: no row in docs/compile-errors.md"
 done
+# Decision 45: the counts above the table are the table's.
+rows=$(grep -E '^\| [a-z0-9-]+ \|' docs/compile-errors.md)
+count() { grep -c -- "$1" <<<"$2" || true; }
+first8=$(head -n 8 <<<"$rows")
+counts="Named the fix: $(count '| yes →' "$rows") of $(wc -l <<<"$rows" | tr -d ' ') before, $(count '→ yes |' "$rows")"
+counts+=" of $(wc -l <<<"$rows" | tr -d ' ') now; of the prototype's 8 (the first 8 rows), $(count '| yes →' "$first8")"
+counts+=" before and $(count '→ yes |' "$first8") now."
+tr '\n' ' ' <docs/compile-errors.md | grep -qF -- "$counts" \
+  || failures+=$'\n'"docs/compile-errors.md: its counts are not its table's; write: $counts"
 failures=${failures#$'\n'}
 if [ -n "$failures" ]; then
   echo "$failures" >&2
