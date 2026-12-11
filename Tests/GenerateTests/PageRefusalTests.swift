@@ -186,3 +186,19 @@ func anARIAInHTMLRowAllowsARoleWhenItListsOne(rules: String, want: Bool) {
   let row = HTMLARIATableRow(id: "el-x", key: .elements(["x"]), implicitRole: "", rules: rules)
   #expect(row.allowance.allowsRole == want)
 }
+
+@Test func anElementsTableRowOfFewerCellsStopsTheGenerator() {
+  let page =
+    "<table><caption>List of elements</caption><tbody><tr><th><code>p</code><td>Paragraph</table>"
+  let error = #expect(throws: SpecError.self) { try elementTableRows(in: page) }
+  #expect(
+    error?.description
+      == #"spec: indices.html: the List of elements row "p" has 2 cells, where 6 are read"#)
+}
+
+@Test(arguments: ["button", "input-text"])
+func anARIAInHTMLRowIdWithoutElStopsTheGenerator(id: String) {
+  #expect(throws: SpecError.self) {
+    try htmlARIARowKey(id, elements: ["button", "input"], inputTypes: ["text"])
+  }
+}

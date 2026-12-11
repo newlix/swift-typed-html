@@ -151,10 +151,12 @@ func htmlARIARowKey(
   }
   if let reason = htmlARIANotWalkedRows[id] { return .notWalked(reason: reason) }
   if id == "el-h1-h6" { return .elements((1...6).map { "h\($0)" }) }
-  let name = id.hasPrefix("el-") ? String(id.dropFirst(3)) : id
-  if elements.contains(name) { return .elements([name]) }
-  if name.hasPrefix("input-"), inputTypes.contains(String(name.dropFirst(6))) {
-    return .inputType(String(name.dropFirst(6)))
+  if id.hasPrefix("el-") {
+    let name = String(id.dropFirst(3))
+    if elements.contains(name) { return .elements([name]) }
+    if name.hasPrefix("input-"), inputTypes.contains(String(name.dropFirst(6))) {
+      return .inputType(String(name.dropFirst(6)))
+    }
   }
   throw SpecError(
     description:

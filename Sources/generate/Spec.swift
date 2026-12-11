@@ -98,7 +98,7 @@ struct Spec {
     attributeRows = try tableRows(captioned: "List of attributes", in: inputs.indices).map {
       Self.attributeRow($0, inputTypes: inputTypes)
     }
-    let elementRows = try tableRows(captioned: "List of elements", in: inputs.indices)
+    let elementRows = try elementTableRows(in: inputs.indices)
     indexElements = Set(elementRows.flatMap { $0[0].codes })
     htmlARIARows = try htmlARIATableRows(
       in: inputs.htmlARIA, elements: indexElements, inputTypes: inputTypes)
@@ -473,4 +473,16 @@ func olTypeStates(in page: String) throws -> [(keyword: String, state: String)] 
     throw SpecError(description: "spec: grouping-content.html has no ids attr-ol-type-keyword-")
   }
   return states
+}
+
+/// indices.html's elements table; throws on a row of fewer than the six cells `Spec` reads, naming it.
+func elementTableRows(in page: String) throws -> [[Cell]] {
+  let rows = try tableRows(captioned: "List of elements", in: page)
+  if let short = rows.first(where: { $0.count < 6 }) {
+    throw SpecError(
+      description:
+        "spec: indices.html: the List of elements row \"\(short.first?.text ?? "")\" has \(short.count) cells, where 6 are read"
+    )
+  }
+  return rows
 }
