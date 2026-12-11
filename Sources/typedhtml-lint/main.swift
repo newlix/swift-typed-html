@@ -29,7 +29,11 @@ func pathKind(_ path: String) -> LintConfig.PathKind {
 }
 
 func read(_ path: String) throws -> (path: String, text: String) {
-  (path, try String(contentsOfFile: path, encoding: .utf8))
+  switch pathKind(path) {
+  case .missing: throw LintUsageError.commandLine("\(path): no such file or directory")
+  case .folder: throw LintUsageError.commandLine("\(path): a folder, where a file is read")
+  case .file: return (path, try String(contentsOfFile: path, encoding: .utf8))
+  }
 }
 
 func run(_ arguments: [String]) throws -> Int32 {
@@ -39,7 +43,7 @@ func run(_ arguments: [String]) throws -> Int32 {
   let target = try arguments.target.map { target in
     let manifest = try read(target.manifest)
     var config = LintConfig.empty
-    if pathKind(configPath(manifest: target.manifest)) == .file {
+    if pathKind(configPath(manifest: target.manifest)) != .missing {
       let file = try read(configPath(manifest: target.manifest))
       config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
     }

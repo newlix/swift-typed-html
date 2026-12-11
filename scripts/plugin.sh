@@ -3,7 +3,7 @@
 # names; one at the limit passes), on siblings of one shape, as the compiler's error, naming the part it finds, on a
 # node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt beside its
 # manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them.
-# The tool itself builds without TypedHTML.
+# The tool itself builds without TypedHTML, and refuses a file it reads that is missing or a folder at its path.
 # Run by the gate on macOS and by scripts/linux.sh in the container.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,6 +16,27 @@ if find .build/lint-only -name 'TypedHTML.swiftmodule' | grep -q .; then
   echo "plugin: building typedhtml-lint built TypedHTML: depend on AttributeRules for what the lint shares" >&2
   exit 1
 fi
+lint=$(swift build --product typedhtml-lint --scratch-path .build/lint-only --show-bin-path)/typedhtml-lint
+# A file the tool reads that is missing or a folder is refused at its path, as a usage error.
+odd=$(mktemp -d "${TMPDIR:-/tmp}/plugin-odd.XXXXXX")
+mkdir "$odd/typedhtml-lint.txt"
+touch "$odd/Package.swift"
+usage=(
+  "$odd/Missing.swift:typedhtml-lint: $odd/Missing.swift: no such file or directory"
+  "$odd/Package.swift --manifest $odd/None.swift --target Site:typedhtml-lint: $odd/None.swift: no such file or directory"
+  "$odd/Package.swift --manifest $odd/Package.swift --target Site:typedhtml-lint: $odd/typedhtml-lint.txt: a folder, where a file is read"
+)
+for case in "${usage[@]}"; do
+  set +e
+  said=$("$lint" ${case%%:*} 2>&1 >/dev/null)
+  code=$?
+  set -e
+  [[ $code == 2 && $said == "${case#*:}" ]] || {
+    echo "plugin: typedhtml-lint ${case%%:*} exited $code saying \"$said\", not 2 saying \"${case#*:}\"" >&2
+    exit 1
+  }
+done
+rm -rf "$odd"
 # One build a target: under Linux's SwiftPM a build stops at the first target that fails, before the next one's lint.
 # Its stderr alone: the progress lines go to stdout, and in one pipe one was once written inside a diagnostic line.
 out=
