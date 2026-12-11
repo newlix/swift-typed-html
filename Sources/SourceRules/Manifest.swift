@@ -106,8 +106,7 @@ private func setsWarningsAsErrors(_ settings: ArraySlice<Token>, in tokens: [Tok
     settingsText.contains("treatAllWarnings(as:.error)")
     || settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.error)")
     || unconditionedFlags(in: settingsText).contains("\"-warnings-as-errors\"")
-  // A `.warning` setting anywhere refuses: the constants read above are joined in no source order, so which of two
-  // settings comes last cannot be told.
+  // Decision 46: a `.warning` setting anywhere refuses.
   return sets && !settingsText.contains("treatAllWarnings(as:.warning)")
     && !settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.warning)")
 }

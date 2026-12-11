@@ -335,7 +335,11 @@ private func span(_ value: String?) -> Int {
   value.flatMap { Int($0) } ?? 1
 }
 
-/// tables.html's algorithm for processing rows.
+/// tables.html's clamps on a cell's colspan and rowspan.
+private let colspanLimit = 1_000
+private let rowspanLimit = 65_534
+
+/// tables.html's algorithm for processing rows, where a rowspan of 0 spans to the end of the row group.
 private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> Int {
   var rowsLeft: [Int] = []
   for row in group.children where row.name == "tr" {
@@ -343,9 +347,9 @@ private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> 
     for current in row.children where current.name == "td" || current.name == "th" {
       while x < rowsLeft.count && rowsLeft[x] > 0 { x += 1 }
       if current === cell { return x }
-      let columns = min(max(span(current["colspan"]), 1), 1_000)
+      let columns = min(max(span(current["colspan"]), 1), colspanLimit)
       let rowspan = current["rowspan"].flatMap { Int($0) } ?? 1
-      let rows = rowspan == 0 ? Int.max : min(max(rowspan, 1), 65_534)
+      let rows = rowspan == 0 ? Int.max : min(max(rowspan, 1), rowspanLimit)
       if rowsLeft.count < x + columns {
         rowsLeft += Array(repeating: 0, count: x + columns - rowsLeft.count)
       }

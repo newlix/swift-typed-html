@@ -156,6 +156,21 @@ private func missing(_ id: String, _ attribute: String = "for", path: String = "
     ])
 }
 
+/// tables.html: a rowspan of 0 spans to the end of its row group, so the header two rows below is in column 2.
+@Test func aRowspanOfZeroSpansTheRowGroup() {
+  let page = Table(
+    colgroups: [Colgroup(cols: [Col()])],
+    rows: .rows([
+      Tr(cells: [Td(rowspan: 0, children: []), Td(children: [])]),
+      Tr(cells: [Td(children: [])]),
+      Tr(cells: [Th(scope: .colgroup, children: [], fileID: "Pages/Jobs.swift", line: 42)]),
+    ]))
+  #expect(
+    lines(page) == [
+      "Pages/Jobs.swift:42: table > tr:nth-of-type(3) > th: <th scope=colgroup> outside a column group: give the table a Colgroup over its column, or give it scope: .col"
+    ])
+}
+
 @Test func aColumnGroupHeaderBesideARowspanInItsGroupPasses() {
   let page = Table(
     colgroups: [Colgroup(cols: [Col(attributes: [Attribute(name: "span", value: "2")])])],

@@ -752,6 +752,7 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     settings a function builds are refused, as the reader follows no call. A passing run's summary line says which it
     was (`target <T> builds with warnings as errors`, or `target <T>'s settings not read`), so a pass is told from a
     skip without a rerun. A setting under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused,
-    as the other builds would only warn, and so is one a later `as: .warning` for every warning or the deprecation's
-    undoes. Not read: a `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an
-    input of the build command, so an edit to it runs the check again.
+    as the other builds would only warn, and so is any `as: .warning` for every warning or the deprecation's, wherever
+    it stands, as the constants read are joined in no source order. Not read: a `Package@swift-<version>.swift` SwiftPM
+    would choose over `Package.swift`. The manifest is an input of the build command, so an edit to it runs the check
+    again.

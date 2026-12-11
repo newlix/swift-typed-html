@@ -102,7 +102,8 @@ public struct HTMLWriter: ~Copyable, Sendable {
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
 
-  /// Unescaped: a raw text element's init refused what would end the element (decision 29).
+  /// Unescaped: `Raw`'s markup (decision 10), and a raw text element's source, whose init refused what would end
+  /// the element (29).
   mutating func raw(_ value: String) {
     guard !isDeferring else { return stack.append(.raw(value)) }
     bytes.append(contentsOf: value.utf8)

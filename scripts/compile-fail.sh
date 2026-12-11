@@ -23,15 +23,19 @@ export modules
 failures=$(ls Tests/CompileFail/*.swift | xargs -P "$(sysctl -n hw.ncpu)" -I {} bash -c 'check "$1"' _ {})
 # Decision 45: each refusal is a row of the table of mistakes.
 for snippet in Tests/CompileFail/*.swift; do
+  [[ $(basename "$snippet" .swift) =~ ^[a-z0-9-]+$ ]] \
+    || failures+=$'\n'"$snippet: name it in lowercase letters, digits and -"
   grep -q "^| $(basename "$snippet" .swift) |" docs/compile-errors.md \
     || failures+=$'\n'"$snippet: no row in docs/compile-errors.md"
 done
 # Decision 45: the counts above the table are the table's.
-rows=$(grep -E '^\| [a-z0-9-]+ \|' docs/compile-errors.md)
+rows=$(grep -E '^\| [a-z0-9-]+ \|' docs/compile-errors.md || true)
 count() { grep -c -- "$1" <<<"$2" || true; }
 first8=$(head -n 8 <<<"$rows")
-counts="Named the fix: $(count '| yes →' "$rows") of $(wc -l <<<"$rows" | tr -d ' ') before, $(count '→ yes |' "$rows")"
-counts+=" of $(wc -l <<<"$rows" | tr -d ' ') now; of the prototype's 8 (the first 8 rows), $(count '| yes →' "$first8")"
+total=$(count . "$rows")
+[ "$total" -gt 0 ] || failures+=$'\n'"docs/compile-errors.md: no table rows of the form | <mistake> | …"
+counts="Named the fix: $(count '| yes →' "$rows") of $total before, $(count '→ yes |' "$rows")"
+counts+=" of $total now; of the prototype's 8 (the first 8 rows), $(count '| yes →' "$first8")"
 counts+=" before and $(count '→ yes |' "$first8") now."
 tr '\n' ' ' <docs/compile-errors.md | grep -qF -- "$counts" \
   || failures+=$'\n'"docs/compile-errors.md: its counts are not its table's; write: $counts"
