@@ -193,12 +193,17 @@ func anARIAInHTMLRowAllowsARoleWhenItListsOne(rules: String, want: Bool) {
   let error = #expect(throws: SpecError.self) { try elementTableRows(in: page) }
   #expect(
     error?.description
-      == #"spec: indices.html: the List of elements row "p" has 2 cells, where 6 are read"#)
+      == #"spec: indices.html: the List of elements row "p" has 2 cells, where 6 are read: the page changed shape; read its new columns in Sources/generate/Spec.swift"#
+  )
 }
 
 @Test(arguments: ["button", "input-text"])
 func anARIAInHTMLRowIdWithoutElStopsTheGenerator(id: String) {
-  #expect(throws: SpecError.self) {
+  let error = #expect(throws: SpecError.self) {
     try htmlARIARowKey(id, elements: ["button", "input"], inputTypes: ["text"])
   }
+  #expect(
+    error?.description
+      == "spec: html-aria.html: row \(id) has no el- prefix, where an id is el- and an element or input type (el-\(id)) or a row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+  )
 }

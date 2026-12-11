@@ -316,6 +316,22 @@ private struct BodyCounter: ~Copyable {
     return initializer?.index
   }
 
+  /// The tuple pattern whose `(` is at `start`: its text, a space after each `,` and `:`, and its closing `)`'s line.
+  private func tuplePattern(at start: Int) -> (name: String, endLine: Int) {
+    var name = ""
+    var open = 0
+    for token in tokens[start...] where token.isCode {
+      switch token.text {
+      case "(": open += 1
+      case ")": open -= 1
+      default: break
+      }
+      name += [",", ":"].contains(token.text) ? token.text + " " : token.text
+      if open == 0 { return (name, token.line) }
+    }
+    return (name, tokens[start].line)
+  }
+
   private mutating func recordBody(_ name: String, line: Int) -> Int {
     bodies.append(BodySize(name: name, line: line, elements: 0))
     counts.append(0)
@@ -382,11 +398,11 @@ private struct BodyCounter: ~Copyable {
       case _
       where ["var", "let"].contains(token.text) && !patternBefore.contains(previous)
         && next?.text == "(":
-        // A tuple pattern's initializer is one body, named for the pattern: `let (a, b) = …` is "(a, b)".
-        let names = tokens[(index + 2)...].prefix { $0.text != ")" }.filter { $0.kind == .word }
+        // A tuple pattern's initializer is one body, named for the pattern: `let (a, (b, c)) = …` is
+        // "(a, (b, c))". The pattern may span lines, so the property is pending until its `)`'s line.
+        let pattern = tuplePattern(at: index + 1)
         pending = Pending(
-          body: ("(" + names.map(\.text).joined(separator: ", ") + ")", token.line), depth: depth,
-          isProperty: true, line: token.line)
+          body: (pattern.name, token.line), depth: depth, isProperty: true, line: pattern.endLine)
       case _ where blockKeywords.contains(token.text):
         pending = Pending(body: nil, depth: depth, isProperty: false, line: token.line)
       case _ where accessors.contains(token.text) && next?.text == "{":

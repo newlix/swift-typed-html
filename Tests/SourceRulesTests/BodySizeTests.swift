@@ -391,6 +391,14 @@ func aRepeatedShapeNeedsThreeSiblingsOfTwoElementsSideBySide(body: String) {
     ])
 }
 
-@Test func aTuplePatternsInitializerIsOneBody() {
-  #expect(sizes("let (a, b) = (Div(children: []), Hr())") == ["Page.swift:1: (a, b): 2"])
+@Test(arguments: [
+  ("let (a, b) = (Div(children: []), Hr())", "(a, b): 2"),
+  ("let (\n  a, b) = (Div(children: []), Hr())", "(a, b): 2"),
+  ("let (a, (b, c)) = (Div(children: []), (Hr(), Br()))", "(a, (b, c)): 3"),
+  ("var (a, b): (Div, Hr) = (Div(children: []), Hr())", "(a, b): 2"),
+  ("let (_, b) = (Div(children: []), Hr())", "(_, b): 2"),
+  ("let (x: a, y: b) = (x: Div(children: []), y: Hr())", "(x: a, y: b): 2"),
+])
+func aTuplePatternsInitializerIsOneBodyNamedForThePattern(source: String, body: String) {
+  #expect(sizes(source) == ["Page.swift:1: \(body)"])
 }

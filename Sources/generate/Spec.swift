@@ -481,7 +481,7 @@ func elementTableRows(in page: String) throws -> [[Cell]] {
   if let short = rows.first(where: { $0.count < 6 }) {
     throw SpecError(
       description:
-        "spec: indices.html: the List of elements row \"\(short.first?.text ?? "")\" has \(short.count) cells, where 6 are read"
+        "spec: indices.html: the List of elements row \"\(short.first?.text ?? "")\" has \(short.count) cells, where 6 are read: the page changed shape; read its new columns in Sources/generate/Spec.swift"
     )
   }
   return rows

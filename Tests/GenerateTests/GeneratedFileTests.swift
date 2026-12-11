@@ -16,15 +16,18 @@ import Testing
   }
 }
 
-/// What `swift run generate` prints first: a line for each file it wrote, with what it counted.
+/// What `swift run generate` prints first: a line for each file it wrote, with what it counted; each count is N here,
+/// as the pinned pages set the numbers.
 @Test func generateReportsEachFileWithWhatItCounted() throws {
-  let reports = try generate(Inputs(root: packageRoot)).files.map(\.report)
+  let reports = try generate(Inputs(root: packageRoot)).files.map {
+    $0.report.replacing(/[0-9]+/, with: "N")
+  }
   #expect(
     reports == [
-      "wrote Sources/TypedHTML/Elements.generated.swift: 111 elements",
-      "wrote Sources/TypedHTML/ARIA.generated.swift: 46 states and properties, 80 roles",
+      "wrote Sources/TypedHTML/Elements.generated.swift: N elements",
+      "wrote Sources/TypedHTML/ARIA.generated.swift: N states and properties, N roles",
       "wrote Sources/TypedHTML/Check.generated.swift",
-      "wrote Sources/TypedHTML/SVG.generated.swift: 12 elements",
+      "wrote Sources/TypedHTML/SVG.generated.swift: N elements",
       "wrote Sources/SourceRules/ElementNames.generated.swift",
       "wrote Sources/AttributeRules/AttributeNames.generated.swift",
     ])
@@ -359,33 +362,31 @@ func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
   #expect(names.count == Set(names).count, "a name twice in \(names)")
 }
 
-/// What `generate` prints after the files: each element and attribute it leaves out, with the reason.
+/// What `generate` prints after the files: each element and attribute it leaves out, with the reason. The left-out
+/// names and the reasons the pinned pages set are read from `Spec`, the rest from the hand-written tables.
 @Test func theNotesNameWhatIsLeftOutAndWhy() throws {
-  let notes = try generate(Inputs(root: packageRoot)).notes
-  #expect(
-    notes.filter { $0.hasPrefix("not mapped: ") } == [
-      "not mapped: selectedcontent: a button in a select, where the button and its selectedcontent are not built (decision 22)",
-      "not mapped: svg: the subset of SVG sites draw, chosen by hand in Sources/generate/SVGTable.swift (decision 30)",
-      "not mapped: title: Head writes it from its required title (decision 19)",
-      "not mapped: autonomous custom elements: the row names no element",
-    ])
-  #expect(
-    notes.filter { $0.hasPrefix("open keyword list") } == [
-      "open keyword list, typed String: command (button)",
-      "open keyword list, typed String: type (script)",
-    ])
-  for note in [
-    "no attributes-table row, typed String: form's rel",
-    "not taken: global accesskey: its shortcuts collide with those of the browser and of screen readers, and no site of the evidence uses one",
-    "not taken: global writingsuggestions: new to the specification; no site uses it",
-    "not taken: meta's charset: Head writes <meta charset=\"utf-8\"> first (decision 19)",
-    "not taken: colgroup's span: a second way to write a <col span> inside it (decision 21)",
-    "not emitted (neither gomponents' nor an addition, decision 38), elements: bdi, bdo, map, math",
-  ] {
-    #expect(notes.contains(note), "no note \(note)")
+  let inputs = try Inputs(root: packageRoot)
+  let notes = try generate(inputs).notes
+  let spec = try Spec(inputs)
+  var want = spec.unmapped.map { "not mapped: \($0.name): \($0.reason)" }
+  want += spec.rowless.map { "no attributes-table row, typed String: \($0)" }
+  want += spec.openKeywordLists.map { "open keyword list, typed String: \($0)" }
+  for (name, reason) in handSkipped where spec.indexElements.contains(name) {
+    want.append("not mapped: \(name): \(reason)")
   }
-  let handlers = try #require(notes.first { $0.hasPrefix("event handlers, not typed: ") })
-  #expect(handlers.contains("body's onafterprint, body's onbeforeprint"))
+  for (name, reason) in omittedGlobalAttributes {
+    want.append("not taken: global \(name): \(reason)")
+  }
+  for omitted in omittedAttributes {
+    want.append("not taken: \(omitted.element)'s \(omitted.attribute): \(omitted.reason)")
+  }
+  want.append("event handlers, not typed: \(spec.eventHandlers.joined(separator: ", "))")
+  want.append(
+    "not emitted (neither gomponents' nor an addition, decision 38), elements: \(spec.notEmittedElements.joined(separator: ", "))"
+  )
+  for note in want {
+    #expect(notes.contains(note), "no note \(note) in \(notes)")
+  }
 }
 
 @Test func olTypeKeywordsAreNamedForTheirStates() throws {

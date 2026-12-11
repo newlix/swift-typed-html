@@ -14,31 +14,35 @@ private func inputs(
   return inputs
 }
 
-/// `p`'s children cell in indices.html's elements table.
-private let pChildren =
-  "<a href=dom.html#phrasing-content-2 id=elements-3:phrasing-content-2-89>phrasing</a>"
+/// The cell of `element`'s row in indices.html's elements table at `column` (4 children, 5 attributes), as the
+/// page writes it.
+private func elementsTableCell(_ element: String, column: Int) throws -> String {
+  let rows = try elementTableRows(in: Inputs(root: packageRoot).indices)
+  return try #require(rows.first { $0[0].codes == [element] }, "no row \(element)")[column].html
+}
 
 @Test func anElementWhoseChildrenNameElementsWithoutAStructureIsLeftOut() throws {
-  let spec = try Spec(inputs(replacing: pChildren, with: "<code>li</code>", on: \.indices))
+  let children = try elementsTableCell("p", column: 4)
+  let spec = try Spec(inputs(replacing: children, with: "<code>li</code>", on: \.indices))
   #expect(!spec.elements.contains { $0.name == "p" })
+  let unmapped = spec.unmapped.map { "\($0.name): \($0.reason)" }
   #expect(
-    spec.unmapped.map { "\($0.name): \($0.reason)" }.contains(
-      #"p: children "li" name element kinds: give it a Structure"#))
+    unmapped.contains(#"p: children "li" name element kinds: give it a Structure"#),
+    "\(unmapped)")
 }
 
 @Test func anElementWhoseChildrenAreNoCategoryIsLeftOut() throws {
-  let spec = try Spec(inputs(replacing: pChildren, with: "comments", on: \.indices))
+  let children = try elementsTableCell("p", column: 4)
+  let spec = try Spec(inputs(replacing: children, with: "comments", on: \.indices))
   #expect(!spec.elements.contains { $0.name == "p" })
-  #expect(
-    spec.unmapped.map { "\($0.name): \($0.reason)" }.contains(
-      #"p: children "comments" map to no category"#))
+  let unmapped = spec.unmapped.map { "\($0.name): \($0.reason)" }
+  #expect(unmapped.contains(#"p: children "comments" map to no category"#), "\(unmapped)")
 }
 
 @Test func anEmittedAttributeNoTypeOfItsElementTakesStopsTheGenerator() throws {
-  let sourceType =
-    "<code id=elements-3:attr-source-type><a href=embedded-content.html#attr-source-type>type</a></code>;"
+  let attributes = try elementsTableCell("source", column: 5)
   let changed = try inputs(
-    replacing: sourceType, with: "<code>href</code>; " + sourceType, on: \.indices)
+    replacing: attributes, with: "<code>href</code>; " + attributes, on: \.indices)
   let error = #expect(throws: SpecError.self) { try Spec(changed) }
   #expect(
     error?.description
@@ -46,13 +50,28 @@ private let pChildren =
 }
 
 @Test func anAdditionGomponentsNowHasStopsTheGenerator() throws {
+  let names = addedAttributes.prefix(2).map(\.name)
+  try #require(names.count == 2, "two additions name each problem: \(names)")
   var inputs = try Inputs(root: packageRoot)
-  inputs.gomponentsAttributes += #"g.Attr("command") g.Attr("commandfor")"#
+  inputs.gomponentsAttributes += names.map { #"g.Attr("\#($0)")"# }.joined(separator: " ")
   let error = #expect(throws: SpecError.self) { try generate(inputs) }
+  let problems = names.map { "attribute \($0): gomponents has it: remove the addition" }
   #expect(
     error?.description
-      == "Sources/generate/Additions.swift: attribute command: gomponents has it: remove the addition; attribute commandfor: gomponents has it: remove the addition"
-  )
+      == "Sources/generate/Additions.swift: " + problems.joined(separator: "; "))
+}
+
+/// An open keyword list is a row of quoted keywords typed String, never a text row of another value.
+@Test func anOpenKeywordListIsARowOfQuotedKeywordsTypedString() throws {
+  let spec = try Spec(Inputs(root: packageRoot))
+  for list in spec.openKeywordLists {
+    let name = String(list.prefix { $0 != " " })
+    #expect(
+      spec.attributeRows.contains {
+        $0.name == name && $0.value.hasPrefix("\"") && $0.kind == .text
+      },
+      "\(list) has no row of quoted keywords typed String")
+  }
 }
 
 @Test func twoKeywordListsOneEnumWouldNameStopTheGenerator() throws {

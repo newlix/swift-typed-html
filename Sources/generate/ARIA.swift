@@ -151,12 +151,16 @@ func htmlARIARowKey(
   }
   if let reason = htmlARIANotWalkedRows[id] { return .notWalked(reason: reason) }
   if id == "el-h1-h6" { return .elements((1...6).map { "h\($0)" }) }
-  if id.hasPrefix("el-") {
-    let name = String(id.dropFirst(3))
-    if elements.contains(name) { return .elements([name]) }
-    if name.hasPrefix("input-"), inputTypes.contains(String(name.dropFirst(6))) {
-      return .inputType(String(name.dropFirst(6)))
-    }
+  guard id.hasPrefix("el-") else {
+    throw SpecError(
+      description:
+        "spec: html-aria.html: row \(id) has no el- prefix, where an id is el- and an element or input type (el-\(id)) or a row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+    )
+  }
+  let name = String(id.dropFirst(3))
+  if elements.contains(name) { return .elements([name]) }
+  if name.hasPrefix("input-"), inputTypes.contains(String(name.dropFirst(6))) {
+    return .inputType(String(name.dropFirst(6)))
   }
   throw SpecError(
     description:
