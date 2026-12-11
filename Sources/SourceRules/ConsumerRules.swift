@@ -63,8 +63,8 @@ private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Findi
   var found: [Finding] = []
   var open: [OpenBracket] = []
   for (index, token) in tokens.enumerated() {
-    if token.kind == .string {
-      if let text = literalRefusal(at: index, in: tokens, open: open) {
+    guard token.isCode else {
+      if token.kind == .string, let text = literalRefusal(at: index, in: tokens, open: open) {
         found.append(Finding(rule: .consumer, line: token.line, text: text))
       }
       continue

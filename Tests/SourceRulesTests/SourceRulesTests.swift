@@ -52,6 +52,7 @@ import Testing
     ("struct A {\n  private(set) var x: Int\n}", "2: stored var x in A"),
     ("final class A {\n  var x: [Int] = []\n}", "2: stored var x in A"),
     ("struct A {\n  lazy var x = 0\n}", "2: stored var x in A"),
+    ("struct A {\n  let brace = /}/\n  var x = 0\n}", "3: stored var x in A"),
     ("struct A {\n  var x: Int {\n    didSet {}\n  }\n}", "2: stored var x in A"),
     ("struct A {\n  struct B {\n    var y: Int\n  }\n}", "3: stored var y in B"),
     ("enum A {\n  static var x = 0\n}", "2: static var x in A, state every caller shares"),

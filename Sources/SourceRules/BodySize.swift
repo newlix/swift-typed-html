@@ -357,7 +357,7 @@ private struct BodyCounter: ~Copyable {
   }
 
   mutating func countElements() {
-    for (index, token) in tokens.enumerated() where token.kind != .string {
+    for (index, token) in tokens.enumerated() where token.isCode {
       let previous = index > 0 ? tokens[index - 1].text : ""
       let next = index + 1 < tokens.count ? tokens[index + 1] : nil
       if let property = pending, property.isProperty, token.line > property.line {

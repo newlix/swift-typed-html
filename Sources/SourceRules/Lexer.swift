@@ -1,20 +1,25 @@
 // Not swift-syntax, which a consuming package would download and build for one check (decision 40).
 
-/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string literal,
-/// whose text is what stands between its delimiters, as written.
+/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string or regex
+/// literal, whose text is what stands between its delimiters, as written.
 public struct Token: Equatable, Sendable {
   public enum Kind: Sendable {
     case word
     case symbol
     case string
+    case regex
   }
 
   public let kind: Kind
   public let text: String
   public let line: Int
+
+  /// A word or a symbol: a literal's text holds no bracket, keyword or name a rule reads.
+  var isCode: Bool { kind == .word || kind == .symbol }
 }
 
-/// The tokens of Swift source, comments dropped.
+/// The tokens of Swift source, comments dropped. Any bytes lex: what is not Swift (an unpaired backtick, an unclosed
+/// literal) is read as far as it goes.
 public func lex(_ source: String) -> [Token] {
   var lexer = Lexer(bytes: Array(source.utf8))
   lexer.readCode(untilParenthesis: false)
@@ -46,6 +51,7 @@ private struct Lexer: ~Copyable {
   }
 
   private mutating func advance() {
+    guard position < bytes.count else { return }
     if bytes[position] == 0x0A { line += 1 }
     position += 1
   }
@@ -68,33 +74,37 @@ private struct Lexer: ~Copyable {
         skipBlockComment()
       case UInt8(ascii: "\""):
         readString(hashes: 0)
-      case UInt8(ascii: "#") where byte(1) == UInt8(ascii: "#") || byte(1) == UInt8(ascii: "\""):
+      case UInt8(ascii: "/") where startsExpression && ![0x20, 0x09].contains(byte(1)),
+        UInt8(ascii: "#"):
         var hashes = 0
-        while byte() == UInt8(ascii: "#") {
-          hashes += 1
-          advance()
+        while byte(hashes) == UInt8(ascii: "#") { hashes += 1 }
+        if hashes > 0 && byte(hashes) == UInt8(ascii: "\"") {
+          for _ in 0..<hashes { advance() }
+          readString(hashes: hashes)
+        } else if byte(hashes) == UInt8(ascii: "/"), let close = regexClose(hashes: hashes) {
+          readRegex(hashes: hashes, close: close)
+        } else if current == UInt8(ascii: "#") {
+          readPrefixedWord()
+        } else {
+          readOperator()
         }
-        readString(hashes: hashes)
       case UInt8(ascii: "`"):
         advance()
-        while let next = byte(), next != UInt8(ascii: "`") { advance() }
-        advance()
-        tokens.append(Token(kind: .word, text: text(from: start), line: line))
-      case UInt8(ascii: "@"), UInt8(ascii: "#"), UInt8(ascii: "$"):
-        advance()
-        while let next = byte(), isWordByte(next) { advance() }
-        tokens.append(Token(kind: .word, text: text(from: start), line: line))
+        while let next = byte(), next != UInt8(ascii: "`"), next != 0x0A { advance() }
+        if byte() == UInt8(ascii: "`") {
+          advance()
+          tokens.append(Token(kind: .word, text: text(from: start), line: line))
+        } else {
+          position = start + 1
+          tokens.append(Token(kind: .symbol, text: "`", line: line))
+        }
+      case UInt8(ascii: "@"), UInt8(ascii: "$"):
+        readPrefixedWord()
       case _ where isWordByte(current):
         while let next = byte(), isWordByte(next) { advance() }
         tokens.append(Token(kind: .word, text: text(from: start), line: line))
       case _ where operatorBytes.contains(current):
-        while let next = byte(), operatorBytes.contains(next),
-          !(next == UInt8(ascii: "/")
-            && [UInt8(ascii: "/"), UInt8(ascii: "*")].contains(byte(1) ?? 0))
-        {
-          advance()
-        }
-        tokens.append(Token(kind: .symbol, text: text(from: start), line: line))
+        readOperator()
       default:
         if untilParenthesis && current == UInt8(ascii: ")") {
           if depth == 0 {
@@ -108,6 +118,77 @@ private struct Lexer: ~Copyable {
         tokens.append(Token(kind: .symbol, text: text(from: start), line: line))
       }
     }
+  }
+
+  /// `@`, `#` or `$` and the word after it.
+  private mutating func readPrefixedWord() {
+    let start = position
+    advance()
+    while let next = byte(), isWordByte(next) { advance() }
+    tokens.append(Token(kind: .word, text: text(from: start), line: line))
+  }
+
+  private mutating func readOperator() {
+    let start = position
+    while let next = byte(), operatorBytes.contains(next),
+      !(next == UInt8(ascii: "/") && [UInt8(ascii: "/"), UInt8(ascii: "*")].contains(byte(1) ?? 0))
+    {
+      advance()
+    }
+    tokens.append(Token(kind: .symbol, text: text(from: start), line: line))
+  }
+
+  /// Whether a `/` here begins an operand, as a regex literal does, rather than dividing the value before it.
+  private var startsExpression: Bool {
+    guard let last = tokens.last else { return true }
+    switch last.kind {
+    case .string, .regex: return false
+    case .word: return keywordsBeforeAnExpression.contains(last.text)
+    case .symbol: return ![")", "]", "}"].contains(last.text)
+    }
+  }
+
+  /// The offset of the `/` closing a regex literal that opens here with `hashes` `#`s, or nil when none does: a bare
+  /// or one-line literal closes on its line, an escaped `/` closes none, and a bare one holds no unbalanced `)`, as in
+  /// `reduce(1, /)`.
+  private func regexClose(hashes: Int) -> Int? {
+    let multiline = hashes > 0 && byte(hashes + 1) == 0x0A
+    var index = position + hashes + 1
+    var depth = 0
+    while index < bytes.count {
+      switch bytes[index] {
+      case 0x0A where !multiline:
+        return nil
+      case UInt8(ascii: "\\"):
+        if !multiline && index + 1 < bytes.count && bytes[index + 1] == 0x0A { return nil }
+        index += 2
+      case UInt8(ascii: "("):
+        depth += 1
+        index += 1
+      case UInt8(ascii: ")"):
+        depth -= 1
+        if hashes == 0 && depth < 0 { return nil }
+        index += 1
+      case UInt8(ascii: "/")
+      where (0..<hashes).allSatisfy {
+        index + 1 + $0 < bytes.count && bytes[index + 1 + $0] == UInt8(ascii: "#")
+      }:
+        return index
+      default:
+        index += 1
+      }
+    }
+    return nil
+  }
+
+  private mutating func readRegex(hashes: Int, close: Int) {
+    let startLine = line
+    let contentStart = position + hashes + 1
+    while position < close + 1 + hashes { advance() }
+    tokens.append(
+      Token(
+        kind: .regex, text: String(decoding: bytes[contentStart..<close], as: UTF8.self),
+        line: startLine))
   }
 
   private mutating func skipBlockComment() {
@@ -174,5 +255,9 @@ private struct Lexer: ~Copyable {
     sequence.indices.allSatisfy { byte($0) == sequence[$0] }
   }
 }
+
+private let keywordsBeforeAnExpression: Set<String> = [
+  "return", "case", "in", "where", "if", "guard", "while", "else", "try", "await", "throw", "yield",
+]
 
 private let operatorBytes: Set<UInt8> = Set("=-+*/%<>!&|^~?.".utf8)

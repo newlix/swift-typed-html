@@ -48,7 +48,7 @@ public func sourceFindings(_ tokens: [Token], allowedImports: Set<String> = []) 
   var findings: [SourceFinding] = []
   var scopes: [Scope] = [.file]
   var pendingType: Scope?
-  for (index, token) in tokens.enumerated() where token.kind != .string {
+  for (index, token) in tokens.enumerated() where token.isCode {
     let next = index + 1 < tokens.count ? tokens[index + 1] : nil
     switch token.text {
     case "{":
@@ -192,7 +192,7 @@ private func isStored(after index: Int, in tokens: [Token]) -> Bool {
   var previousLine = tokens[index].line
   for position in (index + 1)..<tokens.count {
     let token = tokens[position]
-    if depth == 0 && token.kind != .string {
+    if depth == 0 && token.isCode {
       if token.line > previousLine && !["{", "=", ".", "->", "&"].contains(token.text) {
         return true
       }
