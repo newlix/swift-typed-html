@@ -52,7 +52,8 @@ struct Element {
   let structure: Structure?
   let parents: [String]
   let allowance: ARIAAllowance
-  let refusedAttributes: [String]
+  /// Each name `attributes:` refuses for the element's own reasons, with the fix its trap names (decision 28).
+  let refusedAttributes: [(name: String, fix: String)]
 }
 
 struct Skipped {
@@ -141,14 +142,15 @@ struct Spec {
     if let variants = structures[name] {
       for structure in variants {
         let names = emittedOnly(structure.attributes ?? taken(row[5].codes, of: name), of: name)
+        let typed = attributes(names, of: name, required: structure.required)
         elements.append(
           Element(
             name: name, description: row[1].text, categories: categories, children: .nothing,
-            attributes: attributes(names, of: name, required: structure.required),
-            globalOverrides: globalOverrides(of: name), structure: structure,
+            attributes: typed, globalOverrides: globalOverrides(of: name), structure: structure,
             parents: structure.parents ?? parents,
             allowance: try ariaAllowance(for: name, rows: ariaRows),
-            refusedAttributes: refused(row[5].codes, of: name)))
+            refusedAttributes: try refused(
+              row[5].codes, of: name, typed: typed, structure: structure)))
       }
       return
     }
@@ -170,14 +172,14 @@ struct Spec {
       unmapped.append(Skipped(name: name, reason: "children \"\(row[4].text)\" map to no category"))
       return
     }
+    let typed = attributes(
+      emittedOnly(taken(row[5].codes, of: name), of: name), of: name, required: [])
     elements.append(
       Element(
         name: name, description: row[1].text, categories: categories, children: children,
-        attributes: attributes(
-          emittedOnly(taken(row[5].codes, of: name), of: name), of: name, required: []),
-        globalOverrides: globalOverrides(of: name), structure: nil, parents: parents,
-        allowance: try ariaAllowance(for: name, rows: ariaRows),
-        refusedAttributes: refused(row[5].codes, of: name)))
+        attributes: typed, globalOverrides: globalOverrides(of: name), structure: nil,
+        parents: parents, allowance: try ariaAllowance(for: name, rows: ariaRows),
+        refusedAttributes: try refused(row[5].codes, of: name, typed: typed, structure: nil)))
   }
 
   private mutating func taken(_ names: [String], of name: String) -> [String] {
@@ -199,14 +201,39 @@ struct Spec {
     }
   }
 
-  /// Each emitted attribute, even where one of the element's types leaves it out (`InlineScript`'s `src`), and each
-  /// omitted by a decision, as a parameter writes what it stands for (decision 28).
-  private func refused(_ names: [String], of name: String) -> [String] {
-    names.filter { attribute in
-      !attribute.hasPrefix("on")
-        && (emitted.attributes.contains(attribute)
-          || omittedAttributes.contains { $0.element == name && $0.attribute == attribute })
+  /// Each emitted attribute, even where one of the element's types leaves it out (`InlineScript`'s `src`), each
+  /// omitted by a decision, as a parameter writes what it stands for, and each global the type leaves out; with the
+  /// fix the trap names, in the init's own words (decision 28).
+  private func refused(
+    _ names: [String], of name: String, typed: [Attribute], structure: Structure?
+  ) throws -> [(name: String, fix: String)] {
+    var refused: [(name: String, fix: String)] = []
+    for attribute in names where !attribute.hasPrefix("on") {
+      if let omitted = omittedAttributes.first(where: {
+        $0.element == name && $0.attribute == attribute
+      }) {
+        refused.append((attribute, omitted.fix))
+      } else if typed.contains(where: { $0.name == attribute }) {
+        refused.append((attribute, "pass it as \(lowerCamel(attribute)):"))
+      } else if emitted.attributes.contains(attribute) {
+        let sibling = structures[name]?.first { variant in
+          variant.typeName != structure?.typeName && variant.attributes?.contains(attribute) ?? true
+        }
+        guard let sibling else {
+          throw SpecError(
+            description:
+              "\(name)'s \(attribute) is emitted, but no type of \(name) takes it: name its fix in Spec.refused"
+          )
+        }
+        let other = sibling.typeName ?? typeName(name)
+        refused.append(
+          (attribute, "only \(other) takes it, as \(other)(\(lowerCamel(attribute)):)"))
+      }
     }
+    for (global, fix) in (structure?.omittedGlobals ?? [:]).sorted(by: { $0.key < $1.key }) {
+      refused.append((global, fix))
+    }
+    return refused
   }
 
   private mutating func attributes(

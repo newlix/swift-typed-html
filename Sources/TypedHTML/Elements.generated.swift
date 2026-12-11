@@ -61,26 +61,26 @@ struct GlobalAttributes: Sendable {
 }
 
 /// `attributes:` refuses these on every element (decision 28).
-let typedGlobalAttributeNames: Set<String> = [
-  "id",
-  "class",
-  "hidden",
-  "lang",
-  "title",
-  "tabindex",
-  "dir",
-  "autocapitalize",
-  "autocorrect",
-  "autofocus",
-  "contenteditable",
-  "draggable",
-  "enterkeyhint",
-  "inert",
-  "inputmode",
-  "nonce",
-  "popover",
-  "spellcheck",
-  "translate",
+let typedGlobalAttributes: [String: String] = [
+  "id": "pass it as id:",
+  "class": "pass it as class:",
+  "hidden": "pass it as hidden:",
+  "lang": "pass it as lang:",
+  "title": "pass it as title:",
+  "tabindex": "pass it as tabindex:",
+  "dir": "pass it as dir:",
+  "autocapitalize": "pass it as autocapitalize:",
+  "autocorrect": "pass it as autocorrect:",
+  "autofocus": "pass it as autofocus:",
+  "contenteditable": "pass it as contenteditable:",
+  "draggable": "pass it as draggable:",
+  "enterkeyhint": "pass it as enterkeyhint:",
+  "inert": "pass it as inert:",
+  "inputmode": "pass it as inputmode:",
+  "nonce": "pass it as nonce:",
+  "popover": "pass it as popover:",
+  "spellcheck": "pass it as spellcheck:",
+  "translate": "pass it as translate:",
 ]
 
 /// The keywords of `autocapitalize` (global).
@@ -357,7 +357,14 @@ extension Scope: ExpressibleByStringLiteral {
 
 /// `<a>`: Hyperlink.
 public struct A: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["href", "target", "download", "rel", "type", "referrerpolicy"]
+  static let refusedAttributes: [String: String] = [
+    "href": "pass it as href:",
+    "target": "pass it as target:",
+    "download": "pass it as download:",
+    "rel": "pass it as rel:",
+    "type": "pass it as type:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+  ]
   let storage: Storage
 
   public init(
@@ -398,7 +405,7 @@ public struct A: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "A", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -760,7 +767,14 @@ public struct A: Phrasing, WalkedNode {
 
 /// `<a>`: Hyperlink.
 public struct ABlock: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["href", "target", "download", "rel", "type", "referrerpolicy"]
+  static let refusedAttributes: [String: String] = [
+    "href": "pass it as href:",
+    "target": "pass it as target:",
+    "download": "pass it as download:",
+    "rel": "pass it as rel:",
+    "type": "pass it as type:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+  ]
   let storage: Storage
 
   public init(
@@ -801,7 +815,7 @@ public struct ABlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ABlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1124,7 +1138,7 @@ public struct ABlock: Flow, WalkedNode {
 
 /// `<abbr>`: Abbreviation.
 public struct Abbr: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -1159,7 +1173,7 @@ public struct Abbr: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Abbr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1422,7 +1436,7 @@ public struct Abbr: Phrasing, WalkedNode {
 
 /// `<address>`: Contact information for a page or article element.
 public struct Address: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -1457,7 +1471,7 @@ public struct Address: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Address", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1687,7 +1701,14 @@ public struct Address: Flow, WalkedNode {
 
 /// `<area>`: Hyperlink or dead area on an image map.
 public struct Area: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["alt", "href", "target", "download", "rel", "referrerpolicy"]
+  static let refusedAttributes: [String: String] = [
+    "alt": "pass it as alt:",
+    "href": "pass it as href:",
+    "target": "pass it as target:",
+    "download": "pass it as download:",
+    "rel": "pass it as rel:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+  ]
   let storage: Storage
 
   public init(
@@ -1727,7 +1748,7 @@ public struct Area: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Area", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2025,7 +2046,7 @@ public struct Area: Phrasing, WalkedNode {
 
 /// `<article>`: Self-contained syndicatable or reusable composition.
 public struct Article: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -2060,7 +2081,7 @@ public struct Article: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Article", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2290,7 +2311,7 @@ public struct Article: Flow, WalkedNode {
 
 /// `<aside>`: Sidebar for tangentially related content.
 public struct Aside: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -2325,7 +2346,7 @@ public struct Aside: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Aside", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2555,7 +2576,16 @@ public struct Aside: Flow, WalkedNode {
 
 /// `<audio>`: Audio player.
 public struct Audio: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "crossorigin", "preload", "autoplay", "loading", "loop", "muted", "controls"]
+  static let refusedAttributes: [String: String] = [
+    "src": "pass it as resource: .src(…)",
+    "crossorigin": "pass it as crossorigin:",
+    "preload": "pass it as preload:",
+    "autoplay": "pass it as autoplay:",
+    "loading": "pass it as loading:",
+    "loop": "pass it as loop:",
+    "muted": "pass it as muted:",
+    "controls": "pass it as controls:",
+  ]
   let storage: Storage
 
   public init(
@@ -2599,7 +2629,7 @@ public struct Audio: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Audio", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2988,7 +3018,7 @@ public struct Audio: Phrasing, WalkedNode {
 
 /// `<b>`: Keywords.
 public struct B: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -3023,7 +3053,7 @@ public struct B: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "B", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3286,7 +3316,10 @@ public struct B: Phrasing, WalkedNode {
 
 /// `<base>`: Base URL and default target navigable for hyperlinks and forms.
 public struct Base: Metadata, WalkedNode {
-  static let refusedAttributes: Set<String> = ["href", "target"]
+  static let refusedAttributes: [String: String] = [
+    "href": "pass it as href:",
+    "target": "pass it as target:",
+  ]
   let storage: Storage
 
   public init(
@@ -3319,7 +3352,7 @@ public struct Base: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Base", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3562,7 +3595,9 @@ public struct Base: Metadata, WalkedNode {
 
 /// `<blockquote>`: A section quoted from another source.
 public struct Blockquote: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+  ]
   let storage: Storage
 
   public init(
@@ -3598,7 +3633,7 @@ public struct Blockquote: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Blockquote", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3871,7 +3906,7 @@ public struct Blockquote: Flow, WalkedNode {
 
 /// `<body>`: Document body.
 public struct Body: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -3905,7 +3940,7 @@ public struct Body: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Body", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -4134,7 +4169,7 @@ extension Body: Flow {}
 
 /// `<br>`: Line break, e.g. in poem or postal address.
 public struct Br: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -4168,7 +4203,7 @@ public struct Br: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Br", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -4374,7 +4409,22 @@ public struct Br: Phrasing, WalkedNode {
 
 /// `<button>`: Button control.
 public struct Button: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["command", "commandfor", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "name", "popovertarget", "popovertargetaction", "type", "value"]
+  static let refusedAttributes: [String: String] = [
+    "command": "pass it as command:",
+    "commandfor": "pass it as commandfor:",
+    "disabled": "pass it as disabled:",
+    "form": "pass it as form:",
+    "formaction": "pass it as formaction:",
+    "formenctype": "pass it as formenctype:",
+    "formmethod": "pass it as formmethod:",
+    "formnovalidate": "pass it as formnovalidate:",
+    "formtarget": "pass it as formtarget:",
+    "name": "pass it as name:",
+    "popovertarget": "pass it as popovertarget:",
+    "popovertargetaction": "pass it as popovertargetaction:",
+    "type": "pass it as type:",
+    "value": "pass it as value:",
+  ]
   let storage: Storage
 
   public init(
@@ -4423,7 +4473,7 @@ public struct Button: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Button", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     commandfor?.check(at: site)
     form?.check(at: site)
     name?.check(at: site)
@@ -5065,7 +5115,10 @@ public struct Button: Phrasing, WalkedNode {
 
 /// `<canvas>`: Scriptable bitmap canvas.
 public struct Canvas: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+  ]
   let storage: Storage
 
   public init(
@@ -5102,7 +5155,7 @@ public struct Canvas: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Canvas", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -5385,7 +5438,7 @@ public struct Canvas: Phrasing, WalkedNode {
 
 /// `<caption>`: Table caption.
 public struct Caption: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -5419,7 +5472,7 @@ public struct Caption: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Caption", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -5648,7 +5701,7 @@ extension Caption: Flow {}
 
 /// `<cite>`: Title of a work.
 public struct Cite: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -5683,7 +5736,7 @@ public struct Cite: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Cite", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -5946,7 +5999,7 @@ public struct Cite: Phrasing, WalkedNode {
 
 /// `<code>`: Computer code.
 public struct Code: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -5981,7 +6034,7 @@ public struct Code: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Code", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6244,7 +6297,7 @@ public struct Code: Phrasing, WalkedNode {
 
 /// `<col>`: Table column.
 public struct Col: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -6275,7 +6328,7 @@ public struct Col: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Col", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6472,7 +6525,9 @@ extension Col: Flow {}
 
 /// `<colgroup>`: Group of columns in a table.
 public struct Colgroup: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = ["span"]
+  static let refusedAttributes: [String: String] = [
+    "span": "give each column as a Col in cols:",
+  ]
   let storage: Storage
 
   public init(
@@ -6504,7 +6559,7 @@ public struct Colgroup: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Colgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6754,7 +6809,9 @@ extension Colgroup: Flow {}
 
 /// `<data>`: Machine-readable equivalent.
 public struct DataElement: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["value"]
+  static let refusedAttributes: [String: String] = [
+    "value": "pass it as value:",
+  ]
   let storage: Storage
 
   public init(
@@ -6790,7 +6847,7 @@ public struct DataElement: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DataElement", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7063,7 +7120,7 @@ public struct DataElement: Phrasing, WalkedNode {
 
 /// `<datalist>`: Container for options for combo box control.
 public struct Datalist: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -7095,7 +7152,7 @@ public struct Datalist: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Datalist", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7342,7 +7399,7 @@ public struct Datalist: Phrasing, WalkedNode {
 
 /// `<dd>`: Content for corresponding dt element(s).
 public struct Dd: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -7376,7 +7433,7 @@ public struct Dd: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dd", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7605,7 +7662,10 @@ extension Dd: Flow {}
 
 /// `<del>`: A removal from the document.
 public struct Del: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite", "datetime"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+    "datetime": "pass it as datetime:",
+  ]
   let storage: Storage
 
   public init(
@@ -7642,7 +7702,7 @@ public struct Del: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Del", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7960,7 +8020,10 @@ public struct Del: Phrasing, WalkedNode {
 
 /// `<del>`: A removal from the document.
 public struct DelBlock: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite", "datetime"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+    "datetime": "pass it as datetime:",
+  ]
   let storage: Storage
 
   public init(
@@ -7997,7 +8060,7 @@ public struct DelBlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DelBlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8280,7 +8343,10 @@ public struct DelBlock: Flow, WalkedNode {
 
 /// `<details>`: Disclosure control for hiding details.
 public struct Details: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["name", "open"]
+  static let refusedAttributes: [String: String] = [
+    "name": "pass it as name:",
+    "open": "pass it as open:",
+  ]
   let storage: Storage
 
   public init(
@@ -8317,7 +8383,7 @@ public struct Details: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Details", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8630,7 +8696,7 @@ public struct Details: Flow, WalkedNode {
 
 /// `<dfn>`: Defining instance.
 public struct Dfn: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -8665,7 +8731,7 @@ public struct Dfn: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dfn", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8928,7 +8994,9 @@ public struct Dfn: Phrasing, WalkedNode {
 
 /// `<dialog>`: Dialog box or window.
 public struct Dialog: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["open"]
+  static let refusedAttributes: [String: String] = [
+    "open": "pass it as open:",
+  ]
   let storage: Storage
 
   public init(
@@ -8964,7 +9032,7 @@ public struct Dialog: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dialog", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9203,7 +9271,7 @@ public struct Dialog: Flow, WalkedNode {
 
 /// `<div>`: Generic flow container, or container for name-value groups in dl elements.
 public struct Div: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -9238,7 +9306,7 @@ public struct Div: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Div", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9469,7 +9537,7 @@ public struct Div: Flow, WalkedNode {
 /// `<div>`: Generic flow container, or container for name-value groups in dl elements.
 /// One group of a `Dl`, wrapped: what `Dl(groups: .divs(…))` takes.
 public struct DlDiv: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -9504,7 +9572,7 @@ public struct DlDiv: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DlDiv", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9766,7 +9834,7 @@ extension DlDiv: Flow {}
 
 /// `<dl>`: Association list consisting of zero or more name-value groups.
 public struct Dl: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -9801,7 +9869,7 @@ public struct Dl: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dl", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10060,7 +10128,7 @@ public struct Dl: Flow, WalkedNode {
 
 /// `<dt>`: Legend for corresponding dd element(s).
 public struct Dt: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -10095,7 +10163,7 @@ public struct Dt: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dt", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10328,7 +10396,7 @@ extension Dt: Flow {}
 
 /// `<em>`: Stress emphasis.
 public struct Em: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -10363,7 +10431,7 @@ public struct Em: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Em", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10626,7 +10694,12 @@ public struct Em: Phrasing, WalkedNode {
 
 /// `<embed>`: Plugin.
 public struct Embed: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "type", "width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "src": "pass it as src:",
+    "type": "pass it as type:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+  ]
   let storage: Storage
 
   public init(
@@ -10664,7 +10737,7 @@ public struct Embed: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Embed", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10942,7 +11015,11 @@ public struct Embed: Phrasing, WalkedNode {
 
 /// `<fieldset>`: Group of form controls.
 public struct Fieldset: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["disabled", "form", "name"]
+  static let refusedAttributes: [String: String] = [
+    "disabled": "pass it as disabled:",
+    "form": "pass it as form:",
+    "name": "pass it as name:",
+  ]
   let storage: Storage
 
   public init(
@@ -10981,7 +11058,7 @@ public struct Fieldset: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Fieldset", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -11351,7 +11428,7 @@ public struct Fieldset: Flow, WalkedNode {
 
 /// `<figcaption>`: Caption for figure.
 public struct Figcaption: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -11386,7 +11463,7 @@ public struct Figcaption: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figcaption", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -11619,7 +11696,7 @@ extension Figcaption: Flow {}
 
 /// `<figure>`: Figure with optional caption.
 public struct Figure: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -11655,7 +11732,7 @@ public struct Figure: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figure", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -11887,7 +11964,7 @@ public struct Figure: Flow, WalkedNode {
 
 /// `<footer>`: Footer for a page or section.
 public struct Footer: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -11922,7 +11999,7 @@ public struct Footer: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Footer", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12152,7 +12229,15 @@ public struct Footer: Flow, WalkedNode {
 
 /// `<form>`: User-submittable form.
 public struct Form: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["action", "autocomplete", "enctype", "method", "name", "rel", "target"]
+  static let refusedAttributes: [String: String] = [
+    "action": "pass it as action:",
+    "autocomplete": "pass it as autocomplete:",
+    "enctype": "pass it as enctype:",
+    "method": "pass it as method:",
+    "name": "pass it as name:",
+    "rel": "pass it as rel:",
+    "target": "pass it as target:",
+  ]
   let storage: Storage
 
   public init(
@@ -12194,7 +12279,7 @@ public struct Form: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Form", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12527,7 +12612,7 @@ public struct Form: Flow, WalkedNode {
 
 /// `<h1>`: Heading.
 public struct H1: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -12562,7 +12647,7 @@ public struct H1: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H1", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12825,7 +12910,7 @@ public struct H1: Flow, Heading, WalkedNode {
 
 /// `<h2>`: Heading.
 public struct H2: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -12860,7 +12945,7 @@ public struct H2: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H2", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13123,7 +13208,7 @@ public struct H2: Flow, Heading, WalkedNode {
 
 /// `<h3>`: Heading.
 public struct H3: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -13158,7 +13243,7 @@ public struct H3: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H3", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13421,7 +13506,7 @@ public struct H3: Flow, Heading, WalkedNode {
 
 /// `<h4>`: Heading.
 public struct H4: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -13456,7 +13541,7 @@ public struct H4: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H4", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13719,7 +13804,7 @@ public struct H4: Flow, Heading, WalkedNode {
 
 /// `<h5>`: Heading.
 public struct H5: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -13754,7 +13839,7 @@ public struct H5: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H5", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14017,7 +14102,7 @@ public struct H5: Flow, Heading, WalkedNode {
 
 /// `<h6>`: Heading.
 public struct H6: Flow, Heading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -14052,7 +14137,7 @@ public struct H6: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H6", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14315,7 +14400,9 @@ public struct H6: Flow, Heading, WalkedNode {
 
 /// `<head>`: Container for document metadata.
 public struct Head: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [
+    "title": "it would read as the page's title: give that as Head(title:)",
+  ]
   let storage: Storage
 
   public init(
@@ -14347,7 +14434,7 @@ public struct Head: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Head", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14598,7 +14685,7 @@ extension Head: Flow {}
 
 /// `<header>`: Introductory or navigational aids for a page or section.
 public struct Header: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -14633,7 +14720,7 @@ public struct Header: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Header", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14863,7 +14950,7 @@ public struct Header: Flow, WalkedNode {
 
 /// `<hgroup>`: Heading container.
 public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -14900,7 +14987,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -15280,7 +15367,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
 
 /// `<hr>`: Thematic break.
 public struct Hr: Flow, SelectOption, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -15314,7 +15401,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -15520,7 +15607,9 @@ public struct Hr: Flow, SelectOption, WalkedNode {
 
 /// `<html>`: Root element.
 public struct Document: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [
+    "title": "it would read as the page's title: give that as Head(title:)",
+  ]
   let storage: Storage
 
   public init(
@@ -15552,7 +15641,7 @@ public struct Document: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Document", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -15883,7 +15972,7 @@ extension Document: Flow {}
 
 /// `<i>`: Alternate voice.
 public struct I: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -15918,7 +16007,7 @@ public struct I: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "I", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -16181,7 +16270,14 @@ public struct I: Phrasing, WalkedNode {
 
 /// `<iframe>`: Child navigable.
 public struct Iframe: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "name", "width", "height", "referrerpolicy", "loading"]
+  static let refusedAttributes: [String: String] = [
+    "src": "pass it as src:",
+    "name": "pass it as name:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+    "loading": "pass it as loading:",
+  ]
   let storage: Storage
 
   public init(
@@ -16221,7 +16317,7 @@ public struct Iframe: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Iframe", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -16520,7 +16616,18 @@ public struct Iframe: Phrasing, WalkedNode {
 
 /// `<img>`: Image.
 public struct Img: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["alt", "src", "srcset", "sizes", "crossorigin", "controls", "width", "height", "referrerpolicy", "loading"]
+  static let refusedAttributes: [String: String] = [
+    "alt": "pass it as alt:",
+    "src": "pass it as src:",
+    "srcset": "pass it as srcset:",
+    "sizes": "pass it as sizes:",
+    "crossorigin": "pass it as crossorigin:",
+    "controls": "pass it as controls:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+    "loading": "pass it as loading:",
+  ]
   let storage: Storage
 
   public init(
@@ -16564,7 +16671,7 @@ public struct Img: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Img", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     alt.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -16944,7 +17051,38 @@ public struct Img: Phrasing, WalkedNode {
 
 /// `<input>`: Form control.
 public struct Input: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["accept", "alt", "autocomplete", "checked", "disabled", "form", "formaction", "formenctype", "formmethod", "formnovalidate", "formtarget", "height", "list", "max", "maxlength", "min", "minlength", "multiple", "name", "pattern", "placeholder", "popovertarget", "popovertargetaction", "readonly", "required", "src", "step", "type", "value", "width"]
+  static let refusedAttributes: [String: String] = [
+    "accept": "pass it as accept:",
+    "alt": "pass it as alt:",
+    "autocomplete": "pass it as autocomplete:",
+    "checked": "pass it as checked:",
+    "disabled": "pass it as disabled:",
+    "form": "pass it as form:",
+    "formaction": "pass it as formaction:",
+    "formenctype": "pass it as formenctype:",
+    "formmethod": "pass it as formmethod:",
+    "formnovalidate": "pass it as formnovalidate:",
+    "formtarget": "pass it as formtarget:",
+    "height": "pass it as height:",
+    "list": "pass it as list:",
+    "max": "pass it as max:",
+    "maxlength": "pass it as maxlength:",
+    "min": "pass it as min:",
+    "minlength": "pass it as minlength:",
+    "multiple": "pass it as multiple:",
+    "name": "pass it as name:",
+    "pattern": "pass it as pattern:",
+    "placeholder": "pass it as placeholder:",
+    "popovertarget": "pass it as popovertarget:",
+    "popovertargetaction": "pass it as popovertargetaction:",
+    "readonly": "pass it as readonly:",
+    "required": "pass it as required:",
+    "src": "pass it as src:",
+    "step": "pass it as step:",
+    "type": "pass it as type:",
+    "value": "pass it as value:",
+    "width": "pass it as width:",
+  ]
   let storage: Storage
 
   public init(
@@ -17008,7 +17146,7 @@ public struct Input: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Input", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     alt?.check(at: site)
     form?.check(at: site)
     list?.check(at: site)
@@ -17923,7 +18061,10 @@ public struct Input: Phrasing, WalkedNode {
 
 /// `<ins>`: An addition to the document.
 public struct Ins: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite", "datetime"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+    "datetime": "pass it as datetime:",
+  ]
   let storage: Storage
 
   public init(
@@ -17960,7 +18101,7 @@ public struct Ins: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ins", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -18278,7 +18419,10 @@ public struct Ins: Phrasing, WalkedNode {
 
 /// `<ins>`: An addition to the document.
 public struct InsBlock: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite", "datetime"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+    "datetime": "pass it as datetime:",
+  ]
   let storage: Storage
 
   public init(
@@ -18315,7 +18459,7 @@ public struct InsBlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InsBlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -18598,7 +18742,7 @@ public struct InsBlock: Flow, WalkedNode {
 
 /// `<kbd>`: User input.
 public struct Kbd: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -18633,7 +18777,7 @@ public struct Kbd: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Kbd", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -18896,7 +19040,9 @@ public struct Kbd: Phrasing, WalkedNode {
 
 /// `<label>`: Caption for a form control.
 public struct Label: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["for"]
+  static let refusedAttributes: [String: String] = [
+    "for": "pass it as for:",
+  ]
   let storage: Storage
 
   public init(
@@ -18932,7 +19078,7 @@ public struct Label: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Label", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     `for`?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -19240,7 +19386,7 @@ public struct Label: Phrasing, WalkedNode {
 
 /// `<legend>`: Caption for fieldset.
 public struct Legend: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -19274,7 +19420,7 @@ public struct Legend: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Legend", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -19535,7 +19681,9 @@ extension Legend: Flow {}
 
 /// `<li>`: List item.
 public struct Li: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = ["value"]
+  static let refusedAttributes: [String: String] = [
+    "value": "pass it as value:",
+  ]
   let storage: Storage
 
   public init(
@@ -19571,7 +19719,7 @@ public struct Li: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Li", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -19813,7 +19961,17 @@ extension Li: Flow {}
 
 /// `<link>`: Link metadata.
 public struct Link: Metadata, WalkedNode {
-  static let refusedAttributes: Set<String> = ["href", "crossorigin", "rel", "as", "type", "sizes", "referrerpolicy", "integrity", "disabled"]
+  static let refusedAttributes: [String: String] = [
+    "href": "pass it as href:",
+    "crossorigin": "pass it as crossorigin:",
+    "rel": "pass it as rel:",
+    "as": "pass it as as:",
+    "type": "pass it as type:",
+    "sizes": "pass it as sizes:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+    "integrity": "pass it as integrity:",
+    "disabled": "pass it as disabled:",
+  ]
   let storage: Storage
 
   public init(
@@ -19853,7 +20011,7 @@ public struct Link: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Link", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20166,7 +20324,7 @@ public struct Link: Metadata, WalkedNode {
 
 /// `<main>`: Container for the dominant contents of the document.
 public struct Main: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -20200,7 +20358,7 @@ public struct Main: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Main", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20426,7 +20584,7 @@ public struct Main: Flow, WalkedNode {
 
 /// `<mark>`: Highlight.
 public struct Mark: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -20461,7 +20619,7 @@ public struct Mark: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Mark", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20724,7 +20882,7 @@ public struct Mark: Phrasing, WalkedNode {
 
 /// `<menu>`: Menu of commands.
 public struct Menu: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -20759,7 +20917,7 @@ public struct Menu: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Menu", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21021,7 +21179,12 @@ public struct Menu: Flow, WalkedNode {
 
 /// `<meta>`: Text metadata.
 public struct Meta: Metadata, WalkedNode {
-  static let refusedAttributes: Set<String> = ["name", "http-equiv", "content", "charset"]
+  static let refusedAttributes: [String: String] = [
+    "name": "pass it as name:",
+    "http-equiv": "pass it as httpEquiv:",
+    "content": "pass it as content:",
+    "charset": "Head writes <meta charset=\"utf-8\"> first: leave it out",
+  ]
   let storage: Storage
 
   public init(
@@ -21055,7 +21218,7 @@ public struct Meta: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meta", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21276,7 +21439,11 @@ public struct Meta: Metadata, WalkedNode {
 
 /// `<meter>`: Gauge.
 public struct Meter: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["value", "min", "max"]
+  static let refusedAttributes: [String: String] = [
+    "value": "pass it as value:",
+    "min": "pass it as min:",
+    "max": "pass it as max:",
+  ]
   let storage: Storage
 
   public init(
@@ -21313,7 +21480,7 @@ public struct Meter: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meter", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21601,7 +21768,7 @@ public struct Meter: Phrasing, WalkedNode {
 
 /// `<nav>`: Section with navigational links.
 public struct Nav: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -21636,7 +21803,7 @@ public struct Nav: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Nav", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21866,7 +22033,7 @@ public struct Nav: Flow, WalkedNode {
 
 /// `<noscript>`: Fallback content for script.
 public struct Noscript: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -21898,7 +22065,7 @@ public struct Noscript: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Noscript", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -22116,7 +22283,13 @@ public struct Noscript: Flow, WalkedNode {
 
 /// `<object>`: Image, child navigable, or plugin.
 public struct Object: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["type", "name", "form", "width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "type": "pass it as type:",
+    "name": "pass it as name:",
+    "form": "pass it as form:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+  ]
   let storage: Storage
 
   public init(
@@ -22156,7 +22329,7 @@ public struct Object: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Object", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     form?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -22508,7 +22681,9 @@ public struct Object: Phrasing, WalkedNode {
 
 /// `<ol>`: Ordered list.
 public struct Ol: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = ["type"]
+  static let refusedAttributes: [String: String] = [
+    "type": "pass it as type:",
+  ]
   let storage: Storage
 
   public init(
@@ -22544,7 +22719,7 @@ public struct Ol: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ol", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -22816,7 +22991,10 @@ public struct Ol: Flow, WalkedNode {
 
 /// `<optgroup>`: Group of options in a list box.
 public struct Optgroup: SelectOption, WalkedNode {
-  static let refusedAttributes: Set<String> = ["disabled", "label"]
+  static let refusedAttributes: [String: String] = [
+    "disabled": "pass it as disabled:",
+    "label": "pass it as label:",
+  ]
   let storage: Storage
 
   public init(
@@ -22852,7 +23030,7 @@ public struct Optgroup: SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Optgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     label.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -23200,7 +23378,12 @@ extension Optgroup: Flow {}
 
 /// `<option>`: Option in a list box or combo box control.
 public struct Option: SelectOption, WalkedNode {
-  static let refusedAttributes: Set<String> = ["disabled", "label", "selected", "value"]
+  static let refusedAttributes: [String: String] = [
+    "disabled": "pass it as disabled:",
+    "label": "the option's text is its label: give it as text:",
+    "selected": "pass it as selected:",
+    "value": "pass it as value:",
+  ]
   let storage: Storage
 
   public init(
@@ -23237,7 +23420,7 @@ public struct Option: SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Option", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -23490,7 +23673,11 @@ extension Option: Flow {}
 
 /// `<output>`: Calculated output value.
 public struct Output: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["for", "form", "name"]
+  static let refusedAttributes: [String: String] = [
+    "for": "pass it as for:",
+    "form": "pass it as form:",
+    "name": "pass it as name:",
+  ]
   let storage: Storage
 
   public init(
@@ -23528,7 +23715,7 @@ public struct Output: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Output", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     for value in `for` {
       value.check(at: site)
     }
@@ -23934,7 +24121,7 @@ public struct Output: Phrasing, WalkedNode {
 
 /// `<p>`: Paragraph.
 public struct P: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -23969,7 +24156,7 @@ public struct P: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "P", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -24232,7 +24419,7 @@ public struct P: Flow, WalkedNode {
 
 /// `<picture>`: Image.
 public struct Picture: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -24267,7 +24454,7 @@ public struct Picture: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Picture", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -24590,7 +24777,7 @@ public struct Picture: Phrasing, WalkedNode {
 
 /// `<pre>`: Block of preformatted text.
 public struct Pre: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -24625,7 +24812,7 @@ public struct Pre: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Pre", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -24888,7 +25075,10 @@ public struct Pre: Flow, WalkedNode {
 
 /// `<progress>`: Progress bar.
 public struct ProgressElement: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["value", "max"]
+  static let refusedAttributes: [String: String] = [
+    "value": "pass it as value:",
+    "max": "pass it as max:",
+  ]
   let storage: Storage
 
   public init(
@@ -24924,7 +25114,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ProgressElement", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25202,7 +25392,9 @@ public struct ProgressElement: Phrasing, WalkedNode {
 
 /// `<q>`: Quotation.
 public struct Q: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["cite"]
+  static let refusedAttributes: [String: String] = [
+    "cite": "pass it as cite:",
+  ]
   let storage: Storage
 
   public init(
@@ -25238,7 +25430,7 @@ public struct Q: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Q", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25545,7 +25737,7 @@ public struct Q: Phrasing, WalkedNode {
 
 /// `<rp>`: Parenthesis for ruby annotation text.
 public struct Rp: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -25580,7 +25772,7 @@ public struct Rp: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rp", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25810,7 +26002,7 @@ extension Rp: Flow {}
 
 /// `<rt>`: Ruby annotation text.
 public struct Rt: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -25845,7 +26037,7 @@ public struct Rt: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rt", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26111,7 +26303,7 @@ extension Rt: Flow {}
 
 /// `<ruby>`: Ruby annotation(s).
 public struct Ruby: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -26148,7 +26340,7 @@ public struct Ruby: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ruby", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26459,7 +26651,7 @@ public struct Ruby: Phrasing, WalkedNode {
 
 /// `<s>`: Inaccurate text.
 public struct S: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -26494,7 +26686,7 @@ public struct S: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "S", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26757,7 +26949,7 @@ public struct S: Phrasing, WalkedNode {
 
 /// `<samp>`: Computer output.
 public struct Samp: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -26792,7 +26984,7 @@ public struct Samp: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Samp", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27055,7 +27247,15 @@ public struct Samp: Phrasing, WalkedNode {
 
 /// `<script>`: Embedded script.
 public struct Script: Metadata, Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "type", "async", "defer", "crossorigin", "integrity", "referrerpolicy"]
+  static let refusedAttributes: [String: String] = [
+    "src": "pass it as src:",
+    "type": "pass it as type:",
+    "async": "pass it as async:",
+    "defer": "pass it as defer:",
+    "crossorigin": "pass it as crossorigin:",
+    "integrity": "pass it as integrity:",
+    "referrerpolicy": "pass it as referrerpolicy:",
+  ]
   let storage: Storage
 
   public init(
@@ -27093,7 +27293,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Script", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27424,7 +27624,15 @@ public struct Script: Metadata, Phrasing, WalkedNode {
 /// Runs code, so it is behind the Raw SPI with a reason, as `Raw` is (decision 29).
 @_spi(Raw)
 public struct InlineScript: Metadata, Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "type", "async", "defer", "crossorigin", "integrity", "referrerpolicy"]
+  static let refusedAttributes: [String: String] = [
+    "src": "only Script takes it, as Script(src:)",
+    "type": "pass it as type:",
+    "async": "only Script takes it, as Script(async:)",
+    "defer": "only Script takes it, as Script(defer:)",
+    "crossorigin": "only Script takes it, as Script(crossorigin:)",
+    "integrity": "only Script takes it, as Script(integrity:)",
+    "referrerpolicy": "only Script takes it, as Script(referrerpolicy:)",
+  ]
   let storage: Storage
 
   public init(
@@ -27450,7 +27658,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     translate: Bool? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    reason: String,
+    reason: Words,
     source: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -27458,13 +27666,14 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InlineScript", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
     }
     lang?.check(at: site)
     title?.check(at: site)
+    reason.check(at: site)
     checkRawText(source, element: "script", at: site)
     storage = Storage(
       type: type,
@@ -27522,7 +27731,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     translate: Bool? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    reason: String,
+    reason: Words,
     source: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -27554,7 +27763,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     translate: Bool? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    reason: String,
+    reason: Words,
     source: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -27586,7 +27795,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     translate: Bool? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
-    reason: String,
+    reason: Words,
     source: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -27618,7 +27827,70 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     translate: Bool? = nil,
     dataset: [DataAttribute] = [],
     attributes: [Attribute] = [],
+    reason: Words,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "reason takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
     reason: String,
+    source: String,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+
+  @available(*, unavailable, message: "InlineScript requires reason: words that name it, as \"Settings\"")
+  public init(
+    type: String? = nil,
+    id: ID? = nil,
+    class: [Class] = [],
+    hidden: Bool = false,
+    lang: LanguageTag? = nil,
+    title: Words? = nil,
+    tabindex: Int? = nil,
+    dir: Dir? = nil,
+    autocapitalize: Autocapitalize? = nil,
+    autocorrect: Bool? = nil,
+    autofocus: Bool = false,
+    contenteditable: Contenteditable? = nil,
+    draggable: Bool? = nil,
+    enterkeyhint: Enterkeyhint? = nil,
+    inert: Bool = false,
+    inputmode: Inputmode? = nil,
+    nonce: String? = nil,
+    popover: Popover? = nil,
+    spellcheck: Bool? = nil,
+    translate: Bool? = nil,
+    dataset: [DataAttribute] = [],
+    attributes: [Attribute] = [],
     source: String,
     fileID: StaticString = #fileID,
     line: UInt = #line
@@ -27639,14 +27911,14 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     let type: String?
     let global: GlobalAttributes
     let site: CallSite
-    let reason: String
+    let reason: Words
     let source: String
 
     init(
       type: String?,
       global: GlobalAttributes,
       site: CallSite,
-      reason: String,
+      reason: Words,
       source: String
     ) {
       self.type = type
@@ -27680,7 +27952,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
 
 /// `<search>`: Container for search controls.
 public struct Search: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -27715,7 +27987,7 @@ public struct Search: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Search", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27945,7 +28217,7 @@ public struct Search: Flow, WalkedNode {
 
 /// `<section>`: Generic document or application section.
 public struct Section: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -27980,7 +28252,7 @@ public struct Section: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Section", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -28210,7 +28482,14 @@ public struct Section: Flow, WalkedNode {
 
 /// `<select>`: List box control.
 public struct Select: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["autocomplete", "disabled", "form", "multiple", "name", "required"]
+  static let refusedAttributes: [String: String] = [
+    "autocomplete": "pass it as autocomplete:",
+    "disabled": "pass it as disabled:",
+    "form": "pass it as form:",
+    "multiple": "pass it as multiple:",
+    "name": "pass it as name:",
+    "required": "pass it as required:",
+  ]
   let storage: Storage
 
   public init(
@@ -28251,7 +28530,7 @@ public struct Select: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Select", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -28653,7 +28932,9 @@ public struct Select: Phrasing, WalkedNode {
 
 /// `<slot>`: Shadow tree slot.
 public struct Slot: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["name"]
+  static let refusedAttributes: [String: String] = [
+    "name": "pass it as name:",
+  ]
   let storage: Storage
 
   public init(
@@ -28686,7 +28967,7 @@ public struct Slot: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Slot", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -28944,7 +29225,7 @@ public struct Slot: Phrasing, WalkedNode {
 
 /// `<small>`: Side comment.
 public struct Small: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -28979,7 +29260,7 @@ public struct Small: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Small", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29243,7 +29524,14 @@ public struct Small: Phrasing, WalkedNode {
 /// `<source>`: Image source for img or media source for video or audio.
 /// The image source a `Picture` takes: in a picture, "the srcset attribute must be present".
 public struct ImageSource: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = ["type", "src", "srcset", "sizes", "width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "type": "pass it as type:",
+    "src": "only MediaSource takes it, as MediaSource(src:)",
+    "srcset": "pass it as srcset:",
+    "sizes": "pass it as sizes:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+  ]
   let storage: Storage
 
   public init(
@@ -29279,7 +29567,7 @@ public struct ImageSource: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ImageSource", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29522,7 +29810,14 @@ extension ImageSource: Flow {}
 /// `<source>`: Image source for img or media source for video or audio.
 /// The media source a `Video` or an `Audio` takes: in a media element, the src attribute "must be present".
 public struct MediaSource: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = ["type", "src", "srcset", "sizes", "width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "type": "pass it as type:",
+    "src": "pass it as src:",
+    "srcset": "only ImageSource takes it, as ImageSource(srcset:)",
+    "sizes": "only ImageSource takes it, as ImageSource(sizes:)",
+    "width": "only ImageSource takes it, as ImageSource(width:)",
+    "height": "only ImageSource takes it, as ImageSource(height:)",
+  ]
   let storage: Storage
 
   public init(
@@ -29555,7 +29850,7 @@ public struct MediaSource: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "MediaSource", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29831,7 +30126,7 @@ extension MediaSource: Flow {}
 
 /// `<span>`: Generic phrasing container.
 public struct Span: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -29866,7 +30161,7 @@ public struct Span: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Span", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30129,7 +30424,7 @@ public struct Span: Phrasing, WalkedNode {
 
 /// `<strong>`: Importance.
 public struct Strong: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -30164,7 +30459,7 @@ public struct Strong: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Strong", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30427,7 +30722,7 @@ public struct Strong: Phrasing, WalkedNode {
 
 /// `<style>`: Embedded styling information.
 public struct Style: Metadata, Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -30459,7 +30754,7 @@ public struct Style: Metadata, Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Style", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30674,7 +30969,7 @@ public struct Style: Metadata, Flow, WalkedNode {
 
 /// `<sub>`: Subscript.
 public struct Sub: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -30709,7 +31004,7 @@ public struct Sub: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sub", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30972,7 +31267,7 @@ public struct Sub: Phrasing, WalkedNode {
 
 /// `<summary>`: Caption for details.
 public struct Summary: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -31007,7 +31302,7 @@ public struct Summary: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Summary", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31273,7 +31568,7 @@ extension Summary: Flow {}
 
 /// `<sup>`: Superscript.
 public struct Sup: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -31308,7 +31603,7 @@ public struct Sup: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31571,7 +31866,7 @@ public struct Sup: Phrasing, WalkedNode {
 
 /// `<table>`: Table.
 public struct Table: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -31610,7 +31905,7 @@ public struct Table: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Table", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32053,7 +32348,7 @@ public struct Table: Flow, WalkedNode {
 
 /// `<tbody>`: Group of rows in a table.
 public struct Tbody: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -32088,7 +32383,7 @@ public struct Tbody: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tbody", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32353,7 +32648,10 @@ extension Tbody: Flow {}
 
 /// `<td>`: Table cell.
 public struct Td: TableCell, WalkedNode {
-  static let refusedAttributes: Set<String> = ["colspan", "rowspan"]
+  static let refusedAttributes: [String: String] = [
+    "colspan": "pass it as colspan:",
+    "rowspan": "pass it as rowspan:",
+  ]
   let storage: Storage
 
   public init(
@@ -32390,7 +32688,7 @@ public struct Td: TableCell, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Td", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32641,7 +32939,9 @@ extension Td: Flow {}
 
 /// `<template>`: Template.
 public struct Template: Metadata, Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["for"]
+  static let refusedAttributes: [String: String] = [
+    "for": "pass it as for:",
+  ]
   let storage: Storage
 
   public init(
@@ -32674,7 +32974,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Template", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32900,7 +33200,19 @@ public struct Template: Metadata, Phrasing, WalkedNode {
 
 /// `<textarea>`: Multiline text controls.
 public struct Textarea: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["autocomplete", "cols", "disabled", "form", "maxlength", "minlength", "name", "placeholder", "readonly", "required", "rows"]
+  static let refusedAttributes: [String: String] = [
+    "autocomplete": "pass it as autocomplete:",
+    "cols": "pass it as cols:",
+    "disabled": "pass it as disabled:",
+    "form": "pass it as form:",
+    "maxlength": "pass it as maxlength:",
+    "minlength": "pass it as minlength:",
+    "name": "pass it as name:",
+    "placeholder": "pass it as placeholder:",
+    "readonly": "pass it as readonly:",
+    "required": "pass it as required:",
+    "rows": "pass it as rows:",
+  ]
   let storage: Storage
 
   public init(
@@ -32945,7 +33257,7 @@ public struct Textarea: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Textarea", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -33355,7 +33667,7 @@ public struct Textarea: Phrasing, WalkedNode {
 
 /// `<tfoot>`: Group of footer rows in a table.
 public struct Tfoot: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -33390,7 +33702,7 @@ public struct Tfoot: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tfoot", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -33655,7 +33967,11 @@ extension Tfoot: Flow {}
 
 /// `<th>`: Table header cell.
 public struct Th: TableCell, WalkedNode {
-  static let refusedAttributes: Set<String> = ["colspan", "rowspan", "scope"]
+  static let refusedAttributes: [String: String] = [
+    "colspan": "pass it as colspan:",
+    "rowspan": "pass it as rowspan:",
+    "scope": "pass it as scope:",
+  ]
   let storage: Storage
 
   public init(
@@ -33693,7 +34009,7 @@ public struct Th: TableCell, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Th", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -33953,7 +34269,7 @@ extension Th: Flow {}
 
 /// `<thead>`: Group of heading rows in a table.
 public struct Thead: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -33988,7 +34304,7 @@ public struct Thead: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Thead", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34253,7 +34569,9 @@ extension Thead: Flow {}
 
 /// `<time>`: Machine-readable equivalent of date- or time-related data.
 public struct Time: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["datetime"]
+  static let refusedAttributes: [String: String] = [
+    "datetime": "pass it as datetime:",
+  ]
   let storage: Storage
 
   public init(
@@ -34289,7 +34607,7 @@ public struct Time: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Time", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34562,7 +34880,7 @@ public struct Time: Phrasing, WalkedNode {
 
 /// `<tr>`: Table row.
 public struct Tr: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -34597,7 +34915,7 @@ public struct Tr: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34862,7 +35180,10 @@ extension Tr: Flow {}
 
 /// `<track>`: Timed text track.
 public struct Track: Node, WalkedNode {
-  static let refusedAttributes: Set<String> = ["label", "src"]
+  static let refusedAttributes: [String: String] = [
+    "label": "pass it as label:",
+    "src": "pass it as src:",
+  ]
   let storage: Storage
 
   public init(
@@ -34895,7 +35216,7 @@ public struct Track: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Track", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: false, at: site)
+      globals: typedGlobalAttributes, aria: false, at: site)
     label?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -35203,7 +35524,7 @@ extension Track: Flow {}
 
 /// `<u>`: Unarticulated annotation.
 public struct U: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -35238,7 +35559,7 @@ public struct U: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "U", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -35501,7 +35822,7 @@ public struct U: Phrasing, WalkedNode {
 
 /// `<ul>`: List.
 public struct Ul: Flow, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -35536,7 +35857,7 @@ public struct Ul: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ul", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -35798,7 +36119,7 @@ public struct Ul: Flow, WalkedNode {
 
 /// `<var>`: Variable.
 public struct Var: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -35833,7 +36154,7 @@ public struct Var: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Var", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -36096,7 +36417,20 @@ public struct Var: Phrasing, WalkedNode {
 
 /// `<video>`: Video player.
 public struct Video: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = ["src", "crossorigin", "poster", "preload", "autoplay", "playsinline", "loading", "loop", "muted", "controls", "width", "height"]
+  static let refusedAttributes: [String: String] = [
+    "src": "pass it as resource: .src(…)",
+    "crossorigin": "pass it as crossorigin:",
+    "poster": "pass it as poster:",
+    "preload": "pass it as preload:",
+    "autoplay": "pass it as autoplay:",
+    "playsinline": "pass it as playsinline:",
+    "loading": "pass it as loading:",
+    "loop": "pass it as loop:",
+    "muted": "pass it as muted:",
+    "controls": "pass it as controls:",
+    "width": "pass it as width:",
+    "height": "pass it as height:",
+  ]
   let storage: Storage
 
   public init(
@@ -36144,7 +36478,7 @@ public struct Video: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Video", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -36623,7 +36957,7 @@ public struct Video: Phrasing, WalkedNode {
 
 /// `<wbr>`: Line breaking opportunity.
 public struct Wbr: Phrasing, WalkedNode {
-  static let refusedAttributes: Set<String> = []
+  static let refusedAttributes: [String: String] = [:]
   let storage: Storage
 
   public init(
@@ -36657,7 +36991,7 @@ public struct Wbr: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Wbr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributeNames, aria: true, at: site)
+      globals: typedGlobalAttributes, aria: true, at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)

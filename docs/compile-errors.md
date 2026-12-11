@@ -8,7 +8,7 @@ says what to write, or when the change is plain from it alone: wrap a value in a
 argument, take a label it names, write the type it names as the given one is written. `init(…)` stands for the label
 list the compiler prints before an unavailable init's message.
 
-Named the fix: 26 of 114 before, 107 of 114 now; of the prototype's 8 (the first 8 rows), 2 before and 7 now. The 7 left
+Named the fix: 26 of 115 before, 108 of 115 now; of the prototype's 8 (the first 8 rows), 2 before and 7 now. The 7 left
 cannot be improved, each for the reason in its row. A new mistake gets a fixture and a row here.
 
 | Mistake | Code | Before | Now | Named |
@@ -86,6 +86,7 @@ cannot be improved, each for the reason in its row. A new mistake gets a fixture
 | part-content-one-element | `var content: Div { Div(children: ["card"]) }` | type 'Card' does not conform to protocol 'FlowPart' | same | no → no: a protocol requirement not met: an unavailable default `content` is not taken as the witness (tried) |
 | path-in-div | `let box = Div(children: ["Icon", Path(d: "M5 12h14")])` | Path is SVG content: put it in SVG, G or Defs | same | yes → yes |
 | preserve-aspect-ratio-from-string | `let icon = SVG(preserveAspectRatio: "none", height: .em(1))` | cannot convert value of type 'String' to expected argument type 'PreserveAspectRatio' | a PreserveAspectRatio is .noAlignment for "none", or .align(.xMidYMid, .meet) | no → yes |
+| raw-reason-from-string-variable | `let why = "a vendor's widget" / let embed = Raw(reason: why, html: "<x-widget></x-widget>")` | compiled: reason took a String, so an empty one too | reason takes Words, not a String: pass along the Words the text was made as, or write "\(text)" for a String known never to be empty | no → yes |
 | raw-without-spi | `let embed = Raw(reason: "a vendor's widget", html: "<x-widget></x-widget>")` | cannot find 'Raw' in scope | same | no → no: behind the Raw SPI (decision 10): a public declaration of the same name would redeclare it |
 | role-from-string | `let tabs = Div(role: "tablist", children: [])` | cannot convert value of type 'String' to expected argument type 'Role' | Role is an enum of its keywords, not a String: write the case, as .alert for "alert" | no → yes |
 | script-without-src | `let app = Script(type: "module")` | missing argument for parameter 'src' in call | Script requires src: its URL, as "/app.js", or URLValue(text) | no → yes |

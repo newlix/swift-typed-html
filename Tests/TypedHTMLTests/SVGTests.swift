@@ -60,7 +60,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
+  #expect(stderr.contains("SVG width nan: give a finite number"), "stderr: \(stderr)")
 }
 
 @Test func aNumberThatIsNotFiniteTraps() async {
@@ -68,11 +68,11 @@ import TypedHTML
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
-    _ = Circle(r: .infinity).render()
+    _ = Circle(cx: 12, r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("give a finite number"), "stderr: \(stderr)")
+  #expect(stderr.contains("Circle r inf: give a finite number"), "stderr: \(stderr)")
 }
 
 @Test func anSVGAttributeTypedOnTheElementTraps() async {
@@ -84,7 +84,26 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("which TypedHTML decides for Path"), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Path's attributes give stroke-width, which TypedHTML decides for Path: pass it as strokeWidth:\n"
+    ),
+    "stderr: \(stderr)")
+}
+
+@Test func aCommonSVGAttributeTheElementLeavesOutTrapsSayingWhy() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Line(attributes: [Attribute(name: "fill", value: "red")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Line's attributes give fill, which TypedHTML decides for Line: a line has no inside to fill: leave it out\n"
+    ), "stderr: \(stderr)")
 }
 
 @Test func aPlotThatStretchesToItsBoxSaysSo() {

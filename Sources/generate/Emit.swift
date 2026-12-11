@@ -177,8 +177,9 @@ struct Emitter {
     out += "  }\n}\n"
     out +=
       "\n/// `attributes:` refuses these on every element (decision 28).\n"
-    out += "let typedGlobalAttributeNames: Set<String> = [\n"
-    out += globals.map { "  \"\($0.name)\"," }.joined(separator: "\n")
+    out += "let typedGlobalAttributes: [String: String] = [\n"
+    out += globals.map { "  \"\($0.name)\": \"pass it as \(lowerCamel($0.name)):\"," }.joined(
+      separator: "\n")
     out += "\n]\n"
     return out
   }
@@ -203,7 +204,7 @@ struct Emitter {
   ) -> String {
     let structure = element.structure
     let globals = globalAttributes.filter {
-      !(structure?.omittedGlobals.contains($0.name) ?? false)
+      structure?.omittedGlobals[$0.name] == nil
     }
     .map { global in
       let attribute = element.globalOverrides[global.name] ?? spec.globalAttribute(global.name)
@@ -216,8 +217,14 @@ struct Emitter {
     if let note = structure?.note { out += "/// \(note)\n" }
     if let spi = structure?.spi { out += "@_spi(\(spi))\n" }
     out += "public struct \(typeName): \(protocols), WalkedNode {\n"
-    out += "  static let refusedAttributes: Set<String> = ["
-    out += element.refusedAttributes.map { "\"\($0)\"" }.joined(separator: ", ")
+    out += "  static let refusedAttributes: [String: String] = ["
+    out +=
+      element.refusedAttributes.isEmpty
+      ? ":"
+      : "\n"
+        + element.refusedAttributes.map { "    \"\($0.name)\": \(swiftLiteral($0.fix)),\n" }
+        .joined()
+        + "  "
     out += "]\n"
     out += "  let storage: Storage\n"
     var stored = element.attributes.map {
@@ -261,7 +268,7 @@ struct Emitter {
     out += "    checkUntyped(\n"
     out +=
       "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.refusedAttributes,\n"
-    out += "      globals: typedGlobalAttributeNames, aria: \(element.allowance.aria), at: site)\n"
+    out += "      globals: typedGlobalAttributes, aria: \(element.allowance.aria), at: site)\n"
     for attribute in element.attributes + globals {
       if let check = valueCheck(attribute, element: element.name) { out += "    \(check)\n" }
     }

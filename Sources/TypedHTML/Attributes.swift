@@ -83,25 +83,26 @@ public struct DataAttribute: Sendable {
   }
 }
 
-/// Decision 28. `typed`: the names a parameter writes or a decision leaves out; an SVG element passes its own.
+/// Decision 28. `typed` and `globals`: each name a parameter writes or a decision leaves out, with the fix its trap
+/// names; an SVG element passes its own.
 func checkUntyped(
-  _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString, typed: Set<String>,
-  globals: Set<String>, aria: Bool, at site: CallSite
+  _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString,
+  typed: [String: String], globals: [String: String], aria: Bool, at site: CallSite
 ) {
   var names: Set<String> = []
   for attribute in attributes {
     let name = attribute.name.description
     site.require(
       names.insert(name).inserted, "\(element)'s attributes give \(name) twice: give it once")
-    if let svgName = typed.first(where: { $0 != name && $0.lowercased() == name }) {
+    if let svgName = typed.keys.first(where: { $0 != name && $0.lowercased() == name }) {
       site.fail(
         "\(element)'s attributes give \(name), which the HTML parser reads as SVG's \(svgName): pass it as \(svgName):"
       )
     }
-    site.require(
-      !typed.contains(name) && !globals.contains(name),
-      "\(element)'s attributes give \(name), which TypedHTML decides for \(element): pass it as the init's parameter (DESIGN.md says why one it lacks is left out)"
-    )
+    if let fix = typed[name] ?? globals[name] {
+      site.fail(
+        "\(element)'s attributes give \(name), which TypedHTML decides for \(element): \(fix)")
+    }
     site.require(
       !name.hasPrefix("aria-") && name != "role",
       aria

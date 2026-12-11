@@ -46,6 +46,46 @@ import Testing
       == "<body><noscript><p>Turn on JavaScript</p></noscript></body>")
 }
 
+@Test func aRawWithAnEmptyReasonTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Raw(reason: " ", html: "<x-badge></x-badge>")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("Words \" \" are empty or whitespace"), "stderr: \(stderr)")
+}
+
+@Test func anInlineScriptWithAnEmptyReasonTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = InlineScript(reason: "", source: "let s = 1")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("Words \"\" are empty or whitespace"), "stderr: \(stderr)")
+}
+
+@Test func anInlineScriptGivenScriptsOwnAttributeTrapsNamingScript() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = InlineScript(
+      attributes: [Attribute(name: "src", value: "/app.js")], reason: "test", source: "")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "InlineScript's attributes give src, which TypedHTML decides for InlineScript: only Script takes it, as Script(src:)\n"
+    ), "stderr: \(stderr)")
+}
+
 @Test func anInlineScriptHoldingAnEndTagInAnyCaseTraps() async {
   let expectLine = #line + 1
   let result = await #expect(

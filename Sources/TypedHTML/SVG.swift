@@ -112,14 +112,23 @@ struct SVGCommon: Sendable {
   let attributes: [Attribute]
   let site: CallSite
 
+  /// `typed`: the element's own parameters, each named as its attribute; `leftOut`: a common attribute the element
+  /// takes no parameter for, with the fix its trap names (decision 28). `numbers`: each named by its parameter.
   init(
-    element: StaticString, typed: Set<String>, id: ID?, class: [Class], fill: Paint? = nil,
-    stroke: Paint? = nil, strokeWidth: Double? = nil, strokeLinecap: StrokeLinecap? = nil,
-    strokeLinejoin: StrokeLinejoin? = nil, dataset: [DataAttribute], attributes: [Attribute],
-    aria: Bool = false, numbers: [Double?] = [], site: CallSite
+    element: StaticString, typed: Set<String>, leftOut: [String: String] = [:], id: ID?,
+    class: [Class], fill: Paint? = nil, stroke: Paint? = nil, strokeWidth: Double? = nil,
+    strokeLinecap: StrokeLinecap? = nil, strokeLinejoin: StrokeLinejoin? = nil,
+    dataset: [DataAttribute], attributes: [Attribute], aria: Bool = false,
+    numbers: [(name: StaticString, value: Double?)] = [], site: CallSite
   ) {
+    var fixes = leftOut
+    if !attributes.isEmpty {
+      for name in typed {
+        fixes[name] = "pass it as \(name):"
+      }
+    }
     checkUntyped(
-      attributes, dataset: dataset, element: element, typed: typed, globals: svgTypedNames,
+      attributes, dataset: dataset, element: element, typed: fixes, globals: svgTypedAttributes,
       aria: aria, at: site)
     id?.check(at: site)
     for name in `class` {
@@ -128,9 +137,9 @@ struct SVGCommon: Sendable {
     for paint in [fill, stroke] {
       if case .url(let id) = paint { id.check(at: site) }
     }
-    for number in numbers + [strokeWidth] {
+    for (name, number) in numbers + [("strokeWidth", strokeWidth)] {
       if let number {
-        site.require(number.isFinite, "\(element) number \(number): give a finite number")
+        site.require(number.isFinite, "\(element) \(name) \(number): give a finite number")
       }
     }
     self.site = site
@@ -168,8 +177,11 @@ struct SVGCommon: Sendable {
   }
 }
 
-private let svgTypedNames: Set<String> = [
-  "id", "class", "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "xmlns",
+private let svgTypedAttributes: [String: String] = [
+  "id": "pass it as id:", "class": "pass it as class:", "fill": "pass it as fill:",
+  "stroke": "pass it as stroke:", "stroke-width": "pass it as strokeWidth:",
+  "stroke-linecap": "pass it as strokeLinecap:", "stroke-linejoin": "pass it as strokeLinejoin:",
+  "xmlns": "SVG writes it: leave it out",
 ]
 
 public struct SVG: Phrasing, WalkedNode {
@@ -202,8 +214,9 @@ public struct SVG: Phrasing, WalkedNode {
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes, aria: true,
       numbers: [
-        width?.amount, height?.amount, viewBox?.minX, viewBox?.minY, viewBox?.width,
-        viewBox?.height,
+        ("width", width?.amount), ("height", height?.amount), ("viewBox minX", viewBox?.minX),
+        ("viewBox minY", viewBox?.minY), ("viewBox width", viewBox?.width),
+        ("viewBox height", viewBox?.height),
       ],
       site: site)
     storage = Storage(
@@ -344,6 +357,12 @@ public struct G: SVGContent, WalkedNode {
   }
 }
 
+private let defsLeftOut = Dictionary(
+  uniqueKeysWithValues: ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"].map
+  {
+    ($0, "Defs draws nothing: give it to the shapes inside")
+  })
+
 public struct Defs: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -358,7 +377,8 @@ public struct Defs: SVGContent, WalkedNode {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let common = SVGCommon(
-      element: "Defs", typed: [], id: id, class: `class`, dataset: dataset, attributes: attributes,
+      element: "Defs", typed: [],
+      leftOut: defsLeftOut, id: id, class: `class`, dataset: dataset, attributes: attributes,
       site: site)
     storage = Storage(common: common, children: children)
   }
@@ -519,7 +539,7 @@ public struct Circle: SVGContent, WalkedNode {
       element: "Circle", typed: ["cx", "cy", "r"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
-      numbers: [cx, cy, r], site: site)
+      numbers: [("cx", cx), ("cy", cy), ("r", r)], site: site)
     storage = Storage(cx: cx, cy: cy, r: r, common: common)
   }
 
@@ -592,7 +612,7 @@ public struct Ellipse: SVGContent, WalkedNode {
       element: "Ellipse", typed: ["cx", "cy", "rx", "ry"], id: id, class: `class`, fill: fill,
       stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
-      numbers: [cx, cy, rx, ry], site: site)
+      numbers: [("cx", cx), ("cy", cy), ("rx", rx), ("ry", ry)], site: site)
     storage = Storage(cx: cx, cy: cy, rx: rx, ry: ry, common: common)
   }
 
@@ -670,7 +690,9 @@ public struct Rect: SVGContent, WalkedNode {
       element: "Rect", typed: ["x", "y", "width", "height", "rx", "ry"], id: id, class: `class`,
       fill: fill, stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
-      numbers: [x, y, width, height, rx, ry], site: site)
+      numbers: [
+        ("x", x), ("y", y), ("width", width), ("height", height), ("rx", rx), ("ry", ry),
+      ], site: site)
     storage = Storage(x: x, y: y, width: width, height: height, rx: rx, ry: ry, common: common)
   }
 
@@ -730,6 +752,11 @@ public struct Rect: SVGContent, WalkedNode {
   }
 }
 
+private let lineLeftOut = [
+  "fill": "a line has no inside to fill: leave it out",
+  "stroke-linejoin": "a line has no joins: leave it out",
+]
+
 public struct Line: SVGContent, WalkedNode {
   let storage: Storage
 
@@ -750,9 +777,12 @@ public struct Line: SVGContent, WalkedNode {
   ) {
     let site = CallSite(fileID: fileID, line: line)
     let common = SVGCommon(
-      element: "Line", typed: ["x1", "y1", "x2", "y2"], id: id, class: `class`, stroke: stroke,
-      strokeWidth: strokeWidth, strokeLinecap: strokeLinecap, dataset: dataset,
-      attributes: attributes, numbers: [x1?.amount, y1?.amount, x2?.amount, y2?.amount], site: site)
+      element: "Line", typed: ["x1", "y1", "x2", "y2"],
+      leftOut: lineLeftOut, id: id, class: `class`, stroke: stroke, strokeWidth: strokeWidth,
+      strokeLinecap: strokeLinecap, dataset: dataset, attributes: attributes,
+      numbers: [
+        ("x1", x1?.amount), ("y1", y1?.amount), ("x2", x2?.amount), ("y2", y2?.amount),
+      ], site: site)
     storage = Storage(x1: x1, y1: y1, x2: x2, y2: y2, common: common)
   }
 
@@ -957,7 +987,7 @@ public struct Use: SVGContent, WalkedNode {
       element: "Use", typed: ["href", "x", "y", "width", "height"], id: id, class: `class`,
       fill: fill, stroke: stroke, strokeWidth: strokeWidth, strokeLinecap: strokeLinecap,
       strokeLinejoin: strokeLinejoin, dataset: dataset, attributes: attributes,
-      numbers: [x, y, width, height], site: site)
+      numbers: [("x", x), ("y", y), ("width", width), ("height", height)], site: site)
     storage = Storage(href: href, x: x, y: y, width: width, height: height, common: common)
   }
 

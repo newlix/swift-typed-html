@@ -68,7 +68,9 @@ writes the same pages, rendering the same bytes, as parts.
    part's `[any Flow]` of one `Main` against the same `Main` returned by a function, 105 against 107 ms of type check
    (fastest of five) and 20,160 against 20,144 bytes of debug frame.
 10. **Raw markup is behind SPI**: `Raw(reason:html:)` is visible only to a file that writes `@_spi(Raw) import
-    TypedHTML`, and takes its reason, so every use is found by a search and explained where it stands.
+    TypedHTML`, and takes its reason, so every use is found by a search and explained where it stands. The reason is
+    `Words` (42), as `InlineScript`'s is, so an empty one traps at the caller's line and a `String` one is refused
+    naming the fix (45): a `String` let `Raw(reason: "")` stand unexplained.
 11. **Rules over a whole page are checked in tests**: `Document.check()` walks the typed tree and returns refusals for
     what no type can hold, each with the node's path and its fix (decision 33).
 12. **Output is UTF-8 bytes** written by `HTMLWriter`, whose initializer and methods are internal: only TypedHTML's
@@ -188,7 +190,10 @@ writes the same pages, rendering the same bytes, as parts.
     type, after the typed ones: its name a `StaticString`, so a literal. Every element takes it, and its init traps on
     a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or `role`,
     a name `Hx` writes, any `data-*`, an event handler, a name given twice, or a name with a capital or a character a
-    name cannot hold. A capital is refused on SVG's elements too, its fix the name in lowercase: the tokenizer lowers
+    name cannot hold. A name a parameter writes or a decision leaves out traps naming its fix in the init's own words,
+    which the generator writes per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type
+    that takes it (`InlineScript`'s `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names
+    `resource: .src(…)`); the generator stops at a refused name it has no fix for. A capital is refused on SVG's elements too, its fix the name in lowercase: the tokenizer lowers
     every attribute name and gives an SVG element's back its capitals (parsing.html, "adjust SVG attributes"), so the
     lowercase spelling is the same attribute and the one way; an SVG element compares its typed names without case,
     so `preserveaspectratio` on an `SVG` traps naming `preserveAspectRatio:`. Accepting SVG's own capitals instead
@@ -211,7 +216,9 @@ writes the same pages, rendering the same bytes, as parts.
     sites draw and icon sets use. Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`,
     `ellipse`, `polyline` and `polygon` and the attributes the subset types (lucide-static 1.61.0's
     `icon-nodes.json`, counted 2026-12-10). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's
-    HTML numbers: each is a plain number in SVG's grammar, as in the source an icon is copied from. An `SVG`'s `width`
+    HTML numbers: each is a plain number in SVG's grammar, as in the source an icon is copied from; one not finite
+    traps naming its element and parameter (`Rect width nan`). A common attribute an element takes no parameter for
+    traps through `attributes:` saying why (`Line`'s `fill`: a line has no inside). An `SVG`'s `width`
     and `height` and a `Line`'s ends are an `SVGLength`, `.number(_:)`, `.em(_:)` or `.percent(_:)`: every Lucide icon
     is `width="1em"`, ciderui's field error glyph `1.171em`, and ciderui's console chart draws its grid as `line`s
     across a box of no `viewBox`, `x2="100%"`. The other shapes' coordinates stay numbers until a site needs one
@@ -541,7 +548,8 @@ writes the same pages, rendering the same bytes, as parts.
     when "empty or contains only whitespace characters"), `Alt.text` (`alt=""` is `.decorative`, so an empty `.text`
     was its second spelling), `Head(title:)` (semantics.html: "Text that is not inter-element whitespace"),
     `SVGTitle(text:)`, `input`'s `alt` ("must contain a non-empty string"), `track`'s `label` ("must not be the empty
-    string"), `optgroup`'s `label` (the group's name), and every element's `title`. dom.html gives `title=""` a
+    string"), `optgroup`'s `label` (the group's name), `Raw`'s and `InlineScript`'s `reason` (10), and every element's
+    `title`. dom.html gives `title=""` a
     meaning, "no advisory information", hiding an ancestor's; it is not written, as decision 19 does not write
     `lang=""`: no site needs it. `Words` is `Phrasing` too, so a kit's label stands as a child (`Button(children:
     [label])`), and every element's init checks the `Words` among its children; a `String` child stays text that may
@@ -602,10 +610,10 @@ writes the same pages, rendering the same bytes, as parts.
     source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
 
 45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md`
-    lists 114 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
+    lists 115 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
     a `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out,
-    habits from other libraries), each a `Tests/CompileFail` fixture but the 3 typos, which test Swift. Before, 26
-    first errors named the fix; now 107. The 7 left cannot be: a misspelled type or label (the compiler names no
+    habits from other libraries, a `Raw` reason from a `String`), each a `Tests/CompileFail` fixture but the 3 typos,
+    which test Swift. Before, 26 first errors named the fix; now 108. The 7 left cannot be: a misspelled type or label (the compiler names no
     candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public declaration of
     the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an unavailable default
     `content` is not taken as the protocol's witness, tried). Each fix is an unavailable declaration, so none is a

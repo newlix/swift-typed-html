@@ -23,7 +23,8 @@ struct Structure {
   /// nil: the index row's attributes but `omittedAttributes`'.
   var attributes: [String]?
   var required: Set<String> = []
-  var omittedGlobals: Set<String> = []
+  /// Each global the type leaves out, with the fix `attributes:`' trap names for it (decision 28).
+  var omittedGlobals: [String: String] = [:]
   var fields: [Field]
   var beforeTag: String?
   var firstContent: String?
@@ -167,7 +168,7 @@ let structures: [String: [Structure]] = [
   // so it is not taken (decision 19).
   "html": [
     Structure(
-      typeName: "Document", required: ["lang"], omittedGlobals: ["title"],
+      typeName: "Document", required: ["lang"], omittedGlobals: ["title": pageTitleFix],
       fields: [Field(label: "head", type: "Head"), Field(label: "body", type: "Body")],
       beforeTag: "<!DOCTYPE html>")
   ],
@@ -184,7 +185,7 @@ let structures: [String: [Structure]] = [
     Structure(
       typeName: "InlineScript", conformances: ["Metadata", "Phrasing"], attributes: ["type"],
       fields: [
-        Field(label: "reason", type: "String", write: .notWritten),
+        Field(label: "reason", type: "Words", write: .notWritten),
         Field(label: "source", type: "String", write: .rawText),
       ],
       note:
@@ -211,7 +212,7 @@ let structures: [String: [Structure]] = [
   // "exactly one is a title element"; the title attribute would read as that title, so it is not taken (decision 19).
   "head": [
     Structure(
-      omittedGlobals: ["title"],
+      omittedGlobals: ["title": pageTitleFix],
       fields: [
         Field(label: "title", type: "Words", write: .element("title")),
         Field(label: "children", type: "[any Metadata]"),
@@ -234,10 +235,24 @@ let extraConformances: [String: [String]] = [
   "h6": ["Heading"],
 ]
 
-let omittedAttributes: [(element: String, attribute: String, reason: String)] = [
-  ("meta", "charset", "Head writes <meta charset=\"utf-8\"> first (decision 19)"),
-  ("video", "src", "MediaResource writes it (decision 20)"),
-  ("audio", "src", "MediaResource writes it (decision 20)"),
-  ("option", "label", "the option's text is its label, the one way to give it (decision 21)"),
-  ("colgroup", "span", "a second way to write a <col span> inside it (decision 21)"),
+/// Each attribute a decision leaves out: `reason` is what the generator prints, `fix` what `attributes:`' trap names
+/// in its place (decision 28).
+let omittedAttributes: [(element: String, attribute: String, reason: String, fix: String)] = [
+  (
+    "meta", "charset", "Head writes <meta charset=\"utf-8\"> first (decision 19)",
+    "Head writes <meta charset=\"utf-8\"> first: leave it out"
+  ),
+  ("video", "src", "MediaResource writes it (decision 20)", "pass it as resource: .src(…)"),
+  ("audio", "src", "MediaResource writes it (decision 20)", "pass it as resource: .src(…)"),
+  (
+    "option", "label", "the option's text is its label, the one way to give it (decision 21)",
+    "the option's text is its label: give it as text:"
+  ),
+  (
+    "colgroup", "span", "a second way to write a <col span> inside it (decision 21)",
+    "give each column as a Col in cols:"
+  ),
 ]
+
+/// The title attribute would read as the page's title (decision 19).
+let pageTitleFix = "it would read as the page's title: give that as Head(title:)"

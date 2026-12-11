@@ -68,7 +68,9 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("which TypedHTML decides for A"), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("A's attributes give href, which TypedHTML decides for A: pass it as href:\n"),
+    "stderr: \(stderr)")
 }
 
 @Test func aGlobalAttributeThroughAttributesTraps() async {
@@ -81,7 +83,10 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("which TypedHTML decides for Div"), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Div's attributes give title, which TypedHTML decides for Div: pass it as title:\n"),
+    "stderr: \(stderr)")
 }
 
 @Test func anARIAAttributeThroughAttributesTraps() async {
@@ -213,7 +218,43 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  #expect(stderr.contains("which TypedHTML decides for Option"), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Option's attributes give label, which TypedHTML decides for Option: the option's text is its label: give it as text:\n"
+    ), "stderr: \(stderr)")
+}
+
+@Test func anAttributeWhoseParameterLabelDiffersTrapsNamingTheLabel() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Meta(content: "30", attributes: [Attribute(name: "http-equiv", value: "refresh")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Meta's attributes give http-equiv, which TypedHTML decides for Meta: pass it as httpEquiv:\n"
+    ),
+    "stderr: \(stderr)")
+}
+
+@Test func aGlobalAttributeTheTypeLeavesOutTrapsNamingWhereItGoes() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Head(attributes: [Attribute(name: "title", value: "x")], title: "Home", children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Head's attributes give title, which TypedHTML decides for Head: it would read as the page's title: give that as Head(title:)\n"
+    ), "stderr: \(stderr)")
 }
 
 @Test func anUntypedHtmxAttributeGoesThroughAttributes() {

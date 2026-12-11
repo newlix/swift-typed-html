@@ -1,14 +1,26 @@
-/// `reason` is never read: it explains each use where it stands (decision 10).
+/// `reason` is never read: it explains each use where it stands, so it traps empty, as `Words` do (decision 10).
 @_spi(Raw)
 public struct Raw: Phrasing, WalkedNode {
-  let reason: String
+  let reason: Words
   let html: String
   let site: CallSite
 
-  public init(reason: String, html: String, fileID: StaticString = #fileID, line: UInt = #line) {
+  public init(reason: Words, html: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    let site = CallSite(fileID: fileID, line: line)
+    reason.check(at: site)
     self.reason = reason
     self.html = html
-    self.site = CallSite(fileID: fileID, line: line)
+    self.site = site
+  }
+
+  /// Decision 45.
+  @available(
+    *, unavailable,
+    message:
+      "reason takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty"
+  )
+  public init(reason: String, html: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    fatalError("unavailable")
   }
 
   public func render(into writer: inout HTMLWriter) {
