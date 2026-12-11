@@ -402,7 +402,8 @@ let handSkipped: [String: String] = [
   "title": "Head writes it from its required title (decision 19)",
   "selectedcontent":
     "a button in a select, where the button and its selectedcontent are not built (decision 22)",
-  "svg": "written by hand with the subset of SVG sites draw (decision 30)",
+  "svg":
+    "the subset of SVG sites draw, chosen by hand in Sources/generate/SVGTable.swift (decision 30)",
 ]
 
 /// https://html.spec.whatwg.org/multipage/syntax.html#void-elements, not pinned: the index says only that their

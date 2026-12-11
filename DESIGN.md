@@ -177,7 +177,7 @@ writes the same pages, rendering the same bytes, as parts.
     `Optional.none` and only warns, so `Video(preload: .none)` wrote nothing. Its case is `no` and the enum's name
     (`Preload.noPreload`); a hand-written enum the same way (`Paint.noPaint`, `HxSwapStyle.noSwap`). `Role` has no
     `none`: it is `presentation`'s synonym, which `Role` has.
-27. **htmx is `Hx`**, the `hx:` of every element that takes `aria:`, from htmx's pinned pages (`spec/htmx/`). One
+27. **htmx is `Hx`**, the `hx:` of every HTML element that takes `aria:` (no SVG element's, 30), from htmx's pinned pages (`spec/htmx/`). One
     request at most, so the verb and URL are one value, `request: .post("/x")`. An element named by htmx's extended
     selector is an `HxSelector`: `.id(ID)` writes `#id` escaped as `CSS.escape` does, the element's own value; htmx's
     bare `next` and `previous` are `.nextSibling` and `.previousSibling`, as Swift refuses `case next` beside `case
@@ -187,13 +187,16 @@ writes the same pages, rendering the same bytes, as parts.
     `hx-on*` is not taken (inline script) and `attributes:` refuses it; the htmx attributes `Hx` lacks (`hx-swap-oob`,
     `hx-ext`, …) go through `attributes:`.
 28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not
-    type, after the typed ones: its name a `StaticString`, so a literal. Every element takes it, and its init traps on
+    type, after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init traps on
     a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or `role`,
     a name `Hx` writes, any `data-*`, an event handler, a name given twice, or a name with a capital or a character a
     name cannot hold. A name a parameter writes or a decision leaves out traps naming its fix in the init's own words,
     which the generator writes per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type
     that takes it (`InlineScript`'s `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names
-    `resource: .src(…)`); the generator stops at a refused name it has no fix for. A capital is refused on SVG's elements too, its fix the name in lowercase: the tokenizer lowers
+    `resource: .src(…)`); the generator stops at a refused name it has no fix for. On an element that takes no
+    `aria:` or no `hx:`, a role, `aria-*` or htmx name (in `dataset:` too) traps saying so, naming no parameter the
+    element lacks: `Col's attributes give hx-get, but Col takes no htmx attributes`, and for role and `aria-*` the
+    reason the generator writes per element, ARIA in HTML's for HTML's and the subset's for SVG's (30). A capital is refused on SVG's elements too, its fix the name in lowercase: the tokenizer lowers
     every attribute name and gives an SVG element's back its capitals (parsing.html, "adjust SVG attributes"), so the
     lowercase spelling is the same attribute and the one way; an SVG element compares its typed names without case,
     so `preserveaspectratio` on an `SVG` traps naming `preserveAspectRatio:`. Accepting SVG's own capitals instead
@@ -212,8 +215,20 @@ writes the same pages, rendering the same bytes, as parts.
     and the trap names it. `Template(children: [any Node])` takes any node, as its contents are a fragment of their
     own. `Noscript` is flow content: in `head`, where it holds metadata, it is not built (a page's styles do not depend
     on scripting being off).
-30. **SVG is a hand-written subset** in `Sources/TypedHTML/SVG.swift`, as no pinned index lists SVG's elements: what
-    sites draw and icon sets use. Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`,
+30. **SVG is a subset chosen by hand**, as no pinned index lists SVG's elements: what sites draw and icon sets use.
+    `Sources/generate/SVGTable.swift` lists its 12 elements, each with its own parameters (a label that is the SVG
+    attribute it writes, so decision 28's capital rule reads it, and an `SVGValue` type), the order it writes them
+    where that is not label order (`SVG`'s `width`, `height`, `viewBox`, `preserveAspectRatio`), which shared
+    parameters it takes, each shared attribute it leaves out with its fix, and the elements that hold it. The
+    generator emits them into `SVG.generated.swift` as it emits HTML's (31's `Storage`, 32's line, 45's value
+    refusals) and gives the lint their names and refused attributes from the same table, so it reads no
+    hand-written Swift for SVG. The table is Swift in `Sources/generate`, as decision 18's structure table is, not
+    a file under `spec/`, which holds pinned upstream pages only; an `SVGValue` case is what a parameter may be, so a
+    type the emitter cannot write does not compile. The value types (`Paint`, `ViewBox`, `SVGLength`,
+    `PreserveAspectRatio`, the stroke keywords) are hand-written in `Sources/TypedHTML/SVG.swift`, each beside its
+    text and its check. ARIA in HTML has no rule for SVG's shapes: role and `aria-*` are taken by `SVG` alone, the
+    subset's choice, and `attributes:` refuses them on another element saying the element takes none (`Path takes
+    no role or aria-* attribute`). No SVG element takes `hx:` (27). Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`,
     `ellipse`, `polyline` and `polygon` and the attributes the subset types (lucide-static 1.61.0's
     `icon-nodes.json`, counted 2026-12-10). Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's
     HTML numbers: each is a plain number in SVG's grammar, as in the source an icon is copied from; one not finite
@@ -230,8 +245,7 @@ writes the same pages, rendering the same bytes, as parts.
     its need: ciderui's chart stretches its bars with `preserveAspectRatio="none"`. The other presentation attributes
     (`opacity`, `transform`, `fill-rule`) go through `attributes:`; a shape's own `title` child is not built.
 
-31. **An element is one reference.** Each element, generated or SVG's (`SVGTitle`, one `String`, aside), and `ARIA` and
-    `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value outside,
+31. **An element is one reference.** Each element, HTML's or SVG's, and `ARIA` and `Hx`, is a struct holding one internal `final class Storage: Sendable` of `let`s, which renders it: a value outside,
     one reference inside, as `Array` and `String` hold a buffer. A public class was the alternative for `ARIA` and `Hx`
     (one reference too), and is not taken: every public type stays a struct, so a caller never meets identity. Root
     cause: a debug build keeps every value a one-expression page builds in that function's stack frame, each element and
@@ -533,8 +547,9 @@ writes the same pages, rendering the same bytes, as parts.
     `id:` argument, or an item of its `class:` list, empty or holding whitespace (`ID "…"` and `Class "…"`'s words);
     an `Attribute(name:` the init refuses (a space, quote, `>`, `/` or `=`; a capital), and one the element's
     `attributes:` refuses where the call is an item of an element's `attributes: [` (the names it types,
-    `Sources/SourceRules/AttributeNames.generated.swift`, generated from the library's sources; `aria-*` and `role`;
-    htmx's typed names; `data-*`; an event handler); out of an element's list, only what every element refuses, in
+    `Sources/SourceRules/AttributeNames.generated.swift`, from the generator's tables and `Hx.swift`'s names, with
+    whether the element takes `aria:` and `hx:` and the words its trap says when not; `aria-*` and `role`; htmx's
+    typed names; `data-*`; an event handler); out of an element's list, only what every element refuses, in
     the trap's words with `an element's attributes` for the element's and `id` or `class` decided `for every element`; a
     `DataAttribute(name:` its init refuses (`data-` written for it). Only a plain literal (no escape, no
     interpolation, one line) followed by the argument's `,` or `)` (`]` for a list item) is read; anything else passes,
@@ -661,19 +676,18 @@ writes the same pages, rendering the same bytes, as parts.
     source rule, `typedhtml-lint`'s kind (40), built when a site needs it.
 
 45. **Every common mistake's first compile error names its fix.** Decision 5 made a rule: `docs/compile-errors.md`
-    lists 115 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
+    lists 116 mistakes an agent makes writing pages (a prototype's 8, then each structure field given the wrong kind,
     a `String` where a value made from a literal is taken, an enum given a literal, a required parameter left out,
     habits from other libraries, a `Raw` reason from a `String`), each a `Tests/CompileFail` fixture but the 3 typos,
-    which test Swift. Before, 26 first errors named the fix; now 108. The 7 left cannot be: a misspelled type or label (the compiler names no
+    which test Swift. Before, 27 first errors named the fix; now 109. The 7 left cannot be: a misspelled type or label (the compiler names no
     candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init (a public declaration of
     the name would redeclare it), and a part's `content` of the wrong type (a site's own type; an unavailable default
     `content` is not taken as the protocol's witness, tried). Each fix is an unavailable declaration, so none is a
     second way to write anything:
     - Beside each element's init, generated (`Sources/generate/Refusals.swift`): an init with one parameter typed as
       the mistake, required, so it matches only a call that makes it. A `String` for an `ID`, `[ID]`, `[Class]`,
-      `Words`, `LanguageTag`, `URLValue` or `FormName` (on `ARIA` too), and a `Double` for an `SVGLength`, which
-      `SVGRefusals.generated.swift` writes beside SVG's hand-written inits, read from `SVG.swift` (30: value
-      refusals only, as SVG's inits are hand-written; a parameter it cannot read stops the generator); a field given
+      `Words`, `LanguageTag`, `URLValue` or `FormName` (on `ARIA` too), and a `Double` for an `SVGLength` (SVG's
+      elements, 30, take these value refusals alone); a field given
       another kind of node (`[any Node]` for `[Li]`, `any Node` for `Summary`) and flow content in one of phrasing
       and headings; an init without each required parameter, naming how one is written (a `String` one excepted: the
       compiler's "missing argument for parameter 'text'" names it plainly; a type with no phrase stops the

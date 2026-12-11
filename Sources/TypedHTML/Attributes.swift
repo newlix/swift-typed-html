@@ -80,10 +80,12 @@ public struct DataAttribute: Sendable {
 }
 
 /// Decision 28. `typed` and `globals`: each name a parameter writes or a decision leaves out, with the fix its trap
-/// names; an SVG element passes its own.
+/// names. `ariaRefusal`: nil when the element takes `aria:`, else why it takes no role or aria-*; `hx`: whether it
+/// takes `hx:`, so no fix names a parameter the element lacks.
 func checkUntyped(
   _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString,
-  typed: [String: String], globals: [String: String], aria: Bool, at site: CallSite
+  typed: [String: String], globals: [String: String], ariaRefusal: StaticString?, hx: Bool,
+  at site: CallSite
 ) {
   var names: Set<String> = []
   for attribute in attributes {
@@ -101,20 +103,20 @@ func checkUntyped(
     }
     site.require(
       !name.hasPrefix("aria-") && name != "role",
-      aria
-        ? "\(element)'s attributes give \(name): pass it as role: or aria: ARIA(…)"
-        : "\(element)'s attributes give \(name), but ARIA in HTML allows \(element) no role or aria-* attribute"
-    )
+      ariaRefusal.map { "\(element)'s attributes give \(name), but \($0)" }
+        ?? "\(element)'s attributes give \(name): pass it as role: or aria: ARIA(…)")
     site.require(
       !hxAttributeNames.contains(name),
-      "\(element)'s attributes give \(name): pass it as hx: Hx(…)")
+      hx
+        ? "\(element)'s attributes give \(name): pass it as hx: Hx(…)"
+        : "\(element)'s attributes give \(name), but \(element) takes no htmx attributes")
     site.require(
       !name.hasPrefix("data-"),
       "\(element)'s attributes give \(name): pass it as dataset: [DataAttribute(name:value:)]")
     site.require(
       !isEventHandler(name),
-      "\(element)'s attributes give \(name), an event handler, which runs inline script: use htmx (hx:) or a Script file"
-    )
+      "\(element)'s attributes give \(name), an event handler, which runs inline script: "
+        + (hx ? "use htmx (hx:) or a Script file" : "use a Script file"))
   }
   var dataNames: Set<String> = []
   for attribute in dataset {
@@ -124,7 +126,8 @@ func checkUntyped(
     )
     site.require(
       !hxAttributeNames.contains(name) && !name.hasPrefix("hx-on"),
-      "\(element)'s dataset gives data-\(name), which htmx reads as \(name): pass it as hx: Hx(…)")
+      "\(element)'s dataset gives data-\(name), which htmx reads as \(name)"
+        + (hx ? ": pass it as hx: Hx(…)" : ", but \(element) takes no htmx attributes"))
   }
 }
 

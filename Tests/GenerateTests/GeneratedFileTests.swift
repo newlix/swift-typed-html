@@ -5,89 +5,82 @@ import Testing
 
 @Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
   let spec = try readSpec(root: packageRoot)
-  let want = try Emitter(spec: spec).source
-  let got = try String(contentsOfFile: packageRoot + "/" + elementsGeneratedPath, encoding: .utf8)
-  #expect(
-    got == want, "Sources/TypedHTML/Elements.generated.swift is stale: run swift run generate")
-  let ariaWant = try readARIA(root: packageRoot).source
-  let ariaGot = try String(contentsOfFile: packageRoot + "/" + ariaGeneratedPath, encoding: .utf8)
-  #expect(
-    ariaGot == ariaWant, "Sources/TypedHTML/ARIA.generated.swift is stale: run swift run generate")
-  let checkWant = try readCheckTables(root: packageRoot).source
-  let checkGot = try String(contentsOfFile: packageRoot + "/" + checkGeneratedPath, encoding: .utf8)
-  #expect(
-    checkGot == checkWant,
-    "Sources/TypedHTML/Check.generated.swift is stale: run swift run generate")
-  let svg = try String(
-    contentsOfFile: packageRoot + "/Sources/TypedHTML/SVG.swift", encoding: .utf8)
-  let svgGot = try String(contentsOfFile: packageRoot + "/" + svgRefusalsPath, encoding: .utf8)
-  #expect(
-    try svgGot == svgRefusalsSource(svg: svg),
-    "Sources/TypedHTML/SVGRefusals.generated.swift is stale: run swift run generate")
-  let namesWant = try elementNamesSource(root: packageRoot, elements: want)
-  let namesGot = try String(contentsOfFile: packageRoot + "/" + elementNamesPath, encoding: .utf8)
-  #expect(
-    namesGot == namesWant,
-    "Sources/SourceRules/ElementNames.generated.swift is stale: run swift run generate")
-  let hx = try String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8)
-  let attributesGot = try String(
-    contentsOfFile: packageRoot + "/" + attributeNamesPath, encoding: .utf8)
-  #expect(
-    try attributesGot == attributeNamesSource(elements: want, svg: svg, hx: hx),
-    "Sources/SourceRules/AttributeNames.generated.swift is stale: run swift run generate")
+  let emitter = try Emitter(spec: spec)
+  let svg = try SVGEmitter(elements: svgElements)
+  for (path, want) in try [
+    (elementsGeneratedPath, emitter.source),
+    (ariaGeneratedPath, readARIA(root: packageRoot).source),
+    (checkGeneratedPath, readCheckTables(root: packageRoot).source), (svgGeneratedPath, svg.source),
+    (elementNamesPath, elementNamesSource(root: packageRoot, emitter: emitter, svg: svg)),
+    (attributeNamesPath, attributeNamesSource(root: packageRoot, emitter: emitter, svg: svg)),
+  ] {
+    let got = try String(contentsOfFile: packageRoot + "/" + path, encoding: .utf8)
+    #expect(got == want, "\(path) is stale: run swift run generate")
+  }
 }
 
 @Test func theAttributeNamesAreEachElementsTypedNames() throws {
   let source = try attributeNamesSource(
-    elements: Emitter(spec: readSpec(root: packageRoot)).source,
-    svg: String(contentsOfFile: packageRoot + "/Sources/TypedHTML/SVG.swift", encoding: .utf8),
-    hx: String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8))
+    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
+    svg: SVGEmitter(elements: svgElements))
   for row in [
-    "  \"A\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\", \"download\": \"pass it as download:\", \"rel\": \"pass it as rel:\", \"type\": \"pass it as type:\", \"referrerpolicy\": \"pass it as referrerpolicy:\"], globals: htmlTypedGlobals, aria: true),\n",
-    "  \"SVG\": TypedAttributes(own: [\"viewBox\": \"pass it as viewBox:\", \"preserveAspectRatio\": \"pass it as preserveAspectRatio:\", \"width\": \"pass it as width:\", \"height\": \"pass it as height:\"], globals: svgTypedGlobals, aria: true),\n",
-    "  \"G\": TypedAttributes(own: [:], globals: svgTypedGlobals, aria: false),\n",
+    "  \"A\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\", \"download\": \"pass it as download:\", \"rel\": \"pass it as rel:\", \"type\": \"pass it as type:\", \"referrerpolicy\": \"pass it as referrerpolicy:\"], globals: htmlTypedGlobals, ariaRefusal: nil, takesHx: true),\n",
+    "  \"Base\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\"], globals: htmlTypedGlobals, ariaRefusal: \"ARIA in HTML allows Base no role or aria-* attribute\", takesHx: false),\n",
+    "  \"SVG\": TypedAttributes(own: [\"viewBox\": \"pass it as viewBox:\", \"preserveAspectRatio\": \"pass it as preserveAspectRatio:\", \"width\": \"pass it as width:\", \"height\": \"pass it as height:\"], globals: svgTypedGlobals, ariaRefusal: nil, takesHx: false),\n",
+    "  \"G\": TypedAttributes(own: [:], globals: svgTypedGlobals, ariaRefusal: \"G takes no role or aria-* attribute\", takesHx: false),\n",
     "\"fill\": \"a line has no inside to fill: leave it out\"",
     "  \"hx-get\",\n", "  \"tabindex\": \"pass it as tabindex:\",\n",
     "  \"stroke-width\": \"pass it as strokeWidth:\",\n",
+    "  \"xmlns\": \"SVG writes it: leave it out\",\n",
   ] {
     #expect(source.contains(row), "no \(row)")
   }
 }
 
-/// SVGCommon's own: each typed parameter, then each left-out name typed does not hold, as its init lets typed win;
-/// a value is a literal or a string constant of the file, and a `]` inside a string does not end the table.
-@Test func anSVGElementsLeftOutTableIsReadAsTheLibraryWritesIt() throws {
-  let elements = try Emitter(spec: readSpec(root: packageRoot)).source
-  let hx = try String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8)
-  func svg(_ leftOut: String) -> String {
-    #"""
-    private let svgTypedAttributes: [String: String] = [
-      "fill": "pass it as fill:",
-    ]
-
-    private let boxText = "a box: give it [inside]"
-    private let boxLeftOut: [String: String] = [
-    \#(leftOut)
-    ]
-
-    public struct Box: SVGContent, WalkedNode {
-      init() {
-        let common = SVGCommon(
-          element: "Box", typed: ["fill", "width"], leftOut: boxLeftOut, id: id, aria: true)
-      }
-    }
-    """#
+/// A table the SVG emitter would write wrong stops the generator: a typed parameter's fix is the one its trap names,
+/// and `checkUntyped` takes the dataset with the attributes.
+@Test(arguments: [
+  (
+    SVGElement(
+      typeName: "Box", tag: "box", placement: .content(containers: "SVG"),
+      parameters: [SVGParameter(label: "width", type: .number)], shared: [.id],
+      leftOut: [("width", "a box has no width")], content: .nothing),
+    "SVGTable.swift: Box leaves out width, which is no shared attribute it leaves out"
+  ),
+  (
+    SVGElement(
+      typeName: "Box", tag: "box", placement: .content(containers: "SVG"), shared: [.fill],
+      leftOut: [("fill", "a box has no inside")], content: .nothing),
+    "SVGTable.swift: Box leaves out fill, which is no shared attribute it leaves out"
+  ),
+  (
+    SVGElement(
+      typeName: "Box", tag: "box", placement: .content(containers: "SVG"), shared: [.attributes],
+      content: .nothing),
+    "SVGTable.swift: Box takes one of dataset and attributes: take both or neither"
+  ),
+])
+func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: String) {
+  let error = #expect(throws: SpecError.self) {
+    try SVGEmitter(elements: [element])
   }
-  let source = try attributeNamesSource(
-    elements: elements,
-    svg: svg(#""fill": "dup", "stroke": boxText, "stroke-width": "Box \"x\" has [none]","#), hx: hx)
+  #expect(error?.description == want)
+}
+
+/// Each SVG element's own parameters are written in its render order and checked in it, the root's `xmlns` first.
+@Test func theSVGRootWritesItsNamespaceAndItsParametersInRenderOrder() throws {
+  let source = try SVGEmitter(elements: svgElements).source
+  let render = [
+    #"writer.attribute("xmlns", "http://www.w3.org/2000/svg")"#,
+    #"writer.attribute("width", width?.text)"#, #"writer.attribute("height", height?.text)"#,
+    #"writer.attribute("viewBox", viewBox?.text)"#,
+    #"writer.attribute("preserveAspectRatio", preserveAspectRatio?.text)"#,
+    "common.render(into: &writer)",
+  ]
+  #expect(source.contains(render.map { "      " + $0 + "\n" }.joined()))
   #expect(
     source.contains(
-      #"  "Box": TypedAttributes(own: ["fill": "pass it as fill:", "width": "pass it as width:", "stroke": "a box: give it [inside]", "stroke-width": "Box \"x\" has [none]"], globals: svgTypedGlobals, aria: true),"#
-        + "\n"))
-  #expect(throws: SpecError.self) {
-    try attributeNamesSource(elements: elements, svg: svg(#""stroke": missingText,"#), hx: hx)
-  }
+      #"@available(*, unavailable, message: "SVGTitle is SVG content: put it in SVG, G or Defs")"#))
 }
 
 /// Each public protocol refining `Node`, through any other, but a part's.
@@ -99,7 +92,8 @@ import Testing
   ]
   #expect(nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
   let source = try elementNamesSource(
-    root: packageRoot, elements: Emitter(spec: readSpec(root: packageRoot)).source)
+    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
+    svg: SVGEmitter(elements: svgElements))
   #expect(
     source.contains(
       #"package let nodeProtocolNames: Set<String> = ["Flow", "Heading", "Metadata", "Node", "Phrasing", "PhrasingOrHeading", "SVGContent", "SelectOption", "TableCell"]"#
@@ -108,7 +102,8 @@ import Testing
 
 @Test func theElementNamesAreEveryElementType() throws {
   let source = try elementNamesSource(
-    root: packageRoot, elements: Emitter(spec: readSpec(root: packageRoot)).source)
+    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
+    svg: SVGEmitter(elements: svgElements))
   for name in ["Div", "H1", "Document", "DlDiv", "ABlock", "SVG", "Line", "SVGTitle", "Raw"] {
     #expect(source.contains("  \"\(name)\",\n"), "no \(name)")
   }

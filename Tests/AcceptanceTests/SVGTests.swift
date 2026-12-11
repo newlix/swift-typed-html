@@ -172,3 +172,149 @@ import TypedHTML
   #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \"two words\": an id is one token"), "stderr: \(stderr)")
 }
+
+/// Every element with every parameter it takes, so a render order, a written name or a walk that changes is seen.
+@Test func everyElementWritesEachParameterInItsOrder() {
+  let mark: ID = "mark"
+  let data = [DataAttribute(name: "kind", value: "x")]
+  let extra = [Attribute(name: "opacity", value: "0.5")]
+  let shapes: [any SVGContent] = [
+    G(
+      fill: .url(mark), stroke: .color("red"), strokeWidth: 1.5, strokeLinecap: .square,
+      strokeLinejoin: .miterClip, id: "g", class: ["a"], dataset: data, attributes: extra,
+      children: [SVGTitle(text: "T")]),
+    Defs(id: "d", class: ["b"], dataset: data, attributes: extra, children: [Circle(r: 1)]),
+    Path(
+      d: "M0 0", fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .butt,
+      strokeLinejoin: .bevel, id: "p", class: ["c"], dataset: data, attributes: extra),
+    Circle(
+      cx: 1, cy: 2, r: 3, fill: .noPaint, stroke: .noPaint, strokeWidth: 0.25,
+      strokeLinecap: .round, strokeLinejoin: .arcs, id: "c", class: ["d"], dataset: data,
+      attributes: extra),
+    Ellipse(
+      cx: 1, cy: 2, rx: 3, ry: 4, fill: .noPaint, stroke: .noPaint, strokeWidth: 1,
+      strokeLinecap: .round, strokeLinejoin: .round, id: "e", class: ["e"], dataset: data,
+      attributes: extra),
+    Rect(
+      x: 1, y: 2, width: 3, height: 4, rx: 5, ry: 6, fill: .noPaint, stroke: .noPaint,
+      strokeWidth: 1, strokeLinecap: .round, strokeLinejoin: .miter, id: "r", class: ["f"],
+      dataset: data, attributes: extra),
+    Line(
+      x1: .em(1), y1: .percent(2), x2: .number(3), y2: .number(-4), stroke: .url(mark),
+      strokeWidth: 1, strokeLinecap: .round, id: "l", class: ["g"], dataset: data,
+      attributes: extra),
+    Polyline(
+      points: "0 0 1 1", fill: .noPaint, stroke: .noPaint, strokeWidth: 1, strokeLinecap: .round,
+      strokeLinejoin: .round, id: "pl", class: ["h"], dataset: data, attributes: extra),
+    Polygon(
+      points: "0 0 1 1 2 0", fill: .noPaint, stroke: .noPaint, strokeWidth: 1,
+      strokeLinecap: .round, strokeLinejoin: .round, id: "pg", class: ["i"], dataset: data,
+      attributes: extra),
+    Use(
+      href: "#p", x: 1, y: 2, width: 3, height: 4, fill: .noPaint, stroke: .noPaint,
+      strokeWidth: 1, strokeLinecap: .round, strokeLinejoin: .round, id: "u", class: ["j"],
+      dataset: data, attributes: extra),
+  ]
+  let svg = SVG(
+    viewBox: ViewBox(minX: -1, minY: 0.5, width: 24, height: 24),
+    preserveAspectRatio: .align(.xMidYMid, .meet), width: .em(1), height: .percent(50),
+    fill: .noPaint, stroke: .currentColor, strokeWidth: 2, strokeLinecap: .round,
+    strokeLinejoin: .round, id: "mark", class: ["icon"], role: .img, aria: ARIA(label: "Mark"),
+    dataset: data, attributes: extra, children: shapes)
+  let attributes = #"data-kind="x" opacity="0.5""#
+  #expect(
+    svg.render()
+      == #"<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="50%" viewBox="-1 0.5 24 24" preserveAspectRatio="xMidYMid meet" id="mark" class="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Mark" "#
+      + attributes
+      + #"><g id="g" class="a" fill="url(#mark)" stroke="red" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter-clip" "#
+      + attributes
+      + #"><title>T</title></g><defs id="d" class="b" "# + attributes
+      + #"><circle r="1"/></defs><path d="M0 0" id="p" class="c" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" stroke-linejoin="bevel" "#
+      + attributes
+      + #"/><circle cx="1" cy="2" r="3" id="c" class="d" fill="none" stroke="none" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="arcs" "#
+      + attributes
+      + #"/><ellipse cx="1" cy="2" rx="3" ry="4" id="e" class="e" fill="none" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" "#
+      + attributes
+      + #"/><rect x="1" y="2" width="3" height="4" rx="5" ry="6" id="r" class="f" fill="none" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="miter" "#
+      + attributes
+      + #"/><line x1="1em" y1="2%" x2="3" y2="-4" id="l" class="g" stroke="url(#mark)" stroke-width="1" stroke-linecap="round" "#
+      + attributes
+      + #"/><polyline points="0 0 1 1" id="pl" class="h" fill="none" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" "#
+      + attributes
+      + #"/><polygon points="0 0 1 1 2 0" id="pg" class="i" fill="none" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" "#
+      + attributes
+      + ##"/><use href="#p" x="1" y="2" width="3" height="4" id="u" class="j" fill="none" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" "##
+      + attributes + #"/></svg>"#)
+  #expect(Div(children: [svg]).check().map(\.description) == [])
+}
+
+/// The traps' order: the attributes, then the id, classes and paints, then each number in the order it is written,
+/// the stroke width last.
+@Test func theFirstTrapIsTheAttributesThenTokensThenNumbersInWrittenOrder() async {
+  let attributes = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = SVG(
+      viewBox: ViewBox(minX: .nan, minY: 0, width: 1, height: 1), width: .em(.infinity),
+      strokeWidth: .nan, id: "two words", attributes: [Attribute(name: "fill", value: "x")])
+  }
+  let renderOrder = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = SVG(
+      viewBox: ViewBox(minX: 0, minY: .nan, width: 1, height: 1), height: .number(.nan),
+      strokeWidth: .nan)
+  }
+  let tokens = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Rect(width: 1, height: 1, ry: .nan, stroke: .url("a b"), strokeWidth: .nan)
+  }
+  let strokeWidth = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Use(href: "#a", height: .nan, strokeWidth: .nan)
+  }
+  let stderr = [attributes, renderOrder, tokens, strokeWidth].map {
+    String(decoding: $0?.standardErrorContent ?? [], as: UTF8.self)
+  }
+  #expect(
+    stderr[0].contains("SVG's attributes give fill, which TypedHTML decides for SVG"),
+    "\(stderr[0])")
+  #expect(stderr[1].contains("SVG height nan: give a finite number"), "\(stderr[1])")
+  #expect(stderr[2].contains("ID \"a b\": an id is one token"), "\(stderr[2])")
+  #expect(stderr[3].contains("Use height nan: give a finite number"), "\(stderr[3])")
+}
+
+/// ARIA in HTML has no rule for SVG's shapes: the subset takes no role or aria-* on them, and says so as its own.
+@Test func aRoleOnAShapeTrapsAsTheSubsetsChoice() async {
+  let expectLine = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Path(d: "M0 0", attributes: [Attribute(name: "role", value: "img")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Path's attributes give role, but Path takes no role or aria-* attribute\n"),
+    "stderr: \(stderr)")
+}
+
+/// No SVG element takes `hx:`, so an htmx name's trap does not send the caller to it.
+@Test func anHtmxNameOnAnSVGElementTrapsWithoutNamingHx() async {
+  let attribute = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = SVG(attributes: [Attribute(name: "hx-get", value: "/x")])
+  }
+  let dataset = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = G(dataset: [DataAttribute(name: "hx-post", value: "/x")])
+  }
+  let handler = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Circle(r: 1, attributes: [Attribute(name: "hx-on:click", value: "go()")])
+  }
+  let stderr = [attribute, dataset, handler].map {
+    String(decoding: $0?.standardErrorContent ?? [], as: UTF8.self)
+  }
+  #expect(
+    stderr[0].contains("SVG's attributes give hx-get, but SVG takes no htmx attributes\n"),
+    "\(stderr[0])")
+  #expect(
+    stderr[1].contains(
+      "G's dataset gives data-hx-post, which htmx reads as hx-post, but G takes no htmx attributes\n"
+    ),
+    "\(stderr[1])")
+  #expect(
+    stderr[2].contains(
+      "Circle's attributes give hx-on:click, an event handler, which runs inline script: use a Script file\n"
+    ), "\(stderr[2])")
+}

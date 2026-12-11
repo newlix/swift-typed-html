@@ -395,3 +395,18 @@ import TypedHTML
     Span(lang: "en-x-private1", children: []).render() == #"<span lang="en-x-private1"></span>"#,
     "a subtag holds 1 to 8 characters")
 }
+
+/// An element ARIA in HTML allows no aria-* takes no `hx:` either, so an htmx name's trap does not send the caller
+/// to it.
+@Test func anHtmxNameOnAnElementWithoutHxTrapsWithoutNamingHx() async {
+  let expectLine = #line + 1
+  let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+    _ = Col(attributes: [Attribute(name: "hx-get", value: "/x")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Col's attributes give hx-get, but Col takes no htmx attributes\n"),
+    "stderr: \(stderr)")
+}

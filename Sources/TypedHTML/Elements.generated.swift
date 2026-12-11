@@ -405,7 +405,8 @@ public struct A: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "A", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -815,7 +816,8 @@ public struct ABlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ABlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1173,7 +1175,8 @@ public struct Abbr: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Abbr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1471,7 +1474,8 @@ public struct Address: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Address", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -1748,7 +1752,8 @@ public struct Area: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Area", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2081,7 +2086,8 @@ public struct Article: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Article", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2346,7 +2352,8 @@ public struct Aside: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Aside", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -2629,7 +2636,8 @@ public struct Audio: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Audio", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3053,7 +3061,8 @@ public struct B: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "B", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3352,7 +3361,8 @@ public struct Base: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Base", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Base no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3633,7 +3643,8 @@ public struct Blockquote: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Blockquote", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -3940,7 +3951,8 @@ public struct Body: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Body", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -4203,7 +4215,8 @@ public struct Br: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Br", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -4473,7 +4486,8 @@ public struct Button: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Button", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     commandfor?.check(at: site)
     form?.check(at: site)
     name?.check(at: site)
@@ -5155,7 +5169,8 @@ public struct Canvas: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Canvas", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -5472,7 +5487,8 @@ public struct Caption: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Caption", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -5736,7 +5752,8 @@ public struct Cite: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Cite", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6034,7 +6051,8 @@ public struct Code: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Code", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6328,7 +6346,8 @@ public struct Col: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Col", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Col no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6559,7 +6578,8 @@ public struct Colgroup: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Colgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Colgroup no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -6847,7 +6867,8 @@ public struct DataElement: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DataElement", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7152,7 +7173,8 @@ public struct Datalist: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Datalist", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Datalist no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7433,7 +7455,8 @@ public struct Dd: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dd", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -7702,7 +7725,8 @@ public struct Del: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Del", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8060,7 +8084,8 @@ public struct DelBlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DelBlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8383,7 +8408,8 @@ public struct Details: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Details", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -8731,7 +8757,8 @@ public struct Dfn: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dfn", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9032,7 +9059,8 @@ public struct Dialog: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dialog", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9306,7 +9334,8 @@ public struct Div: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Div", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9572,7 +9601,8 @@ public struct DlDiv: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "DlDiv", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -9869,7 +9899,8 @@ public struct Dl: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dl", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10163,7 +10194,8 @@ public struct Dt: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Dt", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10431,7 +10463,8 @@ public struct Em: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Em", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -10737,7 +10770,8 @@ public struct Embed: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Embed", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -11058,7 +11092,8 @@ public struct Fieldset: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Fieldset", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -11463,7 +11498,8 @@ public struct Figcaption: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figcaption", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -11732,7 +11768,8 @@ public struct Figure: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Figure", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -11999,7 +12036,8 @@ public struct Footer: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Footer", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12279,7 +12317,8 @@ public struct Form: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Form", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12647,7 +12686,8 @@ public struct H1: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H1", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -12945,7 +12985,8 @@ public struct H2: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H2", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13243,7 +13284,8 @@ public struct H3: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H3", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13541,7 +13583,8 @@ public struct H4: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H4", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -13839,7 +13882,8 @@ public struct H5: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H5", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14137,7 +14181,8 @@ public struct H6: Flow, Heading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "H6", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14434,7 +14479,8 @@ public struct Head: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Head", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Head no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14720,7 +14766,8 @@ public struct Header: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Header", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -14987,7 +15034,8 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -15401,7 +15449,8 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Hr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -15641,7 +15690,8 @@ public struct Document: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Document", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Document no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -16007,7 +16057,8 @@ public struct I: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "I", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -16317,7 +16368,8 @@ public struct Iframe: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Iframe", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -16671,7 +16723,8 @@ public struct Img: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Img", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     alt.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -17146,7 +17199,8 @@ public struct Input: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Input", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     alt?.check(at: site)
     form?.check(at: site)
     list?.check(at: site)
@@ -18101,7 +18155,8 @@ public struct Ins: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ins", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -18459,7 +18514,8 @@ public struct InsBlock: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InsBlock", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -18777,7 +18833,8 @@ public struct Kbd: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Kbd", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -19078,7 +19135,8 @@ public struct Label: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Label", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     `for`?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -19420,7 +19478,8 @@ public struct Legend: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Legend", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -19719,7 +19778,8 @@ public struct Li: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Li", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20011,7 +20071,8 @@ public struct Link: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Link", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Link no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20358,7 +20419,8 @@ public struct Main: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Main", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20619,7 +20681,8 @@ public struct Mark: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Mark", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -20917,7 +20980,8 @@ public struct Menu: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Menu", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21218,7 +21282,8 @@ public struct Meta: Metadata, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meta", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Meta no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21480,7 +21545,8 @@ public struct Meter: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Meter", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -21803,7 +21869,8 @@ public struct Nav: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Nav", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -22065,7 +22132,8 @@ public struct Noscript: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Noscript", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Noscript no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -22329,7 +22397,8 @@ public struct Object: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Object", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     form?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -22719,7 +22788,8 @@ public struct Ol: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ol", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -23030,7 +23100,8 @@ public struct Optgroup: SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Optgroup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     label.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -23420,7 +23491,8 @@ public struct Option: SelectOption, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Option", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -23715,7 +23787,8 @@ public struct Output: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Output", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     for value in `for` {
       value.check(at: site)
     }
@@ -24156,7 +24229,8 @@ public struct P: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "P", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -24454,7 +24528,8 @@ public struct Picture: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Picture", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -24812,7 +24887,8 @@ public struct Pre: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Pre", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25114,7 +25190,8 @@ public struct ProgressElement: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ProgressElement", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25430,7 +25507,8 @@ public struct Q: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Q", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -25772,7 +25850,8 @@ public struct Rp: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rp", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26037,7 +26116,8 @@ public struct Rt: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Rt", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26340,7 +26420,8 @@ public struct Ruby: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ruby", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26686,7 +26767,8 @@ public struct S: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "S", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -26984,7 +27066,8 @@ public struct Samp: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Samp", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27293,7 +27376,8 @@ public struct Script: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Script", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Script no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27666,7 +27750,8 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "InlineScript", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows InlineScript no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -27987,7 +28072,8 @@ public struct Search: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Search", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -28252,7 +28338,8 @@ public struct Section: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Section", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -28530,7 +28617,8 @@ public struct Select: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Select", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -28967,7 +29055,8 @@ public struct Slot: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Slot", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Slot no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29260,7 +29349,8 @@ public struct Small: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Small", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29567,7 +29657,8 @@ public struct ImageSource: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "ImageSource", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows ImageSource no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -29850,7 +29941,8 @@ public struct MediaSource: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "MediaSource", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows MediaSource no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30161,7 +30253,8 @@ public struct Span: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Span", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30459,7 +30552,8 @@ public struct Strong: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Strong", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -30754,7 +30848,8 @@ public struct Style: Metadata, Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Style", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Style no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31004,7 +31099,8 @@ public struct Sub: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sub", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31302,7 +31398,8 @@ public struct Summary: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Summary", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31603,7 +31700,8 @@ public struct Sup: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Sup", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -31905,7 +32003,8 @@ public struct Table: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Table", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32383,7 +32482,8 @@ public struct Tbody: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tbody", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32688,7 +32788,8 @@ public struct Td: TableCell, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Td", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -32974,7 +33075,8 @@ public struct Template: Metadata, Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Template", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Template no role or aria-* attribute", hx: false,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -33257,7 +33359,8 @@ public struct Textarea: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Textarea", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     form?.check(at: site)
     name?.check(at: site)
     id?.check(at: site)
@@ -33702,7 +33805,8 @@ public struct Tfoot: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tfoot", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34009,7 +34113,8 @@ public struct Th: TableCell, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Th", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34304,7 +34409,8 @@ public struct Thead: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Thead", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34607,7 +34713,8 @@ public struct Time: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Time", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -34915,7 +35022,8 @@ public struct Tr: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Tr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -35216,7 +35324,8 @@ public struct Track: Node, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Track", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: false, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: "ARIA in HTML allows Track no role or aria-* attribute", hx: false,
+      at: site)
     label?.check(at: site)
     id?.check(at: site)
     for value in `class` {
@@ -35559,7 +35668,8 @@ public struct U: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "U", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -35857,7 +35967,8 @@ public struct Ul: Flow, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Ul", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -36154,7 +36265,8 @@ public struct Var: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Var", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -36478,7 +36590,8 @@ public struct Video: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Video", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)
@@ -36991,7 +37104,8 @@ public struct Wbr: Phrasing, WalkedNode {
     let site = CallSite(fileID: fileID, line: line)
     checkUntyped(
       attributes, dataset: dataset, element: "Wbr", typed: Self.refusedAttributes,
-      globals: typedGlobalAttributes, aria: true, at: site)
+      globals: typedGlobalAttributes, ariaRefusal: nil, hx: true,
+      at: site)
     id?.check(at: site)
     for value in `class` {
       value.check(at: site)

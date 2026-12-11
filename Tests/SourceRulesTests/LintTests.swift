@@ -341,7 +341,23 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
   ),
   (
     "Path(attributes: [Attribute(name: \"role\", value: \"img\")])",
-    "Path's attributes give role, but ARIA in HTML allows Path no role or aria-* attribute"
+    "Path's attributes give role, but Path takes no role or aria-* attribute"
+  ),
+  (
+    "Meta(attributes: [Attribute(name: \"aria-label\", value: \"x\")])",
+    "Meta's attributes give aria-label, but ARIA in HTML allows Meta no role or aria-* attribute"
+  ),
+  (
+    "SVG(attributes: [Attribute(name: \"hx-get\", value: \"/x\")])",
+    "SVG's attributes give hx-get, but SVG takes no htmx attributes"
+  ),
+  (
+    "Meta(attributes: [Attribute(name: \"hx-get\", value: \"/x\")])",
+    "Meta's attributes give hx-get, but Meta takes no htmx attributes"
+  ),
+  (
+    "Path(attributes: [Attribute(name: \"onclick\", value: \"go()\")])",
+    "Path's attributes give onclick, an event handler, which runs inline script: use a Script file"
   ),
   (
     "Div(attributes: [Attribute(name: \"hx-get\", value: \"/x\")])",
@@ -435,9 +451,10 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
     "give the part after data-, in lowercase ASCII letters, digits,",
     "which the HTML parser reads as SVG's",
     "which TypedHTML decides for",
-    "pass it as role: or aria: ARIA(…)", "no role or aria-* attribute", "pass it as hx: Hx(…)",
+    "pass it as role: or aria: ARIA(…)", "pass it as hx: Hx(…)", "takes no htmx attributes",
     "pass it as dataset: [DataAttribute(name:value:)]",
-    "an event handler, which runs inline script: use htmx (hx:) or a Script file",
+    "an event handler, which runs inline script: ", "use htmx (hx:) or a Script file",
+    "use a Script file",
   ] {
     #expect(library.contains(words), "\(words)")
   }

@@ -187,12 +187,15 @@ private func attributeRefusal(_ name: String, element: String?) -> String? {
     return "\(who) give \(name), which TypedHTML decides for every element: \(fix)"
   }
   if name.hasPrefix("aria-") || name == "role" {
-    return typed?.aria == false
-      ? "\(who) give \(name), but ARIA in HTML allows \(element ?? "") no role or aria-* attribute"
-      : "\(who) give \(name): pass it as role: or aria: ARIA(…)"
+    return typed?.ariaRefusal.map { "\(who) give \(name), but \($0)" }
+      ?? "\(who) give \(name): pass it as role: or aria: ARIA(…)"
   }
+  // An element not read is taken to take `hx:`, as most do.
+  let takesHx = typed?.takesHx ?? true
   if hxAttributeNames.contains(name) {
-    return "\(who) give \(name): pass it as hx: Hx(…)"
+    return takesHx
+      ? "\(who) give \(name): pass it as hx: Hx(…)"
+      : "\(who) give \(name), but \(element ?? "") takes no htmx attributes"
   }
   if name.hasPrefix("data-") {
     return "\(who) give \(name): pass it as dataset: [DataAttribute(name:value:)]"
@@ -200,18 +203,20 @@ private func attributeRefusal(_ name: String, element: String?) -> String? {
   if name.hasPrefix("hx-on")
     || (name.hasPrefix("on") && name.utf8.dropFirst(2).allSatisfy { (0x61...0x7A).contains($0) })
   {
-    return
-      "\(who) give \(name), an event handler, which runs inline script: use htmx (hx:) or a Script file"
+    return "\(who) give \(name), an event handler, which runs inline script: "
+      + (takesHx ? "use htmx (hx:) or a Script file" : "use a Script file")
   }
   return nil
 }
 
 /// What an element's `attributes:` refuses as typed: its own names, SVG's in their case, and the globals it takes.
-/// Each name with the fix TypedHTML's trap names for it.
+/// Each name with the fix TypedHTML's trap names for it. `ariaRefusal`: nil when it takes `aria:`, else why it takes
+/// no role or aria-*.
 struct TypedAttributes: Sendable {
   let own: [String: String]
   let globals: [String: String]
-  let aria: Bool
+  let ariaRefusal: String?
+  let takesHx: Bool
 }
 
 /// The names every element refuses, with HTML's fix for each.

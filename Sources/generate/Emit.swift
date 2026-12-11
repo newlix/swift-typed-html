@@ -25,15 +25,31 @@ struct Emitter {
           "two keyword lists would be named \(duplicated.sorted()): extend decision 16's naming")
     }
     enumNames = names
-    elementKinds = Set(
-      spec.elements.flatMap { element -> [String] in
-        if let structure = element.structure {
-          return [structure.typeName ?? typeName(element.name)]
-        }
-        let name = typeName(element.name)
-        return twoTypeElements.contains(element.name) ? [name, name + "Block"] : [name]
+    elementKinds = Set(spec.elements.flatMap(typeNames)).union([
+      "any Heading", "any TableCell", "any SelectOption",
+    ])
+  }
+
+  /// typedhtml-lint's row of each element type.
+  var typedAttributesRows: [TypedAttributesRow] {
+    spec.elements.flatMap { element in
+      typeNames(element).map { name in
+        TypedAttributesRow(
+          typeName: name, own: element.refusedAttributes, globals: "htmlTypedGlobals",
+          ariaRefusal: ariaRefusal(element, typeName: name), takesHx: element.allowance.allowsARIA)
       }
-    ).union(["any Heading", "any TableCell", "any SelectOption"])
+    }
+  }
+
+  /// The names `attributes:` refuses on every HTML element, with the fix each trap names.
+  var htmlGlobals: [(key: String, value: String)] {
+    globalAttributes.map { ($0.name, "pass it as \(lowerCamel($0.name)):") }
+  }
+
+  /// Why an element's `attributes:` refuses role and aria-*, nil when it takes `aria:`.
+  private func ariaRefusal(_ element: Element, typeName: String) -> String? {
+    element.allowance.allowsARIA
+      ? nil : "ARIA in HTML allows \(typeName) no role or aria-* attribute"
   }
 
   var source: String {
@@ -180,8 +196,7 @@ struct Emitter {
     out +=
       "\n/// `attributes:` refuses these on every element (decision 28).\n"
     out += "let typedGlobalAttributes: [String: String] = [\n"
-    out += globals.map { "  \"\($0.name)\": \"pass it as \(lowerCamel($0.name)):\"," }.joined(
-      separator: "\n")
+    out += htmlGlobals.map { "  \"\($0.key)\": \"\($0.value)\"," }.joined(separator: "\n")
     out += "\n]\n"
     return out
   }
@@ -270,8 +285,10 @@ struct Emitter {
     out += "    checkUntyped(\n"
     out +=
       "      attributes, dataset: dataset, element: \"\(typeName)\", typed: Self.refusedAttributes,\n"
+    let refusal = ariaRefusal(element, typeName: typeName).map(swiftLiteral) ?? "nil"
     out +=
-      "      globals: typedGlobalAttributes, aria: \(element.allowance.allowsARIA), at: site)\n"
+      "      globals: typedGlobalAttributes, ariaRefusal: \(refusal), hx: \(element.allowance.allowsARIA),\n"
+    out += "      at: site)\n"
     for attribute in element.attributes + globals {
       if let check = valueCheck(attribute, element: element.name) { out += "    \(check)\n" }
     }
@@ -547,6 +564,15 @@ struct Emitter {
     default: "nil"
     }
   }
+}
+
+/// An element's type names: two for a transparent element (decision 4), else one.
+func typeNames(_ element: Element) -> [String] {
+  if let structure = element.structure {
+    return [structure.typeName ?? typeName(element.name)]
+  }
+  let name = typeName(element.name)
+  return twoTypeElements.contains(element.name) ? [name, name + "Block"] : [name]
 }
 
 /// The elements a field's value type holds, each with the case or init that takes it, for the not-flow message.

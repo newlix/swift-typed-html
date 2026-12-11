@@ -9,7 +9,8 @@ written for agents.
 - `scripts/gate.sh` — the gate; it prints `GATE PASS`. Run once before a commit.
 - `scripts/swift-format.sh format` — formats every non-generated Swift file; `lint` is the gate's.
 - `swift run generate` — rewrites `Sources/TypedHTML/Elements.generated.swift`, `ARIA.generated.swift` and
-  `Check.generated.swift` from `spec/`; `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint`
+  `Check.generated.swift` from `spec/`; `SVG.generated.swift` from `Sources/generate/SVGTable.swift`;
+  `Sources/SourceRules/ElementNames.generated.swift`, the names `typedhtml-lint`
   counts and the node protocols it refuses a site's own type; and
   `Sources/SourceRules/AttributeNames.generated.swift`, the attribute names it refuses in a literal; and prints what it
   leaves out. A change to a generated file is made in `Sources/generate` or `spec/` and then this; `GenerateTests`
