@@ -3,55 +3,124 @@ import Foundation
 @main
 enum Generate {
   static func main() throws {
-    let root = packageRoot
-    let spec = try readSpec(root: root)
-    let problems = try additionProblems(spec: spec, root: root)
-    guard problems.isEmpty else {
-      throw SpecError(
-        description: "Sources/generate/Additions.swift: " + problems.joined(separator: "; "))
+    let generation = try generate(Inputs(root: packageRoot))
+    for file in generation.files {
+      try file.source.write(
+        toFile: packageRoot + "/" + file.path, atomically: true, encoding: .utf8)
     }
-    let emitter = try Emitter(spec: spec)
-    let source = try emitter.source
-    try source.write(toFile: root + "/" + elementsGeneratedPath, atomically: true, encoding: .utf8)
-    print("wrote \(elementsGeneratedPath): \(spec.elements.count) elements")
-    let aria = try readARIA(root: root)
-    try aria.source.write(toFile: root + "/" + ariaGeneratedPath, atomically: true, encoding: .utf8)
-    print(
-      "wrote \(ariaGeneratedPath): \(aria.properties.count) states and properties, \(aria.roles.count) roles"
-    )
-    try readCheckTables(root: root).source.write(
-      toFile: root + "/" + checkGeneratedPath, atomically: true, encoding: .utf8)
-    print("wrote \(checkGeneratedPath)")
-    let svg = try SVGEmitter(elements: svgElements)
-    try svg.source.write(toFile: root + "/" + svgGeneratedPath, atomically: true, encoding: .utf8)
-    print("wrote \(svgGeneratedPath): \(svg.elements.count) elements")
-    let names = try elementNamesSource(root: root, emitter: emitter, svg: svg)
-    try names.write(toFile: root + "/" + elementNamesPath, atomically: true, encoding: .utf8)
-    print("wrote \(elementNamesPath)")
-    try attributeNamesSource(emitter: emitter, svg: svg).write(
-      toFile: root + "/" + attributeNamesPath, atomically: true, encoding: .utf8)
-    print("wrote \(attributeNamesPath)")
-    for skipped in spec.unmapped {
-      print("not mapped: \(skipped.name): \(skipped.reason)")
+    for line in generation.files.map(\.report) + generation.notes {
+      print(line)
     }
-    for attribute in spec.rowless {
-      print("no attributes-table row, typed String: \(attribute)")
-    }
-    for attribute in spec.openKeywordLists {
-      print("open keyword list, typed String: \(attribute)")
-    }
-    for (name, reason) in omittedGlobalAttributes.sorted(by: { $0.key < $1.key }) {
-      print("not taken: global \(name): \(reason)")
-    }
-    for omitted in omittedAttributes {
-      print("not taken: \(omitted.element)'s \(omitted.attribute): \(omitted.reason)")
-    }
-    print("event handlers, not typed: \(spec.eventHandlers.joined(separator: ", "))")
-    print(
-      "not emitted (neither gomponents' nor an addition, decision 38), elements: \(spec.notEmittedElements.joined(separator: ", "))"
-    )
-    print("not emitted, attributes: \(spec.notEmittedAttributes.joined(separator: ", "))")
   }
+}
+
+/// What the generator reads, each file once: the pinned pages under spec/ and TypedHTML's hand-written sources.
+struct Inputs {
+  let indices: String
+  let input: String
+  let groupingContent: String
+  let htmlARIA: String
+  let waiARIA: String
+  let htmxReference: String
+  let gomponentsElements: String
+  let gomponentsAttributes: String
+  /// Sources/TypedHTML's Swift files but the generated ones, by file name.
+  let librarySources: [String]
+
+  init(root: String) throws {
+    func page(_ path: String) throws -> String {
+      try String(contentsOfFile: root + "/spec/" + path, encoding: .utf8)
+    }
+    indices = try page("indices.html")
+    input = try page("input.html")
+    groupingContent = try page("grouping-content.html")
+    htmlARIA = try page("html-aria.html")
+    waiARIA = try page("wai-aria-1.2.html")
+    htmxReference = try page("htmx/reference.html")
+    gomponentsElements = try page("gomponents/html-elements.go.txt")
+    gomponentsAttributes = try page("gomponents/html-attributes.go.txt")
+    let directory = root + "/Sources/TypedHTML"
+    librarySources = try FileManager.default.contentsOfDirectory(atPath: directory).sorted()
+      .filter { $0.hasSuffix(".swift") && !$0.hasSuffix(".generated.swift") }
+      .map { try String(contentsOfFile: directory + "/" + $0, encoding: .utf8) }
+  }
+}
+
+struct GeneratedFile {
+  let path: String
+  let source: String
+  /// The line `swift run generate` prints for it.
+  let report: String
+}
+
+struct Generation {
+  let files: [GeneratedFile]
+  /// What the generator leaves out, each a line it prints after the files.
+  let notes: [String]
+}
+
+/// Every generated file and what is left out, built in memory: main writes them only once all are built.
+func generate(_ inputs: Inputs) throws -> Generation {
+  let spec = try Spec(inputs)
+  let problems = additionProblems(
+    elements: addedElements, attributes: addedAttributes, emitted: spec.emitted,
+    indexElements: spec.indexElements, indexAttributes: Set(spec.attributeRows.map(\.name)),
+    htmxReference: inputs.htmxReference)
+  guard problems.isEmpty else {
+    throw SpecError(
+      description: "Sources/generate/Additions.swift: " + problems.joined(separator: "; "))
+  }
+  let emitter = try Emitter(spec: spec)
+  let aria = try ARIAEmitter(page: inputs.waiARIA)
+  let svg = try SVGEmitter(elements: svgElements)
+  let files = [
+    GeneratedFile(
+      path: elementsGeneratedPath, source: try emitter.source,
+      report: "wrote \(elementsGeneratedPath): \(spec.elements.count) elements"),
+    GeneratedFile(
+      path: ariaGeneratedPath, source: aria.source,
+      report:
+        "wrote \(ariaGeneratedPath): \(aria.properties.count) states and properties, \(aria.roles.count) roles"
+    ),
+    GeneratedFile(
+      path: checkGeneratedPath,
+      source: try CheckTablesEmitter(
+        indices: inputs.indices, waiARIA: inputs.waiARIA, htmlARIARows: spec.htmlARIARows
+      ).source,
+      report: "wrote \(checkGeneratedPath)"),
+    GeneratedFile(
+      path: svgGeneratedPath, source: svg.source,
+      report: "wrote \(svgGeneratedPath): \(svg.elements.count) elements"),
+    GeneratedFile(
+      path: elementNamesPath,
+      source: elementNamesSource(librarySources: inputs.librarySources, emitter: emitter, svg: svg),
+      report: "wrote \(elementNamesPath)"),
+    GeneratedFile(
+      path: attributeNamesPath,
+      source: attributeNamesSource(
+        rows: emitter.typedAttributesRows + svg.typedAttributesRows,
+        htmlGlobals: emitter.htmlGlobals, svgGlobals: svg.svgGlobals),
+      report: "wrote \(attributeNamesPath)"),
+  ]
+  return Generation(files: files, notes: notes(spec))
+}
+
+private func notes(_ spec: Spec) -> [String] {
+  var notes = spec.unmapped.map { "not mapped: \($0.name): \($0.reason)" }
+  notes += spec.rowless.map { "no attributes-table row, typed String: \($0)" }
+  notes += spec.openKeywordLists.map { "open keyword list, typed String: \($0)" }
+  notes += omittedGlobalAttributes.sorted { $0.key < $1.key }.map {
+    "not taken: global \($0.key): \($0.value)"
+  }
+  notes += omittedAttributes.map {
+    "not taken: \($0.element)'s \($0.attribute): \($0.reason)"
+  }
+  notes.append("event handlers, not typed: \(spec.eventHandlers.joined(separator: ", "))")
+  notes.append(
+    "not emitted (neither gomponents' nor an addition, decision 38), elements: \(spec.notEmittedElements.joined(separator: ", "))"
+  )
+  notes.append("not emitted, attributes: \(spec.notEmittedAttributes.joined(separator: ", "))")
+  return notes
 }
 
 let elementsGeneratedPath = "Sources/TypedHTML/Elements.generated.swift"
@@ -60,16 +129,11 @@ let checkGeneratedPath = "Sources/TypedHTML/Check.generated.swift"
 let elementNamesPath = "Sources/SourceRules/ElementNames.generated.swift"
 
 /// Each element type: HTML's and SVG's from the generator's tables, and each hand-written `public struct` the page
-/// check walks (`Raw`).
-func elementNamesSource(root: String, emitter: Emitter, svg: SVGEmitter) throws -> String {
-  let directory = root + "/Sources/TypedHTML"
-  var sources: [String] = []
-  for file in try FileManager.default.contentsOfDirectory(atPath: directory).sorted()
-  where file.hasSuffix(".swift") && !file.hasSuffix(".generated.swift") {
-    sources.append(try String(contentsOfFile: directory + "/" + file, encoding: .utf8))
-  }
+/// check walks (`Raw`). The hand-written declarations are read as text, as they are what declares them: a list here
+/// would miss a protocol or a walked type added there.
+func elementNamesSource(librarySources: [String], emitter: Emitter, svg: SVGEmitter) -> String {
   var names = Set(emitter.spec.elements.flatMap(typeNames)).union(svg.elements.map(\.typeName))
-  for source in sources {
+  for source in librarySources {
     for line in source.split(separator: "\n") where line.hasPrefix("public struct ") {
       let declaration = line.dropFirst("public struct ".count)
       guard let colon = declaration.firstIndex(of: ":"),
@@ -89,7 +153,7 @@ func elementNamesSource(root: String, emitter: Emitter, svg: SVGEmitter) throws 
   }
   out += "]\n\n"
   out += "package let nodeProtocolNames: Set<String> = ["
-  out += nodeProtocolNames(in: sources).map { "\"\($0)\"" }.joined(separator: ", ") + "]\n"
+  out += nodeProtocolNames(in: librarySources).map { "\"\($0)\"" }.joined(separator: ", ") + "]\n"
   return out
 }
 
@@ -127,30 +191,3 @@ func nodeProtocolNames(in sources: [String]) -> [String] {
 let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
   .deletingLastPathComponent()
   .deletingLastPathComponent().path
-
-func readSpec(root: String) throws -> Spec {
-  try Spec(
-    indices: String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8),
-    input: String(contentsOfFile: root + "/spec/input.html", encoding: .utf8),
-    groupingContent: String(contentsOfFile: root + "/spec/grouping-content.html", encoding: .utf8),
-    htmlARIA: String(contentsOfFile: root + "/spec/html-aria.html", encoding: .utf8),
-    emitted: readEmitted(root: root))
-}
-
-func additionProblems(spec: Spec, root: String) throws -> [String] {
-  additionProblems(
-    elements: addedElements, attributes: addedAttributes, emitted: spec.emitted,
-    indexElements: spec.indexElements, indexAttributes: Set(spec.attributeRows.map(\.name)),
-    htmxReference: try String(contentsOfFile: root + "/spec/htmx/reference.html", encoding: .utf8))
-}
-
-func attributeNamesSource(emitter: Emitter, svg: SVGEmitter) -> String {
-  attributeNamesSource(
-    rows: emitter.typedAttributesRows + svg.typedAttributesRows, htmlGlobals: emitter.htmlGlobals,
-    svgGlobals: svg.svgGlobals)
-}
-
-func readARIA(root: String) throws -> ARIAEmitter {
-  let page = try String(contentsOfFile: root + "/spec/wai-aria-1.2.html", encoding: .utf8)
-  return ARIAEmitter(properties: try ariaProperties(in: page), roles: try ariaRoles(in: page))
-}

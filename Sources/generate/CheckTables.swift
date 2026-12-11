@@ -38,17 +38,39 @@ struct CheckTablesEmitter {
     }
     out += "]\n"
     out +=
-      "\n/// ARIA in HTML's \"Rules of ARIA attribute usage by HTML element\", by row id: the implicit role, the roles\n"
-    out += "/// allowed, and the `aria-*` attributes allowed.\n"
-    out += "let htmlARIARows: [String: HTMLARIARule] = [\n"
-    for row in rows {
-      out += "  \"\(row.id)\": HTMLARIARule(\n"
-      out += "    implicitRole: \(row.implicitRole.map { "\"\($0)\"" } ?? "nil"),\n"
-      out += "    roles: \(row.roles),\n"
-      out += "    aria: \(row.aria)),\n"
+      "\n/// ARIA in HTML's \"Rules of ARIA attribute usage by HTML element\": the implicit role, the roles allowed, and the\n"
+    out +=
+      "/// `aria-*` attributes allowed. Each element's own row, by element name (`h1`–`h6` share one).\n"
+    out += "let htmlARIAElementRules: [String: HTMLARIARule] = [\n"
+    let elementRows = rows.flatMap { row in
+      guard case .elements(let names) = row.key else { return [(name: String, row: HTMLARIARow)]() }
+      return names.map { (name: $0, row: row) }
+    }
+    for (name, row) in elementRows.sorted(by: { $0.name < $1.name }) {
+      out += "  \"\(name)\": \(rule(row, indent: "    ")),\n"
     }
     out += "]\n"
+    out += "\n/// `input`'s rows, by its `type` keyword.\n"
+    out += "let htmlARIAInputRules: [String: HTMLARIARule] = [\n"
+    for row in rows {
+      guard case .inputType(let type) = row.key else { continue }
+      out += "  \"\(type)\": \(rule(row, indent: "    ")),\n"
+    }
+    out += "]\n"
+    for row in rows {
+      guard case .variant(let element, let constant) = row.key else { continue }
+      out +=
+        "\n/// Row \(row.id): what a condition on `\(element)` chooses over its own row (PageRules.swift).\n"
+      out += "let \(constant) = \(rule(row, indent: "  "))\n"
+    }
     return out
+  }
+
+  private func rule(_ row: HTMLARIARow, indent: String) -> String {
+    "HTMLARIARule(\n"
+      + "\(indent)implicitRole: \(row.implicitRole.map { "\"\($0)\"" } ?? "nil"),\n"
+      + "\(indent)roles: \(row.roles),\n"
+      + "\(indent)aria: \(row.aria))"
   }
 
   private func setDeclaration(_ name: String, _ values: [String], doc: String) -> String {
@@ -69,50 +91,55 @@ struct ARIARoleTable {
 /// Swift source for `HTMLARIARule`'s fields.
 struct HTMLARIARow {
   let id: String
+  let key: HTMLARIARowKey
   let implicitRole: String?
   let roles: String
   let aria: String
 }
 
-func readCheckTables(root: String) throws -> CheckTablesEmitter {
-  let indices = try String(contentsOfFile: root + "/spec/indices.html", encoding: .utf8)
-  let aria = try String(contentsOfFile: root + "/spec/wai-aria-1.2.html", encoding: .utf8)
-  let htmlARIA = try String(contentsOfFile: root + "/spec/html-aria.html", encoding: .utf8)
-  var categories: [String: (elements: [String], exceptions: [String])] = [:]
-  for row in try tableRows(captioned: "List of element content categories", in: indices) {
-    guard row.count == 3 else { continue }
-    categories[row[0].text] = (row[1].items, row[2].items)
-  }
-  func category(_ name: String) throws -> [String] {
-    guard let found = categories[name] else {
-      throw SpecError(description: "spec: indices.html's categories table has no \(name)")
+extension CheckTablesEmitter {
+  init(indices: String, waiARIA: String, htmlARIARows: [HTMLARIATableRow]) throws {
+    var categories: [String: (elements: [String], exceptions: [String])] = [:]
+    for row in try tableRows(captioned: "List of element content categories", in: indices) {
+      guard row.count == 3 else { continue }
+      categories[row[0].text] = (row[1].items, row[2].items)
     }
-    return found.elements.filter { !$0.contains(" ") }
-  }
-  var interactive = try category("Interactive content").map { (element: $0, condition: "always") }
-  for exception in categories["Interactive content"]?.exceptions ?? [] {
-    guard let open = exception.firstIndex(of: "(") else {
-      throw SpecError(
-        description: "spec: indices.html: interactive \"\(exception)\" has no condition")
+    func category(_ name: String) throws -> [String] {
+      guard let found = categories[name] else {
+        throw SpecError(description: "spec: indices.html's categories table has no \(name)")
+      }
+      return found.elements.filter { !$0.contains(" ") }
     }
-    let element = exception[..<open].trimmingCharacters(in: .whitespaces)
-    let text = exception[exception.index(after: open)...].trimmingCharacters(in: ["(", ")", " "])
-    guard let condition = interactiveConditions[text] else {
-      throw SpecError(
-        description:
-          "spec: indices.html: interactive \(element)'s condition \"\(text)\" is not read")
+    var interactive = try category("Interactive content").map { (element: $0, condition: "always") }
+    for exception in categories["Interactive content"]?.exceptions ?? [] {
+      guard let open = exception.firstIndex(of: "(") else {
+        throw SpecError(
+          description: "spec: indices.html: interactive \"\(exception)\" has no condition")
+      }
+      let element = exception[..<open].trimmingCharacters(in: .whitespaces)
+      let text = exception[exception.index(after: open)...].trimmingCharacters(in: ["(", ")", " "])
+      guard let condition = interactiveConditions[text] else {
+        throw SpecError(
+          description:
+            "spec: indices.html: interactive \(element)'s condition \"\(text)\" is not read")
+      }
+      interactive.append((element: element, condition: condition))
     }
-    interactive.append((element: element, condition: condition))
+    let roleTables = try ariaRoleTables(in: waiARIA)
+    self.init(
+      interactive: interactive.sorted { $0.element < $1.element },
+      sectioning: try category("Sectioning content"),
+      heading: try category("Heading content"),
+      labelable: try category("Labelable elements"),
+      roles: roleTables.roles,
+      globals: roleTables.globals,
+      rows: try htmlARIARows.map {
+        HTMLARIARow(
+          id: $0.id, key: $0.key, implicitRole: implicitRole($0.implicitRole),
+          roles: try allowedRoles($0.rules, row: $0.id), aria: try allowedARIA($0.rules, row: $0.id)
+        )
+      }.sorted { $0.id < $1.id })
   }
-  let roleTables = try ariaRoleTables(in: aria)
-  return CheckTablesEmitter(
-    interactive: interactive.sorted { $0.element < $1.element },
-    sectioning: try category("Sectioning content"),
-    heading: try category("Heading content"),
-    labelable: try category("Labelable elements"),
-    roles: roleTables.roles,
-    globals: roleTables.globals,
-    rows: try htmlARIARows(in: htmlARIA))
 }
 
 private let interactiveConditions: [String: String] = [
@@ -162,28 +189,6 @@ private func ariaRoleTables(in page: String) throws -> (
   return (tables, globals)
 }
 
-private func htmlARIARows(in page: String) throws -> [HTMLARIARow] {
-  guard let caption = page.range(of: "Rules of ARIA attribute usage by HTML element"),
-    let end = page.range(of: "</table>", range: caption.upperBound..<page.endIndex)
-  else { throw SpecError(description: "spec: html-aria.html has no rules table") }
-  var rows: [HTMLARIARow] = []
-  for row in page[caption.upperBound..<end.lowerBound].components(separatedBy: "<tr>").dropFirst() {
-    guard let idStart = row.range(of: "<th id=\""),
-      let idEnd = row.range(of: "\"", range: idStart.upperBound..<row.endIndex)
-    else { continue }
-    let id = String(row[idStart.upperBound..<idEnd.lowerBound])
-    let cells = row.components(separatedBy: "<td>").dropFirst().map { Cell(html: $0).text }
-    guard cells.count == 2 else {
-      throw SpecError(description: "spec: html-aria.html: row \(id) has \(cells.count) cells")
-    }
-    rows.append(
-      HTMLARIARow(
-        id: id, implicitRole: implicitRole(cells[0]), roles: allowedRoles(cells[1], row: id),
-        aria: allowedARIA(cells[1])))
-  }
-  return rows.sorted { $0.id < $1.id }
-}
-
 /// nil for "No corresponding role" or a cell that starts with its condition.
 private func implicitRole(_ text: String) -> String? {
   guard text.hasPrefix("role=") else { return nil }
@@ -198,7 +203,8 @@ private let conditionalRoleRows: Set<String> = [
   "el-selectedcontent", "el-autonomous-custom-element", "el-form-associated-custom-element",
 ]
 
-func allowedRoles(_ text: String, row: String) -> String {
+/// Throws on a cell it does not read, which would otherwise judge nothing.
+func allowedRoles(_ text: String, row: String) throws -> String {
   if conditionalRoleRows.contains(row) { return ".notJudged" }
   if text.hasPrefix("No role or aria-* attributes") { return ".noRole" }
   if text.hasPrefix("Any role") { return ".any" }
@@ -218,7 +224,10 @@ func allowedRoles(_ text: String, row: String) -> String {
   } else if text.hasPrefix("No role") {
     return ".noRole"
   } else {
-    return ".notJudged"
+    throw SpecError(
+      description:
+        "spec: html-aria.html: row \(row)'s roles are not read from \"\(text)\": read them in allowedRoles, or name the row in conditionalRoleRows"
+    )
   }
   for piece in text.components(separatedBy: " is also allowed").dropLast() {
     var named = Substring(piece)
@@ -259,7 +268,8 @@ private func roleList(_ text: String) -> [String] {
     }
 }
 
-func allowedARIA(_ text: String) -> String {
+/// Throws on a cell naming no `aria-*`, which the default, the global attributes and the role's, would misread.
+func allowedARIA(_ text: String, row: String) throws -> String {
   if text.hasPrefix("No role or aria-* attributes") || text.contains("No aria-* attributes.") {
     return ".noAttributes"
   }
@@ -284,6 +294,12 @@ func allowedARIA(_ text: String) -> String {
         "aria-" + $0.prefix { $0.isLetter }
       }
     }
+  }
+  guard text.contains("aria-") else {
+    throw SpecError(
+      description:
+        "spec: html-aria.html: row \(row) names no aria-* attribute in \"\(text)\": read it in allowedARIA"
+    )
   }
   return ".forRole(namingProhibited: \(namingProhibited), applicableRole: "
     + (applicable.map { "\"\($0)\"" } ?? "nil") + ", extra: \(literal(extra)))"

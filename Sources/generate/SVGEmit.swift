@@ -5,11 +5,19 @@ let svgGeneratedPath = "Sources/TypedHTML/SVG.generated.swift"
 struct SVGEmitter {
   let elements: [SVGElement]
 
-  /// Stops on a table the emitter would write wrong: `dataset` without `attributes`, or a left-out name that is not a
-  /// shared attribute the element leaves out, so a typed parameter's fix is the one its trap names.
+  /// Stops on a table the emitter would write wrong: `dataset` without `attributes`, a left-out name that is not a
+  /// shared attribute the element leaves out, so a typed parameter's fix is the one its trap names, or a render order
+  /// that is not each parameter once, which would leave one unwritten.
   init(elements: [SVGElement]) throws {
     for element in elements {
       let name = element.typeName
+      let labels = element.parameters.map(\.label)
+      if let order = element.renderOrder, order.sorted() != labels.sorted() {
+        throw SpecError(
+          description:
+            "SVGTable.swift: \(name)'s renderOrder \(order) is not its parameters \(labels), each once"
+        )
+      }
       guard element.shared.contains(.dataset) == element.shared.contains(.attributes) else {
         throw SpecError(
           description:
@@ -50,7 +58,7 @@ struct SVGEmitter {
   var typedAttributesRows: [TypedAttributesRow] {
     elements.filter { $0.shared.contains(.attributes) }.map { element in
       TypedAttributesRow(
-        typeName: element.typeName, own: refusedAttributes(element), globals: "svgTypedGlobals",
+        typeName: element.typeName, own: refusedAttributes(element), globals: .svg,
         ariaRefusal: ariaRefusal(element), takesHx: false)
     }
   }

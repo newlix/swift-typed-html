@@ -4,24 +4,27 @@ import Testing
 @testable import generate
 
 @Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
-  let spec = try readSpec(root: packageRoot)
-  let emitter = try Emitter(spec: spec)
-  let svg = try SVGEmitter(elements: svgElements)
-  for (path, want) in try [
-    (elementsGeneratedPath, emitter.source),
-    (ariaGeneratedPath, readARIA(root: packageRoot).source),
-    (checkGeneratedPath, readCheckTables(root: packageRoot).source), (svgGeneratedPath, svg.source),
-    (elementNamesPath, elementNamesSource(root: packageRoot, emitter: emitter, svg: svg)),
-    (attributeNamesPath, attributeNamesSource(emitter: emitter, svg: svg)),
-  ] {
-    let got = try String(contentsOfFile: packageRoot + "/" + path, encoding: .utf8)
-    #expect(got == want, "\(path) is stale: run swift run generate")
+  let files = try generate(Inputs(root: packageRoot)).files
+  #expect(
+    files.map(\.path) == [
+      elementsGeneratedPath, ariaGeneratedPath, checkGeneratedPath, svgGeneratedPath,
+      elementNamesPath, attributeNamesPath,
+    ])
+  for file in files {
+    let got = try String(contentsOfFile: packageRoot + "/" + file.path, encoding: .utf8)
+    #expect(got == file.source, "\(file.path) is stale: run swift run generate")
   }
 }
 
+/// The sources `generate` builds, by path.
+private func generatedSources() throws -> [String: String] {
+  Dictionary(
+    uniqueKeysWithValues: try generate(Inputs(root: packageRoot)).files.map { ($0.path, $0.source) }
+  )
+}
+
 @Test func theAttributeNamesAreEachElementsTypedNames() throws {
-  let source = try attributeNamesSource(
-    emitter: Emitter(spec: readSpec(root: packageRoot)), svg: SVGEmitter(elements: svgElements))
+  let source = try #require(try generatedSources()[attributeNamesPath])
   for row in [
     "  \"A\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\", \"download\": \"pass it as download:\", \"rel\": \"pass it as rel:\", \"type\": \"pass it as type:\", \"referrerpolicy\": \"pass it as referrerpolicy:\"], globals: htmlTypedGlobals, ariaRefusal: nil, takesHx: true),\n",
     "  \"Base\": TypedAttributes(own: [\"href\": \"pass it as href:\", \"target\": \"pass it as target:\"], globals: htmlTypedGlobals, ariaRefusal: \"ARIA in HTML allows Base no role or aria-* attribute\", takesHx: false),\n",
@@ -39,11 +42,11 @@ import Testing
 /// Each element's init traps through its row of `AttributeRules`' table, so none falls back to the rule for an
 /// element not read.
 @Test func eachElementCheckingItsAttributesHasARow() throws {
-  let emitter = try Emitter(spec: readSpec(root: packageRoot))
-  let svg = try SVGEmitter(elements: svgElements)
-  let rows = attributeNamesSource(emitter: emitter, svg: svg)
+  let sources = try generatedSources()
+  let rows = try #require(sources[attributeNamesPath])
   let marker = "checkUntyped(attributes, dataset: dataset, element: \""
-  let inits = try [emitter.source, svg.source].joined().components(separatedBy: marker).dropFirst()
+  let inits = [elementsGeneratedPath, svgGeneratedPath].compactMap { sources[$0] }.joined()
+    .components(separatedBy: marker).dropFirst()
   #expect(inits.count > 100)
   for call in inits {
     let name = String(call.prefix { $0 != "\"" })
@@ -72,6 +75,15 @@ import Testing
       typeName: "Box", tag: "box", placement: .content(containers: "SVG"), shared: [.attributes],
       content: .nothing),
     "SVGTable.swift: Box takes one of dataset and attributes: take both or neither"
+  ),
+  (
+    SVGElement(
+      typeName: "Box", tag: "box", placement: .content(containers: "SVG"),
+      parameters: [
+        SVGParameter(label: "x", type: .number), SVGParameter(label: "y", type: .number),
+      ],
+      renderOrder: ["y", "z"], shared: [], content: .nothing),
+    #"SVGTable.swift: Box's renderOrder ["y", "z"] is not its parameters ["x", "y"], each once"#
   ),
 ])
 func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: String) {
@@ -105,9 +117,7 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
     "protocol Hidden: Node {}\npublic protocol Cell: Tile where Self: Sendable {}\n",
   ]
   #expect(nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
-  let source = try elementNamesSource(
-    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
-    svg: SVGEmitter(elements: svgElements))
+  let source = try #require(try generatedSources()[elementNamesPath])
   #expect(
     source.contains(
       #"package let nodeProtocolNames: Set<String> = ["Flow", "Heading", "Metadata", "Node", "Phrasing", "PhrasingOrHeading", "SVGContent", "SelectOption", "TableCell"]"#
@@ -115,9 +125,7 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
 }
 
 @Test func theElementNamesAreEveryElementType() throws {
-  let source = try elementNamesSource(
-    root: packageRoot, emitter: Emitter(spec: readSpec(root: packageRoot)),
-    svg: SVGEmitter(elements: svgElements))
+  let source = try #require(try generatedSources()[elementNamesPath])
   for name in ["Div", "H1", "Document", "DlDiv", "ABlock", "SVG", "Line", "SVGTitle", "Raw"] {
     #expect(source.contains("  \"\(name)\",\n"), "no \(name)")
   }
@@ -152,7 +160,7 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
 }
 
 @Test func keywordEnumsAreNamedAsDecision16Says() throws {
-  let names = Set(try Emitter(spec: readSpec(root: packageRoot)).enumNames.values)
+  let names = Set(try Emitter(spec: Spec(Inputs(root: packageRoot))).enumNames.values)
   for want in [
     "Dir", "InputType", "ButtonType", "FormMethod", "Enctype",
   ] {
@@ -191,8 +199,26 @@ func anAttributesValueColumnGivesItsKind(value: String, want: ValueKind) {
   ("No role other than link, which is NOT RECOMMENDED.", "el-area", #".only(["link"])"#),
   ("No role Naming Prohibited Otherwise, global aria-* attributes.", "el-legend", ".noRole"),
 ])
-func anARIAInHTMLCellGivesItsAllowedRoles(cell: String, row: String, want: String) {
-  #expect(allowedRoles(cell, row: row) == want)
+func anARIAInHTMLCellGivesItsAllowedRoles(cell: String, row: String, want: String) throws {
+  #expect(try allowedRoles(cell, row: row) == want)
+}
+
+/// A cell the generator does not read stops it, where it would judge nothing or misjudge.
+@Test func anARIAInHTMLCellNotReadStopsTheGenerator() {
+  let roles = #expect(throws: SpecError.self) {
+    try allowedRoles("Authors choose.", row: "el-x")
+  }
+  #expect(
+    roles?.description
+      == #"spec: html-aria.html: row el-x's roles are not read from "Authors choose.": read them in allowedRoles, or name the row in conditionalRoleRows"#
+  )
+  let aria = #expect(throws: SpecError.self) {
+    try allowedARIA("Authors choose.", row: "el-x")
+  }
+  #expect(
+    aria?.description
+      == #"spec: html-aria.html: row el-x names no aria-* attribute in "Authors choose.": read it in allowedARIA"#
+  )
 }
 
 @Test(arguments: [
@@ -218,12 +244,86 @@ func anARIAInHTMLCellGivesItsAllowedRoles(cell: String, row: String, want: Strin
     ".onlyHidden"
   ),
 ])
-func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
-  #expect(allowedARIA(cell) == want)
+func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) throws {
+  #expect(try allowedARIA(cell, row: "el-x") == want)
+}
+
+@Test(arguments: [
+  ("el-button", HTMLARIARowKey.elements(["button"])),
+  ("el-h1-h6", .elements(["h1", "h2", "h3", "h4", "h5", "h6"])),
+  ("el-input-checkbox", .inputType("checkbox")),
+  ("el-input-text-list", .variant(element: "input", constant: "htmlARIAInputTextListRule")),
+  ("el-a-no-href", .variant(element: "a", constant: "htmlARIAANoHrefRule")),
+  ("el-param", .notWalked(reason: "obsolete: no row of indices.html, so not built")),
+])
+func eachARIAInHTMLRowIsKeyedForThePageCheck(id: String, want: HTMLARIARowKey) throws {
+  let got = try htmlARIARowKey(
+    id, elements: ["button", "h1", "h2", "h3", "h4", "h5", "h6", "a", "input"],
+    inputTypes: ["text", "checkbox"])
+  #expect(got == want)
+}
+
+/// A row renamed in html-aria.html stops the generator, where the page check would read no rule for it.
+@Test(arguments: [
+  (
+    "el-button", "el-button-element",
+    "spec: html-aria.html: row el-button-element is no element of indices.html, no input type and no row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+  ),
+  (
+    "el-img-no-name", "el-img-unnamed",
+    "spec: html-aria.html: row el-img-unnamed is no element of indices.html, no input type and no row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+  ),
+])
+func aRenamedARIAInHTMLRowStopsTheGenerator(id: String, renamed: String, want: String) throws {
+  let inputs = try Inputs(root: packageRoot)
+  let page = inputs.htmlARIA.replacingOccurrences(
+    of: "<th id=\"\(id)\"", with: "<th id=\"\(renamed)\"")
+  #expect(page != inputs.htmlARIA)
+  let error = #expect(throws: SpecError.self) {
+    try htmlARIATableRows(
+      in: page, elements: Spec(inputs).indexElements,
+      inputTypes: inputTypeKeywords(in: inputs.input))
+  }
+  #expect(error?.description == want)
+}
+
+/// A row of a variant or of an input type gone from html-aria.html stops the generator.
+@Test(arguments: [
+  ("el-input-week", "spec: html-aria.html has no row for input type week"),
+  (
+    "el-a-no-href",
+    "spec: html-aria.html has no row el-a-no-href: correct htmlARIAVariantRows"
+  ),
+])
+func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
+  let inputs = try Inputs(root: packageRoot)
+  let page = inputs.htmlARIA.replacingOccurrences(
+    of: "<th id=\"\(id)\"", with: "<th class=\"\(id)\"")
+  #expect(page != inputs.htmlARIA)
+  let error = #expect(throws: SpecError.self) {
+    try htmlARIATableRows(
+      in: page, elements: Spec(inputs).indexElements,
+      inputTypes: inputTypeKeywords(in: inputs.input))
+  }
+  #expect(error?.description == want)
+}
+
+/// What `generate` prints after the files: each attribute recorded once, where several types of one element read
+/// the same row.
+@Test func theNotesNameWhatIsLeftOutOnce() throws {
+  let notes = try generate(Inputs(root: packageRoot)).notes
+  #expect(notes.contains("no attributes-table row, typed String: form's rel"))
+  let prefix = "not emitted, attributes: "
+  let line = try #require(notes.first { $0.hasPrefix(prefix) })
+  let names = line.dropFirst(prefix.count).components(separatedBy: ", ")
+  #expect(names.contains("input's size"))
+  #expect(names.count == Set(names).count, "a name twice in \(names)")
+  let handlers = try #require(notes.first { $0.hasPrefix("event handlers, not typed: ") })
+  #expect(handlers.contains("body's onafterprint, body's onbeforeprint"))
 }
 
 @Test func olTypeKeywordsAreNamedForTheirStates() throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   #expect(
     spec.caseNames[["1", "a", "A", "i", "I"]]
       == ["decimal", "lowerAlpha", "upperAlpha", "lowerRoman", "upperRoman"])
@@ -231,7 +331,7 @@ func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
 
 // Decision 38.
 @Test func everyElementOfTheIndexIsBuiltOrLeftOutWithAReason() throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   #expect(
     Set(spec.unmapped.map(\.name)) == [
       "selectedcontent", "svg", "title", "autonomous custom elements",
@@ -241,7 +341,7 @@ func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
 
 // Decision 38.
 @Test func everyEmittedNameIsGomponentsOrAnAddition() throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   let elements = spec.emitted.gomponentsElements.union(addedElements.map(\.name))
   let attributes = spec.emitted.gomponentsAttributes.union(addedAttributes.map(\.name))
   for element in spec.elements {
@@ -257,8 +357,13 @@ func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
 }
 
 @Test func theAdditionsAreRowsOfThePinnedPagesWithTheirNeeds() throws {
-  let spec = try readSpec(root: packageRoot)
-  #expect(try additionProblems(spec: spec, root: packageRoot) == [])
+  let inputs = try Inputs(root: packageRoot)
+  let spec = try Spec(inputs)
+  let got = additionProblems(
+    elements: addedElements, attributes: addedAttributes, emitted: spec.emitted,
+    indexElements: spec.indexElements, indexAttributes: Set(spec.attributeRows.map(\.name)),
+    htmxReference: inputs.htmxReference)
+  #expect(got == [])
 }
 
 @Test(arguments: [
@@ -277,7 +382,7 @@ func anARIAInHTMLCellGivesItsAllowedARIA(cell: String, want: String) {
   ),
 ])
 func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   let got = additionProblems(
     elements: [], attributes: [addition], emitted: spec.emitted, indexElements: spec.indexElements,
     indexAttributes: Set(spec.attributeRows.map(\.name)), htmxReference: "")
@@ -285,7 +390,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test func anElementAdditionIsARowOfTheIndexGomponentsLacks() throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   let got = additionProblems(
     elements: [
       Addition(name: "bdi", need: "x"), Addition(name: "div", need: "x"),
@@ -301,9 +406,9 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test func anHtmxAdditionIsARowOfHtmxsReference() throws {
-  let spec = try readSpec(root: packageRoot)
-  let reference = try String(
-    contentsOfFile: packageRoot + "/spec/htmx/reference.html", encoding: .utf8)
+  let inputs = try Inputs(root: packageRoot)
+  let spec = try Spec(inputs)
+  let reference = inputs.htmxReference
   let got = additionProblems(
     elements: [], attributes: [Addition(name: "hx-swap-oob", need: "x")], emitted: spec.emitted,
     indexElements: spec.indexElements, indexAttributes: [], htmxReference: reference)
@@ -311,7 +416,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test func gomponentsNamesAreReadFromItsGoSource() throws {
-  let emitted = try readEmitted(root: packageRoot)
+  let emitted = try Spec(Inputs(root: packageRoot)).emitted
   #expect(emitted.gomponentsElements.count == 111)
   #expect(emitted.gomponentsAttributes.count == 91)
   #expect(emitted.gomponentsElements.isSuperset(of: ["div", "html", "data", "slot", "style"]))
@@ -324,7 +429,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 
 // Decision 24.
 @Test func everyGlobalAttributeIsTypedOrLeftOutWithAReason() throws {
-  let spec = try readSpec(root: packageRoot)
+  let spec = try Spec(Inputs(root: packageRoot))
   let rows = Set(spec.attributeRows.filter(\.isGlobal).map(\.name))
   let decided = Set(globalAttributes.map(\.name)).union(omittedGlobalAttributes.keys)
   #expect(rows == decided)
@@ -336,7 +441,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test func theRolesAreThoseAnAuthorMayWrite() throws {
-  let roles = try readARIA(root: packageRoot).roles
+  let roles = try ARIAEmitter(page: Inputs(root: packageRoot).waiARIA).roles
   #expect(roles.contains("tablist"))
   #expect(!roles.contains("widget"), "abstract")
   #expect(!roles.contains("directory"), "deprecated in ARIA 1.2")
@@ -344,7 +449,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test func ariaValueTypesMapToTheirKinds() throws {
-  let properties = try readARIA(root: packageRoot).properties
+  let properties = try ARIAEmitter(page: Inputs(root: packageRoot).waiARIA).properties
   let kinds = Dictionary(uniqueKeysWithValues: properties.map { ($0.name, $0.kind) })
   #expect(kinds["aria-busy"] == .trueFalse)
   #expect(kinds["aria-expanded"] == .trueFalseUndefined)
@@ -365,6 +470,6 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
   ("form", ARIAAllowance(allowsARIA: true, allowsRole: true)),
 ])
 func ariaInHTMLGivesEachElementItsAllowance(element: String, want: ARIAAllowance) throws {
-  let spec = try readSpec(root: packageRoot)
-  #expect(try ariaAllowance(for: element, rows: spec.ariaRows) == want)
+  let spec = try Spec(Inputs(root: packageRoot))
+  #expect(try ariaAllowance(for: element, rows: spec.htmlARIARows) == want)
 }

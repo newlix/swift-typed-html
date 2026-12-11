@@ -374,30 +374,29 @@ private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> 
 }
 
 /// nil for an element the table has no row for (SVG's shapes).
-private func htmlARIARow(_ element: CheckedElement) -> HTMLARIARule? {
-  let id: String
+private func htmlARIARule(for element: CheckedElement) -> HTMLARIARule? {
   switch element.name {
-  case "a", "area":
-    id = "el-" + element.name + (element.has("href") ? "" : "-no-href")
-  case "h1", "h2", "h3", "h4", "h5", "h6":
-    id = "el-h1-h6"
+  case "a" where !element.has("href"):
+    return htmlARIAANoHrefRule
+  case "area" where !element.has("href"):
+    return htmlARIAAreaNoHrefRule
   case "img":
     // "If the img has an empty alt (alt="") and lacks any other img naming methods".
     let named =
       element["alt"] != "" || element.has("aria-label") || element.has("aria-labelledby")
       || element.has("title")
-    id = named ? "el-img" : "el-img-no-name"
+    return named ? htmlARIAElementRules["img"] : htmlARIAImgNoNameRule
   case "input":
     let type = element["type"] ?? "text"
     let listed = ["text", "search", "tel", "url", "email"].contains(type) && element.has("list")
-    id = listed ? "el-input-text-list" : "el-input-" + type
+    return listed ? htmlARIAInputTextListRule : htmlARIAInputRules[type]
   case "select":
     let size = element["size"].flatMap { Int($0) } ?? 1
-    id = element.has("multiple") || size > 1 ? "el-select-multiple-or-size-greater-1" : "el-select"
+    return element.has("multiple") || size > 1
+      ? htmlARIASelectMultipleRule : htmlARIAElementRules["select"]
   default:
-    id = "el-" + element.name
+    return htmlARIAElementRules[element.name]
   }
-  return htmlARIARows[id]
 }
 
 /// html-aria.html's rules table (the roles and `aria-*` an element allows) and WAI-ARIA 1.2's role characteristics
@@ -418,7 +417,7 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
           : "drop it, or take the element out of the focus order"
       ))
   }
-  guard let row = htmlARIARow(element) else { return broken }
+  guard let row = htmlARIARule(for: element) else { return broken }
   let role = element["role"]
   if let role {
     switch row.roles {

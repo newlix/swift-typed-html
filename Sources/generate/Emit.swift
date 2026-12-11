@@ -9,7 +9,9 @@ struct Emitter {
     self.spec = spec
     var namers: [[String]: Attribute] = [:]
     let used =
-      spec.elements.flatMap { $0.attributes + $0.globalOverrides.values }
+      spec.elements.flatMap { element in
+        element.attributes + globalAttributes.compactMap { element.globalOverrides[$0.name] }
+      }
       + globalAttributes.map { spec.globalAttribute($0.name) }
     for attribute in used {
       guard let keywords = attribute.kind.keywordList else { continue }
@@ -35,7 +37,7 @@ struct Emitter {
     spec.elements.flatMap { element in
       typeNames(element).map { name in
         TypedAttributesRow(
-          typeName: name, own: element.refusedAttributes, globals: "htmlTypedGlobals",
+          typeName: name, own: element.refusedAttributes, globals: .html,
           ariaRefusal: ariaRefusal(element, typeName: name), takesHx: element.allowance.allowsARIA)
       }
     }
@@ -109,6 +111,7 @@ struct Emitter {
     case .formName: "FormName"
     case .keyword(let keywords): enumName(keywords)
     case .keywords(let keywords): "[\(enumName(keywords))]"
+    case .alt: "Alt"
     }
   }
 
@@ -120,9 +123,8 @@ struct Emitter {
     return name
   }
 
-  func parameter(_ attribute: Attribute, element: String) -> String {
+  func parameter(_ attribute: Attribute) -> String {
     let label = lowerCamel(attribute.name)
-    if element == "img" && attribute.name == "alt" { return "\(label): Alt" }
     let type = swiftType(attribute)
     if attribute.isRequired { return "\(label): \(type)" }
     switch attribute.kind {
@@ -132,8 +134,7 @@ struct Emitter {
     }
   }
 
-  func storedType(_ attribute: Attribute, element: String) -> String {
-    if element == "img" && attribute.name == "alt" { return "Alt" }
+  func storedType(_ attribute: Attribute) -> String {
     let type = swiftType(attribute)
     switch attribute.kind {
     case .boolean, .urls, .ids, .classes, .keywords: return type
@@ -141,11 +142,8 @@ struct Emitter {
     }
   }
 
-  func writeCall(_ attribute: Attribute, value: String, element: String) -> String {
+  func writeCall(_ attribute: Attribute, value: String) -> String {
     let name = "\"\(attribute.name)\""
-    if element == "img" && attribute.name == "alt" {
-      return "writer.attribute(\(name), \(value).value)"
-    }
     switch attribute.kind {
     case .text: return "writer.attribute(\(name), \(value))"
     case .boolean: return "writer.boolean(\(name), \(value))"
@@ -163,6 +161,7 @@ struct Emitter {
       return "writer.attribute(\(name), \(value)\(attribute.isRequired ? "" : "?").text)"
     case .keyword: return "writer.keyword(\(name), \(value))"
     case .keywords: return "writer.keywords(\(name), \(value))"
+    case .alt: return "writer.attribute(\(name), \(value).value)"
     }
   }
 
@@ -172,7 +171,7 @@ struct Emitter {
       "\n/// Keywords are raw values, so an element that narrows a global's keywords (`Bdo`'s `dir`) passes its own.\n"
     out += "struct GlobalAttributes: Sendable {\n"
     for global in globals {
-      let type = global.kind.keywordList == nil ? storedType(global, element: "") : "String?"
+      let type = global.kind.keywordList == nil ? storedType(global) : "String?"
       out += "  let \(identifier(lowerCamel(global.name))): \(type)\n"
     }
     out += "  let role: Role?\n  let aria: ARIA?\n  let hx: Hx?\n  let dataset: [DataAttribute]\n"
@@ -184,7 +183,7 @@ struct Emitter {
       if global.kind.keywordList != nil {
         out += "    writer.attribute(\"\(global.name)\", \(value))\n"
       } else {
-        out += "    \(writeCall(global, value: value, element: ""))\n"
+        out += "    \(writeCall(global, value: value))\n"
       }
     }
     out += "    writer.keyword(\"role\", role)\n"
@@ -231,12 +230,12 @@ struct Emitter {
     out += "public struct \(typeName): \(protocols), WalkedNode {\n"
     out += "  let storage: Storage\n"
     var stored = element.attributes.map {
-      (name: identifier(lowerCamel($0.name)), type: storedType($0, element: element.name))
+      (name: identifier(lowerCamel($0.name)), type: storedType($0))
     }
     stored.append((name: "global", type: "GlobalAttributes"))
     stored.append((name: "site", type: "CallSite"))
-    var parameters = element.attributes.map { parameter($0, element: element.name) }
-    parameters += globals.map { parameter($0, element: element.name) }
+    var parameters = element.attributes.map { parameter($0) }
+    parameters += globals.map { parameter($0) }
     if element.allowance.allowsRole { parameters.append("role: Role? = nil") }
     if element.allowance.allowsARIA { parameters += ["aria: ARIA? = nil", "hx: Hx? = nil"] }
     parameters += ["dataset: [DataAttribute] = []", "attributes: [Attribute] = []"]
@@ -270,7 +269,7 @@ struct Emitter {
     out += "    let site = CallSite(fileID: fileID, line: line)\n"
     out += "    checkUntyped(attributes, dataset: dataset, element: \"\(typeName)\", at: site)\n"
     for attribute in element.attributes + globals {
-      if let check = valueCheck(attribute, element: element.name) { out += "    \(check)\n" }
+      if let check = valueCheck(attribute) { out += "    \(check)\n" }
     }
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
@@ -348,7 +347,7 @@ struct Emitter {
     var renderAttributes = ""
     for attribute in element.attributes {
       let value = identifier(lowerCamel(attribute.name))
-      renderAttributes += "    \(writeCall(attribute, value: value, element: element.name))\n"
+      renderAttributes += "    \(writeCall(attribute, value: value))\n"
     }
     renderAttributes += "    global.render(into: &writer)\n"
     if case .fields(let fields) = content {
@@ -489,10 +488,10 @@ struct Emitter {
   }
 
   /// A literal's init cannot take the caller's line, so the element's init checks the value (decision 32).
-  private func valueCheck(_ attribute: Attribute, element: String) -> String? {
+  private func valueCheck(_ attribute: Attribute) -> String? {
     let name = identifier(lowerCamel(attribute.name))
-    if element == "img" && attribute.name == "alt" { return "\(name).check(at: site)" }
     switch attribute.kind {
+    case .alt: return "\(name).check(at: site)"
     case .id, .languageTag, .words, .formName:
       return attribute.isRequired ? "\(name).check(at: site)" : "\(name)?.check(at: site)"
     case .ids, .classes: return "for value in \(name) {\n      value.check(at: site)\n    }"

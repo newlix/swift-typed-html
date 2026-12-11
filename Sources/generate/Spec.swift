@@ -17,6 +17,8 @@ enum ValueKind: Equatable {
   case formName
   case keyword([String])
   case keywords([String])
+  /// `img`'s `alt`: decision 7's `Alt`, which says whether the image is decorative.
+  case alt
 }
 
 struct AttributeRow {
@@ -56,6 +58,14 @@ struct Element {
   let refusedAttributes: [(name: String, fix: String)]
 }
 
+/// What one element type takes of its attributes, and what it leaves out.
+struct AttributeChoice {
+  var typed: [Attribute] = []
+  var eventHandlers: [String] = []
+  var notEmitted: [String] = []
+  var rowless: [String] = []
+}
+
 struct Skipped {
   let name: String
   let reason: String
@@ -75,23 +85,23 @@ struct Spec {
   /// Case names for a keyword list whose keywords are no Swift names (`ol`'s `type`: `1`, `a`, `A`).
   var caseNames: [[String]: [String]] = [:]
 
-  let ariaRows: [(id: String, allowance: ARIAAllowance)]
+  /// html-aria.html's rules table.
+  let htmlARIARows: [HTMLARIATableRow]
   let emitted: Emitted
 
-  init(
-    indices page: String, input inputPage: String, groupingContent groupingPage: String,
-    htmlARIA htmlARIAPage: String, emitted: Emitted
-  ) throws {
-    self.emitted = emitted
-    ariaRows = try ariaAllowances(in: htmlARIAPage)
-    let inputTypes = try inputTypeKeywords(in: inputPage)
-    let olTypes = try olTypeStates(in: groupingPage)
+  init(_ inputs: Inputs) throws {
+    emitted = try Emitted(
+      elementsSource: inputs.gomponentsElements, attributesSource: inputs.gomponentsAttributes)
+    let inputTypes = try inputTypeKeywords(in: inputs.input)
+    let olTypes = try olTypeStates(in: inputs.groupingContent)
     caseNames[olTypes.map(\.keyword)] = olTypes.map { lowerCamel($0.state) }
-    attributeRows = try tableRows(captioned: "List of attributes", in: page).map {
+    attributeRows = try tableRows(captioned: "List of attributes", in: inputs.indices).map {
       Self.attributeRow($0, inputTypes: inputTypes)
     }
-    let elementRows = try tableRows(captioned: "List of elements", in: page)
+    let elementRows = try tableRows(captioned: "List of elements", in: inputs.indices)
     indexElements = Set(elementRows.flatMap { $0[0].codes })
+    htmlARIARows = try htmlARIATableRows(
+      in: inputs.htmlARIA, elements: indexElements, inputTypes: inputTypes)
     let phrasingNames = Set(
       elementRows.filter { $0[2].items.contains("phrasing") }.flatMap { $0[0].codes })
     for row in elementRows {
@@ -141,15 +151,16 @@ struct Spec {
     }
     if let variants = structures[name] {
       for structure in variants {
-        let names = keepEmitted(
-          structure.attributes ?? takeAttributes(row[5].codes, of: name), of: name)
-        let typed = typeAttributes(names, of: name, required: structure.required)
+        let choice = chooseAttributes(
+          row[5].codes, own: structure.attributes, of: name, required: structure.required)
+        record(choice)
+        let typed = choice.typed
         elements.append(
           Element(
             name: name, description: row[1].text, categories: categories, children: .nothing,
             attributes: typed, globalOverrides: globalOverrides(of: name), structure: structure,
             parents: structure.parents ?? parents,
-            allowance: try ariaAllowance(for: name, rows: ariaRows),
+            allowance: try ariaAllowance(for: name, rows: htmlARIARows),
             refusedAttributes: try refused(
               row[5].codes, of: name, typed: typed, structure: structure)))
       }
@@ -173,33 +184,24 @@ struct Spec {
       unmapped.append(Skipped(name: name, reason: "children \"\(row[4].text)\" map to no category"))
       return
     }
-    let typed = typeAttributes(
-      keepEmitted(takeAttributes(row[5].codes, of: name), of: name), of: name, required: [])
+    let choice = chooseAttributes(row[5].codes, own: nil, of: name, required: [])
+    record(choice)
+    let typed = choice.typed
     elements.append(
       Element(
         name: name, description: row[1].text, categories: categories, children: children,
         attributes: typed, globalOverrides: globalOverrides(of: name), structure: nil,
-        parents: parents, allowance: try ariaAllowance(for: name, rows: ariaRows),
+        parents: parents, allowance: try ariaAllowance(for: name, rows: htmlARIARows),
         refusedAttributes: try refused(row[5].codes, of: name, typed: typed, structure: nil)))
   }
 
-  private mutating func takeAttributes(_ names: [String], of name: String) -> [String] {
-    names.filter { attribute in
-      if attribute.hasPrefix("on") {
-        eventHandlers.append("\(name)'s \(attribute)")
-        return false
-      }
-      return !omittedAttributes.contains { $0.element == name && $0.attribute == attribute }
+  /// What `chooseAttributes` leaves out, each kept for the generator's report.
+  private mutating func record(_ choice: AttributeChoice) {
+    eventHandlers += choice.eventHandlers
+    for dropped in choice.notEmitted where !notEmittedAttributes.contains(dropped) {
+      notEmittedAttributes.append(dropped)
     }
-  }
-
-  private mutating func keepEmitted(_ names: [String], of name: String) -> [String] {
-    names.filter { attribute in
-      if emitted.attributes.contains(attribute) { return true }
-      let dropped = "\(name)'s \(attribute)"
-      if !notEmittedAttributes.contains(dropped) { notEmittedAttributes.append(dropped) }
-      return false
-    }
+    rowless += choice.rowless
   }
 
   /// Each emitted attribute, even where one of the element's types leaves it out (`InlineScript`'s `src`), each
@@ -237,11 +239,29 @@ struct Spec {
     return refused
   }
 
-  private mutating func typeAttributes(
-    _ names: [String], of name: String, required structureRequired: Set<String>
-  ) -> [Attribute] {
-    var attributes: [Attribute] = []
+  /// The attributes a type of `name` takes: its structure's `own` list, else the index row's but event handlers and
+  /// `omittedAttributes`; of those, each emitted one, typed by its row of the attributes table.
+  private func chooseAttributes(
+    _ rowNames: [String], own: [String]?, of name: String, required structureRequired: Set<String>
+  ) -> AttributeChoice {
+    var choice = AttributeChoice()
+    var names = own ?? []
+    if own == nil {
+      for attribute in rowNames {
+        if attribute.hasPrefix("on") {
+          choice.eventHandlers.append("\(name)'s \(attribute)")
+        } else if !omittedAttributes.contains(where: {
+          $0.element == name && $0.attribute == attribute
+        }) {
+          names.append(attribute)
+        }
+      }
+    }
     for attribute in names {
+      guard emitted.attributes.contains(attribute) else {
+        choice.notEmitted.append("\(name)'s \(attribute)")
+        continue
+      }
       let required =
         structureRequired.contains(attribute)
         || requiredAttributes.contains { $0.element == name && $0.attribute == attribute }
@@ -250,19 +270,22 @@ struct Spec {
           $0.name == attribute && $0.elements.contains(name)
         })
       else {
-        rowless.append("\(name)'s \(attribute)")
-        attributes.append(
+        choice.rowless.append("\(name)'s \(attribute)")
+        choice.typed.append(
           Attribute(name: attribute, kind: .text, isRequired: required, enumName: ""))
         continue
       }
-      let kind =
-        wordsAttributes.contains { $0.element == name && $0.attribute == attribute }
-        ? .words : found.kind
-      attributes.append(
+      // `img`'s alt is decision 7's `Alt`.
+      let kind: ValueKind =
+        name == "img" && attribute == "alt"
+        ? .alt
+        : wordsAttributes.contains { $0.element == name && $0.attribute == attribute }
+          ? .words : found.kind
+      choice.typed.append(
         Attribute(name: attribute, kind: kind, isRequired: required, enumName: enumName(for: found))
       )
     }
-    return attributes
+    return choice
   }
 
   private func globalOverrides(of name: String) -> [String: Attribute] {

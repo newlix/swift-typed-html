@@ -354,7 +354,9 @@ writes the same pages, rendering the same bytes, as parts.
     judged.
 
     Generated from the pinned pages where they are tables: indices.html's content categories, ARIA in HTML's rules
-    table and WAI-ARIA 1.2's role characteristics. Hand-written in `PageRules.swift`, each citing its section: the
+    table and WAI-ARIA 1.2's role characteristics. The generator keys each row of the rules table by what reads it
+    (an element's name, an `input`'s type, or a constant for a row a condition chooses, `a` without `href`), and stops
+    on a row it cannot key, so the page check names no row id. Hand-written in `PageRules.swift`, each citing its section: the
     rules the specifications give in prose (refused descendants, ids, `aria-hidden` on what is focusable, …).
 
     Not judged, each by a reason: interactive content in `summary` (its content model, phrasing and headings,
@@ -366,8 +368,8 @@ writes the same pages, rendering the same bytes, as parts.
 34. **Linux is proven by the gate.** `scripts/linux.sh` cross-compiles the library for `x86_64` and `aarch64` with the
     swift.org toolchain and the Static Linux SDK (the binary a site deploys), into `.build/static-linux`, apart from
     the Xcode toolchain's `.build`. It then runs the whole suite in Docker's official `swift` image (arm64 on this
-    Mac), the checkout copied but its `.build` into the container, whose `.build` is a named volume so the Linux build
-    is incremental. Not run on Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's
+    Mac), the checkout copied but its `.build` into the container, whose `.build` is a named volume, one per checkout, so the
+    Linux build is incremental and two checkouts' runs build apart. Not run on Linux: the compile-fail snippets and the frame sizes, which read the Xcode toolchain's
     output, and `x86_64` tests, as the image runs native.
 
 35. **A value never changes, and a render or a check reads nothing but the node.** So a page writes the same bytes

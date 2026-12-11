@@ -279,563 +279,585 @@ let ariaRoleAttributes: [String: ARIARoleAttributes] = [
     prohibited: []),
 ]
 
-/// ARIA in HTML's "Rules of ARIA attribute usage by HTML element", by row id: the implicit role, the roles
-/// allowed, and the `aria-*` attributes allowed.
-let htmlARIARows: [String: HTMLARIARule] = [
-  "el-a": HTMLARIARule(
+/// ARIA in HTML's "Rules of ARIA attribute usage by HTML element": the implicit role, the roles allowed, and the
+/// `aria-*` attributes allowed. Each element's own row, by element name (`h1`–`h6` share one).
+let htmlARIAElementRules: [String: HTMLARIARule] = [
+  "a": HTMLARIARule(
     implicitRole: "link",
     roles: .only(["button", "checkbox", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "switch", "tab", "treeitem"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-a-no-href": HTMLARIARule(
-    implicitRole: "generic",
-    roles: .any,
-    aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-abbr": HTMLARIARule(
+  "abbr": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-address": HTMLARIARule(
+  "address": HTMLARIARule(
     implicitRole: "group",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-area": HTMLARIARule(
+  "area": HTMLARIARule(
     implicitRole: "link",
     roles: .only(["link"]),
     aria: .forRole(namingProhibited: false, applicableRole: "link", extra: [])),
-  "el-area-no-href": HTMLARIARule(
-    implicitRole: "generic",
-    roles: .only(["button", "generic", "link"]),
-    aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-article": HTMLARIARule(
+  "article": HTMLARIARule(
     implicitRole: "article",
     roles: .only(["application", "article", "document", "feed", "main", "none", "presentation", "region"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-aside": HTMLARIARule(
+  "aside": HTMLARIARule(
     implicitRole: "complementary",
     roles: .only(["complementary", "feed", "none", "note", "presentation", "region", "search"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-audio": HTMLARIARule(
+  "audio": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["application"]),
     aria: .forRole(namingProhibited: false, applicableRole: "application", extra: [])),
-  "el-autonomous-custom-element": HTMLARIARule(
-    implicitRole: nil,
-    roles: .notJudged,
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-b": HTMLARIARule(
+  "b": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-base": HTMLARIARule(
+  "base": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-bdi": HTMLARIARule(
+  "bdi": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-bdo": HTMLARIARule(
+  "bdo": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-blockquote": HTMLARIARule(
+  "blockquote": HTMLARIARule(
     implicitRole: "blockquote",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-body": HTMLARIARule(
+  "body": HTMLARIARule(
     implicitRole: "generic",
     roles: .only(["generic"]),
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-br": HTMLARIARule(
+  "br": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["none", "presentation"]),
     aria: .onlyHidden),
-  "el-button": HTMLARIARule(
+  "button": HTMLARIARule(
     implicitRole: "button",
     roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-canvas": HTMLARIARule(
+  "canvas": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-caption": HTMLARIARule(
+  "caption": HTMLARIARule(
     implicitRole: "caption",
     roles: .only(["caption"]),
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-cite": HTMLARIARule(
+  "cite": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-code": HTMLARIARule(
+  "code": HTMLARIARule(
     implicitRole: "code",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-col": HTMLARIARule(
+  "col": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-colgroup": HTMLARIARule(
+  "colgroup": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-data": HTMLARIARule(
+  "data": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-datalist": HTMLARIARule(
+  "datalist": HTMLARIARule(
     implicitRole: "listbox",
     roles: .only(["listbox"]),
     aria: .noAttributes),
-  "el-dd": HTMLARIARule(
+  "dd": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .forRole(namingProhibited: false, applicableRole: "definition", extra: [])),
-  "el-del": HTMLARIARule(
+  "del": HTMLARIARule(
     implicitRole: "deletion",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-details": HTMLARIARule(
+  "details": HTMLARIARule(
     implicitRole: "group",
     roles: .only(["group"]),
     aria: .forRole(namingProhibited: false, applicableRole: "group", extra: [])),
-  "el-dfn": HTMLARIARule(
+  "dfn": HTMLARIARule(
     implicitRole: "term",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-dialog": HTMLARIARule(
+  "dialog": HTMLARIARule(
     implicitRole: "dialog",
     roles: .only(["alertdialog", "dialog"]),
     aria: .forRole(namingProhibited: false, applicableRole: "dialog", extra: [])),
-  "el-div": HTMLARIARule(
+  "div": HTMLARIARule(
     implicitRole: "generic",
     roles: .notJudged,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-dl": HTMLARIARule(
+  "dl": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["group", "list", "none", "presentation"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-dt": HTMLARIARule(
+  "dt": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["listitem"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-em": HTMLARIARule(
+  "em": HTMLARIARule(
     implicitRole: "emphasis",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-embed": HTMLARIARule(
+  "embed": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["application", "document", "image", "img", "none", "presentation"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-fieldset": HTMLARIARule(
+  "fieldset": HTMLARIARule(
     implicitRole: "group",
     roles: .only(["group", "none", "presentation", "radiogroup"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-figcaption": HTMLARIARule(
+  "figcaption": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["group", "none", "presentation"]),
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-figure": HTMLARIARule(
+  "figure": HTMLARIARule(
     implicitRole: "figure",
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-footer": HTMLARIARule(
+  "footer": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["contentinfo", "generic", "group", "none", "presentation"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-form": HTMLARIARule(
+  "form": HTMLARIARule(
     implicitRole: "form",
     roles: .only(["form", "none", "presentation", "search"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-form-associated-custom-element": HTMLARIARule(
-    implicitRole: nil,
-    roles: .notJudged,
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-h1-h6": HTMLARIARule(
+  "h1": HTMLARIARule(
     implicitRole: "heading",
     roles: .only(["heading", "none", "presentation", "tab"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-head": HTMLARIARule(
+  "h2": HTMLARIARule(
+    implicitRole: "heading",
+    roles: .only(["heading", "none", "presentation", "tab"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "h3": HTMLARIARule(
+    implicitRole: "heading",
+    roles: .only(["heading", "none", "presentation", "tab"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "h4": HTMLARIARule(
+    implicitRole: "heading",
+    roles: .only(["heading", "none", "presentation", "tab"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "h5": HTMLARIARule(
+    implicitRole: "heading",
+    roles: .only(["heading", "none", "presentation", "tab"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "h6": HTMLARIARule(
+    implicitRole: "heading",
+    roles: .only(["heading", "none", "presentation", "tab"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "head": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-header": HTMLARIARule(
+  "header": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["banner", "generic", "group", "none", "presentation"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-hgroup": HTMLARIARule(
+  "hgroup": HTMLARIARule(
     implicitRole: "group",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-hr": HTMLARIARule(
+  "hr": HTMLARIARule(
     implicitRole: "separator",
     roles: .only(["none", "presentation", "separator"]),
     aria: .forRole(namingProhibited: false, applicableRole: "separator", extra: [])),
-  "el-html": HTMLARIARule(
+  "html": HTMLARIARule(
     implicitRole: "generic",
     roles: .only(["document", "generic"]),
     aria: .noAttributes),
-  "el-i": HTMLARIARule(
+  "i": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-iframe": HTMLARIARule(
+  "iframe": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["application", "document", "image", "img", "none", "presentation"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-img": HTMLARIARule(
+  "img": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["button", "checkbox", "image", "img", "link", "math", "menuitem", "menuitemcheckbox", "menuitemradio", "meter", "option", "progressbar", "radio", "scrollbar", "separator", "slider", "switch", "tab", "treeitem"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-img-no-name": HTMLARIARule(
-    implicitRole: nil,
-    roles: .only(["none", "presentation"]),
-    aria: .onlyHidden),
-  "el-input-button": HTMLARIARule(
-    implicitRole: "button",
-    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-checkbox": HTMLARIARule(
-    implicitRole: "checkbox",
-    roles: .only(["button", "checkbox", "menuitemcheckbox", "option", "switch"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-color": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled"])),
-  "el-input-date": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-datetime-local": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-email": HTMLARIARule(
-    implicitRole: "textbox",
-    roles: .only(["textbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-file": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled", "aria-invalid", "aria-required"])),
-  "el-input-hidden": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .noAttributes),
-  "el-input-image": HTMLARIARule(
-    implicitRole: "button",
-    roles: .only(["button", "checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-month": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-number": HTMLARIARule(
-    implicitRole: "spinbutton",
-    roles: .only(["spinbutton"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "spinbutton", extra: [])),
-  "el-input-password": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-radio": HTMLARIARule(
-    implicitRole: "radio",
-    roles: .only(["menuitemradio", "radio"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-range": HTMLARIARule(
-    implicitRole: "slider",
-    roles: .only(["slider"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "slider", extra: [])),
-  "el-input-reset": HTMLARIARule(
-    implicitRole: "button",
-    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-search": HTMLARIARule(
-    implicitRole: "searchbox",
-    roles: .only(["searchbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "searchbox", extra: [])),
-  "el-input-submit": HTMLARIARule(
-    implicitRole: "button",
-    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-tel": HTMLARIARule(
-    implicitRole: "textbox",
-    roles: .only(["textbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-text": HTMLARIARule(
-    implicitRole: "textbox",
-    roles: .only(["combobox", "searchbox", "spinbutton", "textbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-input-text-list": HTMLARIARule(
-    implicitRole: "combobox",
-    roles: .only(["combobox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "combobox", extra: [])),
-  "el-input-time": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-url": HTMLARIARule(
-    implicitRole: "textbox",
-    roles: .only(["textbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-input-week": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-ins": HTMLARIARule(
+  "ins": HTMLARIARule(
     implicitRole: "insertion",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-kbd": HTMLARIARule(
+  "kbd": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-label": HTMLARIARule(
+  "label": HTMLARIARule(
     implicitRole: nil,
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-legend": HTMLARIARule(
+  "legend": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-li": HTMLARIARule(
+  "li": HTMLARIARule(
     implicitRole: nil,
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-link": HTMLARIARule(
+  "link": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-main": HTMLARIARule(
+  "main": HTMLARIARule(
     implicitRole: "main",
     roles: .only(["main"]),
     aria: .forRole(namingProhibited: false, applicableRole: "main", extra: [])),
-  "el-map": HTMLARIARule(
+  "map": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-mark": HTMLARIARule(
+  "mark": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-math": HTMLARIARule(
+  "math": HTMLARIARule(
     implicitRole: "math",
     roles: .only(["math"]),
     aria: .forRole(namingProhibited: false, applicableRole: "math", extra: [])),
-  "el-menu": HTMLARIARule(
+  "menu": HTMLARIARule(
     implicitRole: "list",
     roles: .only(["group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-meta": HTMLARIARule(
+  "meta": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-meter": HTMLARIARule(
+  "meter": HTMLARIARule(
     implicitRole: "meter",
     roles: .only(["meter"]),
     aria: .forRole(namingProhibited: false, applicableRole: "meter", extra: [])),
-  "el-nav": HTMLARIARule(
+  "nav": HTMLARIARule(
     implicitRole: "navigation",
     roles: .only(["menu", "menubar", "navigation", "none", "presentation", "tablist"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-noscript": HTMLARIARule(
+  "noscript": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-object": HTMLARIARule(
+  "object": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["application", "document", "image", "img"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-ol": HTMLARIARule(
+  "ol": HTMLARIARule(
     implicitRole: "list",
     roles: .only(["group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-optgroup": HTMLARIARule(
+  "optgroup": HTMLARIARule(
     implicitRole: "group",
     roles: .only(["group"]),
     aria: .forRole(namingProhibited: false, applicableRole: "group", extra: [])),
-  "el-option": HTMLARIARule(
+  "option": HTMLARIARule(
     implicitRole: "option",
     roles: .only(["option"]),
     aria: .forRole(namingProhibited: false, applicableRole: "option", extra: [])),
-  "el-output": HTMLARIARule(
+  "output": HTMLARIARule(
     implicitRole: "status",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-p": HTMLARIARule(
+  "p": HTMLARIARule(
     implicitRole: "paragraph",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-param": HTMLARIARule(
-    implicitRole: nil,
-    roles: .noRole,
-    aria: .noAttributes),
-  "el-picture": HTMLARIARule(
+  "picture": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .onlyHidden),
-  "el-pre": HTMLARIARule(
+  "pre": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-progress": HTMLARIARule(
+  "progress": HTMLARIARule(
     implicitRole: "progressbar",
     roles: .only(["progressbar"]),
     aria: .forRole(namingProhibited: false, applicableRole: "progressbar", extra: [])),
-  "el-q": HTMLARIARule(
+  "q": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-rp": HTMLARIARule(
+  "rp": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-rt": HTMLARIARule(
+  "rt": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-ruby": HTMLARIARule(
+  "ruby": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-s": HTMLARIARule(
+  "s": HTMLARIARule(
     implicitRole: "deletion",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-samp": HTMLARIARule(
+  "samp": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-script": HTMLARIARule(
+  "script": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-search": HTMLARIARule(
+  "search": HTMLARIARule(
     implicitRole: "search",
     roles: .only(["form", "group", "none", "presentation", "region", "search"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-section": HTMLARIARule(
+  "section": HTMLARIARule(
     implicitRole: "region",
     roles: .only(["alert", "alertdialog", "application", "banner", "complementary", "contentinfo", "dialog", "document", "feed", "group", "log", "main", "marquee", "navigation", "none", "note", "presentation", "region", "search", "status", "tabpanel"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-select": HTMLARIARule(
+  "select": HTMLARIARule(
     implicitRole: "combobox",
     roles: .only(["combobox", "menu"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-select-multiple-or-size-greater-1": HTMLARIARule(
-    implicitRole: "listbox",
-    roles: .only(["listbox"]),
-    aria: .forRole(namingProhibited: false, applicableRole: "listbox", extra: [])),
-  "el-selectedcontent": HTMLARIARule(
+  "selectedcontent": HTMLARIARule(
     implicitRole: "generic",
     roles: .notJudged,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-slot": HTMLARIARule(
+  "slot": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-small": HTMLARIARule(
+  "small": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-source": HTMLARIARule(
+  "source": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-span": HTMLARIARule(
+  "span": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-strong": HTMLARIARule(
+  "strong": HTMLARIARule(
     implicitRole: "strong",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-style": HTMLARIARule(
+  "style": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-sub": HTMLARIARule(
+  "sub": HTMLARIARule(
     implicitRole: "subscript",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-summary": HTMLARIARule(
+  "summary": HTMLARIARule(
     implicitRole: nil,
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled", "aria-haspopup"])),
-  "el-sup": HTMLARIARule(
+  "sup": HTMLARIARule(
     implicitRole: "superscript",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-svg": HTMLARIARule(
+  "svg": HTMLARIARule(
     implicitRole: "graphics-document",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-table": HTMLARIARule(
+  "table": HTMLARIARule(
     implicitRole: "table",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-tbody": HTMLARIARule(
+  "tbody": HTMLARIARule(
     implicitRole: "rowgroup",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-td": HTMLARIARule(
+  "td": HTMLARIARule(
     implicitRole: "cell",
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-template": HTMLARIARule(
+  "template": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-textarea": HTMLARIARule(
+  "textarea": HTMLARIARule(
     implicitRole: "textbox",
     roles: .only(["textbox"]),
     aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
-  "el-tfoot": HTMLARIARule(
+  "tfoot": HTMLARIARule(
     implicitRole: "rowgroup",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-th": HTMLARIARule(
+  "th": HTMLARIARule(
     implicitRole: "columnheader",
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-thead": HTMLARIARule(
+  "thead": HTMLARIARule(
     implicitRole: "rowgroup",
     roles: .any,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-time": HTMLARIARule(
+  "time": HTMLARIARule(
     implicitRole: "time",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-title": HTMLARIARule(
+  "title": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-tr": HTMLARIARule(
+  "tr": HTMLARIARule(
     implicitRole: "row",
     roles: .notJudged,
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-track": HTMLARIARule(
+  "track": HTMLARIARule(
     implicitRole: nil,
     roles: .noRole,
     aria: .noAttributes),
-  "el-u": HTMLARIARule(
+  "u": HTMLARIARule(
     implicitRole: "generic",
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-ul": HTMLARIARule(
+  "ul": HTMLARIARule(
     implicitRole: "list",
     roles: .only(["group", "list", "listbox", "menu", "menubar", "none", "presentation", "radiogroup", "tablist", "toolbar", "tree"]),
     aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
-  "el-var": HTMLARIARule(
+  "var": HTMLARIARule(
     implicitRole: nil,
     roles: .any,
     aria: .forRole(namingProhibited: true, applicableRole: nil, extra: [])),
-  "el-video": HTMLARIARule(
+  "video": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["application"]),
     aria: .forRole(namingProhibited: false, applicableRole: "application", extra: [])),
-  "el-wbr": HTMLARIARule(
+  "wbr": HTMLARIARule(
     implicitRole: nil,
     roles: .only(["none", "presentation"]),
     aria: .onlyHidden),
 ]
+
+/// `input`'s rows, by its `type` keyword.
+let htmlARIAInputRules: [String: HTMLARIARule] = [
+  "button": HTMLARIARule(
+    implicitRole: "button",
+    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "checkbox": HTMLARIARule(
+    implicitRole: "checkbox",
+    roles: .only(["button", "checkbox", "menuitemcheckbox", "option", "switch"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "color": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled"])),
+  "date": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "datetime-local": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "email": HTMLARIARule(
+    implicitRole: "textbox",
+    roles: .only(["textbox"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "file": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: ["aria-disabled", "aria-invalid", "aria-required"])),
+  "hidden": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .noAttributes),
+  "image": HTMLARIARule(
+    implicitRole: "button",
+    roles: .only(["button", "checkbox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "month": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "number": HTMLARIARule(
+    implicitRole: "spinbutton",
+    roles: .only(["spinbutton"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "spinbutton", extra: [])),
+  "password": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "radio": HTMLARIARule(
+    implicitRole: "radio",
+    roles: .only(["menuitemradio", "radio"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "range": HTMLARIARule(
+    implicitRole: "slider",
+    roles: .only(["slider"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "slider", extra: [])),
+  "reset": HTMLARIARule(
+    implicitRole: "button",
+    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "search": HTMLARIARule(
+    implicitRole: "searchbox",
+    roles: .only(["searchbox"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "searchbox", extra: [])),
+  "submit": HTMLARIARule(
+    implicitRole: "button",
+    roles: .only(["button", "checkbox", "combobox", "gridcell", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio", "separator", "slider", "switch", "tab", "treeitem"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "tel": HTMLARIARule(
+    implicitRole: "textbox",
+    roles: .only(["textbox"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "text": HTMLARIARule(
+    implicitRole: "textbox",
+    roles: .only(["combobox", "searchbox", "spinbutton", "textbox"]),
+    aria: .forRole(namingProhibited: false, applicableRole: nil, extra: [])),
+  "time": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "url": HTMLARIARule(
+    implicitRole: "textbox",
+    roles: .only(["textbox"]),
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+  "week": HTMLARIARule(
+    implicitRole: nil,
+    roles: .noRole,
+    aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
+]
+
+/// Row el-a-no-href: what a condition on `a` chooses over its own row (PageRules.swift).
+let htmlARIAANoHrefRule = HTMLARIARule(
+  implicitRole: "generic",
+  roles: .any,
+  aria: .forRole(namingProhibited: true, applicableRole: nil, extra: []))
+
+/// Row el-area-no-href: what a condition on `area` chooses over its own row (PageRules.swift).
+let htmlARIAAreaNoHrefRule = HTMLARIARule(
+  implicitRole: "generic",
+  roles: .only(["button", "generic", "link"]),
+  aria: .forRole(namingProhibited: true, applicableRole: nil, extra: []))
+
+/// Row el-img-no-name: what a condition on `img` chooses over its own row (PageRules.swift).
+let htmlARIAImgNoNameRule = HTMLARIARule(
+  implicitRole: nil,
+  roles: .only(["none", "presentation"]),
+  aria: .onlyHidden)
+
+/// Row el-input-text-list: what a condition on `input` chooses over its own row (PageRules.swift).
+let htmlARIAInputTextListRule = HTMLARIARule(
+  implicitRole: "combobox",
+  roles: .only(["combobox"]),
+  aria: .forRole(namingProhibited: false, applicableRole: "combobox", extra: []))
+
+/// Row el-select-multiple-or-size-greater-1: what a condition on `select` chooses over its own row (PageRules.swift).
+let htmlARIASelectMultipleRule = HTMLARIARule(
+  implicitRole: "listbox",
+  roles: .only(["listbox"]),
+  aria: .forRole(namingProhibited: false, applicableRole: "listbox", extra: []))

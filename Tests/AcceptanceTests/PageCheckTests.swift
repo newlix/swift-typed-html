@@ -452,6 +452,49 @@ private func document(head: [any Metadata] = [], _ body: [any Flow]) -> Document
     ])
 }
 
+/// ARIA in HTML gives some elements a second row a value chooses (an `a` without `href`, an `img` named by an empty
+/// alt alone, an `input` with a `list`, a `select` showing several options), and `h1`–`h6` one row between them: each
+/// is judged by the row that holds for it.
+@Test(arguments: [
+  (
+    A(aria: ARIA(label: "Jobs"), children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42)
+      as any Node,
+    [
+      "Pages/Jobs.swift:42: a: aria-label on <a> of role generic: WAI-ARIA prohibits it on role generic: drop it, or give the element a role that takes it"
+    ]
+  ),
+  // Without href an area may be a button; with one, only a link.
+  (Area(alt: "Jobs", role: .button, fileID: "Pages/Jobs.swift", line: 42), []),
+  (
+    Img(alt: .decorative, src: "/rule.png", role: .button, fileID: "Pages/Jobs.swift", line: 42),
+    [
+      "Pages/Jobs.swift:42: img: role=button on <img>: ARIA in HTML allows <img> only none, presentation: use one, or another element"
+    ]
+  ),
+  (
+    Input(list: "jobs", type: .text, role: .searchbox, fileID: "Pages/Jobs.swift", line: 42),
+    [
+      "Pages/Jobs.swift:42: input: role=searchbox on <input>: ARIA in HTML allows <input> only combobox: use one, or another element"
+    ]
+  ),
+  (
+    Select(
+      multiple: true, name: "jobs", role: .menu, options: [], fileID: "Pages/Jobs.swift", line: 42),
+    [
+      "Pages/Jobs.swift:42: select: role=menu on <select>: ARIA in HTML allows <select> only listbox: use one, or another element"
+    ]
+  ),
+  (
+    H2(role: .button, children: ["Jobs"], fileID: "Pages/Jobs.swift", line: 42),
+    [
+      "Pages/Jobs.swift:42: h2: role=button on <h2>: ARIA in HTML allows <h2> only heading, none, presentation, tab: use one, or another element"
+    ]
+  ),
+])
+func anElementIsJudgedByTheRowItsValuesChoose(page: any Node, want: [String]) {
+  #expect(lines(page) == want)
+}
+
 @Test func anARIAAttributeOnAnElementThatTakesNoneIsRefused() {
   let page = Input(type: .hidden, aria: ARIA(label: "Id"), fileID: "Pages/Jobs.swift", line: 42)
   #expect(

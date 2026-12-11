@@ -51,14 +51,6 @@ struct Emitted {
   }
 }
 
-func readEmitted(root: String) throws -> Emitted {
-  try Emitted(
-    elementsSource: String(
-      contentsOfFile: root + "/spec/gomponents/html-elements.go.txt", encoding: .utf8),
-    attributesSource: String(
-      contentsOfFile: root + "/spec/gomponents/html-attributes.go.txt", encoding: .utf8))
-}
-
 func additionProblems(
   elements: [Addition], attributes: [Addition], emitted: Emitted, indexElements: Set<String>,
   indexAttributes: Set<String>, htmxReference: String

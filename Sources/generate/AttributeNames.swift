@@ -6,11 +6,16 @@ let attributeNamesPath = "Sources/AttributeRules/AttributeNames.generated.swift"
 struct TypedAttributesRow {
   let typeName: String
   let own: [(name: String, fix: String)]
-  /// The table of names every element of its kind refuses.
-  let globals: String
+  let globals: GlobalsTable
   /// nil: it takes `aria:`; else why it takes no role or aria-*.
   let ariaRefusal: String?
   let takesHx: Bool
+}
+
+/// The table of names every element of a kind refuses, each case the constant's name.
+enum GlobalsTable: String {
+  case html = "htmlTypedGlobals"
+  case svg = "svgTypedGlobals"
 }
 
 /// What each element's `attributes:` refuses as typed, from the generator's own tables: the library's trap and
@@ -24,8 +29,8 @@ func attributeNamesSource(
     "// From Sources/generate's tables: what each element's attributes: refuses as typed, which TypedHTML's trap and\n"
   out +=
     "// typedhtml-lint's refusal of an Attribute literal read (DESIGN.md decisions 28 and 40).\n\n"
-  out += mapSource("htmlTypedGlobals", htmlGlobals)
-  out += mapSource("svgTypedGlobals", svgGlobals)
+  out += mapSource(GlobalsTable.html.rawValue, htmlGlobals)
+  out += mapSource(GlobalsTable.svg.rawValue, svgGlobals)
   out += "let typedAttributes: [String: TypedAttributes] = [\n"
   out += rows.map(row).sorted().joined()
   out += "]\n"
@@ -39,7 +44,7 @@ private func row(_ row: TypedAttributesRow) -> String {
     : row.own.map { "\(swiftLiteral($0.name)): \(swiftLiteral($0.fix))" }.joined(separator: ", ")
   let aria = row.ariaRefusal.map(swiftLiteral) ?? "nil"
   return
-    "  \"\(row.typeName)\": TypedAttributes(own: [\(entries)], globals: \(row.globals), ariaRefusal: \(aria), takesHx: \(row.takesHx)),\n"
+    "  \"\(row.typeName)\": TypedAttributes(own: [\(entries)], globals: \(row.globals.rawValue), ariaRefusal: \(aria), takesHx: \(row.takesHx)),\n"
 }
 
 private func mapSource(_ name: String, _ entries: [(key: String, value: String)]) -> String {

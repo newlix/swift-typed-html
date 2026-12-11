@@ -83,42 +83,122 @@ struct ARIAAllowance: Equatable {
   let allowsRole: Bool
 }
 
-func ariaAllowances(in page: String) throws -> [(id: String, allowance: ARIAAllowance)] {
+/// One row of html-aria.html's "Rules of ARIA attribute usage by HTML element" table: its id and its two cells'
+/// text.
+struct HTMLARIATableRow {
+  let id: String
+  let key: HTMLARIARowKey
+  let implicitRole: String
+  let rules: String
+
+  /// What the row allows at all: "No role or aria-* attributes" first is the whole rule; later (`button`'s) it is a
+  /// condition's.
+  var allowance: ARIAAllowance {
+    let none = rules.hasPrefix("No role or aria-* attributes")
+    return ARIAAllowance(
+      allowsARIA: !none && !rules.contains("No aria-* attributes."),
+      allowsRole: !none
+        && (rules.lowercased().contains("any role") || rules.contains("Roles:")
+          || rules.contains("Role:") || rules.contains("following roles are allowed"))
+    )
+  }
+}
+
+/// What a row of html-aria.html's rules table is the rule for, which the page check reads it by.
+enum HTMLARIARowKey: Equatable {
+  /// The row of each named element: one, or `h1`–`h6`'s six.
+  case elements([String])
+  /// `input`'s row for one `type` keyword.
+  case inputType(String)
+  /// A row a condition on the element chooses over the element's own, read through the constant of this name.
+  case variant(element: String, constant: String)
+  /// A row of no element the page check walks, with the reason.
+  case notWalked(reason: String)
+
+  /// Whether it is a rule of `element`: what `ariaAllowance(for:rows:)` takes in.
+  func isRule(of element: String) -> Bool {
+    switch self {
+    case .elements(let names): names.contains(element)
+    case .inputType: element == "input"
+    case .variant(let owner, _): owner == element
+    case .notWalked: false
+    }
+  }
+}
+
+/// The rows a condition on an element chooses over its own: `PageRules` reads each through its constant.
+let htmlARIAVariantRows: [String: (element: String, constant: String)] = [
+  "el-a-no-href": ("a", "htmlARIAANoHrefRule"),
+  "el-area-no-href": ("area", "htmlARIAAreaNoHrefRule"),
+  "el-img-no-name": ("img", "htmlARIAImgNoNameRule"),
+  "el-input-text-list": ("input", "htmlARIAInputTextListRule"),
+  "el-select-multiple-or-size-greater-1": ("select", "htmlARIASelectMultipleRule"),
+]
+
+let htmlARIANotWalkedRows: [String: String] = [
+  "el-autonomous-custom-element": "custom elements are not built",
+  "el-form-associated-custom-element": "custom elements are not built",
+  "el-param": "obsolete: no row of indices.html, so not built",
+]
+
+/// `el-` and an element of the index, `el-h1-h6`, `el-input-` and a type keyword, or a row of the two tables above;
+/// any other id throws, as no rule would read its row.
+func htmlARIARowKey(
+  _ id: String, elements: Set<String>, inputTypes: [String]
+) throws -> HTMLARIARowKey {
+  if let variant = htmlARIAVariantRows[id] {
+    return .variant(element: variant.element, constant: variant.constant)
+  }
+  if let reason = htmlARIANotWalkedRows[id] { return .notWalked(reason: reason) }
+  if id == "el-h1-h6" { return .elements((1...6).map { "h\($0)" }) }
+  let name = id.hasPrefix("el-") ? String(id.dropFirst(3)) : id
+  if elements.contains(name) { return .elements([name]) }
+  if name.hasPrefix("input-"), inputTypes.contains(String(name.dropFirst(6))) {
+    return .inputType(String(name.dropFirst(6)))
+  }
+  throw SpecError(
+    description:
+      "spec: html-aria.html: row \(id) is no element of indices.html, no input type and no row of htmlARIAVariantRows or htmlARIANotWalkedRows: key it in Sources/generate/ARIA.swift"
+  )
+}
+
+/// Each row keyed; throws on a row it cannot key, a variant row missing, or an input type with no row.
+func htmlARIATableRows(
+  in page: String, elements: Set<String>, inputTypes: [String]
+) throws -> [HTMLARIATableRow] {
   guard let caption = page.range(of: "Rules of ARIA attribute usage by HTML element"),
     let end = page.range(of: "</table>", range: caption.upperBound..<page.endIndex)
   else { throw SpecError(description: "spec: html-aria.html has no rules table") }
-  var rows: [(id: String, allowance: ARIAAllowance)] = []
+  var rows: [HTMLARIATableRow] = []
   for row in page[caption.upperBound..<end.lowerBound].components(separatedBy: "<tr>").dropFirst() {
     guard let idStart = row.range(of: "<th id=\""),
       let idEnd = row.range(of: "\"", range: idStart.upperBound..<row.endIndex)
     else { continue }
     let id = String(row[idStart.upperBound..<idEnd.lowerBound])
-    guard let rules = row.components(separatedBy: "<td>").last else { continue }
-    let text = Cell(html: rules).text
-    let lowered = text.lowercased()
-    // "No role or aria-* attributes" first is the whole rule; later (`button`'s) it is a condition's.
-    let none = text.hasPrefix("No role or aria-* attributes")
-    let aria = !none && !text.contains("No aria-* attributes.")
-    let role =
-      !none
-      && (lowered.contains("any role") || text.contains("Roles:") || text.contains("Role:")
-        || text.contains("following roles are allowed"))
-    rows.append((id: id, allowance: ARIAAllowance(allowsARIA: aria, allowsRole: role)))
+    let cells = row.components(separatedBy: "<td>").dropFirst().map { Cell(html: $0).text }
+    guard cells.count == 2 else {
+      throw SpecError(description: "spec: html-aria.html: row \(id) has \(cells.count) cells")
+    }
+    rows.append(
+      HTMLARIATableRow(
+        id: id, key: try htmlARIARowKey(id, elements: elements, inputTypes: inputTypes),
+        implicitRole: cells[0], rules: cells[1]))
+  }
+  let ids = Set(rows.map(\.id))
+  for id in htmlARIAVariantRows.keys.sorted() where !ids.contains(id) {
+    throw SpecError(
+      description: "spec: html-aria.html has no row \(id): correct htmlARIAVariantRows")
+  }
+  for type in inputTypes where !rows.contains(where: { $0.key == .inputType(type) }) {
+    throw SpecError(description: "spec: html-aria.html has no row for input type \(type)")
   }
   return rows
 }
 
 /// Over all the element's rows (`input`'s by type, `a` with and without `href`): a row's condition is a value set at
 /// run time, so the element takes what any row allows, and the page check holds the rest (decision 25).
-func ariaAllowance(
-  for element: String, rows: [(id: String, allowance: ARIAAllowance)]
-) throws -> ARIAAllowance {
-  let headings: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6"]
-  let own = rows.filter { row in
-    if headings.contains(element) { return row.id == "el-h1-h6" }
-    return (row.id == "el-" + element || row.id.hasPrefix("el-" + element + "-"))
-      && !notElementRows.contains(row.id)
-  }
+func ariaAllowance(for element: String, rows: [HTMLARIATableRow]) throws -> ARIAAllowance {
+  let own = rows.filter { $0.key.isRule(of: element) }
   guard !own.isEmpty else {
     throw SpecError(description: "spec: html-aria.html has no row for \(element)")
   }
@@ -126,8 +206,6 @@ func ariaAllowance(
     allowsARIA: own.contains { $0.allowance.allowsARIA },
     allowsRole: own.contains { $0.allowance.allowsRole })
 }
-
-private let notElementRows: Set<String> = ["el-form-associated-custom-element"]
 
 private struct Section {
   let id: String
