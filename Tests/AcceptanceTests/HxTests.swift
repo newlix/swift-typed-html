@@ -247,3 +247,68 @@ import TypedHTML
   #expect(
     stderr.contains("Hx params: .not([]) excludes no parameter: use .all"), "stderr: \(stderr)")
 }
+
+/// A browser's timer reads its delay as a 32-bit integer of milliseconds: a longer one wraps and fires at once.
+@Test func aTimingLongerThanABrowserTimerWaitsTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxTrigger.every(.seconds(Int64.max / 1000 + 1) + .milliseconds(1))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "a browser's timer waits at most 2147483647 ms (about 24.8 days); give a shorter duration"),
+    "stderr: \(stderr)")
+}
+
+@Test func aTimingOfWholeSecondsLongerThanABrowserTimerWaitsTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxSwap(.innerHTML, settleDelay: .seconds(2_147_484))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "htmx timing 2147484.0 seconds: a browser's timer waits at most 2147483647 ms"),
+    "stderr: \(stderr)")
+}
+
+@Test func theLongestTimingABrowserTimerWaitsIsWritten() {
+  #expect(
+    Div(hx: Hx(trigger: [.every(.milliseconds(2_147_483_647))]), children: []).render()
+      == #"<div hx-trigger="every 2147483647ms"></div>"#)
+}
+
+@Test func anEveryOfZeroTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxTrigger.every(.zero)
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "HxTrigger.every(0.0 seconds) polls with no gap between requests: give it an interval of 1 ms or more"
+    ),
+    "stderr: \(stderr)")
+}
+
+/// Only every refuses zero: a delay, throttle, swap or settle of zero waits for nothing, as asked.
+@Test func aTimingOfZeroIsWrittenWhereItWaits() {
+  #expect(
+    Div(
+      hx: Hx(
+        swap: HxSwap(.innerHTML, swapDelay: .zero, settleDelay: .zero),
+        trigger: [HxTrigger(.input, delay: .zero, throttle: .zero)]), children: []
+    ).render()
+      == #"<div hx-swap="innerHTML swap:0s settle:0s" hx-trigger="input delay:0s throttle:0s"></div>"#
+  )
+}

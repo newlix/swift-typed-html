@@ -149,16 +149,21 @@ private func unlintedLine(_ value: Substring, place: String, targets: [ManifestT
       place: place, "--unlinted takes <target>: <reason>: say why the target builds no page")
   }
   let name = String(value[..<colon])
+  let reason = String(value[value.index(after: colon)...].drop(while: \.isWhitespace))
   switch targets.first(where: { $0.name == name })?.lint {
+  case nil where targets.contains { $0.name == nil }:
+    return (name, reason)
   case nil:
-    throw .configLine(place: place, "--unlinted \(name): no such target in the manifest")
+    throw .configLine(
+      place: place,
+      "--unlinted \(name): the manifest declares no .target, .executableTarget or .testTarget named \(name), which alone are checked; delete this line"
+    )
   case .applied:
     throw .configLine(
       place: place,
       "--unlinted \(name): \(name) applies the TypedHTMLLint plugin; delete this line")
   case .omitted, .unread:
-    let reason = value[value.index(after: colon)...].drop(while: \.isWhitespace)
-    return (name, String(reason))
+    return (name, reason)
   }
 }
 
@@ -209,17 +214,23 @@ package func lint(
   var findings: [String] = []
   var settings: String?
   var unlinted: [String] = []
+  var notJudged: [String] = []
   if let target {
     let manifest = target.manifest
-    // Decision 47: the first target applying the plugin judges the others, so a build says each refusal once.
+    // Decision 47: one target judges the others, so a build says each refusal once; not a test target when another
+    // applies the plugin, as a plain `swift build` builds no test target.
     let targets = manifestTargets(manifest.text)
-    if targets.first(where: { $0.lint == .applied })?.name == target.name {
-      for other in targets where other.lint == .omitted {
-        if let reason = target.config.unlinted[other.name] {
-          unlinted.append("\(other.name): \(reason)")
+    let applying = targets.filter { $0.lint == .applied && $0.name != nil }
+    if (applying.first { $0.kind != .test } ?? applying.first)?.name == target.name {
+      for other in targets where other.lint != .applied {
+        let name = other.name ?? "\(manifest.path):\(other.line)"
+        if let reason = other.name.flatMap({ target.config.unlinted[$0] }) {
+          unlinted.append("\(name): \(reason)")
+        } else if case .unread(let why) = other.lint {
+          notJudged.append("\(name): \(why)")
         } else {
           findings.append(
-            "\(manifest.path):\(other.line): error: target \(other.name) builds without the TypedHTMLLint plugin: add plugins: [.plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")], or name it in typedhtml-lint.txt as --unlinted \(other.name): <why it builds no page>"
+            "\(manifest.path):\(other.line): error: target \(name) builds without the TypedHTMLLint plugin: add .plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\") to its plugins:, or name it in typedhtml-lint.txt as --unlinted \(name): <why it builds no page>"
           )
         }
       }
@@ -265,6 +276,9 @@ package func lint(
     }
     if !unlinted.isEmpty {
       summary += "; \(unlinted.count) unlinted (\(unlinted.joined(separator: "; ")))"
+    }
+    if !notJudged.isEmpty {
+      summary += "; \(notJudged.count) targets not judged (\(notJudged.joined(separator: "; ")))"
     }
     if let settings {
       summary += "; \(settings)"

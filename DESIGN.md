@@ -753,29 +753,41 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     was (`target <T> builds with warnings as errors`, or `target <T>'s settings not read`), so a pass is told from a
     skip without a rerun. A setting under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused,
     as the other builds would only warn, and so is any `as: .warning` for every warning or the deprecation's, wherever
-    it stands, as the constants read are joined in no source order. Not read: a `Package@swift-<version>.swift` SwiftPM
-    would choose over `Package.swift`. The manifest is an input of the build command, so an edit to it runs the check
-    again.
+    it stands, as the reader does not judge which of two settings the compiler takes last (each constant's value is read
+    where the constant stands, but settings joined by a loop or a function are not ordered). Not read: a
+    `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build
+    command, so an edit to it runs the check again.
 
 47. **Every target of a consumer's manifest applies the lint plugin, or is named as building no page.** Decision 40's
     rules run on a target only when its manifest declares the plugin on it, so a target building pages skipped them by
     leaving the plugin out, with nothing said. So
     `typedhtml-lint`, given `--manifest` and `--target`, reads each `.target(`, `.executableTarget(` and `.testTarget(`
-    of the manifest with a literal `name:` (`manifestTargets`, `Sources/SourceRules/Manifest.swift`) and whether its
-    `plugins:` argument, or a constant it names, followed as decision 46 follows settings, holds `.plugin(name:
-    "TypedHTMLLint"`, or a `for <t> in package.targets { <t>.plugins = … }` gives it to every target. It refuses each
-    that does not, at its `name:` line: `<path>/Package.swift:<line>: error: target <T> builds without the TypedHTMLLint
-    plugin: add plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")], or name it in typedhtml-lint.txt
-    as --unlinted <T>: <why it builds no page>`. A target that builds no page (a generator, the lint's own tests) is a
-    line of `typedhtml-lint.txt`, `--unlinted <target>: <reason>`, refused at its line without a reason, naming no
-    target of the manifest, or naming one that applies the plugin (a line no longer true); a passing run's summary adds
-    `; <n> unlinted (<T>: <reason>; …)`, as it does the excluded files.
+    of the manifest (`manifestTargets`, `Sources/SourceRules/Manifest.swift`) and whether its `plugins:` argument holds
+    `.plugin(name: "TypedHTMLLint"`, each constant it names (in its `name:` too) read where it stands, as decision 46
+    reads settings, or a `for <t> in package.targets { <t>.plugins = … }` gives it to the target. It refuses each that
+    does not, at its `name:` line: `<path>/Package.swift:<line>: error: target <T> builds without the TypedHTMLLint
+    plugin: add .plugin(name: "TypedHTMLLint", package: "swift-typed-html") to its plugins:, or name it in
+    typedhtml-lint.txt as --unlinted <T>: <why it builds no page>` (one fix for a target with a `plugins:` list and one
+    without). A target that builds no page (a generator, the lint's own tests) is a line of `typedhtml-lint.txt`,
+    `--unlinted <target>: <reason>`, refused at its line without a reason, naming no `.target`, `.executableTarget` or
+    `.testTarget` of the manifest (a target removed, or a `.binaryTarget`, which is not checked; taken when a target's
+    name is not read, as it may be that one), or naming one that applies the plugin (a line no longer true); a passing
+    run's summary adds `; <n> unlinted (<T>: <reason>; …)`, as it does the excluded files.
 
-    Only the run of the first target in manifest order that applies the plugin judges the others: the plugin runs once a
-    target, and the same refusal printed by each run would be read as several. Another run says nothing of this rule. A
-    target applying another plugin does not apply this one, and an argument label or an implicit member (`package:` in
-    `.plugin(name:package:)`, beside the manifest's `let package`) is no constant's name. What the reader cannot follow
-    it lets pass (36): `plugins:` naming a word no `let` or `var` declares (a function's result) is unread, neither
-    refused nor taken as the first applying; a target whose `name:` is not a literal is not read; nor `.plugin(`,
-    `.macro(`, `.binaryTarget(` or `.systemLibrary(` targets, which build no page. A run by hand on another target than
-    the first prints none of these refusals, as the build's run of that first target does.
+    Only one run judges the others: the plugin runs once a target, and the same refusal printed by each run would be
+    read as several. It is the run of the first target in manifest order that applies the plugin and is no
+    `.testTarget`, as a plain `swift build` builds no test target; of the first test target applying it when no other
+    does. Another run says nothing of this rule, nor does a run by hand on another target. The rule holds once one
+    target is read as applying the plugin: with none, no run judges, and a manifest that applies it to no target is not
+    checked at all. A target applying another plugin does not apply this one, and an argument label or an implicit
+    member (`package:` in `.plugin(name:package:)`, beside the manifest's `let package`) is no constant's name. A loop's
+    `where` is read when it compares `<t>.type` (`.regular`, `.executable`, `.test`) or `<t>.name` with `==` or `!=`,
+    joined by `&&`, and its body is read when it assigns `<t>.plugins =` under no `if`, `guard`, `switch`, `?:` or early
+    exit. What the reader cannot follow it lets pass (36) as unread, neither refused nor taken as the one judging:
+    `plugins:` naming a word no `let` or `var` declares (a function's result), a plugin's `name:` so given, a target
+    whose `name:` is neither a literal nor a constant holding one, a target declared between `#if` and `#endif`, which a
+    build may leave out, and each target a loop over `package.targets` giving the plugin may reach when its `where` or
+    body is not read (a closure choosing the targets, `package.targets[i].plugins`, `forEach`). The judging run's
+    passing summary names each, `; <n> targets not judged (<T>: <reason>; …)`, so a pass is told from a skip; one named
+    `--unlinted` is listed as unlinted instead. `.plugin(`, `.macro(`, `.binaryTarget(` and `.systemLibrary(` targets
+    build no page and are not read.

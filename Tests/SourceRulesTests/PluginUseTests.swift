@@ -6,7 +6,7 @@ import Testing
 private let lintPlugin = ".plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")"
 
 private func read(_ manifest: String) -> [String] {
-  manifestTargets(manifest).map { "\($0.name):\($0.line) \($0.lint)" }
+  manifestTargets(manifest).map { "\($0.name ?? "-"):\($0.line) \($0.lint)" }
 }
 
 @Test func eachTargetIsReadWithWhetherItAppliesThePlugin() {
@@ -91,20 +91,46 @@ private func read(_ manifest: String) -> [String] {
   #expect(read(text) == ["Site:4 applied", "Gen:5 omitted"])
 }
 
-/// What the reader cannot follow it lets pass (decision 36): `plugins:` a function builds is unread, and a target
-/// whose name is no literal is not listed.
+/// What the reader cannot follow it lets pass (decision 36), saying why: `plugins:` a function builds, a target whose
+/// name a function gives, and one declared under `#if`, which may not be built.
 @Test func whatTheReaderCannotFollowIsUnread() {
   let text = """
+    var package = Package(
+      name: "site",
+      targets: [
+        .target(name: "Site", plugins: lintPlugins()),
+        .target(name: siteName()),
+      ]
+    )
+    #if os(Linux)
+      package.targets.append(.target(name: "Linux"))
+    #endif
+    """
+  #expect(
+    read(text) == [
+      #"Site:4 unread("its plugins: names what the reader does not follow")"#,
+      #"-:5 unread("its name: is no literal the reader follows")"#,
+      #"Linux:9 unread("it is declared under #if")"#,
+    ])
+}
+
+/// A target's name and the plugin's given through a constant are read where they stand.
+@Test func aNameGivenThroughAConstantIsRead() {
+  let text = """
+    let lintName = "TypedHTMLLint"
     let siteName = "Site"
     let package = Package(
       name: "site",
       targets: [
-        .target(name: "Site", plugins: lintPlugins()),
-        .target(name: siteName),
+        .target(name: siteName, plugins: [.plugin(name: lintName, package: "swift-typed-html")]),
+        .target(name: "Gen", plugins: [.plugin(name: pluginName(), package: "swift-typed-html")]),
       ]
     )
     """
-  #expect(read(text) == ["Site:5 unread"])
+  #expect(
+    read(text) == [
+      "Site:6 applied", #"Gen:7 unread("its plugins: names what the reader does not follow")"#,
+    ])
 }
 
 @Test func aLoopOverEveryTargetAppliesIt() {
@@ -122,6 +148,68 @@ private func read(_ manifest: String) -> [String] {
   #expect(read(text) == ["Kit:4 applied"])
 }
 
+/// A `where` comparing the loop's target's `type` or `name` with `==` or `!=`, joined by `&&`, is read for each target.
+@Test func aLoopWhereClauseIsReadForEachTarget() {
+  let text = """
+    let package = Package(
+      name: "site",
+      targets: [
+        .target(name: "Kit"),
+        .executableTarget(name: "Tool"),
+        .testTarget(name: "KitTests"),
+      ]
+    )
+    for target in package.targets where target.type != .test && target.name != "Tool" {
+      target.plugins = (target.plugins ?? []) + [\(lintPlugin)]
+    }
+    """
+  #expect(read(text) == ["Kit:4 applied", "Tool:5 omitted", "KitTests:6 omitted"])
+}
+
+/// A loop giving another plugin gives no target this one, though the reader cannot follow it.
+@Test func aLoopGivingAnotherPluginLeavesTargetsOmitted() {
+  let text = """
+    let package = Package(
+      name: "site",
+      targets: [
+        .target(name: "Kit"),
+      ]
+    )
+    for target in package.targets where target.name.hasPrefix("K") {
+      target.plugins = [.plugin(name: "Other", package: "other")]
+    }
+    """
+  #expect(read(text) == ["Kit:4 omitted"])
+}
+
+/// A loop over package.targets giving the plugin that the reader cannot follow makes each target it may reach unread,
+/// not omitted: a `where` of another shape, a condition in its body, a change other than an assignment, a closure
+/// choosing the targets, a change not through the loop's variable, and `forEach`.
+@Test(arguments: [
+  "for target in package.targets where target.name.hasPrefix(\"K\") {\n  target.plugins = [\(lintPlugin)]\n}",
+  "for target in package.targets {\n  if target.name == \"Kit\" { target.plugins = [\(lintPlugin)] }\n}",
+  "for target in package.targets {\n  guard target.type != .test else { continue }\n  target.plugins = [\(lintPlugin)]\n}",
+  "for target in package.targets {\n  target.plugins?.append(\(lintPlugin))\n}",
+  "for target in package.targets.filter({ $0.type != .test }) {\n  target.plugins = [\(lintPlugin)]\n}",
+  "for target in package.targets.filter { $0.type != .test } {\n  target.plugins = [\(lintPlugin)]\n}",
+  "for index in package.targets.indices {\n  package.targets[index].plugins = [\(lintPlugin)]\n}",
+  "package.targets.forEach {\n  $0.plugins = [\(lintPlugin)]\n}",
+])
+func aLoopTheReaderCannotFollowLeavesTargetsUnread(loop: String) {
+  let text = """
+    let package = Package(
+      name: "site",
+      targets: [
+        .target(name: "Kit"),
+      ]
+    )
+    \(loop)
+    """
+  #expect(
+    read(text) == [
+      #"Kit:4 unread("a loop over package.targets gives the plugin under what the reader does not follow")"#
+    ])
+}
 private let manifest = """
   let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
   let lint: [Target.PluginUsage] = [\(lintPlugin)]
@@ -132,11 +220,14 @@ private let manifest = """
       .executableTarget(name: "Tool"),
       .target(name: "Site", swiftSettings: strict, plugins: lint),
       .testTarget(name: "SiteTests", swiftSettings: strict, plugins: lint),
+      .binaryTarget(name: "Bin", path: "Bin.xcframework"),
     ]
   )
   """
 
-private func run(_ target: String, config: String = "") throws -> LintResult {
+private func run(_ target: String, config: String = "", manifest: String = manifest) throws
+  -> LintResult
+{
   let parsed = try LintConfig(
     config, file: "/p/typedhtml-lint.txt", pathKind: { _ in .file },
     targets: manifestTargets(manifest))
@@ -148,13 +239,63 @@ private func run(_ target: String, config: String = "") throws -> LintResult {
 }
 
 private func refusal(_ target: String, line: Int) -> String {
-  "/p/Package.swift:\(line): error: target \(target) builds without the TypedHTMLLint plugin: add plugins: [\(lintPlugin)], or name it in typedhtml-lint.txt as --unlinted \(target): <why it builds no page>"
+  "/p/Package.swift:\(line): error: target \(target) builds without the TypedHTMLLint plugin: add \(lintPlugin) to its plugins:, or name it in typedhtml-lint.txt as --unlinted \(target): <why it builds no page>"
 }
 
 /// The first target applying the plugin refuses each that does not, so a build prints each refusal once.
 @Test func theFirstTargetApplyingThePluginRefusesEachTargetWithout() throws {
   #expect(try run("Site").findings == [refusal("Kit", line: 6), refusal("Tool", line: 7)])
   #expect(try run("SiteTests").findings == [])
+}
+
+/// A test target's run is not part of a plain `swift build`: a target that is no test target reports, when one applies
+/// the plugin.
+@Test func theFirstNonTestTargetApplyingThePluginReports() throws {
+  let text = """
+    let lint: [Target.PluginUsage] = [\(lintPlugin)]; let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+    let package = Package(
+      name: "site",
+      targets: [
+        .testTarget(name: "SiteTests", swiftSettings: strict, plugins: lint),
+        .target(name: "Kit"),
+        .target(name: "Site", swiftSettings: strict, plugins: lint),
+      ]
+    )
+    """
+  #expect(try run("SiteTests", manifest: text).findings == [])
+  #expect(try run("Site", manifest: text).findings == [refusal("Kit", line: 6)])
+  let testsOnly = text.replacingOccurrences(
+    of: #"name: "Site", swiftSettings: strict, plugins: lint"#, with: #"name: "Site""#)
+  #expect(
+    try run("SiteTests", manifest: testsOnly).findings == [
+      refusal("Kit", line: 6), refusal("Site", line: 7),
+    ])
+}
+
+/// The reporting run's summary names each target it could not judge and why, so a pass is told from a skip; an unread
+/// target named --unlinted is listed as unlinted.
+@Test func theSummaryNamesEachTargetNotJudged() throws {
+  let text = """
+    let lint: [Target.PluginUsage] = [\(lintPlugin)]; let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+    var package = Package(
+      name: "site",
+      targets: [
+        .target(name: "Site", swiftSettings: strict, plugins: lint),
+        .target(name: "Gen", plugins: lintPlugins()),
+        .target(name: toolName()),
+        .target(name: "Data", plugins: dataPlugins()),
+      ]
+    )
+    #if os(Linux)
+      package.targets.append(.target(name: "Linux"))
+    #endif
+    """
+  let site = try run("Site", config: "--unlinted Data: holds files\n", manifest: text)
+  #expect(site.findings == [])
+  #expect(
+    site.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; 1 unlinted (Data: holds files); 3 targets not judged (Gen: its plugins: names what the reader does not follow; /p/Package.swift:7: its name: is no literal the reader follows; Linux: it is declared under #if); target Site builds with warnings as errors"
+    ])
 }
 
 @Test func anUnlintedTargetPassesAndTheSummaryNamesItWithItsReason() throws {
@@ -182,7 +323,11 @@ private func refusal(_ target: String, line: Int) -> String {
   ),
   (
     "--unlinted Tool: writes no page\n--unlinted Gone: moved\n",
-    "/p/typedhtml-lint.txt:2: error: --unlinted Gone: no such target in the manifest"
+    "/p/typedhtml-lint.txt:2: error: --unlinted Gone: the manifest declares no .target, .executableTarget or .testTarget named Gone, which alone are checked; delete this line"
+  ),
+  (
+    "--unlinted Bin: prebuilt\n",
+    "/p/typedhtml-lint.txt:1: error: --unlinted Bin: the manifest declares no .target, .executableTarget or .testTarget named Bin, which alone are checked; delete this line"
   ),
   (
     "--unlinted Site: builds pages\n",
@@ -192,4 +337,13 @@ private func refusal(_ target: String, line: Int) -> String {
 func anUnlintedLineIsRefusedAtItsPlace(text: String, refusal: String) {
   let error = #expect(throws: LintUsageError.self) { try run("Site", config: text) }
   #expect(error?.description == refusal)
+}
+
+/// A target whose name the reader cannot follow may be the one an `--unlinted` line names, so the line is taken.
+@Test func anUnlintedLineForATargetTheReaderCannotNameIsTaken() throws {
+  let text = manifest.replacingOccurrences(
+    of: #".executableTarget(name: "Tool")"#, with: ".executableTarget(name: toolName())")
+  #expect(throws: Never.self) {
+    try run("Site", config: "--unlinted Tool: writes no page\n", manifest: text)
+  }
 }

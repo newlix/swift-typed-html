@@ -90,6 +90,7 @@ name the site declares itself (its own `Node` or `Attribute`) is its own, unless
 build with warnings as errors (`swiftSettings: [.treatAllWarnings(as: .error)]`), as `Words` written into a `String` is
 refused only by a warning, and a target of the package's manifest that does not declare the plugin, so a target
 building pages cannot skip these rules by leaving it out; a target that builds no page (a generator, a tool's tests)
-is named in `typedhtml-lint.txt` as `--unlinted <target>: <reason>`.
+is named in `typedhtml-lint.txt` as `--unlinted <target>: <reason>`. That check is made by the build of the first
+target applying the plugin (a test target only when no other does), so it holds once one target does.
 
 `DESIGN.md` holds the decisions and their reasons.

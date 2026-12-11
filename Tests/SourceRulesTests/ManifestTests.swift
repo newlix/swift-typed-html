@@ -88,6 +88,13 @@ func anotherTargetsSettingsDoNotCount(settings: String, kit: String) {
   #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 10, text: refusal))
 }
 
+/// A constant is read where it stands, inside a call too.
+@Test func aConstantInsideASettingIsRead() {
+  let text = manifest(
+    ", swiftSettings: [.unsafeFlags(flags)]", before: "let flags = [\"-warnings-as-errors\"]")
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
+}
+
 @Test func anAssignmentOverEveryTargetPasses() {
   let text =
     manifest("")

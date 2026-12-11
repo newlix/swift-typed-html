@@ -58,7 +58,7 @@ want=(
   "$fixture/Sources/Site/Badge.swift:16: error: DataAttribute name \"Wide\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
   "$fixture/Sources/Site/Badge.swift:17: error: Div's attributes give title, which TypedHTML decides for Div: pass it as title:"
   "$fixture/Sources/Settled/Settled.swift:5: error: Class \"two words\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
-  "$fixture/Package.swift:9: error: target Kit builds without the TypedHTMLLint plugin: add plugins: [.plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")], or name it in typedhtml-lint.txt as --unlinted Kit: <why it builds no page>"
+  "$fixture/Package.swift:9: error: target Kit builds without the TypedHTMLLint plugin: add .plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\") to its plugins:, or name it in typedhtml-lint.txt as --unlinted Kit: <why it builds no page>"
   "$fixture/Package.swift:11: error: target Site must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
 )
 for line in "${want[@]}"; do

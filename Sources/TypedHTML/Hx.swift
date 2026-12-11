@@ -371,7 +371,12 @@ public struct HxTrigger: Sendable {
   public static func every(
     _ interval: Duration, fileID: StaticString = #fileID, line: UInt = #line
   ) -> HxTrigger {
-    HxTrigger(text: "every " + timing(interval, at: CallSite(fileID: fileID, line: line)))
+    let site = CallSite(fileID: fileID, line: line)
+    site.require(
+      interval != .zero,
+      "HxTrigger.every(\(interval)) polls with no gap between requests: give it an interval of 1 ms or more"
+    )
+    return HxTrigger(text: "every " + timing(interval, at: site))
   }
 
   /// For an event filter (`click[ctrlKey]`) and what the parameters lack (`intersect`'s options).
@@ -520,8 +525,16 @@ private func timing(_ duration: Duration, at site: CallSite) -> String {
   site.require(
     attoseconds % 1_000_000_000_000_000 == 0,
     "htmx timing \(duration): htmx reads whole milliseconds; give a multiple of 1 ms")
+  // A browser converts a timer's delay to a 32-bit integer of milliseconds, so a longer one wraps and fires at once;
+  // the seconds are bounded first, so the milliseconds cannot overflow.
+  let milliseconds =
+    seconds < 2_147_484 ? seconds * 1000 + attoseconds / 1_000_000_000_000_000 : .max
+  site.require(
+    milliseconds <= 2_147_483_647,
+    "htmx timing \(duration): a browser's timer waits at most 2147483647 ms (about 24.8 days); give a shorter duration"
+  )
   if attoseconds == 0 { return "\(seconds)s" }
-  return "\(seconds * 1000 + attoseconds / 1_000_000_000_000_000)ms"
+  return "\(milliseconds)ms"
 }
 
 /// Keys sorted, so a page writes the same bytes (decision 35).
