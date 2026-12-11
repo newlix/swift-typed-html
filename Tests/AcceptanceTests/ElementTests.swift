@@ -111,7 +111,8 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("a Class is one class name"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("AcceptanceTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyIDTraps() async {
@@ -124,5 +125,6 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("AcceptanceTests/ElementTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }

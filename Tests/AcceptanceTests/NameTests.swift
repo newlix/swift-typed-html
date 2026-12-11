@@ -59,7 +59,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"Words "" are empty or whitespace"#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func aWhitespaceTitleTraps() async {
@@ -72,7 +72,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("Words \" \\n\" are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyAltTextTraps() async {
@@ -85,7 +85,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyDocumentTitleTraps() async {
@@ -98,7 +98,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func emptyWordsAsAChildTrap() async {
@@ -111,7 +111,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptySVGTitleTraps() async {
@@ -124,7 +124,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains("are empty or whitespace"), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func anEmptyFormNameTraps() async {
@@ -137,7 +137,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"FormName "": a form control's name is"#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func theFormNameIsindexTraps() async {
@@ -150,7 +150,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"FormName "isindex""#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func emptyWordsInsideWordsTrap() async {
@@ -166,7 +166,7 @@ import TypedHTML
   #expect(
     stderr.contains(#"Words " - Acme" hold Words that are empty or whitespace"#),
     "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func emptyWordsAsADataAttributesValueTrap() async {
@@ -179,7 +179,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(stderr.contains(#"Words " " are empty or whitespace"#), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }
 
 @Test func emptyWordsTwoInterpolationsDownTrap() async {
@@ -196,5 +196,5 @@ import TypedHTML
   #expect(
     stderr.contains(#"Words " Jobs - Acme" hold Words that are empty or whitespace"#),
     "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/NameTests.swift:\(expectLine): "), "stderr: \(stderr)")
 }

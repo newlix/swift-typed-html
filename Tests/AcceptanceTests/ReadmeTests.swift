@@ -7,7 +7,7 @@ import TypedHTML
     .deletingLastPathComponent().path
   let readme = try String(contentsOfFile: root + "/README.md", encoding: .utf8)
   let example = try String(
-    contentsOfFile: root + "/Tests/TypedHTMLTests/ReadmeExample.swift", encoding: .utf8)
+    contentsOfFile: root + "/Tests/AcceptanceTests/ReadmeExample.swift", encoding: .utf8)
   let block = readme.components(separatedBy: "```swift\n").dropFirst().first?.components(
     separatedBy: "```"
   ).first

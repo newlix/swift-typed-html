@@ -59,7 +59,7 @@ import TypedHTML
     _ = SVG(width: .em(.nan))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("SVG width nan: give a finite number"), "stderr: \(stderr)")
 }
 
@@ -71,7 +71,7 @@ import TypedHTML
     _ = Circle(cx: 12, r: .infinity).render()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("Circle r inf: give a finite number"), "stderr: \(stderr)")
 }
 
@@ -83,7 +83,7 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "stroke-width", value: "2")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Path's attributes give stroke-width, which TypedHTML decides for Path: pass it as strokeWidth:\n"
@@ -99,7 +99,7 @@ import TypedHTML
     _ = Line(attributes: [Attribute(name: "fill", value: "red")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Line's attributes give fill, which TypedHTML decides for Line: a line has no inside to fill: leave it out\n"
@@ -132,7 +132,7 @@ import TypedHTML
     _ = SVG(attributes: [Attribute(name: "preserveaspectratio", value: "none")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as preserveAspectRatio:"), "stderr: \(stderr)")
 }
 
@@ -144,7 +144,7 @@ import TypedHTML
     _ = Path(d: "M0 0", attributes: [Attribute(name: "pathLength", value: "1")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/SVGTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("write it as \"pathlength\""), "stderr: \(stderr)")
 }
 

@@ -17,7 +17,7 @@ written for agents.
 - `swift run typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>...` —
   decision 40's body size and repeated shape rules, its consumer rules when given `--target`, and decision 46's
   warnings-as-errors check of a target in its manifest; the gate runs it on `Sources/TypedHTML` and
-  `Tests/TypedHTMLTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on every build, configured
+  `Tests/AcceptanceTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on every build, configured
   by a `typedhtml-lint.txt` at its root.
 - `scripts/plugin.sh` — builds `Tests/PluginFixture`, a package using the plugin, and expects its over-limit body
   refused as a compiler error; the gate runs it, and `scripts/linux.sh` in the container.
@@ -25,5 +25,8 @@ written for agents.
   budget of `LargePageTests`' largest parts (decision 31).
 - `scripts/linux.sh` — the library cross-compiled with the Static Linux SDK, then the tests in Docker's `swift` image
   (decision 34); it needs the swift.org toolchain and the SDK it names, and Docker running.
+- `swift test --filter AcceptanceTests` — the acceptance tests alone: in through what a site calls (an init, `render()`,
+  `check()`, a trap), the result read back the same way; `SourceRulesTests` holds their imports to a site's. A test
+  that needs an internal is a unit test, in another target. The lint's acceptance test is `scripts/plugin.sh`.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with an error holding the text
   its first line names. A new refusal is added there before the code that makes it.

@@ -54,7 +54,7 @@ import Testing
     _ = Raw(reason: " ", html: "<x-badge></x-badge>")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("Words \" \" are empty or whitespace"), "stderr: \(stderr)")
 }
 
@@ -66,7 +66,7 @@ import Testing
     _ = InlineScript(reason: "", source: "let s = 1")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("Words \"\" are empty or whitespace"), "stderr: \(stderr)")
 }
 
@@ -79,7 +79,7 @@ import Testing
       attributes: [Attribute(name: "src", value: "/app.js")], reason: "test", source: "")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "InlineScript's attributes give src, which TypedHTML decides for InlineScript: only Script takes it, as Script(src:)\n"
@@ -94,7 +94,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '</SCRIPT>'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</script\""), "stderr: \(stderr)")
 }
 
@@ -106,7 +106,7 @@ import Testing
     _ = InlineScript(reason: "test", source: "let s = '<!--'")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"<!--\""), "stderr: \(stderr)")
 }
 
@@ -118,6 +118,6 @@ import Testing
     _ = Style(source: "a::after { content: '</Style>' }")
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/RawTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("holds \"</style\""), "stderr: \(stderr)")
 }

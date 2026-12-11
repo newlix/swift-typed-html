@@ -69,7 +69,7 @@ private func nested(_ depth: Int) -> any Flow {
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains(
-      "nested deeper than 128 elements and parts at div (TypedHTMLTests/StackTests.swift:"),
+      "nested deeper than 128 elements and parts at div (AcceptanceTests/StackTests.swift:"),
     "stderr: \(stderr)")
   #expect(stderr.contains("build the deep levels as a list of siblings"), "stderr: \(stderr)")
 }
@@ -92,7 +92,7 @@ func aPartThatContainsItselfTraps(walk: String) async {
   #expect(
     stderr.contains("Comments contains itself; give its content a case that holds no Comments"),
     "stderr: \(stderr)")
-  #expect(stderr.contains("main (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
+  #expect(stderr.contains("main (AcceptanceTests/StackTests.swift:"), "stderr: \(stderr)")
 }
 
 private struct Replies: FlowPart {
@@ -165,7 +165,7 @@ private struct Opaque: Flow {
     stderr.contains(
       "nested deeper than 128 elements and parts: a page nests tens of elements: build the deep levels as a list of siblings"
     ), "stderr: \(stderr)")
-  #expect(stderr.contains("TypedHTMLTests/StackTests.swift:\(deepestLine)"), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/StackTests.swift:\(deepestLine)"), "stderr: \(stderr)")
 }
 
 /// The check counts an element as it enters it, the render one whose end tag waits on its children: an empty
@@ -186,6 +186,6 @@ private struct Opaque: Flow {
     _ = tree.check()
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("> div (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
-  #expect(stderr.contains("> br (TypedHTMLTests/StackTests.swift:"), "stderr: \(stderr)")
+  #expect(stderr.contains("> div (AcceptanceTests/StackTests.swift:"), "stderr: \(stderr)")
+  #expect(stderr.contains("> br (AcceptanceTests/StackTests.swift:"), "stderr: \(stderr)")
 }

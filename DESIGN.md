@@ -544,7 +544,7 @@ writes the same pages, rendering the same bytes, as parts.
     `Attribute`) is the site's when written bare, so neither rule reads it as TypedHTML's; written
     `TypedHTML.<name>`, it is TypedHTML's. Both rules judge a consumer's sources, so they apply in a run given
     `--target`, which the plugin always gives, and a run's passing summary ends `consumer rules off: no --target`
-    without one; the gate's run on `Sources/TypedHTML` and `Tests/TypedHTMLTests` gives none, as the library declares
+    without one; the gate's run on `Sources/TypedHTML` and `Tests/AcceptanceTests` gives none, as the library declares
     those conformances itself and its tests declare a node of a site's own (`PageCheckTests`' `Badge`, `StackTests`'
     `Opaque`) and write trapping literals (`AttributeTests`) to hold its fallback and its traps. Not an import rule:
     the tests import TypedHTML as a consumer does. The literal rule's name checks repeat the library's predicates

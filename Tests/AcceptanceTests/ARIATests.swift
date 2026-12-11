@@ -49,6 +49,6 @@ import TypedHTML
     _ = ARIA(describedby: [""])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/ARIATests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/ARIATests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an id is one token"), "stderr: \(stderr)")
 }

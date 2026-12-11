@@ -99,7 +99,7 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
   let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent()
   let text = try String(contentsOf: root.appending(path: "Package.swift"), encoding: .utf8)
-  for target in ["TypedHTML", "SourceRules", "typedhtml-lint", "TypedHTMLTests"] {
+  for target in ["TypedHTML", "SourceRules", "typedhtml-lint", "AcceptanceTests"] {
     #expect(warningsAsErrors(manifest: text, target: target) == .set, "\(target)")
   }
 }

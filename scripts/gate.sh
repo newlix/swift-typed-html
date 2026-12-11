@@ -27,7 +27,7 @@ linux=$!
 step scripts/swift-format.sh lint
 step swift build
 step swift test
-step swift run typedhtml-lint Sources/TypedHTML Tests/TypedHTMLTests
+step swift run typedhtml-lint Sources/TypedHTML Tests/AcceptanceTests
 # Decision 31: LargePageTests' largest parts' debug frames, about twice what they take; an element's fields back in
 # its struct, some 260 bytes a node, fail here.
 step scripts/frame-sizes.sh --check productCard=6500 largePart=4200 totalsTable=2200

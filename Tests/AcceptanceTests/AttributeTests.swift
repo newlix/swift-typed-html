@@ -67,7 +67,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains("A's attributes give href, which TypedHTML decides for A: pass it as href:\n"),
     "stderr: \(stderr)")
@@ -82,7 +82,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Div's attributes give title, which TypedHTML decides for Div: pass it as title:\n"),
@@ -98,7 +98,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as role: or aria:"), "stderr: \(stderr)")
 }
 
@@ -111,7 +111,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as hx:"), "stderr: \(stderr)")
 }
 
@@ -124,7 +124,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
@@ -137,7 +137,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("pass it as dataset:"), "stderr: \(stderr)")
 }
 
@@ -152,7 +152,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("x-data twice"), "stderr: \(stderr)")
 }
 
@@ -165,7 +165,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("write it as \"xdata\""), "stderr: \(stderr)")
 }
 
@@ -178,7 +178,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("give the part after data-"), "stderr: \(stderr)")
 }
 
@@ -191,7 +191,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("which htmx reads as hx-post"), "stderr: \(stderr)")
 }
 
@@ -204,7 +204,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event handler"), "stderr: \(stderr)")
 }
 
@@ -217,7 +217,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Option's attributes give label, which TypedHTML decides for Option: the option's text is its label: give it as text:\n"
@@ -233,7 +233,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Meta's attributes give http-equiv, which TypedHTML decides for Meta: pass it as httpEquiv:\n"
@@ -250,7 +250,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       "Head's attributes give title, which TypedHTML decides for Head: it would read as the page's title: give that as Head(title:)\n"
@@ -299,7 +299,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(
     stderr.contains(
       #"LanguageTag "": a language tag is BCP 47's: subtags of 1 to 8 ASCII letters or digits joined by "-", the first of letters, such as "en" or "zh-Hant-TW""#
@@ -315,7 +315,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains(#"LanguageTag "en_US": a language tag is BCP 47's"#), "stderr: \(stderr)")
 }
 
@@ -344,7 +344,7 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \"\": an id is one token"), "stderr: \(stderr)")
 }
 
@@ -358,6 +358,6 @@ import TypedHTML
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
-    stderr.contains("TypedHTMLTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
+    stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("ID \" help\": an id is one token"), "stderr: \(stderr)")
 }

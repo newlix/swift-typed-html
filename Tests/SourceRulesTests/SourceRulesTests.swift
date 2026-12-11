@@ -125,3 +125,29 @@ func aCleanShapeIsNotRefused(source: String) {
       "3: import Foundation: the library uses the standard library, CiderKit, TypedHTML alone, so a render reads nothing but the node (TypedHTML's decision 13)"
     ])
 }
+
+/// An acceptance test goes in through what a site calls and reads the result back the same way: it sees no
+/// internal name, so a redesign inside the library leaves it standing.
+@Test func theAcceptanceTestsImportOnlyWhatASiteImports() throws {
+  let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent().appending(path: "AcceptanceTests")
+  let allowed: Set<String> = [
+    "import TypedHTML", "@_spi(Raw) import TypedHTML", "import Testing", "import Foundation",
+  ]
+  var refused: [String] = []
+  for file in try FileManager.default.contentsOfDirectory(atPath: tests.path).sorted()
+  where file.hasSuffix(".swift") {
+    let source = try String(contentsOf: tests.appending(path: file), encoding: .utf8)
+    for (index, line) in source.split(separator: "\n", omittingEmptySubsequences: false)
+      .enumerated()
+    where line.contains("import ") && !line.hasPrefix("//") && !line.hasPrefix(" ")
+      && !allowed.contains(String(line))
+    {
+      refused.append("Tests/AcceptanceTests/\(file):\(index + 1): \(line)")
+    }
+  }
+  #expect(
+    refused == [],
+    "an acceptance test imports what a site imports: TypedHTML (or its Raw SPI), Testing, Foundation; move a test of an internal to a unit test target"
+  )
+}

@@ -93,7 +93,7 @@ import TypedHTML
     _ = Hx(target: .css("#list"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("use .id(\"list\")"), "stderr: \(stderr)")
 }
 
@@ -105,7 +105,7 @@ import TypedHTML
     _ = Hx(target: .css("closest tr"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("use .closest"), "stderr: \(stderr)")
 }
 
@@ -117,7 +117,7 @@ import TypedHTML
     _ = Hx(target: .inherit)
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("stands only in include"), "stderr: \(stderr)")
 }
 
@@ -129,7 +129,7 @@ import TypedHTML
     _ = Hx(disabledElt: [.this, .find("button")])
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("takes .this alone"), "stderr: \(stderr)")
 }
 
@@ -141,6 +141,6 @@ import TypedHTML
     _ = HxTrigger(.custom("item saved"))
   }
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
-  #expect(stderr.contains("TypedHTMLTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event name holds no whitespace"), "stderr: \(stderr)")
 }

@@ -9,7 +9,7 @@ if [ "${1:-}" = --check ]; then
   [ $# -gt 0 ] || { echo "usage: scripts/frame-sizes.sh [--check <function>=<bytes>...]" >&2; exit 2; }
 fi
 swift build --build-tests >/dev/null
-binary=$(swift build --show-bin-path)/TypedHTMLTests.xctest/Contents/MacOS/TypedHTMLTests
+binary=$(swift build --show-bin-path)/AcceptanceTests.xctest/Contents/MacOS/AcceptanceTests
 frames=$(xcrun objdump -d --no-show-raw-insn "$binary" | awk '
   function hex(text,   n, i) {
     n = 0; text = tolower(substr(text, 3))
@@ -34,7 +34,7 @@ for budget in "$@"; do
   bytes=${budget#*=}
   frame=$(awk -v prefix="$function(" 'index($2, prefix) == 1 { print $1; exit }' <<<"$frames")
   if [ -z "$frame" ]; then
-    echo "frame-sizes: no function $function() in TypedHTMLTests" >&2
+    echo "frame-sizes: no function $function() in AcceptanceTests" >&2
     failed=1
   elif [ "$frame" -gt "$bytes" ]; then
     echo "frame-sizes: $function() takes $frame bytes of stack, over its budget of $bytes: an element holds one reference, and a part's content is its own function (decision 31)" >&2
