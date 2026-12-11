@@ -16,5 +16,6 @@ let package = Package(
       dependencies: [.product(name: "TypedHTML", package: "swift-typed-html")],
       swiftSettings: [.treatAllWarnings(as: .error)],
       plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]),
+    .executableTarget(name: "Tool"),
   ]
 )

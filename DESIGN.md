@@ -469,13 +469,13 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
       at the part's line, not the value's; and `dataset:` already traps on a name given twice.
 
 40. **One body builds at most 100 elements**, held by `typedhtml-lint`, which a consuming package runs as the
-    `TypedHTMLLint` build plugin on each target that builds pages, so the build itself refuses (no swift-syntax,
-    which a consumer would download and build). It counts, in each body, the inits it calls of TypedHTML's elements
-    (`ElementNames.generated.swift`) and of the types the scanned files declare `FlowPart` or `PhrasingPart` (a part's
-    init builds its content where it is called). A closure is a body of its own, as it is its own frame. Part names
-    are gathered over all the paths of one run and the files of `--parts-from`, so a part a target calls from a module
-    it depends on counts too; so are the type names they declare, which the consumer rules below read as the site's
-    own, so `--parts-from` never names TypedHTML.
+    `TypedHTMLLint` build plugin on each target that builds pages (47 refuses a target without it), so the build itself
+    refuses (no swift-syntax, which a consumer would download and build). It counts, in each body, the inits it calls of
+    TypedHTML's elements (`ElementNames.generated.swift`) and of the types the scanned files declare `FlowPart` or
+    `PhrasingPart` (a part's init builds its content where it is called). A closure is a body of its own, as it is its
+    own frame. Part names are gathered over all the paths of one run and the files of `--parts-from`, so a part a target
+    calls from a module it depends on counts too; so are the type names they declare, which the consumer rules below
+    read as the site's own, so `--parts-from` never names TypedHTML.
 
     Its need: decisions 31 and 37 measured that a one-expression page costs a debug frame and a type check that grow
     with its size, the type check faster than linearly, and that parts are the remedy; nothing refused the large
@@ -592,17 +592,17 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     it runs again when one changes and not on a build that changed none (seen: no run on a second `swift build`, one
     after a `touch`). A build tool plugin on the command line asks no permission; macOS runs it in a sandbox that may
     read the package. Its one option is a file, `typedhtml-lint.txt` beside the manifest `--manifest` names, read when
-    it is there: a line each, `--exclude <path>=<reason>`, paths from its folder, compared with a scanned path with `.`,
-    `..` and repeated `/` resolved as written (`--manifest ./Package.swift` and a scan of `Sources` name one file). A
-    file and not the manifest, as a build tool plugin takes no arguments from its use site; and not a command-line
-    option too, so a file left out is said in one place. The plugin declares it an input when it is there (an input that
-    is not fails the build), so an edit runs the command again. A line naming no file or a folder is refused at that
-    line, as written; an excluded file the run does not scan is left to the run that does, as the plugin runs once a
-    target. On a failure SwiftPM also prints the command line it ran, the sandbox profile included, below the refusals.
-    `scripts/plugin.sh` builds `Tests/PluginFixture`, a package depending on this one by path, and expects each refusal
-    and each pass its files plant, on macOS and in the Linux container. The executable stays, for the gates that run it
-    on paths (this package's own, as its library target holds no plugin: a consumer building TypedHTML would run it on
-    TypedHTML) and for `--counts`.
+    it is there: a line each, `--exclude <path>=<reason>` or decision 47's `--unlinted <target>: <reason>`, paths from
+    its folder, compared with a scanned path with `.`, `..` and repeated `/` resolved as written (`--manifest
+    ./Package.swift` and a scan of `Sources` name one file). A file and not the manifest, as a build tool plugin takes
+    no arguments from its use site; and not a command-line option too, so a file left out is said in one place. The
+    plugin declares it an input when it is there (an input that is not fails the build), so an edit runs the command
+    again. A line naming no file or a folder is refused at that line, as written; an excluded file the run does not scan
+    is left to the run that does, as the plugin runs once a target. On a failure SwiftPM also prints the command line it
+    ran, the sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a package
+    depending on this one by path, and expects each refusal and each pass its files plant, on macOS and in the Linux
+    container. The executable stays, for the gates that run it on paths (this package's own, as its library target holds
+    no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
     is 31 elements and swift-ciderui's at af7c919 20, and a lower limit has no measured harm behind it.
@@ -756,3 +756,26 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     it stands, as the constants read are joined in no source order. Not read: a `Package@swift-<version>.swift` SwiftPM
     would choose over `Package.swift`. The manifest is an input of the build command, so an edit to it runs the check
     again.
+
+47. **Every target of a consumer's manifest applies the lint plugin, or is named as building no page.** Decision 40's
+    rules run on a target only when its manifest declares the plugin on it, so a target building pages skipped them by
+    leaving the plugin out, with nothing said. So
+    `typedhtml-lint`, given `--manifest` and `--target`, reads each `.target(`, `.executableTarget(` and `.testTarget(`
+    of the manifest with a literal `name:` (`manifestTargets`, `Sources/SourceRules/Manifest.swift`) and whether its
+    `plugins:` argument, or a constant it names, followed as decision 46 follows settings, holds `.plugin(name:
+    "TypedHTMLLint"`, or a `for <t> in package.targets { <t>.plugins = … }` gives it to every target. It refuses each
+    that does not, at its `name:` line: `<path>/Package.swift:<line>: error: target <T> builds without the TypedHTMLLint
+    plugin: add plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")], or name it in typedhtml-lint.txt
+    as --unlinted <T>: <why it builds no page>`. A target that builds no page (a generator, the lint's own tests) is a
+    line of `typedhtml-lint.txt`, `--unlinted <target>: <reason>`, refused at its line without a reason, naming no
+    target of the manifest, or naming one that applies the plugin (a line no longer true); a passing run's summary adds
+    `; <n> unlinted (<T>: <reason>; …)`, as it does the excluded files.
+
+    Only the run of the first target in manifest order that applies the plugin judges the others: the plugin runs once a
+    target, and the same refusal printed by each run would be read as several. Another run says nothing of this rule. A
+    target applying another plugin does not apply this one, and an argument label or an implicit member (`package:` in
+    `.plugin(name:package:)`, beside the manifest's `let package`) is no constant's name. What the reader cannot follow
+    it lets pass (36): `plugins:` naming a word no `let` or `var` declares (a function's result) is unread, neither
+    refused nor taken as the first applying; a target whose `name:` is not a literal is not read; nor `.plugin(`,
+    `.macro(`, `.binaryTarget(` or `.systemLibrary(` targets, which build no page. A run by hand on another target than
+    the first prints none of these refusals, as the build's run of that first target does.

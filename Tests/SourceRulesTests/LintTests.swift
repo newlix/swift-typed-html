@@ -41,7 +41,7 @@ func anOptionWithoutItsValueIsRefused(arguments: [String]) {
 }
 
 /// The options a run takes from typedhtml-lint.txt alone, --help and a mistyped one are named, with the usage below.
-@Test(arguments: ["--example", "--exclude", "--config", "--help", "--limit"])
+@Test(arguments: ["--example", "--exclude", "--unlinted", "--config", "--help", "--limit"])
 func anUnknownOptionIsNamedWithTheUsage(option: String) {
   let error = #expect(throws: LintUsageError.self) { try LintArguments([option, "x", "Sources"]) }
   #expect(error?.description == "typedhtml-lint: unknown option \(option)\n" + usageLine)
@@ -64,14 +64,20 @@ private func pathKind(_ path: String) -> LintConfig.PathKind {
 @Test func aConfigExcludesEachFileItNamesWithItsReason() throws {
   let config = try LintConfig(
     "--exclude Site/Big.swift=a measurement, kept\n\n--exclude Site/Old.swift=moved\n",
-    file: "/p/typedhtml-lint.txt", pathKind: pathKind)
+    file: "/p/typedhtml-lint.txt", pathKind: pathKind, targets: [])
   #expect(
     config.excluded == ["/p/Site/Big.swift": "a measurement, kept", "/p/Site/Old.swift": "moved"])
 }
 
 @Test(arguments: [
-  ("--example Kit/Card.swift\n", "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>"),
-  ("--counts\n", "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>"),
+  (
+    "--example Kit/Card.swift\n",
+    "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason> or --unlinted <target>: <reason>"
+  ),
+  (
+    "--counts\n",
+    "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason> or --unlinted <target>: <reason>"
+  ),
   (
     "\n--exclude Site/Big.swift\n",
     "/p/typedhtml-lint.txt:2: error: --exclude takes <path>=<reason>: say why the file is left out"
@@ -91,7 +97,7 @@ private func pathKind(_ path: String) -> LintConfig.PathKind {
 ])
 func aConfigLineIsRefusedAtItsPlace(text: String, refusal: String) {
   let error = #expect(throws: LintUsageError.self) {
-    try LintConfig(text, file: "/p/typedhtml-lint.txt", pathKind: pathKind)
+    try LintConfig(text, file: "/p/typedhtml-lint.txt", pathKind: pathKind, targets: [])
   }
   #expect(error?.description == refusal)
 }
@@ -100,7 +106,7 @@ func aConfigLineIsRefusedAtItsPlace(text: String, refusal: String) {
 @Test func aConfigInTheCurrentFolderExcludesThePathAsTheRunScansIt() throws {
   let config = try LintConfig(
     "--exclude Sources/Site/Measured.swift=a fixture",
-    file: configPath(manifest: "Package.swift"), pathKind: { _ in .file })
+    file: configPath(manifest: "Package.swift"), pathKind: { _ in .file }, targets: [])
   #expect(config.excluded == ["Sources/Site/Measured.swift": "a fixture"])
 }
 
@@ -121,7 +127,7 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
 @Test func anExcludedFileIsLeftOutAndNamedWithItsReason() throws {
   let config = try LintConfig(
     "--exclude B.swift=generated\n--exclude A.swift=a fixture", file: "/p/typedhtml-lint.txt",
-    pathKind: { _ in .file })
+    pathKind: { _ in .file }, targets: [])
   let files = [
     (path: "/p/Page.swift", text: "func page() {}\n"), (path: "/p/A.swift", text: big),
     (path: "/p/B.swift", text: big),
@@ -140,7 +146,7 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
 func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
   let config = try LintConfig(
     "--exclude ./Sources//Kit/../Site/Big.swift=a fixture",
-    file: configPath(manifest: "./Package.swift"), pathKind: { _ in .file })
+    file: configPath(manifest: "./Package.swift"), pathKind: { _ in .file }, targets: [])
   let result = lint(
     [(path: scanned, text: big)], partSources: [], printsCounts: false,
     target: site(config: config))
@@ -154,8 +160,8 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
 /// A `..` a relative path starts with stays: it names a folder above the run's, not one of its own.
 @Test func anExcludedPathKeepsTheParentStepsItStartsWith() throws {
   let config = try LintConfig(
-    "--exclude ../../Shared/X.swift=a fixture", file: "typedhtml-lint.txt", pathKind: { _ in .file }
-  )
+    "--exclude ../../Shared/X.swift=a fixture", file: "typedhtml-lint.txt",
+    pathKind: { _ in .file }, targets: [])
   let result = lint(
     [(path: "Shared/X.swift", text: "")], partSources: [], printsCounts: false,
     target: site(config: config))

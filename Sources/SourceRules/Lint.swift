@@ -89,23 +89,33 @@ package struct LintConfig: Equatable, Sendable {
   }
 
   package let excluded: [String: String]
+  package let unlinted: [String: String]
 
-  package static let empty = LintConfig(excluded: [:])
+  package static let empty = LintConfig(excluded: [:], unlinted: [:])
 
-  init(excluded: [String: String]) {
+  init(excluded: [String: String], unlinted: [String: String]) {
     self.excluded = excluded
+    self.unlinted = unlinted
   }
 
-  package init(_ text: String, file: String, pathKind: (String) -> PathKind) throws(LintUsageError)
-  {
+  package init(
+    _ text: String, file: String, pathKind: (String) -> PathKind, targets: [ManifestTarget]
+  ) throws(LintUsageError) {
     let folder = file.lastIndex(of: "/").map { String(file[...$0]) } ?? ""
     var excluded: [String: String] = [:]
+    var unlinted: [String: String] = [:]
     for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
     where !line.allSatisfy(\.isWhitespace) {
       let place = "\(file):\(index + 1)"
       let words = line.split(separator: " ", maxSplits: 1)
-      guard words.count == 2, words[0] == "--exclude" else {
-        throw .configLine(place: place, "write --exclude <path>=<reason>")
+      guard words.count == 2, ["--exclude", "--unlinted"].contains(words[0]) else {
+        throw .configLine(
+          place: place, "write --exclude <path>=<reason> or --unlinted <target>: <reason>")
+      }
+      if words[0] == "--unlinted" {
+        let (name, reason) = try unlintedLine(words[1], place: place, targets: targets)
+        unlinted[name] = reason
+        continue
       }
       guard let equals = words[1].firstIndex(of: "="),
         !words[1][words[1].index(after: equals)...].allSatisfy(\.isWhitespace)
@@ -124,7 +134,31 @@ package struct LintConfig: Equatable, Sendable {
         throw .configLine(place: place, "--exclude \(written): no such file")
       }
     }
-    self.init(excluded: excluded)
+    self.init(excluded: excluded, unlinted: unlinted)
+  }
+}
+
+/// Decision 47: `<target>: <reason>`, a target of the manifest that does not apply the plugin.
+private func unlintedLine(_ value: Substring, place: String, targets: [ManifestTarget])
+  throws(LintUsageError) -> (name: String, reason: String)
+{
+  guard let colon = value.firstIndex(of: ":"),
+    !value[value.index(after: colon)...].allSatisfy(\.isWhitespace)
+  else {
+    throw .configLine(
+      place: place, "--unlinted takes <target>: <reason>: say why the target builds no page")
+  }
+  let name = String(value[..<colon])
+  switch targets.first(where: { $0.name == name })?.lint {
+  case nil:
+    throw .configLine(place: place, "--unlinted \(name): no such target in the manifest")
+  case .applied:
+    throw .configLine(
+      place: place,
+      "--unlinted \(name): \(name) applies the TypedHTMLLint plugin; delete this line")
+  case .omitted, .unread:
+    let reason = value[value.index(after: colon)...].drop(while: \.isWhitespace)
+    return (name, String(reason))
   }
 }
 
@@ -174,8 +208,22 @@ package func lint(
   let example = examplePlace(scanned, partsFrom: partTokens)
   var findings: [String] = []
   var settings: String?
+  var unlinted: [String] = []
   if let target {
     let manifest = target.manifest
+    // Decision 47: the first target applying the plugin judges the others, so a build says each refusal once.
+    let targets = manifestTargets(manifest.text)
+    if targets.first(where: { $0.lint == .applied })?.name == target.name {
+      for other in targets where other.lint == .omitted {
+        if let reason = target.config.unlinted[other.name] {
+          unlinted.append("\(other.name): \(reason)")
+        } else {
+          findings.append(
+            "\(manifest.path):\(other.line): error: target \(other.name) builds without the TypedHTMLLint plugin: add plugins: [.plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")], or name it in typedhtml-lint.txt as --unlinted \(other.name): <why it builds no page>"
+          )
+        }
+      }
+    }
     switch warningsAsErrors(manifest: manifest.text, target: target.name) {
     case .set:
       settings = "target \(target.name) builds with warnings as errors"
@@ -214,6 +262,9 @@ package func lint(
       "typedhtml-lint: \(files.count - excludedFiles.count) files, largest body \(largest ?? "none"), limit \(bodyElementLimit)"
     if !excludedFiles.isEmpty {
       summary += "; \(excludedFiles.count) excluded (\(excludedFiles.joined(separator: "; ")))"
+    }
+    if !unlinted.isEmpty {
+      summary += "; \(unlinted.count) unlinted (\(unlinted.joined(separator: "; ")))"
     }
     if let settings {
       summary += "; \(settings)"

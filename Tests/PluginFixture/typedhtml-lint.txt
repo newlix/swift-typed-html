@@ -1,1 +1,2 @@
 --exclude Sources/Site/Measured.swift=the plugin leaves it out
+--unlinted Tool: builds no page, only prints a line

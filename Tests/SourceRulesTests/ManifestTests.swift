@@ -31,6 +31,10 @@ private func manifest(_ settings: String, before: String = "") -> String {
   ),
   (", swiftSettings: [.treatWarning(\"DeprecatedDeclaration\", as: .error)]", ""),
   (", swiftSettings: [.unsafeFlags([\"-warnings-as-errors\"])]", ""),
+  (
+    ", swiftSettings: Settings.strict",
+    "enum Settings { static let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)] }"
+  ),
 ])
 func aTargetBuildingWithWarningsAsErrorsPasses(settings: String, before: String) {
   #expect(

@@ -45,7 +45,8 @@ func run(_ arguments: [String]) throws -> Int32 {
     var config = LintConfig.empty
     if pathKind(configPath(manifest: target.manifestPath)) != .missing {
       let file = try read(configPath(manifest: target.manifestPath))
-      config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
+      config = try LintConfig(
+        file.text, file: file.path, pathKind: pathKind, targets: manifestTargets(manifest.text))
     }
     return LintTarget(name: target.name, manifest: manifest, config: config)
   }

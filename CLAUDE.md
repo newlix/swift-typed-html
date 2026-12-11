@@ -16,8 +16,9 @@ written for agents.
   trap and the lint's literal refusal read through `AttributeRules`' functions; and prints what it leaves out. A change
   to a generated file is made in `Sources/generate` or `spec/` and then this; `GenerateTests` fails while one is stale.
 - `swift run typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>...` —
-  decision 40's body size and repeated shape rules, its consumer rules when given `--target`, and decision 46's
-  warnings-as-errors check of a target in its manifest; the gate runs it on `Sources/TypedHTML` and
+  decision 40's body size and repeated shape rules, its consumer rules when given `--target`, decision 46's
+  warnings-as-errors check of a target in its manifest and decision 47's refusal of a manifest's target without the
+  plugin; the gate runs it on `Sources/TypedHTML` and
   `Tests/AcceptanceTests`. A consuming package runs it as the `TypedHTMLLint` build plugin on every build, configured
   by a `typedhtml-lint.txt` at its root.
 - `scripts/plugin.sh` — builds `typedhtml-lint` alone and expects no TypedHTML built, then `Tests/PluginFixture`, a

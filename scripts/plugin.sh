@@ -2,7 +2,8 @@
 # Decision 40: a package using the plugin fails its build on an over-limit body (one over the limit, with the cut it
 # names; one at the limit passes), on siblings of one shape, as the compiler's error, naming the part it finds, on a
 # node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt beside its
-# manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them.
+# manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them;
+# decision 47: on a target without the plugin, once a build, and not on one typedhtml-lint.txt names --unlinted.
 # The tool itself builds without TypedHTML, and refuses a file it reads that is missing or a folder at its path.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -57,6 +58,7 @@ want=(
   "$fixture/Sources/Site/Badge.swift:16: error: DataAttribute name \"Wide\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
   "$fixture/Sources/Site/Badge.swift:17: error: Div's attributes give title, which TypedHTML decides for Div: pass it as title:"
   "$fixture/Sources/Settled/Settled.swift:5: error: Class \"two words\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
+  "$fixture/Package.swift:9: error: target Kit builds without the TypedHTMLLint plugin: add plugins: [.plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")], or name it in typedhtml-lint.txt as --unlinted Kit: <why it builds no page>"
   "$fixture/Package.swift:11: error: target Site must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
 )
 for line in "${want[@]}"; do
@@ -68,12 +70,19 @@ for line in "${want[@]}"; do
     exit 1
   }
 done
+# Decision 47: Site, the first target applying the plugin, refuses Kit; Settled's run does not again.
+kit=$(grep -cF "$fixture/Package.swift:9: error: target Kit" <<<"$out")
+[[ $kit == 1 ]] || {
+  echo "plugin: the fixture's builds refused Kit $kit times, where only Site's run, the first applying the plugin, does" >&2
+  exit 1
+}
 refusals=$(grep 'error:' <<<"$out" | grep -v 'Command line')
 passes=(
   "Measured.swift:excluded in typedhtml-lint.txt"
   "AtLimit.swift:its body is at the limit"
   "Own.swift:its Node is the site's own protocol"
   "target Settled must build:Settled builds with warnings as errors"
+  "target Tool:Tool is named --unlinted in typedhtml-lint.txt"
 )
 for pass in "${passes[@]}"; do
   grep -qF "${pass%%:*}" <<<"$refusals" && {
@@ -81,4 +90,4 @@ for pass in "${passes[@]}"; do
     exit 1
   }
 done
-echo "plugin: the fixture's build failed on Page.swift's and Cut.swift's bodies, Shapes.swift's siblings, Badge.swift's node and literals, and Site's settings"
+echo "plugin: the fixture's build failed on Page.swift's and Cut.swift's bodies, Shapes.swift's siblings, Badge.swift's node and literals, Site's settings, and Kit without the plugin"

@@ -1,7 +1,7 @@
 import Foundation
 import PackagePlugin
 
-/// Decisions 40 and 46. `typedhtml-lint.txt` is an input so that an edit to it runs the command again.
+/// Decisions 40, 46 and 47. `typedhtml-lint.txt` is an input so that an edit to it runs the command again.
 @main
 struct TypedHTMLLint: BuildToolPlugin {
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
