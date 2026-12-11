@@ -96,6 +96,21 @@ private func sizes(_ source: String, parts: Bool = true) -> [String] {
   #expect(sizes(source, parts: false) == ["3: init: 2", "8: page: 2"])
 }
 
+/// Only the type's own inheritance clause makes a part: not a generic parameter's constraint, a `where` clause, a
+/// protocol refining one, or a word in the body.
+@Test(arguments: [
+  ("struct List<Item: FlowPart>: Flow {}", [String]()),
+  ("extension Box where T: FlowPart {}", []),
+  ("protocol Tile: FlowPart {}", []),
+  ("final class Kit {\n  class func make() -> some FlowPart { Card() }\n}", []),
+  ("struct Card: Sendable, TypedHTML.FlowPart {}", ["1: Card"]),
+  ("extension Kit.Badge: PhrasingPart where T: Sendable {}", ["1: Badge"]),
+  ("enum Note<T>: PhrasingPart {}\nactor A {}", ["1: Note"]),
+])
+func aPartIsATypeWhoseInheritanceClauseNamesOne(source: String, want: [String]) {
+  #expect(partDeclarations(in: lex(source)).map { "\($0.line): \($0.name)" } == want)
+}
+
 @Test func onlyAnInitCallCounts() {
   let source = """
     func f(kit: Kit) -> Div {

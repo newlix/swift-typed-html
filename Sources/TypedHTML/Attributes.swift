@@ -10,8 +10,7 @@ public struct Attribute: Sendable {
     let text = name.description
     let site = CallSite(fileID: fileID, line: line)
     site.require(
-      !text.isEmpty
-        && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) },
+      isAttributeNameSyntax(text),
       "Attribute name \"\(text)\": a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
     )
     site.require(
@@ -51,10 +50,7 @@ public struct DataAttribute: Sendable {
   ) {
     let text = name.description
     CallSite(fileID: fileID, line: line).require(
-      !text.isEmpty && !text.hasPrefix("data-")
-        && text.utf8.allSatisfy {
-          isASCIILower($0) || isASCIIDigit($0) || $0 == 0x2D || $0 == 0x5F || $0 == 0x2E
-        },
+      isDataAttributeName(text),
       "DataAttribute name \"\(text)\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
     )
     self.name = name
@@ -130,6 +126,20 @@ func checkUntyped(
       !hxAttributeNames.contains(name) && !name.hasPrefix("hx-on"),
       "\(element)'s dataset gives data-\(name), which htmx reads as \(name): pass it as hx: Hx(…)")
   }
+}
+
+/// What the HTML syntax takes as an attribute's name.
+func isAttributeNameSyntax(_ text: String) -> Bool {
+  !text.isEmpty
+    && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }
+}
+
+/// dom.html's custom data attribute names after `data-`, restricted to ASCII.
+func isDataAttributeName(_ text: String) -> Bool {
+  !text.isEmpty && !text.hasPrefix("data-")
+    && text.utf8.allSatisfy {
+      isASCIILower($0) || isASCIIDigit($0) || $0 == 0x2D || $0 == 0x5F || $0 == 0x2E
+    }
 }
 
 private func isEventHandler(_ name: String) -> Bool {

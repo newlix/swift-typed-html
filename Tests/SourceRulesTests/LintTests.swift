@@ -2,6 +2,8 @@ import Foundation
 import SourceRules
 import Testing
 
+@testable import TypedHTML
+
 // Decision 40: the tool's command line, its config, the part it names, and the rules over a consumer's sources.
 
 private let usageLine =
@@ -13,7 +15,7 @@ private let usageLine =
   (["--parts-from", "Sources/Kit", "Tests"], nil),
   (
     ["Tests", "--parts-from"],
-    "typedhtml-lint: --parts-from takes the path of a file or folder whose parts count"
+    "typedhtml-lint: --parts-from takes the path of a file or folder whose parts and type names count"
   ),
   (["--counts"], usageLine),
 ])
@@ -29,12 +31,8 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
 /// The options a run takes from typedhtml-lint.txt alone, --help and a mistyped one are named, with the usage below.
 @Test(arguments: ["--example", "--exclude", "--config", "--help", "--limit"])
 func anUnknownOptionIsNamedWithTheUsage(option: String) {
-  #expect(throws: (any Error).self) { try LintArguments([option, "x", "Sources"]) }
-  do {
-    _ = try LintArguments([option, "x", "Sources"])
-  } catch {
-    #expect(error.description == "typedhtml-lint: unknown option \(option)\n" + usageLine)
-  }
+  let error = #expect(throws: LintUsageError.self) { try LintArguments([option, "x", "Sources"]) }
+  #expect(error?.description == "typedhtml-lint: unknown option \(option)\n" + usageLine)
 }
 
 @Test func theConfigIsTheFileBesideTheManifest() {
@@ -122,7 +120,39 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
   #expect(excluded.findings == [])
   #expect(
     excluded.output == [
-      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (/p/Big.swift: a fixture)"
+      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (/p/Big.swift: a fixture); consumer rules off: no --target"
+    ])
+}
+
+/// A config beside `--manifest ./Package.swift`, or a line written `./…`, names the file a run of `Sources` or `.`
+/// scans: both sides are compared with `.`, `..` and repeated `/` resolved.
+@Test(arguments: ["Sources/Site/Big.swift", "./Sources/Site/Big.swift"])
+func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
+  let config = try LintConfig(
+    "--exclude ./Sources//Kit/../Site/Big.swift=a fixture",
+    file: configPath(manifest: "./Package.swift"), kind: { _ in .file })
+  let result = lint(
+    [(path: scanned, text: big)], try LintArguments(["."]), partSources: [], config: config,
+    manifest: nil)
+  #expect(result.findings == [])
+  #expect(
+    result.output == [
+      "typedhtml-lint: 0 files, largest body none, limit 100; 1 excluded (\(scanned): a fixture); consumer rules off: no --target"
+    ])
+}
+
+@Test func theSummarySaysWhetherTheConsumerRulesRan() throws {
+  let file = [(path: "Page.swift", text: "func page() {}\n")]
+  func summary(_ arguments: [String]) throws -> [String] {
+    lint(file, try LintArguments(arguments), partSources: [], config: .empty, manifest: nil).output
+  }
+  #expect(
+    try summary(["."]) == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; consumer rules off: no --target"
+    ])
+  #expect(
+    try summary(["--manifest", "Package.swift", "--target", "Site", "."]) == [
+      "typedhtml-lint: 1 files, largest body none, limit 100"
     ])
 }
 
@@ -166,18 +196,27 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
       ])
 }
 
-/// A consumer's run: the plugin always gives a target.
-private func consumerLint(_ source: String, target: Bool = true) throws -> [String] {
+/// A consumer's run: the plugin always gives a target. `kit` is a module it depends on (`--parts-from`).
+private func consumerLint(_ source: String, target: Bool = true, kit: String? = nil) throws
+  -> [String]
+{
   let arguments =
     target ? ["--manifest", "/p/Package.swift", "--target", "Site", "."] : ["."]
   return lint(
-    [(path: "Page.swift", text: source)], try LintArguments(arguments), partSources: [],
-    config: .empty, manifest: nil
+    [(path: "Page.swift", text: source)], try LintArguments(arguments),
+    partSources: kit.map { [(path: "Kit/Kit.swift", text: $0)] } ?? [], config: .empty,
+    manifest: nil
   ).findings
 }
 
-private func node(_ name: String, _ conformance: String) -> String {
-  "\(name) conforms to \(conformance), whose content check() cannot see: conform to FlowPart (or PhrasingPart) and give its content"
+private let partFix = "conform to FlowPart (or PhrasingPart) and give its content"
+
+private func node(
+  _ name: String, _ conformance: String, verb: String = "conforms to", fix: String = partFix
+)
+  -> String
+{
+  "\(name) \(verb) \(conformance), whose content check() cannot see: \(fix)"
 }
 
 @Test(arguments: [
@@ -186,11 +225,46 @@ private func node(_ name: String, _ conformance: String) -> String {
     node("Badge", "Phrasing")
   ),
   ("import TypedHTML\n\nextension Icon: Flow {}", 3, node("Icon", "Flow")),
-  ("public struct Title: Sendable, TypedHTML.Heading {}", 1, node("Title", "Heading")),
-  ("enum Meta: Metadata {}", 1, node("Meta", "Metadata")),
+  (
+    "public struct Title: Sendable, TypedHTML.Heading {}", 1,
+    node(
+      "Title", "Heading",
+      fix:
+        "write a function that returns the H1…H6 element, its children a PhrasingPart if they repeat"
+    )
+  ),
+  (
+    "enum Meta: Metadata {}", 1,
+    node(
+      "Meta", "Metadata",
+      fix:
+        "build its elements in a function returning [any Metadata] and give them to Head(children:)"
+    )
+  ),
   ("struct Box<T>: Node {}", 1, node("Box", "Node")),
   ("final class Mixed: PhrasingOrHeading {}", 1, node("Mixed", "PhrasingOrHeading")),
   ("extension Kit.Badge: Flow {}", 1, node("Kit.Badge", "Flow")),
+  (
+    "struct Cell: TableCell {}", 1,
+    node(
+      "Cell", "TableCell",
+      fix: "write a function that returns the Td or Th, and give it to Tr(cells:)")
+  ),
+  (
+    "enum Choice: SelectOption {}", 1,
+    node(
+      "Choice", "SelectOption",
+      fix:
+        "write a function that returns the Option, Optgroup or Hr, and give it to Select(options:)")
+  ),
+  (
+    "struct Icon: SVGContent {}", 1,
+    node(
+      "Icon", "SVGContent",
+      fix:
+        "write a function that returns the shapes, and give them to SVG(children:) or G(children:)")
+  ),
+  ("protocol Tile: Flow {}\nstruct Card: Tile {}", 1, node("Tile", "Flow", verb: "refines")),
 ])
 func aNodeOfTheSitesOwnIsRefusedAtItsDeclaration(source: String, line: Int, want: String) throws {
   #expect(try consumerLint(source) == ["Page.swift:\(line): error: \(want)"])
@@ -206,6 +280,32 @@ func aNodeOfTheSitesOwnIsRefusedAtItsDeclaration(source: String, line: Int, want
 ])
 func aPartOrAConstraintIsNoNodeOfTheSitesOwn(source: String) throws {
   #expect(try consumerLint(source) == [])
+}
+
+/// A protocol or type of the same name the site or a module it depends on declares is its own, not TypedHTML's;
+/// written `TypedHTML.<name>`, it is TypedHTML's.
+@Test(arguments: [
+  ("protocol Node {}\nstruct Badge: Node {}", nil, [String]()),
+  ("struct Badge: Node {}", "public protocol Node {}", []),
+  (
+    "protocol Node {}\nstruct Badge: TypedHTML.Node {}", nil,
+    ["Page.swift:2: error: " + node("Badge", "Node")]
+  ),
+  (
+    "struct Attribute {\n  init(name: String, value: String?) {}\n}\nlet a = Attribute(name: \"Color\", value: nil)",
+    nil, []
+  ),
+  ("let a = DataAttribute(name: \"data-x\", value: \"y\")", "public struct DataAttribute {}", []),
+  ("let d = Div(id: \"a b\")", "public struct Div {}", []),
+  (
+    "struct Attribute {}\nlet a = TypedHTML.Attribute(name: \"Color\", value: nil)", nil,
+    [
+      #"Page.swift:2: error: Attribute name "Color": the HTML parser lowers a name (and gives SVG's its capitals back): write it as "color""#
+    ]
+  ),
+])
+func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) throws {
+  #expect(try consumerLint(source, kit: kit) == want)
 }
 
 @Test(arguments: [
@@ -330,5 +430,34 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
     "an event handler, which runs inline script: use htmx (hx:) or a Script file",
   ] {
     #expect(library.contains(words), "\(words)")
+  }
+}
+
+/// A protocol TypedHTML adds that refines `Node` needs its fix written before the lint refuses it.
+@Test func eachNodeProtocolHasItsFix() {
+  #expect(Set(nodeProtocolFixes.keys) == nodeProtocolNames)
+}
+
+/// The lint's literal rule refuses what the library's traps refuse: each name of every byte form a check tells apart.
+@Test func theLiteralChecksTakeWhatTheLibrarysTake() {
+  let bytes: [UInt8] = [
+    0x00, 0x09, 0x0A, 0x0C, 0x0D, 0x1F, 0x20, 0x22, 0x27, 0x2D, 0x2E, 0x2F, 0x30, 0x3C, 0x3D, 0x3E,
+    0x41, 0x5A,
+    0x5F, 0x61, 0x7A, 0x7F, 0xC3,
+  ]
+  var names = ["", "data-", "data-x", "datax", "é", "a\u{0B}b"]
+  for byte in bytes {
+    for form in [[byte], [0x61, byte], [byte, 0x61], [0x61, byte, 0x62]] {
+      names.append(String(decoding: form, as: UTF8.self))
+    }
+  }
+  for name in names {
+    #expect(SourceRules.isOneToken(name) == TypedHTML.isOneToken(name), "\(name.debugDescription)")
+    #expect(
+      SourceRules.isAttributeNameSyntax(name) == TypedHTML.isAttributeNameSyntax(name),
+      "\(name.debugDescription)")
+    #expect(
+      SourceRules.isDataAttributeName(name) == TypedHTML.isDataAttributeName(name),
+      "\(name.debugDescription)")
   }
 }

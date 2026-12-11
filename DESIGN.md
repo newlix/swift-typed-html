@@ -445,7 +445,8 @@ writes the same pages, rendering the same bytes, as parts.
     (`ElementNames.generated.swift`) and of the types the scanned files declare `FlowPart` or `PhrasingPart` (a part's
     init builds its content where it is called). A closure is a body of its own, as it is its own frame. Part names
     are gathered over all the paths of one run and the files of `--parts-from`, so a part a target calls from a module
-    it depends on counts too.
+    it depends on counts too; so are the type names they declare, which the consumer rules below read as the site's
+    own, so `--parts-from` never names TypedHTML.
 
     Its need: decisions 31 and 37 measured that a one-expression page costs a debug frame and a type check that grow
     with its size, the type check faster than linearly, and that parts are the remedy; nothing refused the large
@@ -508,16 +509,23 @@ writes the same pages, rendering the same bytes, as parts.
 
     A body's or a shape's refusal ends `(see <file>:<line>)`, the first `FlowPart` or `PhrasingPart` declaration the
     run finds, in the files it scans by path, excluded ones left out, else in those of `--parts-from`; with none, no
-    `(see …)`. Found, not named in an
-    option, so there is no path to keep in step with a moved file: a part's shape is the consumer's kit's, and the
-    target or the module it depends on holds one wherever it has parts.
+    `(see …)`. Found, not named in an option, so there is no path to keep in step with a moved file: a part's shape is
+    the consumer's kit's, and the target or the module it depends on holds one wherever it has parts.
 
-    **A node of the site's own is refused**: a declaration (`struct`, `enum`, `class`, `actor` or an `extension`)
-    whose inheritance clause names `Node`, `Metadata`, `Flow`, `PhrasingOrHeading`, `Phrasing` or `Heading`, bare or
-    as `TypedHTML.<name>`: `<file>:<line>: error: <name> conforms to <Protocol>, whose content check() cannot see:
-    conform to FlowPart (or PhrasingPart) and give its content`, at the keyword's line. Its `render(into:)` writes
-    what the page check cannot walk, which decision 36 lets pass; a part gives its content as typed nodes the check
-    reads. A generic parameter's constraint (`List<Item: Flow>: FlowPart`) and a `where` clause are not the type's
+    **A node of the site's own is refused**: a declaration (`struct`, `enum`, `class`, `actor`, `extension` or
+    `protocol`) whose inheritance clause names one of TypedHTML's public protocols refining `Node` but `FlowPart` and
+    `PhrasingPart` (`nodeProtocolNames`, generated from its sources: `Node`, `Metadata`, `Flow`,
+    `PhrasingOrHeading`, `Phrasing`, `Heading`, `TableCell`, `SelectOption`, `SVGContent`), bare or as
+    `TypedHTML.<name>`: `<file>:<line>: error: <name> conforms to <Protocol>, whose content check() cannot see:
+    <fix>` (`refines` for a protocol, as each type conforming to it would be a node), at the keyword's line. Its
+    `render(into:)` writes what the page check cannot walk, which decision 36 lets pass. The fix is the one way that
+    protocol's content is written: a part's content for `Node`, `Flow`, `PhrasingOrHeading` and `Phrasing`
+    (`conform to FlowPart (or PhrasingPart) and give its content`); for the rest, which no part conforms to, a
+    function returning the elements, given to the field that takes them (`Head(children:)` for `Metadata`, the
+    `H1`…`H6` for `Heading`, `Tr(cells:)`, `Select(options:)`, `SVG(children:)` or `G(children:)`). A test holds a
+    fix for each generated name, so a protocol TypedHTML adds is refused only once its fix is written. The part
+    finder reads the same inheritance clause, after the name and its generic parameters and before `where` or `{`:
+    a generic parameter's constraint (`List<Item: Flow>: FlowPart`) and a `where` clause are not the type's
     conformance.
 
     **A literal the first render would trap on is refused** at its line with the library's trap text: an element's
@@ -532,34 +540,40 @@ writes the same pages, rendering the same bytes, as parts.
     as the check lets pass what it cannot read (36). A trap's place is a line in a test run; the build's is the same
     line before any run.
 
-    Both rules judge a consumer's sources, so they apply in a run given `--target`, which the plugin always gives;
-    the gate's run on `Sources/TypedHTML` and `Tests/TypedHTMLTests` gives none, as the library declares those
-    conformances itself and its tests declare a node of a site's own (`PageCheckTests`' `Badge`, `StackTests`'
+    A name the run's files or those of `--parts-from` declare as a type or protocol (a site's own `Node`, its own
+    `Attribute`) is the site's when written bare, so neither rule reads it as TypedHTML's; written
+    `TypedHTML.<name>`, it is TypedHTML's. Both rules judge a consumer's sources, so they apply in a run given
+    `--target`, which the plugin always gives, and a run's passing summary ends `consumer rules off: no --target`
+    without one; the gate's run on `Sources/TypedHTML` and `Tests/TypedHTMLTests` gives none, as the library declares
+    those conformances itself and its tests declare a node of a site's own (`PageCheckTests`' `Badge`, `StackTests`'
     `Opaque`) and write trapping literals (`AttributeTests`) to hold its fallback and its traps. Not an import rule:
-    the tests import TypedHTML as a consumer does.
+    the tests import TypedHTML as a consumer does. The literal rule's name checks repeat the library's predicates
+    (`isOneToken`, `isAttributeNameSyntax`, `isDataAttributeName`), and a test compares the two over every byte form
+    they tell apart.
 
     **The plugin.** A SwiftPM build tool plugin runs `typedhtml-lint` over the target's Swift files as one build
-    command, every module it depends on given with `--parts-from`; each refusal is a line `<file>:<line>: error:
-    <message>`, which the build prints as the compiler's errors are, and its exit status fails the build. The command's
-    inputs are those files, so it runs again when one changes and not on a build that changed none (seen: no run on a
-    second `swift build`, one after a `touch`). A build tool plugin on the command line asks no permission; macOS runs
-    it in a sandbox that may read the package. Its one option is a file, `typedhtml-lint.txt` beside the manifest
-    `--manifest` names, read when it is there: a line each, `--exclude <path>=<reason>`, paths from its folder. A file
-    and not the manifest, as a build tool plugin takes no arguments from its use site; and not a command-line option
-    too, so a file left out is said in one place. The plugin declares it an input when it is there (an input that is
-    not fails the build), so an edit runs the command again. A line naming no file or a folder is refused at that
+    command, every module it depends on given with `--parts-from` but TypedHTML (it declares no part, and its names read
+    from a module would be the site's own); each refusal is a line `<file>:<line>: error: <message>`, which the build
+    prints as the compiler's errors are, and its exit status fails the build. The command's inputs are those files, so
+    it runs again when one changes and not on a build that changed none (seen: no run on a second `swift build`, one
+    after a `touch`). A build tool plugin on the command line asks no permission; macOS runs it in a sandbox that may
+    read the package. Its one option is a file, `typedhtml-lint.txt` beside the manifest `--manifest` names, read when
+    it is there: a line each, `--exclude <path>=<reason>`, paths from its folder, compared with a scanned path with `.`,
+    `..` and repeated `/` resolved as written (`--manifest ./Package.swift` and a scan of `Sources` name one file). A
+    file and not the manifest, as a build tool plugin takes no arguments from its use site; and not a command-line
+    option too, so a file left out is said in one place. The plugin declares it an input when it is there (an input that
+    is not fails the build), so an edit runs the command again. A line naming no file or a folder is refused at that
     line, as written: `<config>:<line>: error: --exclude <path>: no such file` (`… is a folder; name each file`); an
-    excluded file the run does not scan is left to the run that does, as the plugin runs once a target. A usage
-    error with a place is printed at it as the compiler's errors are; one without, after `typedhtml-lint:`, and an
-    unknown option (`--help` too) with the usage line below. On a failure SwiftPM also prints the command line it
-    ran, the sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a
-    package depending on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its
-    `Kit` target declares, so it is over the limit only as the plugin reads `Kit`, whose part the refusal names;
-    another file of 120 is excluded; a third declares a `Phrasing` of its own and a class literal with a space. The
-    build fails with the first's line and `(see <Kit's Card.swift>:3)`, the third's two, and not the second's, on
-    macOS and in the Linux container. The executable stays, for the gates that run it on paths (this package's own,
-    as its library target holds no plugin: a consumer building TypedHTML would run it on TypedHTML) and for
-    `--counts`.
+    excluded file the run does not scan is left to the run that does, as the plugin runs once a target. A usage error
+    with a place is printed at it as the compiler's errors are; one without, after `typedhtml-lint:`, and an unknown
+    option (`--help` too) with the usage line below. On a failure SwiftPM also prints the command line it ran, the
+    sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a package depending
+    on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its `Kit` target declares,
+    so it is over the limit only as the plugin reads `Kit`, whose part the refusal names; another file of 120 is
+    excluded; a third declares a `Phrasing` of its own and a class literal with a space. The build fails with the
+    first's line and `(see <Kit's Card.swift>:3)`, the third's two, and not the second's, on macOS and in the Linux
+    container. The executable stays, for the gates that run it on paths (this package's own, as its library target holds
+    no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
     is 31 elements and swift-ciderui's at af7c919 20, and a lower limit has no measured harm behind it.

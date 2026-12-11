@@ -46,13 +46,14 @@ func attributeNamesSource(elements: String, svg: String, hx: String) throws -> S
         description: "\(svgPath): an SVGCommon call other than element: \"<name>\", typed: [...]")
     }
     let name = String(arguments[element.upperBound..<typed.lowerBound])
-    // SVGCommon's own: each typed parameter, then what `leftOut:` names, as its init builds them.
-    var own = try stringList(after: "typed: [", in: String(arguments), file: svgPath).map {
-      (key: $0, value: "pass it as \($0):")
-    }
+    // SVGCommon's own: each typed parameter, then what `leftOut:` names that typed does not, as its init lets a
+    // typed name's fix win.
+    let typedNames = try stringList(after: "typed: [", in: String(arguments), file: svgPath)
+    var own = typedNames.map { (key: $0, value: "pass it as \($0):") }
     if let leftOut = arguments.range(of: "leftOut: ") {
       let constant = arguments[leftOut.upperBound...].prefix { $0 != "," }
       own += try stringMap(after: "let \(constant): [String: String] = [", in: svg, file: svgPath)
+        .filter { !typedNames.contains($0.key) }
     }
     rows.append(
       row(name, own: own, globals: "svgTypedGlobals", aria: arguments.contains("aria: true")))
@@ -89,54 +90,84 @@ private func quoted(_ text: String) -> String {
     + "\""
 }
 
-/// The `"key": "value"` pairs between `marker` and the line that closes it.
+/// The `"key": "value"` pairs of the `[…]` that `marker` opens.
 private func stringMap(after marker: String, in text: String, file: String) throws
   -> [(key: String, value: String)]
 {
-  guard let start = text.range(of: marker) else {
-    throw SpecError(description: "\(file): no \(marker)…] for attributeNamesSource to read")
+  let strings = try stringList(after: marker, in: text, file: file)
+  guard strings.count % 2 == 0 else {
+    throw SpecError(description: "\(file): \(marker)…] holds a key with no value")
   }
-  let strings = quotedStrings(in: text[start.upperBound...].prefix { $0 != "]" })
-  return stride(from: 0, to: strings.count - 1, by: 2).map { (strings[$0], strings[$0 + 1]) }
-}
-
-/// Each quoted string, its escapes undone.
-private func quotedStrings(in text: Substring) -> [String] {
-  var strings: [String] = []
-  var current: String?
-  var escaped = false
-  for character in text {
-    if var inside = current {
-      if escaped {
-        inside.append(character)
-        escaped = false
-      } else if character == "\\" {
-        escaped = true
-      } else if character == "\"" {
-        strings.append(inside)
-        current = nil
-        continue
-      } else {
-        inside.append(character)
-      }
-      current = inside
-    } else if character == "\"" {
-      current = ""
-    }
-  }
-  return strings
+  return stride(from: 0, to: strings.count, by: 2).map { (strings[$0], strings[$0 + 1]) }
 }
 
 private func setSource(_ name: String, _ values: [String]) -> String {
   "let \(name): Set<String> = [\n" + values.map { "  \"\($0)\",\n" }.joined() + "]\n\n"
 }
 
-/// The quoted strings between `marker` and the next `]`.
+/// The strings of the `[…]` that `marker` opens, to its `]` outside any string: each quoted one, its escapes undone,
+/// and each name as the string constant `let <name> = "…"` of `text`.
 private func stringList(after marker: String, in text: String, file: String) throws -> [String] {
   guard let start = text.range(of: marker) else {
     throw SpecError(description: "\(file): no \(marker)…] for attributeNamesSource to read")
   }
-  let list = text[start.upperBound...].prefix { $0 != "]" }
-  return list.split(separator: "\"", omittingEmptySubsequences: false).enumerated()
-    .filter { $0.offset % 2 == 1 }.map { String($0.element) }
+  var strings: [String] = []
+  var depth = 1
+  var index = start.upperBound
+  while index < text.endIndex {
+    let character = text[index]
+    if character == "\"" {
+      let read = quotedString(in: text, at: index)
+      strings.append(read.string)
+      index = read.end
+      continue
+    }
+    if isNameCharacter(character) {
+      let end = text[index...].firstIndex { !isNameCharacter($0) } ?? text.endIndex
+      let name = String(text[index..<end])
+      guard let constant = text.range(of: "let \(name) = \"") else {
+        throw SpecError(
+          description:
+            "\(file): \(name) in \(marker)…] is no string constant attributeNamesSource reads")
+      }
+      strings.append(quotedString(in: text, at: text.index(before: constant.upperBound)).string)
+      index = end
+      continue
+    }
+    if character == "[" { depth += 1 }
+    if character == "]" {
+      depth -= 1
+      if depth == 0 { return strings }
+    }
+    index = text.index(after: index)
+  }
+  throw SpecError(description: "\(file): \(marker)… has no closing ]")
+}
+
+private func isNameCharacter(_ character: Character) -> Bool {
+  character.isLetter || character.isNumber || character == "_"
+}
+
+/// The string literal whose opening quote is at `quote`, its escapes undone, and the index after its closing quote.
+private func quotedString(in text: String, at quote: String.Index) -> (
+  string: String, end: String.Index
+) {
+  var string = ""
+  var escaped = false
+  var index = text.index(after: quote)
+  while index < text.endIndex {
+    let character = text[index]
+    index = text.index(after: index)
+    if escaped {
+      string.append(character)
+      escaped = false
+    } else if character == "\\" {
+      escaped = true
+    } else if character == "\"" {
+      break
+    } else {
+      string.append(character)
+    }
+  }
+  return (string, index)
 }

@@ -357,12 +357,14 @@ public struct G: SVGContent, WalkedNode {
   }
 }
 
+private let defsDrawsNothing = "Defs draws nothing: give it to the shapes inside"
+
 private let defsLeftOut: [String: String] = [
-  "fill": "Defs draws nothing: give it to the shapes inside",
-  "stroke": "Defs draws nothing: give it to the shapes inside",
-  "stroke-width": "Defs draws nothing: give it to the shapes inside",
-  "stroke-linecap": "Defs draws nothing: give it to the shapes inside",
-  "stroke-linejoin": "Defs draws nothing: give it to the shapes inside",
+  "fill": defsDrawsNothing,
+  "stroke": defsDrawsNothing,
+  "stroke-width": defsDrawsNothing,
+  "stroke-linecap": defsDrawsNothing,
+  "stroke-linejoin": defsDrawsNothing,
 ]
 
 public struct Defs: SVGContent, WalkedNode {

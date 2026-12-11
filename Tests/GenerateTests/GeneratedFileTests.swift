@@ -54,6 +54,58 @@ import Testing
   }
 }
 
+/// SVGCommon's own: each typed parameter, then each left-out name typed does not hold, as its init lets typed win;
+/// a value is a literal or a string constant of the file, and a `]` inside a string does not end the table.
+@Test func anSVGElementsLeftOutTableIsReadAsTheLibraryWritesIt() throws {
+  let elements = try Emitter(spec: readSpec(root: packageRoot)).source
+  let hx = try String(contentsOfFile: packageRoot + "/Sources/TypedHTML/Hx.swift", encoding: .utf8)
+  func svg(_ leftOut: String) -> String {
+    #"""
+    private let svgTypedAttributes: [String: String] = [
+      "fill": "pass it as fill:",
+    ]
+
+    private let boxText = "a box: give it [inside]"
+    private let boxLeftOut: [String: String] = [
+    \#(leftOut)
+    ]
+
+    public struct Box: SVGContent, WalkedNode {
+      init() {
+        let common = SVGCommon(
+          element: "Box", typed: ["fill", "width"], leftOut: boxLeftOut, id: id, aria: true)
+      }
+    }
+    """#
+  }
+  let source = try attributeNamesSource(
+    elements: elements,
+    svg: svg(#""fill": "dup", "stroke": boxText, "stroke-width": "Box \"x\" has [none]","#), hx: hx)
+  #expect(
+    source.contains(
+      #"  "Box": TypedAttributes(own: ["fill": "pass it as fill:", "width": "pass it as width:", "stroke": "a box: give it [inside]", "stroke-width": "Box \"x\" has [none]"], globals: svgTypedGlobals, aria: true),"#
+        + "\n"))
+  #expect(throws: SpecError.self) {
+    try attributeNamesSource(elements: elements, svg: svg(#""stroke": missingText,"#), hx: hx)
+  }
+}
+
+/// Each public protocol refining `Node`, through any other, but a part's.
+@Test func theNodeProtocolsAreThoseRefiningNodeButAPartsOwn() throws {
+  let sources = [
+    "public protocol Node: Sendable {\n  func render()\n}\npublic protocol Flow: Node {}\n",
+    "public protocol Tile: Flow, Sendable {}\npublic protocol FlowPart: Flow {\n}\npublic protocol Other {}\n",
+    "protocol Hidden: Node {}\npublic protocol Cell: Tile where Self: Sendable {}\n",
+  ]
+  #expect(nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
+  let source = try elementNamesSource(
+    root: packageRoot, elements: Emitter(spec: readSpec(root: packageRoot)).source)
+  #expect(
+    source.contains(
+      #"package let nodeProtocolNames: Set<String> = ["Flow", "Heading", "Metadata", "Node", "Phrasing", "PhrasingOrHeading", "SVGContent", "SelectOption", "TableCell"]"#
+        + "\n"))
+}
+
 @Test func theElementNamesAreEveryElementType() throws {
   let source = try elementNamesSource(
     root: packageRoot, elements: Emitter(spec: readSpec(root: packageRoot)).source)

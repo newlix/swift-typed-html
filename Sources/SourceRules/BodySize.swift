@@ -25,23 +25,15 @@ struct ElementCall {
   let firstToken: Int
 }
 
-/// Each type declared `FlowPart` or `PhrasingPart`, at its keyword's line, in the order written.
+/// Each type whose inheritance clause names `FlowPart` or `PhrasingPart`, by the name its call writes, at its
+/// keyword's line, in the order written.
 package func partDeclarations(in tokens: [Token]) -> [(name: String, line: Int)] {
-  var declarations: [(name: String, line: Int)] = []
-  for (index, token) in tokens.enumerated()
-  where token.kind == .word && typeKeywords.contains(token.text) && index + 1 < tokens.count {
-    let name = tokens[index + 1]
-    guard name.kind == .word else { continue }
-    var position = index + 2
-    while position < tokens.count, tokens[position].text != "{", tokens[position].text != "}" {
-      if partProtocols.contains(tokens[position].text) {
-        declarations.append((name.text, token.line))
-        break
+  declarations(in: tokens).filter { declaration in
+    declaration.keyword != "protocol"
+      && declaration.inherited.contains {
+        typedHTMLName($0, declared: []).map(partProtocols.contains) ?? false
       }
-      position += 1
-    }
-  }
-  return declarations
+  }.map { ($0.callName, $0.line) }
 }
 
 package func bodySizes(_ tokens: [Token], builders: Set<String>) -> [BodySize] {
@@ -256,14 +248,12 @@ struct CallTree {
   }
 }
 
-private let typeKeywords: Set<String> = ["struct", "enum", "class", "actor", "extension"]
 private let partProtocols: Set<String> = ["FlowPart", "PhrasingPart"]
 
 /// The words after which the next `{` opens a block of the body around it, not a body: a type's scope too.
-private let blockKeywords: Set<String> = [
+private let blockKeywords = typeKeywords.union([
   "if", "guard", "else", "for", "while", "repeat", "do", "catch", "switch", "defer",
-  "struct", "enum", "class", "actor", "extension", "protocol",
-]
+])
 
 /// An accessor, whose `{` opens a block of its property's body.
 private let accessors: Set<String> = ["get", "set", "willSet", "didSet", "_read", "_modify"]
@@ -272,10 +262,9 @@ private let accessors: Set<String> = ["get", "set", "willSet", "didSet", "_read"
 private let patternBefore: Set<String> = ["if", "guard", "while", "case", ",", "catch", "(", "for"]
 
 /// The words that start a declaration and so end the stored property initializer before them.
-private let declarationStarts: Set<String> = [
-  "var", "let", "func", "init", "deinit", "subscript", "case", "struct", "enum", "class", "actor",
-  "extension", "protocol", "typealias",
-]
+private let declarationStarts = typeKeywords.union([
+  "var", "let", "func", "init", "deinit", "subscript", "case", "typealias",
+])
 
 private struct BodyCounter: ~Copyable {
   enum Frame {

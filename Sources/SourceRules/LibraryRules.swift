@@ -56,7 +56,7 @@ public func sourceFindings(_ tokens: [Token], allowedImports: Set<String> = []) 
       pendingType = nil
     case "}":
       if scopes.count > 1 { scopes.removeLast() }
-    case "struct", "enum", "class", "actor", "extension", "protocol":
+    case _ where typeKeywords.contains(token.text):
       guard let next, next.kind == .word, !keywordsAfterModifierClass.contains(next.text) else {
         break
       }

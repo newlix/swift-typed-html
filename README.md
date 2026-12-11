@@ -78,14 +78,16 @@ more than 100 elements, naming its line and the subtree to move into a part:
 /work/site/Sources/Site/Jobs.swift:12: error: jobsPage builds 141 elements in one body (limit 100): move the Section at line 15 (88 elements, class "job-list") into a part, e.g. JobList
 ```
 
-It refuses three or more siblings of one shape too, which one part mapped over an array writes once; both refusals
-end with the first part it finds in the target or the modules it depends on, `(see <file>:<line>)`. It refuses a type
-of the site's own declared `Flow`, `Phrasing` or another content protocol directly, whose content the page check cannot
-see (a `FlowPart` or `PhrasingPart` gives it), and a literal the first render would trap on: an element's `id:` or
-`class:` item empty or holding whitespace, an `Attribute` name TypedHTML types (`aria-label`, `hx-get`, `onclick`), a
-`DataAttribute` name written with `data-`. A `typedhtml-lint.txt` beside the package's `Package.swift` takes
-`--exclude <path>=<reason>`, a line per file left out. `swift run typedhtml-lint --counts <path>...` prints each
-body's count. The plugin also refuses a target that does not build with warnings as errors
-(`swiftSettings: [.treatAllWarnings(as: .error)]`), as `Words` written into a `String` is refused only by a warning.
+It refuses three or more siblings of one shape too, which one part mapped over an array writes once; both refusals end
+with the first part it finds in the target or the modules it depends on, `(see <file>:<line>)`. It refuses a type or
+protocol of the site's own declared `Flow`, `Phrasing`, `TableCell` or another of TypedHTML's node protocols directly,
+whose content the page check cannot see (a `FlowPart`, `PhrasingPart` or a function returning the elements gives it),
+and a literal the first render would trap on: an element's `id:` or `class:` item empty or holding whitespace, an
+`Attribute` name TypedHTML refuses (`aria-label`, `hx-get`, `onclick`), a `DataAttribute` name written with `data-`. A
+name the site declares itself (its own `Node` or `Attribute`) is its own, unless written `TypedHTML.<name>`. A
+`typedhtml-lint.txt` beside the package's `Package.swift` takes `--exclude <path>=<reason>`, a line per file left out.
+`swift run typedhtml-lint --counts <path>...` prints each body's count. The plugin also refuses a target that does not
+build with warnings as errors (`swiftSettings: [.treatAllWarnings(as: .error)]`), as `Words` written into a `String` is
+refused only by a warning.
 
 `DESIGN.md` holds the decisions and their reasons.

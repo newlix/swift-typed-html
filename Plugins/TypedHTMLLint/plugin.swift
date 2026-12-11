@@ -10,7 +10,11 @@ struct TypedHTMLLint: BuildToolPlugin {
     guard let module = target.sourceModule else { return [] }
     let sources = module.sourceFiles(withSuffix: "swift").map(\.url)
     guard !sources.isEmpty else { return [] }
-    let dependencies = module.recursiveTargetDependencies.compactMap(\.sourceModule)
+    // TypedHTML's own names are TypedHTML's: read with --parts-from, a module's declarations are the site's own, which
+    // the consumer rules then let pass (decision 40). It declares no part.
+    let dependencies = module.recursiveTargetDependencies.compactMap(\.sourceModule).filter {
+      $0.name != "TypedHTML"
+    }
     let manifest = context.package.directoryURL.appending(path: "Package.swift")
     let config = context.package.directoryURL.appending(path: "typedhtml-lint.txt")
     let arguments =

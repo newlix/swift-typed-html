@@ -1,85 +1,52 @@
 // Decision 40's rules over a consumer's sources, which a run given a target applies: a node the page check cannot see,
 // and a literal TypedHTML would trap on at the first render, refused by the build.
 
-/// The conformance and literal refusals of one file.
-func consumerFindings(_ tokens: [Token]) -> [Finding] {
-  (conformanceFindings(tokens) + literalFindings(tokens)).sorted { $0.line < $1.line }
+/// The conformance and literal refusals of one file. `declared` holds the type names the run's files declare, which
+/// written bare are the site's own, not TypedHTML's.
+func consumerFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
+  conformanceFindings(tokens, declared: declared) + literalFindings(tokens, declared: declared)
 }
 
-/// The protocols a site's own type takes only through a part: a node of its own renders what `check()` cannot see
-/// (decision 36 lets it pass).
-private let nodeProtocols: Set<String> = [
-  "Node", "Metadata", "Flow", "PhrasingOrHeading", "Phrasing", "Heading",
-]
+/// The names a run's files declare as a type or protocol of their own (an extension declares none).
+func declaredTypeNames(_ tokens: [Token]) -> Set<String> {
+  Set(declarations(in: tokens).filter { $0.keyword != "extension" }.map(\.name))
+}
 
-private let declarationKeywords: Set<String> = ["struct", "enum", "class", "actor", "extension"]
+/// Each of `nodeProtocolNames` with the fix its refusal names: a node of a site's own renders what `check()` cannot
+/// see (decision 36 lets it pass), so its content is a part's, or the elements a function returns.
+package let nodeProtocolFixes: [String: String] = {
+  let part = "conform to FlowPart (or PhrasingPart) and give its content"
+  return [
+    "Node": part, "Flow": part, "PhrasingOrHeading": part, "Phrasing": part,
+    "Metadata":
+      "build its elements in a function returning [any Metadata] and give them to Head(children:)",
+    "Heading":
+      "write a function that returns the H1…H6 element, its children a PhrasingPart if they repeat",
+    "TableCell": "write a function that returns the Td or Th, and give it to Tr(cells:)",
+    "SelectOption":
+      "write a function that returns the Option, Optgroup or Hr, and give it to Select(options:)",
+    "SVGContent":
+      "write a function that returns the shapes, and give them to SVG(children:) or G(children:)",
+  ]
+}()
 
-/// The words after `class` that make it a modifier, not a declaration.
-private let notTypeNames: Set<String> = [
-  "func", "var", "let", "subscript", "init", "deinit", "typealias", "case", "static", "final",
-]
-
-/// A declaration's inheritance clause, from its `:` to its `{` or `where`, naming one of `nodeProtocols` (written bare
-/// or as `TypedHTML.<name>`); a generic parameter's constraint (`List<Item: Flow>`) is not the type's conformance.
-private func conformanceFindings(_ tokens: [Token]) -> [Finding] {
+/// A declaration whose inheritance clause names one of `nodeProtocolFixes`' protocols, bare or as
+/// `TypedHTML.<name>`: a protocol refining one too, as each type conforming to it would be a node.
+private func conformanceFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   var found: [Finding] = []
-  for (index, keyword) in tokens.enumerated()
-  where keyword.kind == .word && declarationKeywords.contains(keyword.text)
-    && (index == 0 || tokens[index - 1].text != ".")
-  {
-    var position = index + 1
-    guard position < tokens.count, tokens[position].kind == .word,
-      !notTypeNames.contains(tokens[position].text)
-    else { continue }
-    var name = tokens[position].text
-    position += 1
-    while position + 1 < tokens.count, tokens[position].text == ".",
-      tokens[position + 1].kind == .word
-    {
-      name += "." + tokens[position + 1].text
-      position += 2
-    }
-    position = afterAngles(from: position, in: tokens)
-    guard position < tokens.count, tokens[position].text == ":" else { continue }
-    position += 1
-    while position < tokens.count, !["{", "where"].contains(tokens[position].text) {
-      let word = tokens[position]
-      let qualified =
-        position >= 2 && tokens[position - 1].text == "."
-        && tokens[position - 2].text == "TypedHTML"
-      if word.kind == .word, nodeProtocols.contains(word.text),
-        tokens[position - 1].text != "." || qualified
-      {
-        found.append(
-          Finding(
-            rule: .consumer, line: keyword.line,
-            text:
-              "\(name) conforms to \(word.text), whose content check() cannot see: conform to FlowPart (or PhrasingPart) and give its content"
-          ))
-      }
-      position = afterAngles(from: position + 1, in: tokens)
+  for declaration in declarations(in: tokens) {
+    for written in declaration.inherited {
+      guard let name = typedHTMLName(written, declared: declared),
+        let fix = nodeProtocolFixes[name]
+      else { continue }
+      let verb = declaration.keyword == "protocol" ? "refines" : "conforms to"
+      found.append(
+        Finding(
+          rule: .consumer, line: declaration.line,
+          text: "\(declaration.name) \(verb) \(name), whose content check() cannot see: \(fix)"))
     }
   }
   return found
-}
-
-/// The position after a `<…>` starting at `position` (the lexer joins `>>` and `>:`'s neighbors into one symbol), or
-/// `position` itself where none starts.
-private func afterAngles(from position: Int, in tokens: [Token]) -> Int {
-  guard position < tokens.count, tokens[position].kind == .symbol,
-    tokens[position].text.hasPrefix("<")
-  else { return position }
-  var depth = 0
-  var current = position
-  while current < tokens.count {
-    let token = tokens[current]
-    if token.kind == .symbol {
-      depth += token.text.filter { $0 == "<" }.count - token.text.filter { $0 == ">" }.count
-    }
-    current += 1
-    if depth <= 0 { break }
-  }
-  return current
 }
 
 /// An open `(` or `[`: `callee` the name written before a `(`, `label` the argument label before a `[`.
@@ -92,7 +59,7 @@ private struct Open {
 /// Plain string literals (no escape, no interpolation, one line) TypedHTML traps on at the first render: an element's
 /// `id:` or a `class:` item empty or with whitespace, an `Attribute` or `DataAttribute` name it refuses. Where the
 /// literal's place is not one of those forms it passes, as the page check lets pass what it cannot read (decision 36).
-private func literalFindings(_ tokens: [Token]) -> [Finding] {
+private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   var found: [Finding] = []
   var open: [Open] = []
   for (index, token) in tokens.enumerated() {
@@ -104,7 +71,9 @@ private func literalFindings(_ tokens: [Token]) -> [Finding] {
     }
     switch token.text {
     case "(":
-      open.append(Open(index: index, callee: callee(before: index, in: tokens), label: nil))
+      open.append(
+        Open(
+          index: index, callee: callee(before: index, in: tokens, declared: declared), label: nil))
     case "[":
       let label =
         index >= 2 && tokens[index - 1].text == ":" ? tokens[index - 2].text : nil
@@ -118,10 +87,13 @@ private func literalFindings(_ tokens: [Token]) -> [Finding] {
   return found
 }
 
-/// The name a call's `(` at `index` follows: a word not after a `.`, or after `TypedHTML.`.
-private func callee(before index: Int, in tokens: [Token]) -> String? {
+/// TypedHTML's type a call's `(` at `index` follows: a word not after a `.` that the site does not declare
+/// (`declared`), or one after `TypedHTML.`.
+private func callee(before index: Int, in tokens: [Token], declared: Set<String>) -> String? {
   guard index >= 1, tokens[index - 1].kind == .word else { return nil }
-  guard index >= 2, tokens[index - 2].text == "." else { return tokens[index - 1].text }
+  guard index >= 2, tokens[index - 2].text == "." else {
+    return typedHTMLName(tokens[index - 1].text, declared: declared)
+  }
   return index >= 3 && tokens[index - 3].text == "TypedHTML" ? tokens[index - 1].text : nil
 }
 
@@ -143,7 +115,7 @@ private func literalRefusal(at index: Int, in tokens: [Token], open: [Open]) -> 
   switch tokens[index - 2].text {
   case "id"
   where isArgument && top.label == nil && elementTypeNames.contains(top.callee ?? "")
-    && !isToken(text):
+    && !isOneToken(text):
     return
       "ID \"\(text)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
   case "name" where isArgument && tokens[index - 3].text == "(" && next == ",":
@@ -159,26 +131,33 @@ private func literalRefusal(at index: Int, in tokens: [Token], open: [Open]) -> 
   default:
     guard top.label == "class", ["[", ","].contains(previous), [",", "]"].contains(next),
       open.count >= 2, elementTypeNames.contains(open[open.count - 2].callee ?? ""),
-      !isToken(text)
+      !isOneToken(text)
     else { return nil }
     return
       "Class \"\(text)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
   }
 }
 
-/// Not empty and without the ASCII whitespace `ID` and `Class` refuse.
-private func isToken(_ text: String) -> Bool {
+/// Not empty and without the ASCII whitespace `ID` and `Class` refuse (TypedHTML's `isOneToken`).
+package func isOneToken(_ text: String) -> Bool {
   !text.isEmpty && !text.utf8.contains { [0x20, 0x09, 0x0A, 0x0C, 0x0D].contains($0) }
 }
 
-/// `DataAttribute.init`'s trap.
-private func dataAttributeRefusal(_ name: String) -> String? {
-  let valid =
-    !name.isEmpty && !name.hasPrefix("data-")
+/// What `DataAttribute.init` takes (TypedHTML's `isDataAttributeName`).
+package func isDataAttributeName(_ name: String) -> Bool {
+  !name.isEmpty && !name.hasPrefix("data-")
     && name.utf8.allSatisfy {
       (0x61...0x7A).contains($0) || (0x30...0x39).contains($0) || [0x2D, 0x5F, 0x2E].contains($0)
     }
-  return valid
+}
+
+/// What the HTML syntax takes as a name, which `Attribute.init` requires (TypedHTML's `isAttributeNameSyntax`).
+package func isAttributeNameSyntax(_ name: String) -> Bool {
+  !name.isEmpty && name.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }
+}
+
+private func dataAttributeRefusal(_ name: String) -> String? {
+  isDataAttributeName(name)
     ? nil
     : "DataAttribute name \"\(name)\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
 }
@@ -186,9 +165,7 @@ private func dataAttributeRefusal(_ name: String) -> String? {
 /// `Attribute.init`'s traps, then those of `element`'s `attributes:` (TypedHTML's `checkUntyped`) in its order. With no
 /// element read (`nil`, or a site's own part), only what every element refuses.
 private func attributeRefusal(_ name: String, element: String?) -> String? {
-  if name.isEmpty
-    || name.utf8.contains(where: { $0 <= 0x20 || $0 == 0x7F || forbiddenInName.contains($0) })
-  {
+  if !isAttributeNameSyntax(name) {
     return
       "Attribute name \"\(name)\": a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
   }

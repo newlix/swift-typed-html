@@ -30,6 +30,8 @@ let package = Package(
     .plugin(name: "TypedHTMLLint", capability: .buildTool(), dependencies: ["typedhtml-lint"]),
     .testTarget(name: "TypedHTMLTests", dependencies: ["TypedHTML"], swiftSettings: gated),
     .testTarget(name: "GenerateTests", dependencies: ["generate"], swiftSettings: gated),
-    .testTarget(name: "SourceRulesTests", dependencies: ["SourceRules"], swiftSettings: gated),
+    // TypedHTML: its name checks, which the lint's literal rule repeats, compared in a test.
+    .testTarget(
+      name: "SourceRulesTests", dependencies: ["SourceRules", "TypedHTML"], swiftSettings: gated),
   ]
 )

@@ -17,7 +17,7 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
 
   func check(at site: CallSite) {
     site.require(
-      !value.isEmpty && !value.utf8.contains(where: isASCIIWhitespace),
+      isOneToken(value),
       "ID \"\(value)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
     )
   }
@@ -37,7 +37,7 @@ public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
 
   func check(at site: CallSite) {
     site.require(
-      !name.isEmpty && !name.utf8.contains(where: isASCIIWhitespace),
+      isOneToken(name),
       "Class \"\(name)\": a Class is one class name; write each as its own value, as in [\"card\", \"wide\"]"
     )
   }
@@ -223,6 +223,11 @@ public enum Alt: Hashable, Sendable {
       words.check(at: site)
     }
   }
+}
+
+/// What `ID` and `Class` take: not empty, and no ASCII whitespace.
+func isOneToken(_ text: String) -> Bool {
+  !text.isEmpty && !text.utf8.contains(where: isASCIIWhitespace)
 }
 
 /// infra's ASCII whitespace.
