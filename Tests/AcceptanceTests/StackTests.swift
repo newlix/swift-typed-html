@@ -8,7 +8,8 @@ import TypedHTML
 /// musl's default thread stack (musl 1.2.5 of the Static Linux SDK 0.1.0, decision 31).
 let muslThreadStack = 131_072
 
-func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -> Result) -> Result
+/// nil when the thread ended without a result.
+func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -> Result) -> Result?
 {
   let finished = DispatchSemaphore(value: 0)
   let box = ResultBox<Result>()
@@ -19,8 +20,7 @@ func onThread<Result: Sendable>(stackSize: Int, _ body: @escaping @Sendable () -
   thread.stackSize = stackSize
   thread.start()
   finished.wait()
-  guard let value = box.value else { preconditionFailure("the thread ended without a result") }
-  return value
+  return box.value
 }
 
 /// Unchecked: written before the semaphore is signalled, read after it is waited on.
@@ -38,22 +38,24 @@ private func nested(_ depth: Int) -> any Flow {
   return node
 }
 
-@Test func theLargePagesRenderAndCheckOnMuslsThreadStack() {
-  let got = onThread(stackSize: muslThreadStack) {
-    [largePage(), structuredPage(), interactivePage()].map {
-      [$0.render()] + $0.check().map(\.description)
-    }
-  }
+@Test func theLargePagesRenderAndCheckOnMuslsThreadStack() throws {
+  let got = try #require(
+    onThread(stackSize: muslThreadStack) {
+      [largePage(), structuredPage(), interactivePage()].map {
+        [$0.render()] + $0.check().map(\.description)
+      }
+    }, "the thread's result")
   let want = [largePage(), structuredPage(), interactivePage()].map { [$0.render()] }
   #expect(got == want)
 }
 
 /// Freeing is what still recurses: a tree at the nesting cap is built, rendered, checked and freed there.
-@Test func aTreeAtTheNestingCapIsBuiltRenderedCheckedAndFreedOnMuslsThreadStack() {
-  let (rendered, refusals) = onThread(stackSize: muslThreadStack) {
-    let tree = nested(128)
-    return (tree.render(), tree.check().map(\.description))
-  }
+@Test func aTreeAtTheNestingCapIsBuiltRenderedCheckedAndFreedOnMuslsThreadStack() throws {
+  let (rendered, refusals) = try #require(
+    onThread(stackSize: muslThreadStack) {
+      let tree = nested(128)
+      return (tree.render(), tree.check().map(\.description))
+    }, "the thread's result")
   #expect(
     rendered == String(repeating: "<div>", count: 128) + "leaf"
       + String(repeating: "</div>", count: 128))

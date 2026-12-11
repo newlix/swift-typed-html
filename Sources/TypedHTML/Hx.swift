@@ -121,13 +121,13 @@ public struct Hx: Sendable {
       writer.attribute("hx-select", select?.value)
       writer.attribute("hx-vals", vals.isEmpty ? nil : json(vals))
       writer.attribute("hx-confirm", confirm)
-      writer.attribute("hx-indicator", list(indicator))
+      writer.attribute("hx-indicator", commaSeparated(indicator))
       writer.namedIDs("hx-indicator", indicator.flatMap(\.ids))
       writer.attribute("hx-push-url", pushURL?.text)
       writer.keywordPair("hx-boost", boost, on: "true", off: "false")
-      writer.attribute("hx-disabled-elt", list(disabledElt))
+      writer.attribute("hx-disabled-elt", commaSeparated(disabledElt))
       writer.namedIDs("hx-disabled-elt", disabledElt.flatMap(\.ids))
-      writer.attribute("hx-include", list(include))
+      writer.attribute("hx-include", commaSeparated(include))
       writer.namedIDs("hx-include", include.flatMap(\.ids))
       writer.attribute("hx-params", params?.text)
       writer.attribute("hx-headers", headers.isEmpty ? nil : json(headers))
@@ -135,7 +135,7 @@ public struct Hx: Sendable {
       writer.namedIDs("hx-sync", sync.map { $0.element.ids } ?? [])
     }
 
-    private func list(_ selectors: [HxSelector]) -> String? {
+    private func commaSeparated(_ selectors: [HxSelector]) -> String? {
       selectors.isEmpty ? nil : selectors.map(\.text).joined(separator: ", ")
     }
   }
@@ -515,9 +515,9 @@ private func timing(_ duration: Duration, at site: CallSite) -> String {
 }
 
 /// Keys sorted, so a page writes the same bytes (decision 35).
-private func json(_ object: [String: String]) -> String {
+private func json(_ fields: [String: String]) -> String {
   "{"
-    + object.sorted { $0.key < $1.key }.map { jsonString($0.key) + ":" + jsonString($0.value) }
+    + fields.sorted { $0.key < $1.key }.map { jsonString($0.key) + ":" + jsonString($0.value) }
     .joined(separator: ",") + "}"
 }
 

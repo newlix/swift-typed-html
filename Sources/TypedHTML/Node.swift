@@ -16,7 +16,7 @@ extension Node {
   public func render() -> String {
     var writer = HTMLWriter()
     writer.run(self)
-    return writer.string
+    return writer.html
   }
 }
 

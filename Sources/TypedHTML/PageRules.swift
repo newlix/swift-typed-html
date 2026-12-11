@@ -86,7 +86,7 @@ private func headerFooterSectioningHeading(_ element: CheckedElement) -> String?
   return nil
 }
 
-private let descendantRules: [DescendantRule] = [
+private let descendantRuleTable: [DescendantRule] = [
   // text-level-semantics.html, the a element: "Transparent, but there must be no interactive content descendant, a
   // element descendant, or descendant with the tabindex attribute specified."
   DescendantRule(ancestors: ["a"], refuses: named(["a"])),
@@ -132,18 +132,20 @@ private let descendantRules: [DescendantRule] = [
 
 /// The names an ancestor must have for a descendant rule or a label to judge an element under it, so the walk keeps
 /// those ancestors apart (`Visit.ruledAncestors`) and the rules every element meets cost no step per other ancestor.
-let ruledAncestorNames = Set(descendantRules.flatMap(\.ancestors) + ["label"])
+let ruledAncestorNames = Set(descendantRuleTable.flatMap(\.ancestors) + ["label"])
 
 private func descendantRules(_ visit: Visit) -> [Broken] {
   var broken: [Broken] = []
   let element = visit.element
   var judged: Set<Int> = []
   for ancestor in visit.ruledAncestors.reversed() {
-    for (index, rule) in descendantRules.enumerated()
+    for (index, rule) in descendantRuleTable.enumerated()
     where rule.ancestors.contains(ancestor.name) && !judged.contains(index) {
       guard let what = rule.refuses(element) else { continue }
       judged.formUnion(
-        descendantRules.indices.filter { descendantRules[$0].ancestors.contains(ancestor.name) })
+        descendantRuleTable.indices.filter {
+          descendantRuleTable[$0].ancestors.contains(ancestor.name)
+        })
       broken.append(
         (
           "\(what) inside <\(ancestor.name)>",
@@ -529,7 +531,7 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
     return []
   }
   if element.has("aria-label") || element.has("aria-labelledby") || element.has("title")
-    || namesFromContent(element)
+    || hasNameFromContent(element)
   {
     return []
   }
@@ -548,10 +550,10 @@ private func nameRules(_ visit: Visit, page: borrowing PageState) -> [Broken] {
 }
 
 /// accname-1.2.html's Name From Content: the element's text, or a descendant whose steps give a name.
-private func namesFromContent(_ element: CheckedElement) -> Bool {
+private func hasNameFromContent(_ element: CheckedElement) -> Bool {
   var pending = [element]
   while let node = pending.popLast() {
-    if node.content.text || node.content.opaque { return true }
+    if node.content.hasText || node.content.isOpaque { return true }
     for child in node.children {
       switch nameStep(child) {
       case .some(true): return true

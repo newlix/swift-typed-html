@@ -37,25 +37,27 @@ func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
   if element.description == "script" {
     for sequence in ["<!--", "<script", "</script"] {
       site.require(
-        !containsIgnoringASCIICase(text, sequence),
+        !text.containsIgnoringASCIICase(sequence),
         "InlineScript source holds \"\(sequence)\", which ends or changes the script element: write its \"<\" as \\x3C in a string (\\u003C in JSON)"
       )
     }
   } else {
     site.require(
-      !containsIgnoringASCIICase(text, "</style"),
+      !text.containsIgnoringASCIICase("</style"),
       "Style source holds \"</style\", which ends the element: write its \"<\" as \\3C in CSS")
   }
 }
 
-private func containsIgnoringASCIICase(_ text: String, _ sought: String) -> Bool {
-  let bytes = Array(text.utf8)
-  let needle = sought.utf8.map(asciiLowercased)
-  guard bytes.count >= needle.count else { return false }
-  return (0...(bytes.count - needle.count)).contains { start in
-    needle.indices.allSatisfy { offset in
-      let byte = bytes[start + offset]
-      return asciiLowercased(byte) == needle[offset]
+extension String {
+  fileprivate func containsIgnoringASCIICase(_ sought: String) -> Bool {
+    let bytes = Array(utf8)
+    let needle = sought.utf8.map(asciiLowercased)
+    guard bytes.count >= needle.count else { return false }
+    return (0...(bytes.count - needle.count)).contains { start in
+      needle.indices.allSatisfy { offset in
+        let byte = bytes[start + offset]
+        return asciiLowercased(byte) == needle[offset]
+      }
     }
   }
 }

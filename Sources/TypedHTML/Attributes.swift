@@ -128,7 +128,6 @@ func checkUntyped(
   }
 }
 
-/// What the HTML syntax takes as an attribute's name.
 func isAttributeNameSyntax(_ text: String) -> Bool {
   !text.isEmpty
     && text.utf8.allSatisfy { $0 > 0x20 && $0 != 0x7F && !forbiddenInName.contains($0) }

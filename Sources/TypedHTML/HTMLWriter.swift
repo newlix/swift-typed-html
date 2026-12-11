@@ -22,7 +22,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
 
   init() {}
 
-  var string: String {
+  var html: String {
     String(decoding: bytes, as: UTF8.self)
   }
 

@@ -51,7 +51,7 @@ struct PageWalker: ~Copyable {
   private var roots: [CheckedElement] = []
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
-  private var openContent: [(text: Bool, opaque: Bool)] = []
+  private var openContent: [(hasText: Bool, isOpaque: Bool)] = []
   /// Each part whose content is being walked, with how many elements were open around it.
   private var openParts: [(part: any Node, elements: Int)] = []
   private var stack: [Step] = []
@@ -92,15 +92,15 @@ struct PageWalker: ~Copyable {
     if let walked = node as? any WalkedNode {
       walked.walk(&self)
     } else if let part = node as? any FlowPart {
-      enter(part, part.content)
+      enterPart(part, content: part.content)
     } else if let part = node as? any PhrasingPart {
-      enter(part, part.content)
+      enterPart(part, content: part.content)
     } else if let text = node as? String {
       self.text(text)
     } else if let words = node as? Words {
       text(words.text)
     } else if !openContent.isEmpty {
-      openContent[openContent.count - 1].opaque = true
+      openContent[openContent.count - 1].isOpaque = true
     }
   }
 
@@ -114,7 +114,7 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  private mutating func enter(_ part: any Node, _ content: [any Node]) {
+  private mutating func enterPart(_ part: any Node, content: [any Node]) {
     guard !content.isEmpty else { return }
     visitAll(content)
     stack.append(.partEnd)
@@ -128,7 +128,7 @@ struct PageWalker: ~Copyable {
     guard !openContent.isEmpty, value.utf8.contains(where: { !isASCIIWhitespace($0) }) else {
       return
     }
-    openContent[openContent.count - 1].text = true
+    openContent[openContent.count - 1].hasText = true
   }
 
   mutating func enter(
@@ -143,7 +143,7 @@ struct PageWalker: ~Copyable {
     }
     open.append((name, attributes, site))
     openChildren.append([])
-    openContent.append((text: false, opaque: false))
+    openContent.append((hasText: false, isOpaque: false))
     checkNesting()
   }
 
@@ -187,7 +187,7 @@ struct PageWalker: ~Copyable {
       CheckedElement(
         name: entered.name, attributes: entered.attributes, site: entered.site,
         children: openChildren.removeLast(),
-        content: CheckedContent(text: content.text, opaque: content.opaque)))
+        content: CheckedContent(hasText: content.hasText, isOpaque: content.isOpaque)))
   }
 
   mutating func raw(ids: [String], at site: CallSite) {
@@ -232,7 +232,7 @@ final class CheckedElement {
 
   init(
     name: String, attributes: CheckedAttributes, site: CallSite, children: [CheckedElement],
-    content: CheckedContent = CheckedContent(text: false, opaque: false), rawIDs: [String] = []
+    content: CheckedContent = CheckedContent(hasText: false, isOpaque: false), rawIDs: [String] = []
   ) {
     self.name = name
     self.attributes = attributes
@@ -277,8 +277,8 @@ private struct ChildReference {
 }
 
 struct CheckedContent {
-  let text: Bool
-  let opaque: Bool
+  let hasText: Bool
+  let isOpaque: Bool
 }
 
 struct CheckedAttributes {
