@@ -45,6 +45,7 @@ func aTargetBuildingWithWarningsAsErrorsPasses(settings: String, before: String)
   ", swiftSettings: [.treatAllWarnings(as: .error, .when(platforms: [.macOS]))]",
   ", swiftSettings: [.treatAllWarnings(as: .error), .treatWarning(\"DeprecatedDeclaration\", as: .warning)]",
   ", swiftSettings: [.treatAllWarnings(as: .error), .treatAllWarnings(as: .warning)]",
+  ", swiftSettings: [.treatAllWarnings(as: .warning), .treatAllWarnings(as: .error)]",
   ", swiftSettings: settings()",
 ])
 func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) {

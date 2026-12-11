@@ -1,9 +1,7 @@
-/// Decision 46: what a package's manifest says of a target the plugin lints.
+/// Decision 46.
 package enum WarningsAsErrors: Equatable, Sendable {
   case set
   case refused(line: Int, text: String)
-  /// Declared where this does not read (not as `.target(name: "<target>"`, or `executableTarget`, `testTarget`):
-  /// what it cannot read it lets pass.
   case unread
 }
 
@@ -45,16 +43,13 @@ package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErr
   )
 }
 
-/// Whether the `.swiftSettings =` at `dot` is the whole body of `for <t> in package.targets {`, with no `where` and
-/// no condition before it: a loop that sets some targets is not read as setting this one.
+/// A loop with a `where` or a condition before the assignment sets some targets: it is not read as setting this one.
 private func coversEveryTarget(assignment dot: Int, in tokens: [Token]) -> Bool {
   guard dot >= 8, tokens[dot - 2].text == "{" else { return false }
   let head = tokens[(dot - 8)..<(dot - 2)].map(\.text)
   return head == ["for", tokens[dot - 1].text, "in", "package", ".", "targets"]
 }
 
-/// Whether the call whose `(` is at `open` is an element of a `dependencies:` list, as `.target(name: "Kit")` names
-/// a dependency there rather than declaring the target.
 private func isDependency(call open: Int, in tokens: [Token]) -> Bool {
   var depth = 0
   for index in tokens.indices[..<open].reversed() {
@@ -72,8 +67,6 @@ private func isDependency(call open: Int, in tokens: [Token]) -> Bool {
   return false
 }
 
-/// The tokens of the expression starting at `start`, to the `,` or closing bracket that ends an argument, or the
-/// next statement.
 private func expression(_ tokens: [Token], from start: Int) -> ArraySlice<Token> {
   var depth = 0
   var end = start
@@ -92,8 +85,6 @@ private func expression(_ tokens: [Token], from start: Int) -> ArraySlice<Token>
 
 private let statementKeywords: Set<String> = ["let", "var", "func", "for", "if", "import"]
 
-/// Whether the expression, with each top-level `let` or `var` it names read in its place, sets every warning or the
-/// deprecation's to an error.
 private func setsWarningsAsErrors(_ settings: ArraySlice<Token>, in tokens: [Token]) -> Bool {
   var pending = [settings]
   var read: Set<String> = []
@@ -110,17 +101,17 @@ private func setsWarningsAsErrors(_ settings: ArraySlice<Token>, in tokens: [Tok
       pending.append(expression(tokens, from: equals + 1))
     }
   }
-  // A setting under `.when` does not match, as the builds it leaves out would only warn; a later setting back to a
-  // warning undoes the earlier one.
+  // A setting under `.when` does not count: the builds it leaves out would only warn.
   let sets =
     settingsText.contains("treatAllWarnings(as:.error)")
     || settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.error)")
     || unconditionedFlags(in: settingsText).contains("\"-warnings-as-errors\"")
+  // A `.warning` setting anywhere refuses: the constants read above are joined in no source order, so which of two
+  // settings comes last cannot be told.
   return sets && !settingsText.contains("treatAllWarnings(as:.warning)")
     && !settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.warning)")
 }
 
-/// The flags of each `unsafeFlags([...])` given no condition, joined.
 private func unconditionedFlags(in settingsText: String) -> String {
   settingsText.split(separator: "unsafeFlags([", omittingEmptySubsequences: false).dropFirst()
     .compactMap { call in

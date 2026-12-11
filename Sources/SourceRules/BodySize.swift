@@ -1,33 +1,22 @@
-// Decision 40's body size rule.
-
 /// Measured in decision 40.
 let bodyElementLimit = 100
 
-/// One body and the elements it builds: `elements` counts the inits written directly in the body, not in a closure
-/// inside it.
 struct BodySize {
-  /// What the body belongs to: a function's or property's name, `init`, or `a closure in <name>`.
   let name: String
-  /// The declaration's line, or its closure's `{`.
   let line: Int
   let elements: Int
 }
 
-/// One init call a body counts, placed in the tree its argument lists nest.
 struct ElementCall {
   let name: String
   let line: Int
   let body: Int
-  /// The call whose argument list holds this one in the same body.
   let parent: Int?
-  /// The innermost `(` or `[` around the call, so calls sharing it are siblings.
   let container: Int?
   let isInChildren: Bool
   let firstToken: Int
 }
 
-/// Each type whose inheritance clause names one of `partProtocolNames`, by the name its call writes, at its
-/// keyword's line, in the order written.
 package func partDeclarations(in tokens: [Token]) -> [(name: String, line: Int)] {
   declarations(in: tokens).filter { declaration in
     declaration.keyword != "protocol"
@@ -45,14 +34,11 @@ private func scan(_ tokens: [Token], builders: Set<String>) -> (
   return counter.finish()
 }
 
-/// One refusal of a file: `text` follows its line.
 struct Finding {
   let line: Int
   let text: String
 }
 
-/// Both rules over one scan of a file, the body sizes' refusals before the shapes', and the sizes `--counts` prints.
-/// `example` is the `<file>:<line>` of a part (`examplePlace`), named at the end of each finding.
 func bodyRuleFindings(_ tokens: [Token], builders: Set<String>, example: String?) -> (
   sizes: [BodySize], findings: [Finding]
 ) {
@@ -96,16 +82,15 @@ func bodyRuleFindings(_ tokens: [Token], builders: Set<String>, example: String?
   return (scanned.sizes, found)
 }
 
-/// At least 3 siblings of at least 2 elements each: a list of single elements (cells, items of text) differs in its
-/// text alone, and a part for one element adds a name and no structure.
+/// Two elements at least: a list of single elements (cells, items of text) differs in its text alone, and a part for
+/// one element adds a name and no structure.
 let repeatedShapeMinimum = (siblings: 3, elements: 2)
 
 private func see(_ example: String?) -> String {
   example.map { " (see \($0))" } ?? ""
 }
 
-/// The first `class:` literal of a call's arguments, its own before its children's, else the first `id:`: a class
-/// names a kind, as a part does, and an id one instance.
+/// `class:` before `id:`: a class names a kind, as a part does, and an id one instance.
 private func nameLiteral(_ tokens: ArraySlice<Token>) -> (attribute: String, value: String)? {
   for attribute in ["class", "id"] {
     for index in tokens.indices.dropLast(2)
@@ -123,8 +108,8 @@ private func nameLiteral(_ tokens: ArraySlice<Token>) -> (attribute: String, val
   return nil
 }
 
-/// UpperCamelCase from a class or id's words: "job-card" is JobCard, and "header" HeaderPart, as a part named for an
-/// element or a part already counted would hide it.
+/// `Part` is added to a name already taken ("header" is HeaderPart): a part named for an element or another part
+/// would hide it.
 private func partName(_ literal: String, taken: Set<String>) -> String? {
   let words = literal.split(whereSeparator: { !($0.isLetter || $0.isNumber) })
   guard let first = words.first?.first, first.isLetter else { return nil }
@@ -143,10 +128,12 @@ struct CallTree {
     for (index, call) in calls.enumerated() {
       if let parent = call.parent { children[parent].append(index) }
     }
-    // A parent's call comes before its children's, so a reverse pass sums each subtree once.
     var sizes = Array(repeating: 1, count: calls.count)
     for index in calls.indices.reversed() {
-      if let parent = calls[index].parent { sizes[parent] += sizes[index] }
+      guard let parent = calls[index].parent else { continue }
+      assert(
+        parent < index, "a parent call is recorded before its children: the reverse pass needs it")
+      sizes[parent] += sizes[index]
     }
     self.children = children
     self.subtreeSizes = sizes
@@ -166,10 +153,8 @@ struct CallTree {
     return depth
   }
 
-  /// The subtree to move, which leaves the part's one call in its place. Only an element of a `children:` list: a
-  /// typed field (`items: [Li]`, `summary:`) takes no part. Of those, one that brings the body to the limit and is
-  /// itself within it, nearest the body's top, then the smaller; else the largest within the limit, which shrinks the
-  /// body most. A single element is no cut: its part's call counts as much.
+  /// Only an element of a `children:` list: a typed field (`items: [Li]`, `summary:`) takes no part. A single element
+  /// is no cut: its part's call counts as much.
   func cut(body: Int, elements: Int, limit: Int) -> Int? {
     let candidates = calls.indices.filter {
       calls[$0].body == body && calls[$0].isInChildren && (2...limit).contains(subtreeSizes[$0])
@@ -181,13 +166,11 @@ struct CallTree {
     return candidates.min { (-subtreeSizes[$0], $0) < (-subtreeSizes[$1], $1) }
   }
 
-  /// `Name` for a call building nothing else, `Name(Child, Child)` for one that does.
   func shape(_ call: Int) -> String {
     let inner = children[call].map(shape)
     return calls[call].name + (inner.isEmpty ? "" : "(" + inner.joined(separator: ", ") + ")")
   }
 
-  /// Runs of `repeatedShapeMinimum.siblings` or more calls side by side in one list whose element trees match.
   func repeatedShapes() -> [[Int]] {
     var groups: [String: [Int]] = [:]
     var order: [String] = []
@@ -217,18 +200,14 @@ struct CallTree {
   }
 }
 
-/// The words after which the next `{` opens a block of the body around it, not a body: a type's scope too.
 private let blockKeywords = typeKeywords.union([
   "if", "guard", "else", "for", "while", "repeat", "do", "catch", "switch", "defer",
 ])
 
-/// An accessor, whose `{` opens a block of its property's body.
 private let accessors: Set<String> = ["get", "set", "willSet", "didSet", "_read", "_modify"]
 
-/// The words before a `let` or `var` that bind a pattern in a condition, not declare a property.
 private let patternBefore: Set<String> = ["if", "guard", "while", "case", ",", "catch", "(", "for"]
 
-/// The words that start a declaration and so end the stored property initializer before them.
 private let declarationStarts = typeKeywords.union([
   "var", "let", "func", "init", "deinit", "subscript", "case", "typealias",
 ])
@@ -242,12 +221,10 @@ private struct BodyCounter: ~Copyable {
   struct Pending {
     let body: (name: String, line: Int)?
     let depth: Int
-    /// A `var` or `let`: its `{` opens a computed property only before its `=` and on its own line.
     let isProperty: Bool
     let line: Int
   }
 
-  /// An open `(` or `[`: `call` for the `(` of a counted init, `label` the argument label before a `[`.
   struct Bracket {
     let id: Int
     let call: Int?
@@ -266,7 +243,6 @@ private struct BodyCounter: ~Copyable {
   private var frames: [Frame] = []
   private var pending: Pending?
   private var depth = 0
-  /// A stored property's or a global's initializer: a body of its own with no `{`.
   private var initializer: (index: Int, frames: Int)?
 
   init(tokens: [Token], builders: Set<String>) {
@@ -316,7 +292,6 @@ private struct BodyCounter: ~Copyable {
     return initializer?.index
   }
 
-  /// The tuple pattern whose `(` is at `start`: its text, a space after each `,` and `:`, and its closing `)`'s line.
   private func tuplePattern(at start: Int) -> (name: String, endLine: Int) {
     var name = ""
     var open = 0
@@ -350,7 +325,6 @@ private struct BodyCounter: ~Copyable {
       {
         initializer = nil
       }
-      // A keyword written as an argument label or a member (`class:`, `for:`, `.default`) is a name.
       let isName = next?.text == ":" || previous == "."
       switch token.text {
       case _ where isName && token.kind == .word && !builders.contains(token.text):
@@ -398,8 +372,6 @@ private struct BodyCounter: ~Copyable {
       case _
       where ["var", "let"].contains(token.text) && !patternBefore.contains(previous)
         && next?.text == "(":
-        // A tuple pattern's initializer is one body, named for the pattern: `let (a, (b, c)) = …` is
-        // "(a, (b, c))". The pattern may span lines, so the property is pending until its `)`'s line.
         let pattern = tuplePattern(at: index + 1)
         pending = Pending(
           body: (pattern.name, token.line), depth: depth, isProperty: true, line: pattern.endLine)
