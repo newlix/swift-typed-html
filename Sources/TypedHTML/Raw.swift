@@ -34,16 +34,23 @@ public struct Raw: Phrasing, WalkedNode {
   }
 }
 
+/// The elements whose source TypedHTML writes unescaped (decision 29).
+enum RawTextElement {
+  case script
+  case style
+}
+
 /// scripting.html's "Restrictions for contents of script elements" (decision 29).
-func checkRawText(_ text: String, element: StaticString, at site: CallSite) {
-  if element.description == "script" {
+func checkRawText(_ text: String, element: RawTextElement, at site: CallSite) {
+  switch element {
+  case .script:
     for sequence in ["<!--", "<script", "</script"] {
       site.require(
         !text.containsIgnoringASCIICase(sequence),
         "InlineScript source holds \"\(sequence)\", which ends or changes the script element: write its \"<\" as \\x3C in a string (\\u003C in JSON)"
       )
     }
-  } else {
+  case .style:
     site.require(
       !text.containsIgnoringASCIICase("</style"),
       "Style source holds \"</style\", which ends the element: write its \"<\" as \\3C in CSS")

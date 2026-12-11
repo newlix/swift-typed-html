@@ -14,8 +14,8 @@ public protocol Heading: PhrasingOrHeading {}
 
 extension Node {
   public func render() -> String {
-    var writer = HTMLWriter()
-    writer.run(self)
+    var writer = HTMLWriter(root: self)
+    writer.run()
     return writer.html
   }
 }

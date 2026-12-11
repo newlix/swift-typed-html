@@ -18,10 +18,8 @@ extension Node {
   public func check() -> [Refusal] {
     var walker = PageWalker()
     walker.run(self)
-    let tree = walker.finish()
-    return withExtendedLifetime(tree.elements) {
-      checkFragments(tree.roots, isDocument: self is Document)
-    }
+    walker.nestingRefusal?.trap()
+    return checkFragments(walker.finish(), isDocument: self is Document)
   }
 }
 
@@ -45,11 +43,41 @@ extension Array: WalkedNode where Element: Node {
   }
 }
 
+extension String: WalkedNode {
+  func walk(_ walker: inout PageWalker) {
+    walker.text(self)
+  }
+}
+
+extension Words: WalkedNode {
+  func walk(_ walker: inout PageWalker) {
+    walker.text(text)
+  }
+}
+
+/// Decision 31's cap passed: the trap's text, at the deepest open element's site, nil where only parts are open (a
+/// part records none).
+struct NestingRefusal {
+  let message: String
+  let site: CallSite?
+
+  func trap() -> Never {
+    guard let site else { preconditionFailure(message) }
+    site.fail(message)
+  }
+}
+
+/// The first level of `root` past decision 31's cap, as the page check's walk meets it, or nil where it meets none.
+func nestingRefusal(in root: any Node) -> NestingRefusal? {
+  var walker = PageWalker()
+  walker.run(root)
+  return walker.nestingRefusal
+}
+
 /// Noncopyable, so what it gathers has one owner (decision 35). It walks as `HTMLWriter` renders, over its own stack
 /// (decision 31): a node's `walk` enters its element at once and gives its children with `visit`, and what it does
 /// after its first child waits behind them.
 struct PageWalker: ~Copyable {
-  private var elements: [CheckedElement] = []
   private var roots: [CheckedElement] = []
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
@@ -59,6 +87,8 @@ struct PageWalker: ~Copyable {
   private var stack: [Step] = []
   /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
   private var deferredFrom = 0
+  /// Set at the first level past the cap, where the walk stops: a part that contains itself has no end.
+  private(set) var nestingRefusal: NestingRefusal?
 
   enum Step {
     case node(any Node)
@@ -75,7 +105,7 @@ struct PageWalker: ~Copyable {
 
   mutating func run(_ root: any Node) {
     stack.append(.node(root))
-    while let step = stack.popLast() {
+    while nestingRefusal == nil, let step = stack.popLast() {
       deferredFrom = stack.count
       switch step {
       case .node(let node):
@@ -90,6 +120,7 @@ struct PageWalker: ~Copyable {
     }
   }
 
+  /// A node of a site's own that is no part is opaque (decision 33); every node of the library's is a `WalkedNode`.
   private mutating func dispatch(_ node: any Node) {
     if let walked = node as? any WalkedNode {
       walked.walk(&self)
@@ -97,10 +128,6 @@ struct PageWalker: ~Copyable {
       enterPart(part, content: part.content)
     } else if let part = node as? any PhrasingPart {
       enterPart(part, content: part.content)
-    } else if let text = node as? String {
-      self.text(text)
-    } else if let words = node as? Words {
-      text(words.text)
     } else if !openContent.isEmpty {
       openContent[openContent.count - 1].isOpaque = true
     }
@@ -149,9 +176,9 @@ struct PageWalker: ~Copyable {
     checkNesting()
   }
 
-  /// Decision 31's cap. The trap is at the deepest open element's line: a part records none.
-  private func checkNesting() {
-    guard open.count + openParts.count > nestingLimit else { return }
+  /// Decision 31's cap: the refusal names the levels, at the deepest open element's line.
+  private mutating func checkNesting() {
+    guard nestingRefusal == nil, open.count + openParts.count > nestingLimit else { return }
     var levels: [String] = []
     var parts = openParts[...]
     for (index, element) in open.enumerated() {
@@ -176,9 +203,9 @@ struct PageWalker: ~Copyable {
         "\(repeated.joined(separator: " and ")) contain each other; give one's content a case that holds none of them"
       }
     let path = (levels.prefix(3) + ["…"] + levels.suffix(4)).joined(separator: " > ")
-    let message = "nested deeper than \(nestingLimit) elements and parts at \(path): \(fix)"
-    guard let site = open.last?.site else { preconditionFailure(message) }
-    site.fail(message)
+    nestingRefusal = NestingRefusal(
+      message: "nested deeper than \(nestingLimit) elements and parts at \(path): \(fix)",
+      site: open.last?.site)
   }
 
   mutating func exit() {
@@ -201,7 +228,6 @@ struct PageWalker: ~Copyable {
   }
 
   private mutating func add(_ element: CheckedElement) {
-    elements.append(element)
     if openChildren.isEmpty {
       roots.append(element)
     } else {
@@ -209,18 +235,13 @@ struct PageWalker: ~Copyable {
     }
   }
 
-  consuming func finish() -> CheckedTree {
-    CheckedTree(roots: roots, elements: elements)
+  consuming func finish() -> [CheckedElement] {
+    roots
   }
 }
 
-/// `elements` owns every element: an element holds its children unowned, so freeing a deep tree recurses no deeper
-/// than one element (decision 31).
-struct CheckedTree {
-  let roots: [CheckedElement]
-  let elements: [CheckedElement]
-}
-
+/// Freeing one frees its children within it, one nesting per level, which decision 31's cap bounds as it bounds the
+/// node tree's.
 final class CheckedElement {
   /// Capitalized, so no HTML element's name.
   static let raw = "Raw"
@@ -228,7 +249,7 @@ final class CheckedElement {
   let name: String
   let attributes: CheckedAttributes
   let site: CallSite
-  private let childReferences: [ChildReference]
+  let children: [CheckedElement]
   let content: CheckedContent
   let rawIDs: [String]
 
@@ -239,13 +260,9 @@ final class CheckedElement {
     self.name = name
     self.attributes = attributes
     self.site = site
-    self.childReferences = children.map(ChildReference.init)
+    self.children = children
     self.content = content
     self.rawIDs = rawIDs
-  }
-
-  var children: [CheckedElement] {
-    childReferences.map(\.element)
   }
 
   var ids: [String] {
@@ -272,10 +289,6 @@ final class CheckedElement {
     }
     return found
   }
-}
-
-private struct ChildReference {
-  unowned let element: CheckedElement
 }
 
 struct CheckedContent {

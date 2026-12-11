@@ -178,6 +178,12 @@ public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation 
   public init(stringInterpolation: DefaultStringInterpolation) {
     self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
   }
+
+  /// As a trigger modifier's value, parenthesized where it holds whitespace (hx-trigger.html: "from:(form input) or
+  /// from:closest (form input)").
+  var modifierText: String {
+    value.contains(where: \.isWhitespace) ? "(\(value))" : value
+  }
 }
 
 /// htmx's extended CSS selector (hx-target.html, hx-include.html, hx-indicator.html, hx-disabled-elt.html).
@@ -201,11 +207,10 @@ public enum HxSelector: Hashable, Sendable {
     if case .id(let id) = self { [id] } else { [] }
   }
 
-  /// hx-trigger.html: "from:(form input) or from:closest (form input)".
+  /// `parenthesized`: as a trigger modifier's value, each selector its `modifierText`.
   func text(parenthesized: Bool) -> String {
     func css(_ selector: CSSSelector) -> String {
-      parenthesized && selector.value.contains(where: \.isWhitespace)
-        ? "(\(selector.value))" : selector.value
+      parenthesized ? selector.modifierText : selector.value
     }
     switch self {
     case .this: return "this"
@@ -350,11 +355,7 @@ public struct HxTrigger: Sendable {
     if let delay { words.append("delay:" + timing(delay, at: site)) }
     if let throttle { words.append("throttle:" + timing(throttle, at: site)) }
     if let from { words.append("from:" + from.text) }
-    if let target {
-      words.append(
-        "target:"
-          + (target.value.contains(where: \.isWhitespace) ? "(\(target.value))" : target.value))
-    }
+    if let target { words.append("target:" + target.modifierText) }
     if consume { words.append("consume") }
     if let queue { words.append("queue:" + queue.rawValue) }
     text = words.joined(separator: " ")

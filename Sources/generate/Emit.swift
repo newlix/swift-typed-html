@@ -278,7 +278,7 @@ struct Emitter {
       for field in fields {
         let name = identifier(field.label)
         if field.write == .rawText {
-          out += "    checkRawText(\(name), element: \"\(element.name)\", at: site)\n"
+          out += "    checkRawText(\(name), element: .\(element.name), at: site)\n"
         } else if field.type == "Words" {
           out += "    \(name).check(at: site)\n"
         } else if textChildTypes.contains(field.type) {
@@ -471,7 +471,7 @@ struct Emitter {
       case .text:
         out += "    writer.text(\(name))\n"
       case .rawText:
-        out += "    writer.rawText(\(name))\n"
+        out += "    writer.raw(\(name))\n"
       case .notWritten:
         break
       case .element(let tag):

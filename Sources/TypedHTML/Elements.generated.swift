@@ -27188,7 +27188,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
     lang?.check(at: site)
     title?.check(at: site)
     reason.check(at: site)
-    checkRawText(source, element: "script", at: site)
+    checkRawText(source, element: .script, at: site)
     storage = Storage(
       type: type,
       global: GlobalAttributes(
@@ -27451,7 +27451,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
       writer.startTag("script")
       renderAttributes(into: &writer)
       writer.markup(">")
-      writer.rawText(source)
+      writer.raw(source)
       writer.endTag("script", at: site)
     }
 
@@ -30222,7 +30222,7 @@ public struct Style: Metadata, Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
-    checkRawText(source, element: "style", at: site)
+    checkRawText(source, element: .style, at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -30415,7 +30415,7 @@ public struct Style: Metadata, Flow, WalkedNode {
       writer.startTag("style")
       renderAttributes(into: &writer)
       writer.markup(">")
-      writer.rawText(source)
+      writer.raw(source)
       writer.endTag("style", at: site)
     }
 

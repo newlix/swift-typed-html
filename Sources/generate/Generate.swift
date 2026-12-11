@@ -129,8 +129,9 @@ let checkGeneratedPath = "Sources/TypedHTML/Check.generated.swift"
 let elementNamesPath = "Sources/SourceRules/ElementNames.generated.swift"
 
 /// Each element type: HTML's and SVG's from the generator's tables, and each hand-written `public struct` the page
-/// check walks (`Raw`). The hand-written declarations are read as text, as they are what declares them: a list here
-/// would miss a protocol or a walked type added there.
+/// check walks (`Raw`); `String`, `Words`, `Optional` and `Array` are walked through an extension, and are no element.
+/// The hand-written declarations are read as text, as they are what declares them: a list here would miss a protocol
+/// or a walked type added there.
 func elementNamesSource(librarySources: [String], emitter: Emitter, svg: SVGEmitter) -> String {
   var names = Set(emitter.spec.elements.flatMap(typeNames)).union(svg.elements.map(\.typeName))
   for source in librarySources {

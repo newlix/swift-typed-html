@@ -8,7 +8,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
   private var deferredFrom = 0
   /// The elements and parts open around the step being run (decision 31's nesting cap).
   private var depth = 0
-  private var root: (any Node)?
+  private let root: any Node
 
   enum Step {
     case node(any Node)
@@ -20,7 +20,9 @@ public struct HTMLWriter: ~Copyable, Sendable {
     case raw(String)
   }
 
-  init() {}
+  init(root: any Node) {
+    self.root = root
+  }
 
   var html: String {
     String(decoding: bytes, as: UTF8.self)
@@ -30,8 +32,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
     stack.count > deferredFrom
   }
 
-  mutating func run(_ root: any Node) {
-    self.root = root
+  mutating func run() {
     stack.append(.node(root))
     while let step = stack.popLast() {
       deferredFrom = stack.count
@@ -65,20 +66,17 @@ public struct HTMLWriter: ~Copyable, Sendable {
     enterLevel(at: nil)
   }
 
-  /// `site` is that of the element whose end tag waits; nil for a part, which records none and is met past the cap
-  /// only inside a node of a site's own.
+  /// `site` is that of the element whose end tag waits; nil for a part, which records none. Past the cap it traps
+  /// with the walk's refusal, which names the levels; a node of a site's own that renders elements the walk cannot
+  /// see is the one way the walk finds none.
   private mutating func enterLevel(at site: CallSite?) {
     depth += 1
     guard depth > nestingLimit else { return }
-    // The walker counts the same levels and names them; a node of a site's own that renders elements the walker
-    // cannot see is the one way it may not trap.
-    if let root {
-      var walker = PageWalker()
-      walker.run(root)
-    }
-    let message = "nested deeper than \(nestingLimit) elements and parts: \(nestingFix)"
-    guard let site else { preconditionFailure(message) }
-    site.fail(message)
+    let refusal =
+      nestingRefusal(in: root)
+      ?? NestingRefusal(
+        message: "nested deeper than \(nestingLimit) elements and parts: \(nestingFix)", site: site)
+    refusal.trap()
   }
 
   mutating func text(_ value: String) {
@@ -109,14 +107,11 @@ public struct HTMLWriter: ~Copyable, Sendable {
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
 
+  /// Unescaped: `Raw`'s markup, and a raw text element's source, whose init refused what would end the element
+  /// (decision 29).
   mutating func raw(_ value: String) {
     guard !isDeferring else { return stack.append(.raw(value)) }
     bytes.append(contentsOf: value.utf8)
-  }
-
-  /// Unescaped: its element's init refused what would end the element (decision 29).
-  mutating func rawText(_ value: String) {
-    raw(value)
   }
 }
 

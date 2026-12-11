@@ -55,29 +55,29 @@ package func dataAttributeNameRefusal(_ name: String) -> String? {
 /// only it sees the list. `element` is a type name; with none, or one with no row (a site's own part), only what every
 /// element refuses, said of "an element's attributes" and decided "for every element".
 package func attributeRefusal(_ name: String, element: String?) -> String? {
-  let row = element.flatMap { typedAttributes[$0] }
-  let who = row == nil ? "an element's attributes" : "\(element ?? "")'s attributes"
-  if let row, let element {
-    if let svgName = row.own.keys.first(where: { $0 != name && $0.lowercased() == name }) {
+  let read = element.flatMap { element in
+    typedAttributes[element].map { (element: element, row: $0) }
+  }
+  let who = read.map { "\($0.element)'s attributes" } ?? "an element's attributes"
+  if let read {
+    if let svgName = read.row.own.keys.first(where: { $0 != name && $0.lowercased() == name }) {
       return
         "\(who) give \(name), which the HTML parser reads as SVG's \(svgName): pass it as \(svgName):"
     }
-    if let fix = row.own[name] ?? row.globals[name] {
-      return "\(who) give \(name), which TypedHTML decides for \(element): \(fix)"
+    if let fix = read.row.own[name] ?? read.row.globals[name] {
+      return "\(who) give \(name), which TypedHTML decides for \(read.element): \(fix)"
     }
   } else if let fix = typedByEveryElement[name] {
     return "\(who) give \(name), which TypedHTML decides for every element: \(fix)"
   }
   if name.hasPrefix("aria-") || name == "role" {
-    return row?.ariaRefusal.map { "\(who) give \(name), but \($0)" }
+    return read?.row.ariaRefusal.map { "\(who) give \(name), but \($0)" }
       ?? "\(who) give \(name): pass it as role: or aria: ARIA(…)"
   }
-  // An element not read is taken to take `hx:`, as most do.
-  let takesHx = row?.takesHx ?? true
+  let takesHx = takesHx(read?.row)
   if hxAttributeNames.contains(name) {
-    return takesHx
-      ? "\(who) give \(name): pass it as hx: Hx(…)"
-      : "\(who) give \(name), but \(element ?? "") takes no htmx attributes"
+    guard let read, !takesHx else { return "\(who) give \(name): pass it as hx: Hx(…)" }
+    return "\(who) give \(name), but \(read.element) takes no htmx attributes"
   }
   if name.hasPrefix("data-") {
     return "\(who) give \(name): pass it as dataset: [DataAttribute(name:value:)]"
@@ -101,8 +101,13 @@ package func datasetRefusal(_ name: String, element: String) -> String? {
     return "\(read), an event handler, which runs inline script: use a Script file"
   }
   guard hxAttributeNames.contains(name) else { return nil }
-  return typedAttributes[element]?.takesHx ?? true
+  return takesHx(typedAttributes[element])
     ? "\(read): pass it as hx: Hx(…)" : "\(read), but \(element) takes no htmx attributes"
+}
+
+/// An element not read is taken to take `hx:`, as most do.
+private func takesHx(_ row: TypedAttributes?) -> Bool {
+  row?.takesHx ?? true
 }
 
 /// What one element's `attributes:` refuses as typed: its own names, SVG's in their case, and the globals it takes,
@@ -164,11 +169,11 @@ package func isASCIIWhitespace(_ byte: UInt8) -> Bool {
   byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0C || byte == 0x0D
 }
 
-package func isASCIIUpper(_ byte: UInt8) -> Bool {
+func isASCIIUpper(_ byte: UInt8) -> Bool {
   byte >= 0x41 && byte <= 0x5A
 }
 
-package func isASCIILower(_ byte: UInt8) -> Bool {
+func isASCIILower(_ byte: UInt8) -> Bool {
   byte >= 0x61 && byte <= 0x7A
 }
 
@@ -176,7 +181,7 @@ package func isASCIILetter(_ byte: UInt8) -> Bool {
   isASCIIUpper(byte) || isASCIILower(byte)
 }
 
-package func isASCIIDigit(_ byte: UInt8) -> Bool {
+func isASCIIDigit(_ byte: UInt8) -> Bool {
   byte >= 0x30 && byte <= 0x39
 }
 

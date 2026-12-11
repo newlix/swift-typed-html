@@ -290,8 +290,8 @@ writes the same pages, rendering the same bytes, as parts.
     **Nesting depth costs heap, not stack.** The render and the page check are loops over a stack of steps of their own
     (`HTMLWriter`'s and `PageWalker`'s, decision 35's accumulators): an element writes its start tag and attributes at
     once, gives each child to `child` or `visit`, and what it writes after its first child (its end tag, a field after
-    its children) waits on that stack behind them. The check's tree holds each child unowned, all its elements owned by
-    one array, and its rules run in one pass over the elements in document order, the ancestors and the path's segments
+    its children) waits on that stack behind them. The check's tree holds its children as the node tree does, and its
+    rules run in one pass over the elements in document order, the ancestors and the path's segments
     kept on stacks and a path's text joined only for a refusal. Each recursed once per element before, holding 250
     (render) and 100 (check) levels on a 128 KB thread in debug on macOS, 200 and 75 under glibc. Release, each page of
     `LargePageTests` (interactive, large, structured) 1,000 renders and 100 checks, the best of three runs alternated
@@ -301,7 +301,14 @@ writes the same pages, rendering the same bytes, as parts.
     performance: a deep page no longer kills a handler's thread while it renders or is checked.
 
     What stays bounded by the stack: freeing a tree. A `Storage`'s release frees its children within it, one nesting per
-    level. In debug on a 128 KB thread, a `Div` chain built, rendered and dropped: on macOS 295 levels freed and 300
+    level, and so does a check's element (`CheckedElement`), freed when `check()` returns. In debug on macOS
+    (2026-12-11; the stack asked of `Thread`, which gives 24,576 bytes more, found in 4 KB steps), `check()` alone of a
+    tree at the cap built on another thread needs 53,248 bytes, as building, rendering, checking and freeing it on one
+    thread does; it needed 20,480 when the check's tree held each child unowned, all its elements owned by one array. So
+    the check's free goes as deep as the node tree's and no deeper, and the cap's margin below holds for both; musl is
+    not measured. 100 checks of the three large pages took 73.7, 42.2 and 33.4 ms with the array, 71.6, 37.3 and 31.5
+    without (best of three, alternated). In debug on a
+    128 KB thread, a `Div` chain built, rendered and dropped: on macOS 295 levels freed and 300
     died of SIGBUS; under glibc in the `swift:6.4.2` image 205 freed and 210 died of SIGSEGV; under musl (the Static
     Linux SDK's binary on its own default thread in `alpine:3`) 210 freed in 10 runs of 10, 215 died in 6 of 10, and
     past that a run sometimes passed, the overflow landing in memory that was mapped. Freeing children in a loop needs a
@@ -318,9 +325,10 @@ writes the same pages, rendering the same bytes, as parts.
     main (Site.swift:9) > Comments > div (Comments.swift:4) > … > Comments > div (Comments.swift:4): Comments contains
     itself; give its content a case that holds no Comments`, or `A and B contain each other` for two. A part records
     no line (it is a site's own type), so a part whose content is itself, with no element between, traps at
-    TypedHTML's line, naming the part. The render counts an element whose end tag waits on its children and a part
-    with content; reaching the cap it runs the check's walk, which counts every element it enters and traps with the
-    path, so an empty element one level past the cap is refused by the check alone, and a site's own node that
+    TypedHTML's line, naming the part. The render counts an element whose end tag waits on its children and a part with
+    content; reaching the cap it traps with the check's walk's first level past it (`nestingRefusal(in:)`, a value the
+    walk stops at), which counts every element it enters and names the path, so an empty element one level past the cap
+    is refused by the check alone, and a site's own node that
     renders elements the walk cannot see traps in the render without a path, at the line of the element whose level
     passed the cap (a part records none). `StackTests` builds, renders, checks and
     frees a tree at the cap on a 128 KB thread, and traps one level past it, on parts that contain themselves or each
@@ -351,7 +359,9 @@ writes the same pages, rendering the same bytes, as parts.
     references to ids too; any other node is a fragment, whose references may point outside it. A `template`'s
     contents are a fragment of their own. `Raw` (but the ids its markup writes, decision 36), the source of
     `InlineScript` and `Style`, and a node type of a site's own that is not a part are opaque: what they hold is not
-    judged.
+    judged. Every node type of the library's is a `WalkedNode`, so none is opaque by omission:
+    `everyNodeTypeOfTheLibraryIsWalked` (`SourceRulesTests`) reads each declaration of `Sources/TypedHTML` that conforms
+    to a node protocol, unavailable ones aside.
 
     Generated from the pinned pages where they are tables: indices.html's content categories, ARIA in HTML's rules
     table and WAI-ARIA 1.2's role characteristics. The generator keys each row of the rules table by what reads it
