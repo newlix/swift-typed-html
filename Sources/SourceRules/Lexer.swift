@@ -17,7 +17,7 @@ public struct Token: Equatable, Sendable {
 /// The tokens of Swift source, comments dropped.
 public func lex(_ source: String) -> [Token] {
   var lexer = Lexer(bytes: Array(source.utf8))
-  lexer.code(untilParenthesis: false)
+  lexer.readCode(untilParenthesis: false)
   return lexer.finish()
 }
 
@@ -55,7 +55,7 @@ private struct Lexer: ~Copyable {
   }
 
   /// Reads code to the end, or with `untilParenthesis` to the `)` that closes a string's `\(`.
-  mutating func code(untilParenthesis: Bool) {
+  mutating func readCode(untilParenthesis: Bool) {
     var depth = 0
     while let current = byte() {
       let start = position
@@ -65,16 +65,16 @@ private struct Lexer: ~Copyable {
       case UInt8(ascii: "/") where byte(1) == UInt8(ascii: "/"):
         while let next = byte(), next != 0x0A { advance() }
       case UInt8(ascii: "/") where byte(1) == UInt8(ascii: "*"):
-        blockComment()
+        skipBlockComment()
       case UInt8(ascii: "\""):
-        string(hashes: 0)
+        readString(hashes: 0)
       case UInt8(ascii: "#") where byte(1) == UInt8(ascii: "#") || byte(1) == UInt8(ascii: "\""):
         var hashes = 0
         while byte() == UInt8(ascii: "#") {
           hashes += 1
           advance()
         }
-        string(hashes: hashes)
+        readString(hashes: hashes)
       case UInt8(ascii: "`"):
         advance()
         while let next = byte(), next != UInt8(ascii: "`") { advance() }
@@ -110,7 +110,7 @@ private struct Lexer: ~Copyable {
     }
   }
 
-  private mutating func blockComment() {
+  private mutating func skipBlockComment() {
     var depth = 0
     while byte() != nil {
       if byte() == UInt8(ascii: "/") && byte(1) == UInt8(ascii: "*") {
@@ -129,7 +129,7 @@ private struct Lexer: ~Copyable {
   }
 
   /// A string literal from its opening quote, `hashes` `#`s already read: one token, the code in each `\(` read too.
-  private mutating func string(hashes: Int) {
+  private mutating func readString(hashes: Int) {
     let startLine = line
     let multiline = byte(1) == UInt8(ascii: "\"") && byte(2) == UInt8(ascii: "\"")
     let quotes = multiline ? 3 : 1
@@ -153,7 +153,7 @@ private struct Lexer: ~Copyable {
           advance()
           let outer = tokens
           tokens = []
-          code(untilParenthesis: true)
+          readCode(untilParenthesis: true)
           inner += tokens
           tokens = outer
         } else if byte() != nil {

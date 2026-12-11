@@ -16,7 +16,7 @@ package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErr
     if setsWarningsAsErrors(expression(tokens, from: index + 2), in: tokens) { return .set }
   }
   guard
-    let name = tokens.indices.dropFirst(2).dropLast(2).first(where: {
+    let nameIndex = tokens.indices.dropFirst(2).dropLast(2).first(where: {
       tokens[$0].text == "name" && tokens[$0 - 1].text == "(" && tokens[$0 + 1].text == ":"
         && tokens[$0 - 2].text.hasSuffix("arget")
         && tokens[$0 + 2].kind == .string && tokens[$0 + 2].text == target
@@ -24,7 +24,7 @@ package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErr
     })
   else { return .unread }
   var depth = 0
-  var index = name
+  var index = nameIndex
   while index < tokens.count - 1 {
     let text = tokens[index].text
     if ["(", "[", "{"].contains(text) { depth += 1 }
@@ -39,7 +39,7 @@ package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErr
     index += 1
   }
   return .refused(
-    line: tokens[name].line,
+    line: tokens[nameIndex].line,
     text:
       "target \(target) must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
   )
@@ -97,10 +97,10 @@ private let statementKeywords: Set<String> = ["let", "var", "func", "for", "if",
 private func setsWarningsAsErrors(_ settings: ArraySlice<Token>, in tokens: [Token]) -> Bool {
   var pending = [settings]
   var read: Set<String> = []
-  var joined = ""
+  var settingsText = ""
   while let next = pending.popLast() {
     for token in next {
-      joined += token.kind == .string ? "\"\(token.text)\"" : token.text
+      settingsText += token.kind == .string ? "\"\(token.text)\"" : token.text
       guard token.kind == .word, read.insert(token.text).inserted,
         let declared = tokens.indices.dropFirst().first(where: {
           ["let", "var"].contains(tokens[$0 - 1].text) && tokens[$0].text == token.text
@@ -113,18 +113,18 @@ private func setsWarningsAsErrors(_ settings: ArraySlice<Token>, in tokens: [Tok
   // A setting under `.when` does not match, as the builds it leaves out would only warn; a later setting back to a
   // warning undoes the earlier one.
   let sets =
-    joined.contains("treatAllWarnings(as:.error)")
-    || joined.contains("treatWarning(\"DeprecatedDeclaration\",as:.error)")
-    || unconditionedFlags(in: joined).contains("\"-warnings-as-errors\"")
-  return sets && !joined.contains("treatAllWarnings(as:.warning)")
-    && !joined.contains("treatWarning(\"DeprecatedDeclaration\",as:.warning)")
+    settingsText.contains("treatAllWarnings(as:.error)")
+    || settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.error)")
+    || unconditionedFlags(in: settingsText).contains("\"-warnings-as-errors\"")
+  return sets && !settingsText.contains("treatAllWarnings(as:.warning)")
+    && !settingsText.contains("treatWarning(\"DeprecatedDeclaration\",as:.warning)")
 }
 
 /// The flags of each `unsafeFlags([...])` given no condition, joined.
-private func unconditionedFlags(in joined: String) -> String {
-  joined.split(separator: "unsafeFlags([", omittingEmptySubsequences: false).dropFirst().compactMap
-  { call in
-    let flags = call.prefix { $0 != "]" }
-    return call.dropFirst(flags.count).hasPrefix("])") ? String(flags) : nil
-  }.joined(separator: ",")
+private func unconditionedFlags(in settingsText: String) -> String {
+  settingsText.split(separator: "unsafeFlags([", omittingEmptySubsequences: false).dropFirst()
+    .compactMap { call in
+      let flags = call.prefix { $0 != "]" }
+      return call.dropFirst(flags.count).hasPrefix("])") ? String(flags) : nil
+    }.joined(separator: ",")
 }

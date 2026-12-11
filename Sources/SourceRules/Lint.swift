@@ -25,7 +25,7 @@ package struct LintUsageError: Error, Equatable, CustomStringConvertible {
 /// is an option: each is given in one place.
 package struct LintArguments: Equatable, Sendable {
   package let paths: [String]
-  package let counts: Bool
+  package let printsCounts: Bool
   /// Files or folders read only for the part types and type names they declare: the modules the linted one depends
   /// on, TypedHTML not among them, as a name a module declares is the site's own (`consumerFindings`).
   package let partsFrom: [String]
@@ -38,14 +38,14 @@ package struct LintArguments: Equatable, Sendable {
 
   package init(_ arguments: [String]) throws(LintUsageError) {
     var paths: [String] = []
-    var counts = false
+    var printsCounts = false
     var partsFrom: [String] = []
     var manifest: String?
     var target: String?
     var remaining = arguments[...]
     while let argument = remaining.popFirst() {
       if argument == "--counts" {
-        counts = true
+        printsCounts = true
         continue
       }
       guard argument.hasPrefix("-") else {
@@ -69,7 +69,7 @@ package struct LintArguments: Equatable, Sendable {
       throw LintUsageError("--manifest and --target go together: give both")
     }
     self.paths = paths
-    self.counts = counts
+    self.printsCounts = printsCounts
     self.partsFrom = partsFrom
     self.manifest = manifest
     self.target = target
@@ -114,8 +114,9 @@ package struct LintConfig: Equatable, Sendable {
     self.excluded = excluded
   }
 
-  /// `file` is the config's path, named in a refusal with the line; `kind` says what is at a path a line names.
-  package init(_ text: String, file: String, kind: (String) -> PathKind) throws(LintUsageError) {
+  /// `file` is the config's path, named in a refusal with the line; `pathKind` says what is at a path a line names.
+  package init(_ text: String, file: String, pathKind: (String) -> PathKind) throws(LintUsageError)
+  {
     // A config in the current folder names paths as a run there scans them, with no folder before them.
     let folder = file.lastIndex(of: "/").map { String(file[...$0]) } ?? ""
     var excluded: [String: String] = [:]
@@ -134,7 +135,7 @@ package struct LintConfig: Equatable, Sendable {
       }
       let written = words[1][..<equals]
       let path = folder + written
-      switch kind(path) {
+      switch pathKind(path) {
       case .file:
         excluded[standardized(path)] = String(words[1][words[1].index(after: equals)...])
       case .folder:
@@ -169,7 +170,7 @@ func standardized(_ path: String) -> String {
 /// the site's own is never read as TypedHTML's. `manifest` is the file `arguments.manifest`
 /// names, read.
 package func lint(
-  _ files: [(path: String, text: String)], _ arguments: LintArguments,
+  _ files: [(path: String, text: String)], arguments: LintArguments,
   partSources: [(path: String, text: String)], config: LintConfig,
   manifest: (path: String, text: String)?
 ) -> LintResult {
@@ -200,7 +201,7 @@ package func lint(
   }
   var sizes: [(file: String, size: BodySize)] = []
   for file in scanned {
-    let found = SourceRules.findings(file.tokens, builders: builders, example: example)
+    let found = bodyRuleFindings(file.tokens, builders: builders, example: example)
     let consumer =
       arguments.target == nil ? [] : consumerFindings(file.tokens, declared: declared)
     let ordered = (found.findings + consumer).enumerated().sorted {
@@ -213,7 +214,7 @@ package func lint(
     ($0.size.elements, $1.file, $1.size.line) > ($1.size.elements, $0.file, $0.size.line)
   }
   var output: [String] = []
-  if arguments.counts {
+  if arguments.printsCounts {
     output += sizes.filter { $0.size.elements > 0 }.map {
       "\($0.file):\($0.size.line): \($0.size.name): \($0.size.elements)"
     }

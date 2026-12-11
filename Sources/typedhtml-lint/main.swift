@@ -42,10 +42,10 @@ func run(_ arguments: [String]) throws -> Int32 {
   var config = LintConfig.empty
   if let manifest = arguments.manifest, pathKind(configPath(manifest: manifest)) == .file {
     let file = try read(configPath(manifest: manifest))
-    config = try LintConfig(file.text, file: file.path, kind: pathKind)
+    config = try LintConfig(file.text, file: file.path, pathKind: pathKind)
   }
   let result = lint(
-    files, arguments, partSources: partSources, config: config, manifest: manifest)
+    files, arguments: arguments, partSources: partSources, config: config, manifest: manifest)
   for line in result.output {
     print(line)
   }

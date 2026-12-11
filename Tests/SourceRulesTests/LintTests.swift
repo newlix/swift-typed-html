@@ -75,7 +75,7 @@ private func pathKind(_ path: String) -> LintConfig.PathKind {
 ])
 func aConfigFileIsReadOrRefusedAtItsLine(text: String, want: ConfigRead) {
   do {
-    let config = try LintConfig(text, file: "/p/typedhtml-lint.txt", kind: pathKind)
+    let config = try LintConfig(text, file: "/p/typedhtml-lint.txt", pathKind: pathKind)
     #expect(want == .excluded(config.excluded))
   } catch {
     #expect(want == .refusal(error.description))
@@ -86,7 +86,7 @@ func aConfigFileIsReadOrRefusedAtItsLine(text: String, want: ConfigRead) {
 @Test func aConfigInTheCurrentFolderExcludesThePathAsTheRunScansIt() throws {
   let config = try LintConfig(
     "--exclude Sources/Site/Measured.swift=a fixture",
-    file: configPath(manifest: "Package.swift"), kind: { _ in .file })
+    file: configPath(manifest: "Package.swift"), pathKind: { _ in .file })
   #expect(config.excluded == ["Sources/Site/Measured.swift": "a fixture"])
 }
 
@@ -104,19 +104,20 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
 @Test func anExcludedFileIsLeftOutWithItsReasonAndOneTheRunDoesNotScanPasses() throws {
   let config = try LintConfig(
     "--exclude Big.swift=a fixture\n--exclude Other.swift=another target's", file: "/p/t.txt",
-    kind: { _ in .file })
+    pathKind: { _ in .file })
   let files = [
     (path: "/p/Big.swift", text: big),
     (path: "/p/Card.swift", text: "struct Card: FlowPart {\n  init() {}\n}\n"),
   ]
   let refused = lint(
-    files, try LintArguments(["."]), partSources: [], config: .empty, manifest: nil)
+    files, arguments: try LintArguments(["."]), partSources: [], config: .empty, manifest: nil)
   #expect(
     refused.findings == [
       "/p/Big.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see /p/Card.swift:1)"
     ])
   let excluded = lint(
-    files, try LintArguments(["--counts", "."]), partSources: [], config: config, manifest: nil)
+    files, arguments: try LintArguments(["--counts", "."]), partSources: [], config: config,
+    manifest: nil)
   #expect(excluded.findings == [])
   #expect(
     excluded.output == [
@@ -130,9 +131,10 @@ private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
 func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
   let config = try LintConfig(
     "--exclude ./Sources//Kit/../Site/Big.swift=a fixture",
-    file: configPath(manifest: "./Package.swift"), kind: { _ in .file })
+    file: configPath(manifest: "./Package.swift"), pathKind: { _ in .file })
   let result = lint(
-    [(path: scanned, text: big)], try LintArguments(["."]), partSources: [], config: config,
+    [(path: scanned, text: big)], arguments: try LintArguments(["."]), partSources: [],
+    config: config,
     manifest: nil)
   #expect(result.findings == [])
   #expect(
@@ -144,7 +146,9 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
 @Test func theSummarySaysWhetherTheConsumerRulesRan() throws {
   let file = [(path: "Page.swift", text: "func page() {}\n")]
   func summary(_ arguments: [String]) throws -> [String] {
-    lint(file, try LintArguments(arguments), partSources: [], config: .empty, manifest: nil).output
+    lint(
+      file, arguments: try LintArguments(arguments), partSources: [], config: .empty, manifest: nil
+    ).output
   }
   #expect(
     try summary(["."]) == [
@@ -166,8 +170,11 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
   func see(_ files: [(path: String, text: String)], partsFrom: [(path: String, text: String)])
     throws -> [String]
   {
-    lint(files, try LintArguments(["."]), partSources: partsFrom, config: .empty, manifest: nil)
-      .findings
+    lint(
+      files, arguments: try LintArguments(["."]), partSources: partsFrom, config: .empty,
+      manifest: nil
+    )
+    .findings
   }
   let over =
     "/p/Site/Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function"
@@ -184,16 +191,19 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
     + Array(repeating: "Card()", count: 100).joined(separator: ", ") + "])\n}\n"
   let files = [(path: "Page.swift", text: page)]
   #expect(
-    lint(files, try LintArguments(["."]), partSources: [], config: .empty, manifest: nil).findings
+    lint(files, arguments: try LintArguments(["."]), partSources: [], config: .empty, manifest: nil)
+      .findings
       == [])
   let card = (
     path: "Kit/Card.swift", text: "public struct Card: FlowPart {\n  public init() {}\n}\n"
   )
   #expect(
-    lint(files, try LintArguments(["."]), partSources: [card], config: .empty, manifest: nil)
-      .findings == [
-        "Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see Kit/Card.swift:1)"
-      ])
+    lint(
+      files, arguments: try LintArguments(["."]), partSources: [card], config: .empty, manifest: nil
+    )
+    .findings == [
+      "Page.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see Kit/Card.swift:1)"
+    ])
 }
 
 /// A consumer's run: the plugin always gives a target. `kit` is a module it depends on (`--parts-from`).
@@ -203,7 +213,7 @@ private func consumerLint(_ source: String, target: Bool = true, kit: String? = 
   let arguments =
     target ? ["--manifest", "/p/Package.swift", "--target", "Site", "."] : ["."]
   return lint(
-    [(path: "Page.swift", text: source)], try LintArguments(arguments),
+    [(path: "Page.swift", text: source)], arguments: try LintArguments(arguments),
     partSources: kit.map { [(path: "Kit/Kit.swift", text: $0)] } ?? [], config: .empty,
     manifest: nil
   ).findings

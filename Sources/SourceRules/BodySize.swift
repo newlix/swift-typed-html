@@ -3,7 +3,8 @@
 /// Measured in decision 40.
 package let bodyElementLimit = 100
 
-/// `elements` counts the inits written directly in the body, not in a closure inside it.
+/// One body and the elements it builds: `elements` counts the inits written directly in the body, not in a closure
+/// inside it.
 package struct BodySize: Equatable, Sendable {
   /// What the body belongs to: a function's or property's name, `init`, or `a closure in <name>`.
   package let name: String
@@ -44,7 +45,7 @@ func scan(_ tokens: [Token], builders: Set<String>) -> (
   sizes: [BodySize], calls: [ElementCall], callEnds: [Int: Int]
 ) {
   var counter = BodyCounter(tokens: tokens, builders: builders)
-  counter.run()
+  counter.countElements()
   return counter.finish()
 }
 
@@ -67,7 +68,7 @@ struct Finding {
 }
 
 /// Both rules over one scan of a file, and the sizes `--counts` prints.
-func findings(
+func bodyRuleFindings(
   _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String?
 ) -> (sizes: [BodySize], findings: [Finding]) {
   let scanned = scan(tokens, builders: builders)
@@ -92,7 +93,7 @@ func findings(
       Finding(
         rule: .bodySize, line: size.line,
         text: over
-          + ": move the \(call.name) at line \(call.line) (\(tree.elements(cut)) elements\(described)) into a part\(suggested)"
+          + ": move the \(call.name) at line \(call.line) (\(tree.subtreeSize(cut)) elements\(described)) into a part\(suggested)"
           + see(example)))
   }
   for run in tree.repeatedShapes() {
@@ -116,7 +117,7 @@ func findings(
 package func bodySizeFindings(
   _ tokens: [Token], builders: Set<String>, limit: Int = bodyElementLimit, example: String? = nil
 ) -> [String] {
-  findings(tokens, builders: builders, limit: limit, example: example).findings
+  bodyRuleFindings(tokens, builders: builders, limit: limit, example: example).findings
     .filter { $0.rule == .bodySize }.map(\.lineAndText)
 }
 
@@ -124,7 +125,7 @@ package func bodySizeFindings(
 package func repeatedShapeFindings(
   _ tokens: [Token], builders: Set<String>, example: String? = nil
 ) -> [String] {
-  findings(tokens, builders: builders, example: example).findings
+  bodyRuleFindings(tokens, builders: builders, example: example).findings
     .filter { $0.rule == .repeatedShape }.map(\.lineAndText)
 }
 
@@ -184,7 +185,7 @@ struct CallTree {
     self.subtreeSizes = sizes
   }
 
-  func elements(_ call: Int) -> Int {
+  func subtreeSize(_ call: Int) -> Int {
     subtreeSizes[call]
   }
 
@@ -328,7 +329,7 @@ private struct BodyCounter: ~Copyable {
     if let call = bracket.call { callEnds[call] = index }
   }
 
-  private mutating func call(_ token: Token, at index: Int, body: Int) {
+  private mutating func recordCall(_ token: Token, at index: Int, body: Int) {
     let enclosing = brackets.last(where: { $0.call != nil })?.call
     let parent = enclosing.flatMap { calls[$0].body == body ? $0 : nil }
     let top = brackets.last
@@ -349,13 +350,13 @@ private struct BodyCounter: ~Copyable {
     return initializer?.index
   }
 
-  private mutating func record(_ name: String, line: Int) -> Int {
+  private mutating func recordBody(_ name: String, line: Int) -> Int {
     bodies.append(BodySize(name: name, line: line, elements: 0))
     counts.append(0)
     return bodies.count - 1
   }
 
-  mutating func run() {
+  mutating func countElements() {
     for (index, token) in tokens.enumerated() where token.kind != .string {
       let previous = index > 0 ? tokens[index - 1].text : ""
       let next = index + 1 < tokens.count ? tokens[index + 1] : nil
@@ -381,14 +382,14 @@ private struct BodyCounter: ~Copyable {
       case "{":
         if let opener = pending, opener.depth == depth {
           if let body = opener.body {
-            frames.append(.body(index: record(body.name, line: body.line)))
+            frames.append(.body(index: recordBody(body.name, line: body.line)))
           } else {
             frames.append(.block)
           }
         } else {
           let around = currentBody.map { bodies[$0].name } ?? "the file"
           let name = around.hasPrefix("a closure in ") ? around : "a closure in \(around)"
-          frames.append(.body(index: record(name, line: token.line)))
+          frames.append(.body(index: recordBody(name, line: token.line)))
         }
         pending = nil
       case "}":
@@ -399,7 +400,7 @@ private struct BodyCounter: ~Copyable {
         guard let property = pending, property.isProperty else { break }
         pending = nil
         if currentBody == nil, let body = property.body {
-          initializer = (record(body.name, line: body.line), frames.count)
+          initializer = (recordBody(body.name, line: body.line), frames.count)
         }
       case "func" where next != nil:
         pending = Pending(
@@ -422,7 +423,7 @@ private struct BodyCounter: ~Copyable {
           let body = currentBody
         else { break }
         counts[body] += 1
-        call(token, at: index, body: body)
+        recordCall(token, at: index, body: body)
       }
     }
   }

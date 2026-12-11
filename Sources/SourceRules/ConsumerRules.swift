@@ -50,7 +50,7 @@ private func conformanceFindings(_ tokens: [Token], declared: Set<String>) -> [F
 }
 
 /// An open `(` or `[`: `callee` the name written before a `(`, `label` the argument label before a `[`.
-private struct Open {
+private struct OpenBracket {
   let index: Int
   let callee: String?
   let label: String?
@@ -61,7 +61,7 @@ private struct Open {
 /// literal's place is not one of those forms it passes, as the page check lets pass what it cannot read (decision 36).
 private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   var found: [Finding] = []
-  var open: [Open] = []
+  var open: [OpenBracket] = []
   for (index, token) in tokens.enumerated() {
     if token.kind == .string {
       if let text = literalRefusal(at: index, in: tokens, open: open) {
@@ -72,12 +72,12 @@ private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Findi
     switch token.text {
     case "(":
       open.append(
-        Open(
+        OpenBracket(
           index: index, callee: callee(before: index, in: tokens, declared: declared), label: nil))
     case "[":
       let label =
         index >= 2 && tokens[index - 1].text == ":" ? tokens[index - 2].text : nil
-      open.append(Open(index: index, callee: nil, label: label))
+      open.append(OpenBracket(index: index, callee: nil, label: label))
     case ")", "]":
       _ = open.popLast()
     default:
@@ -103,7 +103,7 @@ private func isListItem(call index: Int, in tokens: [Token]) -> Bool {
   return before >= 0 && ["[", ","].contains(tokens[before].text)
 }
 
-private func literalRefusal(at index: Int, in tokens: [Token], open: [Open]) -> String? {
+private func literalRefusal(at index: Int, in tokens: [Token], open: [OpenBracket]) -> String? {
   let text = tokens[index].text
   guard !text.contains("\\"), !text.contains("\n"), index >= 3, index + 1 < tokens.count,
     let top = open.last

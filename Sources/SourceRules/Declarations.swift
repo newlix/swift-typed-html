@@ -1,6 +1,5 @@
 // The type declarations of a file, which the part finder and the consumer rules read alike.
 
-/// The keywords that declare a type, an extension of one, or a protocol.
 let typeKeywords: Set<String> = ["struct", "enum", "class", "actor", "extension", "protocol"]
 
 /// One declaration, at its keyword's line. `name` is as written (`Kit.Badge` for an extension); `inherited` is its

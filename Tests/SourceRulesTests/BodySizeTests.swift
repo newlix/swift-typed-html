@@ -156,7 +156,8 @@ private func brs(_ count: Int) -> String {
       }
       """
   let lines = lint(
-    [(path: "/work/site/Sources/Site/Jobs.swift", text: source)], try LintArguments(["."]),
+    [(path: "/work/site/Sources/Site/Jobs.swift", text: source)],
+    arguments: try LintArguments(["."]),
     partSources: [], config: .empty, manifest: nil
   ).findings
   #expect(
