@@ -11,8 +11,8 @@ enum Generate {
         description: "Sources/generate/Additions.swift: " + problems.joined(separator: "; "))
     }
     let source = try Emitter(spec: spec).source
-    try source.write(toFile: root + "/" + generatedPath, atomically: true, encoding: .utf8)
-    print("wrote \(generatedPath): \(spec.elements.count) elements")
+    try source.write(toFile: root + "/" + elementsGeneratedPath, atomically: true, encoding: .utf8)
+    print("wrote \(elementsGeneratedPath): \(spec.elements.count) elements")
     let aria = try readARIA(root: root)
     try aria.source.write(toFile: root + "/" + ariaGeneratedPath, atomically: true, encoding: .utf8)
     print(
@@ -55,7 +55,7 @@ enum Generate {
   }
 }
 
-let generatedPath = "Sources/TypedHTML/Elements.generated.swift"
+let elementsGeneratedPath = "Sources/TypedHTML/Elements.generated.swift"
 let ariaGeneratedPath = "Sources/TypedHTML/ARIA.generated.swift"
 let checkGeneratedPath = "Sources/TypedHTML/Check.generated.swift"
 let elementNamesPath = "Sources/SourceRules/ElementNames.generated.swift"

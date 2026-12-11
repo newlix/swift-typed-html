@@ -6,7 +6,7 @@ import Testing
 @Test func theGeneratedFileIsWhatTheGeneratorWritesNow() throws {
   let spec = try readSpec(root: packageRoot)
   let want = try Emitter(spec: spec).source
-  let got = try String(contentsOfFile: packageRoot + "/" + generatedPath, encoding: .utf8)
+  let got = try String(contentsOfFile: packageRoot + "/" + elementsGeneratedPath, encoding: .utf8)
   #expect(
     got == want, "Sources/TypedHTML/Elements.generated.swift is stale: run swift run generate")
   let ariaWant = try readARIA(root: packageRoot).source
@@ -22,7 +22,7 @@ import Testing
     contentsOfFile: packageRoot + "/Sources/TypedHTML/SVG.swift", encoding: .utf8)
   let svgGot = try String(contentsOfFile: packageRoot + "/" + svgRefusalsPath, encoding: .utf8)
   #expect(
-    svgGot == svgRefusalsSource(svg: svg),
+    try svgGot == svgRefusalsSource(svg: svg),
     "Sources/TypedHTML/SVGRefusals.generated.swift is stale: run swift run generate")
   let namesWant = try elementNamesSource(root: packageRoot, elements: want)
   let namesGot = try String(contentsOfFile: packageRoot + "/" + elementNamesPath, encoding: .utf8)
@@ -316,7 +316,7 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 // Decision 24.
 @Test func everyGlobalAttributeIsTypedOrLeftOutWithAReason() throws {
   let spec = try readSpec(root: packageRoot)
-  let rows = Set(spec.attributeRows.filter(\.global).map(\.name))
+  let rows = Set(spec.attributeRows.filter(\.isGlobal).map(\.name))
   let decided = Set(globalAttributes.map(\.name)).union(omittedGlobalAttributes.keys)
   #expect(rows == decided)
 }
@@ -346,14 +346,14 @@ func anAdditionWithoutANeedOrARowIsRefused(addition: Addition, want: String) thr
 }
 
 @Test(arguments: [
-  ("meta", ARIAAllowance(aria: false, role: false)),
-  ("html", ARIAAllowance(aria: false, role: false)),
-  ("button", ARIAAllowance(aria: true, role: true)),
-  ("body", ARIAAllowance(aria: true, role: false)),
-  ("input", ARIAAllowance(aria: true, role: true)),
-  ("h3", ARIAAllowance(aria: true, role: true)),
-  ("picture", ARIAAllowance(aria: true, role: false)),
-  ("form", ARIAAllowance(aria: true, role: true)),
+  ("meta", ARIAAllowance(allowsARIA: false, allowsRole: false)),
+  ("html", ARIAAllowance(allowsARIA: false, allowsRole: false)),
+  ("button", ARIAAllowance(allowsARIA: true, allowsRole: true)),
+  ("body", ARIAAllowance(allowsARIA: true, allowsRole: false)),
+  ("input", ARIAAllowance(allowsARIA: true, allowsRole: true)),
+  ("h3", ARIAAllowance(allowsARIA: true, allowsRole: true)),
+  ("picture", ARIAAllowance(allowsARIA: true, allowsRole: false)),
+  ("form", ARIAAllowance(allowsARIA: true, allowsRole: true)),
 ])
 func ariaInHTMLGivesEachElementItsAllowance(element: String, want: ARIAAllowance) throws {
   let spec = try readSpec(root: packageRoot)

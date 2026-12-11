@@ -8,7 +8,8 @@ let attributeNamesPath = "Sources/SourceRules/AttributeNames.generated.swift"
 func attributeNamesSource(elements: String, svg: String, hx: String) throws -> String {
   let svgPath = "Sources/TypedHTML/SVG.swift"
   let htmlGlobals = try stringMap(
-    after: "let typedGlobalAttributes: [String: String] = [", in: elements, file: generatedPath)
+    after: "let typedGlobalAttributes: [String: String] = [", in: elements,
+    file: elementsGeneratedPath)
   let svgGlobals = try stringMap(
     after: "let svgTypedAttributes: [String: String] = [", in: svg, file: svgPath)
   let hxNames = try stringList(
@@ -18,7 +19,8 @@ func attributeNamesSource(elements: String, svg: String, hx: String) throws -> S
   where chunk.contains("static let refusedAttributes: [String: String] = [") {
     let name = String(chunk.prefix { $0 != ":" })
     let own = try stringMap(
-      after: "static let refusedAttributes: [String: String] = [", in: chunk, file: generatedPath)
+      after: "static let refusedAttributes: [String: String] = [", in: chunk,
+      file: elementsGeneratedPath)
     let aria: Bool
     if chunk.contains("globals: typedGlobalAttributes, aria: true,") {
       aria = true
@@ -27,7 +29,8 @@ func attributeNamesSource(elements: String, svg: String, hx: String) throws -> S
     } else {
       throw SpecError(
         description:
-          "\(generatedPath): \(name) calls checkUntyped other than attributeNamesSource reads")
+          "\(elementsGeneratedPath): \(name) calls checkUntyped other than attributeNamesSource reads"
+      )
     }
     rows.append(row(name, own: own, globals: "htmlTypedGlobals", aria: aria))
   }

@@ -79,8 +79,8 @@ func ariaRoles(in page: String) throws -> [String] {
 }
 
 struct ARIAAllowance: Equatable {
-  let aria: Bool
-  let role: Bool
+  let allowsARIA: Bool
+  let allowsRole: Bool
 }
 
 func ariaAllowances(in page: String) throws -> [(id: String, allowance: ARIAAllowance)] {
@@ -103,7 +103,7 @@ func ariaAllowances(in page: String) throws -> [(id: String, allowance: ARIAAllo
       !none
       && (lowered.contains("any role") || text.contains("Roles:") || text.contains("Role:")
         || text.contains("following roles are allowed"))
-    rows.append((id: id, allowance: ARIAAllowance(aria: aria, role: role)))
+    rows.append((id: id, allowance: ARIAAllowance(allowsARIA: aria, allowsRole: role)))
   }
   return rows
 }
@@ -123,7 +123,8 @@ func ariaAllowance(
     throw SpecError(description: "spec: html-aria.html has no row for \(element)")
   }
   return ARIAAllowance(
-    aria: own.contains { $0.allowance.aria }, role: own.contains { $0.allowance.role })
+    allowsARIA: own.contains { $0.allowance.allowsARIA },
+    allowsRole: own.contains { $0.allowance.allowsRole })
 }
 
 private let notElementRows: Set<String> = ["el-form-associated-custom-element"]

@@ -22,7 +22,7 @@ enum ValueKind: Equatable {
 struct AttributeRow {
   let name: String
   let elements: [String]
-  let global: Bool
+  let isGlobal: Bool
   let value: String
   let kind: ValueKind
 }
@@ -38,7 +38,7 @@ enum Children: Equatable {
 struct Attribute {
   let name: String
   let kind: ValueKind
-  let required: Bool
+  let isRequired: Bool
   let enumName: String
 }
 
@@ -141,8 +141,9 @@ struct Spec {
     }
     if let variants = structures[name] {
       for structure in variants {
-        let names = emittedOnly(structure.attributes ?? taken(row[5].codes, of: name), of: name)
-        let typed = attributes(names, of: name, required: structure.required)
+        let names = keepEmitted(
+          structure.attributes ?? takeAttributes(row[5].codes, of: name), of: name)
+        let typed = typeAttributes(names, of: name, required: structure.required)
         elements.append(
           Element(
             name: name, description: row[1].text, categories: categories, children: .nothing,
@@ -172,8 +173,8 @@ struct Spec {
       unmapped.append(Skipped(name: name, reason: "children \"\(row[4].text)\" map to no category"))
       return
     }
-    let typed = attributes(
-      emittedOnly(taken(row[5].codes, of: name), of: name), of: name, required: [])
+    let typed = typeAttributes(
+      keepEmitted(takeAttributes(row[5].codes, of: name), of: name), of: name, required: [])
     elements.append(
       Element(
         name: name, description: row[1].text, categories: categories, children: children,
@@ -182,7 +183,7 @@ struct Spec {
         refusedAttributes: try refused(row[5].codes, of: name, typed: typed, structure: nil)))
   }
 
-  private mutating func taken(_ names: [String], of name: String) -> [String] {
+  private mutating func takeAttributes(_ names: [String], of name: String) -> [String] {
     names.filter { attribute in
       if attribute.hasPrefix("on") {
         eventHandlers.append("\(name)'s \(attribute)")
@@ -192,7 +193,7 @@ struct Spec {
     }
   }
 
-  private mutating func emittedOnly(_ names: [String], of name: String) -> [String] {
+  private mutating func keepEmitted(_ names: [String], of name: String) -> [String] {
     names.filter { attribute in
       if emitted.attributes.contains(attribute) { return true }
       let dropped = "\(name)'s \(attribute)"
@@ -236,7 +237,7 @@ struct Spec {
     return refused
   }
 
-  private mutating func attributes(
+  private mutating func typeAttributes(
     _ names: [String], of name: String, required structureRequired: Set<String>
   ) -> [Attribute] {
     var attributes: [Attribute] = []
@@ -250,14 +251,16 @@ struct Spec {
         })
       else {
         rowless.append("\(name)'s \(attribute)")
-        attributes.append(Attribute(name: attribute, kind: .text, required: required, enumName: ""))
+        attributes.append(
+          Attribute(name: attribute, kind: .text, isRequired: required, enumName: ""))
         continue
       }
       let kind =
         wordsAttributes.contains { $0.element == name && $0.attribute == attribute }
         ? .words : found.kind
       attributes.append(
-        Attribute(name: attribute, kind: kind, required: required, enumName: enumName(for: found)))
+        Attribute(name: attribute, kind: kind, isRequired: required, enumName: enumName(for: found))
+      )
     }
     return attributes
   }
@@ -273,21 +276,21 @@ struct Spec {
         own.kind != shared && !(shared == .words && own.kind == .text)
       {
         overrides[global.name] = Attribute(
-          name: global.name, kind: own.kind, required: false, enumName: enumName(for: own))
+          name: global.name, kind: own.kind, isRequired: false, enumName: enumName(for: own))
       }
     }
     return overrides
   }
 
   func globalAttribute(_ name: String) -> Attribute {
-    let row = attributeRows.first { $0.name == name && $0.global }
+    let row = attributeRows.first { $0.name == name && $0.isGlobal }
     let kind = globalAttributes.first { $0.name == name }?.kind ?? row?.kind ?? .text
-    return Attribute(name: name, kind: kind, required: false, enumName: upperCamel(name))
+    return Attribute(name: name, kind: kind, isRequired: false, enumName: upperCamel(name))
   }
 
   private func enumName(for row: AttributeRow) -> String {
     let rows = attributeRows.filter { $0.name == row.name }.count
-    if rows > 1 && !row.global && row.elements.count == 1
+    if rows > 1 && !row.isGlobal && row.elements.count == 1
       || foundationEnumNames.contains(upperCamel(row.name))
     {
       return upperCamel(row.elements[0]) + upperCamel(row.name)
@@ -302,7 +305,7 @@ struct Spec {
       row[0].text == "name"
       && row[2].text.hasPrefix("Name of the element to use for form submission")
     return AttributeRow(
-      name: row[0].text, elements: row[1].codes, global: row[1].text.contains("HTML elements"),
+      name: row[0].text, elements: row[1].codes, isGlobal: row[1].text.contains("HTML elements"),
       value: value,
       kind: isFormControlName ? .formName : valueKind(value, inputTypes: inputTypes))
   }
@@ -380,7 +383,7 @@ let foundationEnumNames: Set<String> = ["Method"]
 
 let keywordPairs: Set<[String]> = [["true", "false"], ["on", "off"], ["yes", "no"]]
 
-let twoTypes: Set<String> = ["a", "ins", "del"]
+let twoTypeElements: Set<String> = ["a", "ins", "del"]
 
 /// The index does not say which: form-elements.html, `meter`'s `value`: "The value attribute must be specified";
 /// media.html, `track`'s `src`: "This attribute must be present"; `img`'s `alt` is decision 7.

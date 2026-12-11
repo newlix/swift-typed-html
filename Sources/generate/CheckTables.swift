@@ -20,13 +20,14 @@ struct CheckTablesEmitter {
     out += "let interactiveContent: [String: InteractiveCondition] = [\n"
     out += interactive.map { "  \"\($0.element)\": .\($0.condition)," }.joined(separator: "\n")
     out += "\n]\n"
-    out += set("sectioningContent", sectioning, doc: "indices.html's sectioning content.")
-    out += set("headingContent", heading, doc: "indices.html's heading content.")
-    out += set("labelableElements", labelable, doc: "indices.html's labelable elements.")
+    out += setDeclaration(
+      "sectioningContent", sectioning, doc: "indices.html's sectioning content.")
+    out += setDeclaration("headingContent", heading, doc: "indices.html's heading content.")
+    out += setDeclaration("labelableElements", labelable, doc: "indices.html's labelable elements.")
     out +=
       "\n/// WAI-ARIA 1.2's roles that are not abstract: the states and properties each supports (its own, required and\n"
     out += "/// inherited) and those it prohibits.\n"
-    out += set(
+    out += setDeclaration(
       "ariaGlobalAttributes", globals,
       doc: "WAI-ARIA 1.2's global states and properties: roletype's, which every role inherits.")
     out += "\nlet ariaRoleAttributes: [String: ARIARoleAttributes] = [\n"
@@ -50,7 +51,7 @@ struct CheckTablesEmitter {
     return out
   }
 
-  private func set(_ name: String, _ values: [String], doc: String) -> String {
+  private func setDeclaration(_ name: String, _ values: [String], doc: String) -> String {
     "\n/// \(doc)\nlet \(name): Set<String> = \(literal(values))\n"
   }
 }
@@ -202,10 +203,13 @@ func allowedRoles(_ text: String, row: String) -> String {
   if text.hasPrefix("No role or aria-* attributes") { return ".noRole" }
   if text.hasPrefix("Any role") { return ".any" }
   var roles: [String] = []
-  if let list = after(text, ["No role other than the role=", "No role other than "]) {
+  if let list = suffix(
+    of: text, afterAnyOf: ["No role other than the role=", "No role other than "])
+  {
     roles = roleList(String(list.prefix { $0 != "," && $0 != "." }))
-  } else if let list = after(
-    text, ["Roles: ", "Role: ", "The following roles are allowed, but are NOT RECOMMENDED: "])
+  } else if let list = suffix(
+    of: text,
+    afterAnyOf: ["Roles: ", "Role: ", "The following roles are allowed, but are NOT RECOMMENDED: "])
   {
     roles = roleList(listText(list))
     if let rest = list.split(separator: ";", maxSplits: 1).dropFirst().first {
@@ -229,7 +233,7 @@ func allowedRoles(_ text: String, row: String) -> String {
   return ".only(" + literal(Array(Set(roles)).sorted()) + ")"
 }
 
-private func after(_ text: String, _ markers: [String]) -> Substring? {
+private func suffix(of text: String, afterAnyOf markers: [String]) -> Substring? {
   for marker in markers where text.hasPrefix(marker) {
     return text.dropFirst(marker.count)
   }
