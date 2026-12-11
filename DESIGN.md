@@ -791,3 +791,12 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     passing summary names each, `; <n> targets not judged (<T>: <reason>; …)`, so a pass is told from a skip; one named
     `--unlinted` is listed as unlinted instead. `.plugin(`, `.macro(`, `.binaryTarget(` and `.systemLibrary(` targets
     build no page and are not read.
+
+48. **A kit checks a value it was given under its own parameter's name.** A value made from a literal is checked where an
+    element takes it (32), at the line a part passes on: the site's call of the part. A part taking several values of
+    one type (five `Words`) left the site's agent a trap it could not place without a rerun. `Words`, `ID`, `Class`,
+    `FormName`, `LanguageTag` and `Alt` each have `check(named:fileID:line:)`, the check an element runs, its message
+    after the name the kit gives (`GlobalNav skipLabel: Words "" are empty or whitespace: …`) at the line the kit
+    passes. It is the same check under a name, not a second rule: the text and the rule stay in one place, and an
+    element taking the value checks it again. Not taken: a public `isBlank` and the like, with which each kit would
+    write the rule's text again.

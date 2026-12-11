@@ -17,6 +17,12 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
     return ID(stringLiteral: value + suffix.value)
   }
 
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
+  }
+
   func check(at site: CallSite) {
     if let refusal = idRefusal(value) {
       site.fail(refusal)
@@ -34,6 +40,12 @@ public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
 
   public init(stringLiteral name: String) {
     self.name = name
+  }
+
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
   }
 
   func check(at site: CallSite) {
@@ -56,6 +68,12 @@ public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 
   /// RFC 5646's well-formed syntax, not its registry; `x` and `i` begin a private-use or grandfathered tag.
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
+  }
+
   func check(at site: CallSite) {
     let subtags = value.utf8.split(separator: 0x2D, omittingEmptySubsequences: false)
     let first = subtags[0]
@@ -139,6 +157,12 @@ public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
     text.utf8.allSatisfy(isASCIIWhitespace)
   }
 
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
+  }
+
   func check(at site: CallSite) {
     site.require(
       !isBlank,
@@ -187,6 +211,12 @@ public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
     value = text
   }
 
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
+  }
+
   func check(at site: CallSite) {
     site.require(
       !value.isEmpty && value != "isindex",
@@ -216,6 +246,12 @@ public enum Alt: Hashable, Sendable {
     case .text(let words): words.text
     case .decorative: ""
     }
+  }
+
+  /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
+  /// "GlobalNav skipLabel"), at `fileID` and `line` (the site's, which the part passes on).
+  public func check(named name: String, fileID: StaticString = #fileID, line: UInt = #line) {
+    check(at: CallSite(fileID: fileID, line: line, naming: name))
   }
 
   func check(at site: CallSite) {
