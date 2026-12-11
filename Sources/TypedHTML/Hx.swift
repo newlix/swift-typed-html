@@ -38,6 +38,7 @@ public struct Hx: Sendable {
       selector.check(at: site)
     }
     select?.check(at: site)
+    params?.check(at: site)
     storage = Storage(
       request: request,
       target: target,
@@ -476,6 +477,16 @@ public enum HxParams: Sendable {
     case .not(let names): "not " + names.joined(separator: ",")
     }
   }
+
+  func check(at site: CallSite) {
+    switch self {
+    case .only(let names):
+      site.require(!names.isEmpty, "Hx params: .only([]) includes no parameter: use .noParams")
+    case .not(let names):
+      site.require(!names.isEmpty, "Hx params: .not([]) excludes no parameter: use .all")
+    case .all, .noParams: break
+    }
+  }
 }
 
 public struct HxSync: Sendable {
@@ -506,6 +517,9 @@ private func timing(_ duration: Duration, at site: CallSite) -> String {
   let (seconds, attoseconds) = duration.components
   site.require(
     seconds >= 0 && attoseconds >= 0, "htmx timing \(duration): give a duration of zero or more")
+  site.require(
+    attoseconds % 1_000_000_000_000_000 == 0,
+    "htmx timing \(duration): htmx reads whole milliseconds; give a multiple of 1 ms")
   if attoseconds == 0 { return "\(seconds)s" }
   return "\(seconds * 1000 + attoseconds / 1_000_000_000_000_000)ms"
 }

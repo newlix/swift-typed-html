@@ -205,3 +205,45 @@ import TypedHTML
   #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
   #expect(stderr.contains("an event name holds no whitespace, comma"), "stderr: \(stderr)")
 }
+
+@Test func aTimingOfPartOfAMillisecondTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = HxTrigger.every(.microseconds(1500))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "htmx timing 0.0015 seconds: htmx reads whole milliseconds; give a multiple of 1 ms"),
+    "stderr: \(stderr)")
+}
+
+@Test func anEmptyListOfParamsToIncludeTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(params: .only([]))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Hx params: .only([]) includes no parameter: use .noParams"),
+    "stderr: \(stderr)")
+}
+
+@Test func anEmptyListOfParamsToExcludeTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(params: .not([]))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Hx params: .not([]) excludes no parameter: use .all"), "stderr: \(stderr)")
+}
