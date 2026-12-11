@@ -29,7 +29,6 @@ import Testing
   #expect(walkedNonElements == ["Array", "Optional", "String", "Words"])
 }
 
-/// Whether an `@available(…, unavailable, …)` stands among the attributes and modifiers before the keyword.
 private func isUnavailable(_ declaration: Declaration, in tokens: [Token]) -> Bool {
   guard
     var index = tokens.firstIndex(where: {

@@ -14,8 +14,7 @@ enum Generate {
   }
 }
 
-/// What the generator reads, each file once: the pinned pages under spec/ and TypedHTML's hand-written sources. A
-/// test changes one page to reach a refusal the committed pages never do.
+/// `var`, so that a test changes one page to reach a refusal the committed pages never do.
 struct Inputs {
   var indices: String
   var input: String
@@ -25,7 +24,6 @@ struct Inputs {
   var htmxReference: String
   var gomponentsElements: String
   var gomponentsAttributes: String
-  /// Sources/TypedHTML's Swift files but the generated ones, by file name.
   var librarySources: [String]
 
   init(root: String) throws {
@@ -50,17 +48,15 @@ struct Inputs {
 struct GeneratedFile {
   let path: String
   let source: String
-  /// The line `swift run generate` prints for it.
   let report: String
 }
 
 struct Generation {
   let files: [GeneratedFile]
-  /// What the generator leaves out, each a line it prints after the files.
   let notes: [String]
 }
 
-/// Every generated file and what is left out, built in memory: main writes them only once all are built.
+/// Built in memory, so that a refusal leaves every file unwritten.
 func generate(_ inputs: Inputs) throws -> Generation {
   let spec = try Spec(inputs)
   let problems = additionProblems(
@@ -130,10 +126,8 @@ let ariaGeneratedPath = "Sources/TypedHTML/ARIA.generated.swift"
 let checkGeneratedPath = "Sources/TypedHTML/Check.generated.swift"
 let elementNamesPath = "Sources/SourceRules/ElementNames.generated.swift"
 
-/// Each element type: HTML's and SVG's from the generator's tables, and each hand-written `public struct` the page
-/// check walks (`Raw`); `String`, `Words`, `Optional` and `Array` are walked through an extension, and are no element.
-/// The hand-written declarations are read as text, as they are what declares them: a list here would miss a protocol
-/// or a walked type added there.
+/// The hand-written declarations are read as text, not listed here: a list would miss a protocol or a walked type
+/// added there.
 func elementNamesSource(librarySources: [String], emitter: Emitter, svg: SVGEmitter) throws
   -> String
 {
@@ -166,12 +160,9 @@ func elementNamesSource(librarySources: [String], emitter: Emitter, svg: SVGEmit
   return out
 }
 
-/// The protocols a site's own type conforms to to be a part, whose content the page check walks (`Part.swift`).
 let partProtocolNames = ["FlowPart", "PhrasingPart"]
 
-/// Each `public protocol` of `sources` refining `Node`, directly or through another, but `partProtocolNames`,
-/// sorted: a type conforming to one renders what the page check cannot see, a part's content aside. Each of
-/// `partProtocolNames` must be one of them, so a part protocol renamed stops the generator, not the lint's part finder.
+/// A part protocol renamed stops the generator here, where the lint's part finder would silently find no part.
 func nodeProtocolNames(in sources: [String]) throws -> [String] {
   var refined: [String: [String]] = [:]
   for source in sources {

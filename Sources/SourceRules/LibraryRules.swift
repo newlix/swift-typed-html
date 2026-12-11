@@ -1,4 +1,4 @@
-// TypedHTML's decisions 35 and 37, which a package building on it applies to its own library too.
+// Decisions 35 and 37, which a package building on TypedHTML applies to its own library too.
 
 /// `open` is refused only as a call, `open(`, as it is also an access modifier.
 package let impureNames: [String: String] = [
@@ -43,7 +43,6 @@ public struct SourceFinding: Equatable, Sendable, CustomStringConvertible {
   }
 }
 
-/// `allowedImports` are the modules a library may import; any other `import` is refused.
 public func sourceFindings(_ tokens: [Token], allowedImports: Set<String> = []) -> [SourceFinding] {
   var findings: [SourceFinding] = []
   var scopes: [Scope] = [.file]

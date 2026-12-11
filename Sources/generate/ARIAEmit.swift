@@ -1,4 +1,3 @@
-/// The Swift source of ARIA.generated.swift.
 struct ARIAEmitter {
   let properties: [ARIAProperty]
   let roles: [String]
@@ -68,10 +67,7 @@ struct ARIAEmitter {
       guard let (name, values) = enumeration(property), written.insert(name).inserted else {
         continue
       }
-      let users = properties.filter { enumeration($0)?.name == name }.map { "`\($0.name)`" }
-      out +=
-        "\n/// The values of \(users.joined(separator: " and ")) but the default, which is absence.\n"
-      out += "public enum \(name): String, Sendable {\n"
+      out += "\npublic enum \(name): String, Sendable {\n"
       for value in values {
         out += "  case \(identifier(caseName(value, in: name))) = \"\(value)\"\n"
       }

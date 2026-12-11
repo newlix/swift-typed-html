@@ -55,7 +55,6 @@ func theLibraryBreaksNoSourceRule(target: String, allowedImports: Set<String>) t
     ])
 }
 
-/// Each refusal of `source` as `<line>: <problem>`.
 private func problems(_ source: String) -> [String] {
   sourceFindings(lex(source)).map { "\($0.line): \($0.problem)" }
 }

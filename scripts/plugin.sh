@@ -4,7 +4,6 @@
 # node of the site's own and on a literal the render would trap on, and reads the typedhtml-lint.txt beside its
 # manifest; decision 46: on a target its manifest builds without warnings as errors, and not on one built with them.
 # The tool itself builds without TypedHTML, and refuses a file it reads that is missing or a folder at its path.
-# Run by the gate on macOS and by scripts/linux.sh in the container.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 fixture="Tests/PluginFixture"
@@ -17,7 +16,6 @@ if find .build/lint-only -name 'TypedHTML.swiftmodule' | grep -q .; then
   exit 1
 fi
 lint=$(swift build --product typedhtml-lint --scratch-path .build/lint-only --show-bin-path)/typedhtml-lint
-# A file the tool reads that is missing or a folder is refused at its path, as a usage error.
 odd=$(mktemp -d "${TMPDIR:-/tmp}/plugin-odd.XXXXXX")
 trap 'rm -rf "$odd"' EXIT
 mkdir "$odd/typedhtml-lint.txt"

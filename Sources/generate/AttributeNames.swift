@@ -2,24 +2,19 @@ import Foundation
 
 let attributeNamesPath = "Sources/AttributeRules/AttributeNames.generated.swift"
 
-/// What one element's `attributes:` refuses: a row of AttributeNames.generated.swift.
 struct TypedAttributesRow {
   let typeName: String
   let own: [(name: String, fix: String)]
   let globals: GlobalsTable
-  /// nil: it takes `aria:`; else why it takes no role or aria-*.
   let ariaRefusal: String?
   let takesHx: Bool
 }
 
-/// The table of names every element of a kind refuses, each case the constant's name.
 enum GlobalsTable: String {
   case html = "htmlTypedGlobals"
   case svg = "svgTypedGlobals"
 }
 
-/// What each element's `attributes:` refuses as typed, from the generator's own tables: the library's trap and
-/// `typedhtml-lint`'s refusal of an `Attribute` literal read them (DESIGN.md decisions 28 and 40).
 func attributeNamesSource(
   rows: [TypedAttributesRow], htmlGlobals: [(key: String, value: String)],
   svgGlobals: [(key: String, value: String)]

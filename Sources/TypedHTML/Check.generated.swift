@@ -2,7 +2,6 @@
 // From spec/indices.html (WHATWG HTML, CC BY 4.0), spec/wai-aria-1.2.html and spec/html-aria.html;
 // DESIGN.md decision 33.
 
-/// indices.html's interactive content, each with the condition the categories table gives it.
 let interactiveContent: [String: InteractiveCondition] = [
   "a": .hrefPresent,
   "audio": .controlsPresent,
@@ -18,19 +17,12 @@ let interactiveContent: [String: InteractiveCondition] = [
   "video": .controlsPresent,
 ]
 
-/// indices.html's sectioning content.
 let sectioningContent: Set<String> = ["article", "aside", "nav", "section"]
 
-/// indices.html's heading content.
 let headingContent: Set<String> = ["h1", "h2", "h3", "h4", "h5", "h6", "hgroup"]
 
-/// indices.html's labelable elements.
 let labelableElements: Set<String> = ["button", "input", "meter", "output", "progress", "select", "textarea"]
 
-/// WAI-ARIA 1.2's roles that are not abstract: the states and properties each supports (its own, required and
-/// inherited) and those it prohibits.
-
-/// WAI-ARIA 1.2's global states and properties: roletype's, which every role inherits.
 let ariaGlobalAttributes: Set<String> = ["aria-atomic", "aria-busy", "aria-controls", "aria-current", "aria-describedby", "aria-details", "aria-disabled", "aria-dropeffect", "aria-errormessage", "aria-flowto", "aria-grabbed", "aria-haspopup", "aria-hidden", "aria-invalid", "aria-keyshortcuts", "aria-label", "aria-labelledby", "aria-live", "aria-owns", "aria-relevant", "aria-roledescription"]
 
 let ariaRoleAttributes: [String: ARIARoleAttributes] = [
@@ -279,8 +271,6 @@ let ariaRoleAttributes: [String: ARIARoleAttributes] = [
     prohibited: []),
 ]
 
-/// ARIA in HTML's "Rules of ARIA attribute usage by HTML element": the implicit role, the roles allowed, and the
-/// `aria-*` attributes allowed. Each element's own row, by element name (`h1`–`h6` share one).
 let htmlARIAElementRules: [String: HTMLARIARule] = [
   "a": HTMLARIARule(
     implicitRole: "link",
@@ -740,7 +730,6 @@ let htmlARIAElementRules: [String: HTMLARIARule] = [
     aria: .onlyHidden),
 ]
 
-/// `input`'s rows, by its `type` keyword.
 let htmlARIAInputRules: [String: HTMLARIARule] = [
   "button": HTMLARIARule(
     implicitRole: "button",
@@ -832,31 +821,26 @@ let htmlARIAInputRules: [String: HTMLARIARule] = [
     aria: .forRole(namingProhibited: false, applicableRole: "textbox", extra: [])),
 ]
 
-/// Row el-a-no-href: what a condition on `a` chooses over its own row (PageRules.swift).
 let htmlARIAANoHrefRule = HTMLARIARule(
   implicitRole: "generic",
   roles: .any,
   aria: .forRole(namingProhibited: true, applicableRole: nil, extra: []))
 
-/// Row el-area-no-href: what a condition on `area` chooses over its own row (PageRules.swift).
 let htmlARIAAreaNoHrefRule = HTMLARIARule(
   implicitRole: "generic",
   roles: .only(["button", "generic", "link"]),
   aria: .forRole(namingProhibited: true, applicableRole: nil, extra: []))
 
-/// Row el-img-no-name: what a condition on `img` chooses over its own row (PageRules.swift).
 let htmlARIAImgNoNameRule = HTMLARIARule(
   implicitRole: nil,
   roles: .only(["none", "presentation"]),
   aria: .onlyHidden)
 
-/// Row el-input-text-list: what a condition on `input` chooses over its own row (PageRules.swift).
 let htmlARIAInputTextListRule = HTMLARIARule(
   implicitRole: "combobox",
   roles: .only(["combobox"]),
   aria: .forRole(namingProhibited: false, applicableRole: "combobox", extra: []))
 
-/// Row el-select-multiple-or-size-greater-1: what a condition on `select` chooses over its own row (PageRules.swift).
 let htmlARIASelectMultipleRule = HTMLARIARule(
   implicitRole: "listbox",
   roles: .only(["listbox"]),

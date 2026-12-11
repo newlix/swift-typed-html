@@ -2,8 +2,6 @@ internal import AttributeRules
 
 // Not swift-syntax, which a consuming package would download and build for one check (decision 40).
 
-/// A word (an identifier, a keyword, an `@attribute`, a number), an operator or punctuation, or a whole string or regex
-/// literal, whose text is what stands between its delimiters, as written.
 public struct Token: Equatable, Sendable {
   public enum Kind: Sendable {
     case word
@@ -16,12 +14,9 @@ public struct Token: Equatable, Sendable {
   public let text: String
   public let line: Int
 
-  /// A word or a symbol: a literal's text holds no bracket, keyword or name a rule reads.
   var isCode: Bool { kind == .word || kind == .symbol }
 }
 
-/// The tokens of Swift source, comments dropped. Any bytes lex: what is not Swift (an unpaired backtick, an unclosed
-/// literal) is read as far as it goes.
 public func lex(_ source: String) -> [Token] {
   var lexer = Lexer(bytes: Array(source.utf8))
   lexer.readCode(untilParenthesis: false)
@@ -60,7 +55,6 @@ private struct Lexer: ~Copyable {
     String(decoding: bytes[start..<position], as: UTF8.self)
   }
 
-  /// Reads code to the end, or with `untilParenthesis` to the `)` that closes a string's `\(`.
   mutating func readCode(untilParenthesis: Bool) {
     var depth = 0
     while let current = byte() {
@@ -120,7 +114,6 @@ private struct Lexer: ~Copyable {
     }
   }
 
-  /// `@`, `#` or `$` and the word after it.
   private mutating func readPrefixedWord() {
     let start = position
     advance()
@@ -138,7 +131,6 @@ private struct Lexer: ~Copyable {
     tokens.append(Token(kind: .symbol, text: text(from: start), line: line))
   }
 
-  /// Whether a `/` here begins an operand, as a regex literal does, rather than dividing the value before it.
   private var startsExpression: Bool {
     guard let last = tokens.last else { return true }
     switch last.kind {
@@ -148,9 +140,7 @@ private struct Lexer: ~Copyable {
     }
   }
 
-  /// The offset of the `/` closing a regex literal that opens here with `hashes` `#`s, or nil when none does: a bare
-  /// or one-line literal closes on its line, an escaped `/` closes none, and a bare one holds no unbalanced `)`, as in
-  /// `reduce(1, /)`.
+  /// A bare literal holds no unbalanced `)`: `reduce(1, /)` passes the operator.
   private func regexClose(hashes: Int) -> Int? {
     let multiline = hashes > 0 && byte(hashes + 1) == 0x0A
     var index = position + hashes + 1
@@ -209,7 +199,6 @@ private struct Lexer: ~Copyable {
     }
   }
 
-  /// A string literal from its opening quote, `hashes` `#`s already read: one token, the code in each `\(` read too.
   private mutating func readString(hashes: Int) {
     let startLine = line
     let multiline = byte(1) == UInt8(ascii: "\"") && byte(2) == UInt8(ascii: "\"")

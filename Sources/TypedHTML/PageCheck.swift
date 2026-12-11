@@ -55,8 +55,7 @@ extension Words: WalkedNode {
   }
 }
 
-/// Decision 31's cap passed: the trap's text, at the deepest open element's site, nil where only parts are open (a
-/// part records none).
+/// `site` is nil where only parts are open: a part records none.
 struct NestingRefusal {
   let message: String
   let site: CallSite?
@@ -67,7 +66,6 @@ struct NestingRefusal {
   }
 }
 
-/// The first level of `root` past decision 31's cap, as the page check's walk meets it, or nil where it meets none.
 func nestingRefusal(in root: any Node) -> NestingRefusal? {
   var walker = PageWalker()
   walker.run(root)
@@ -75,19 +73,16 @@ func nestingRefusal(in root: any Node) -> NestingRefusal? {
 }
 
 /// Noncopyable, so what it gathers has one owner (decision 35). It walks as `HTMLWriter` renders, over its own stack
-/// (decision 31): a node's `walk` enters its element at once and gives its children with `visit`, and what it does
-/// after its first child waits behind them.
+/// (decision 31).
 struct PageWalker: ~Copyable {
   private var roots: [CheckedElement] = []
   private var open: [(name: String, attributes: CheckedAttributes, site: CallSite)] = []
   private var openChildren: [[CheckedElement]] = []
   private var openContent: [(hasText: Bool, isOpaque: Bool)] = []
-  /// Each part whose content is being walked, with how many elements were open around it.
   private var openParts: [(part: any Node, elements: Int)] = []
   private var stack: [Step] = []
-  /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
   private var deferredFrom = 0
-  /// Set at the first level past the cap, where the walk stops: a part that contains itself has no end.
+  /// The walk stops where it is set: a part that contains itself has no end.
   private(set) var nestingRefusal: NestingRefusal?
 
   enum Step {
@@ -176,7 +171,6 @@ struct PageWalker: ~Copyable {
     checkNesting()
   }
 
-  /// Decision 31's cap: the refusal names the levels, at the deepest open element's line.
   private mutating func checkNesting() {
     guard nestingRefusal == nil, open.count + openParts.count > nestingLimit else { return }
     var levels: [String] = []
@@ -277,7 +271,7 @@ final class CheckedElement {
     attributes.values[attribute] != nil
   }
 
-  /// In document order; not a template's contents: they are a fragment of their own.
+  /// Not a template's contents: they are a fragment of their own.
   var descendants: [CheckedElement] {
     var found: [CheckedElement] = []
     var pending = Array(children.reversed())
@@ -336,7 +330,6 @@ struct ElementAttributes: AttributeWriter, ~Copyable {
   }
 }
 
-/// A template's contents are checked after the fragment holding it, in document order.
 private func checkFragments(_ roots: [CheckedElement], isDocument: Bool) -> [Refusal] {
   var refusals: [Refusal] = []
   var pending: [(roots: [CheckedElement], isTemplate: Bool)] = [(roots, false)]
@@ -350,7 +343,6 @@ private func checkFragments(_ roots: [CheckedElement], isDocument: Bool) -> [Ref
   return refusals
 }
 
-/// One element of a fragment in document order, at its depth below the fragment's roots.
 private struct Entry {
   let element: CheckedElement
   let depth: Int

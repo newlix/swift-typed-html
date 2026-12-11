@@ -17,7 +17,7 @@ enum ValueKind: Equatable {
   case formName
   case keyword([String])
   case keywords([String])
-  /// `img`'s `alt`: decision 7's `Alt`, which says whether the image is decorative.
+  /// Decision 7.
   case alt
 }
 
@@ -54,11 +54,10 @@ struct Element {
   let structure: Structure?
   let parents: [String]
   let allowance: ARIAAllowance
-  /// Each name `attributes:` refuses for the element's own reasons, with the fix its trap names (decision 28).
+  /// Decision 28.
   let refusedAttributes: [(name: String, fix: String)]
 }
 
-/// What one element type takes of its attributes, and what it leaves out.
 struct AttributeChoice {
   var typed: [Attribute] = []
   var eventHandlers: [String] = []
@@ -76,16 +75,13 @@ struct Spec {
   var unmapped: [Skipped] = []
   var openKeywordLists: [String] = []
   var attributeRows: [AttributeRow] = []
-  /// Attributes with no row of the attributes table for their element, typed `String`.
   var rowless: [String] = []
   var eventHandlers: [String] = []
   var notEmittedElements: [String] = []
   var notEmittedAttributes: [String] = []
   var indexElements: Set<String> = []
-  /// Case names for a keyword list whose keywords are no Swift names (`ol`'s `type`: `1`, `a`, `A`).
   var caseNames: [[String]: [String]] = [:]
 
-  /// html-aria.html's rules table.
   let htmlARIARows: [HTMLARIATableRow]
   let emitted: Emitted
 
@@ -195,7 +191,6 @@ struct Spec {
         refusedAttributes: try refused(row[5].codes, of: name, typed: typed, structure: nil)))
   }
 
-  /// What `chooseAttributes` leaves out, each kept for the generator's report.
   private mutating func record(_ choice: AttributeChoice) {
     eventHandlers += choice.eventHandlers
     for dropped in choice.notEmitted where !notEmittedAttributes.contains(dropped) {
@@ -204,9 +199,7 @@ struct Spec {
     rowless += choice.rowless
   }
 
-  /// Each emitted attribute, even where one of the element's types leaves it out (`InlineScript`'s `src`), each
-  /// omitted by a decision, as a parameter writes what it stands for, and each global the type leaves out; with the
-  /// fix the trap names, in the init's own words (decision 28).
+  /// A typed attribute is refused too, as its parameter writes it (decision 28).
   private func refused(
     _ names: [String], of name: String, typed: [Attribute], structure: Structure?
   ) throws -> [(name: String, fix: String)] {
@@ -239,8 +232,6 @@ struct Spec {
     return refused
   }
 
-  /// The attributes a type of `name` takes: its structure's `own` list, else the index row's but event handlers and
-  /// `omittedAttributes`; of those, each emitted one, typed by its row of the attributes table.
   private func chooseAttributes(
     _ rowNames: [String], own: [String]?, of name: String, required structureRequired: Set<String>
   ) -> AttributeChoice {
@@ -275,7 +266,6 @@ struct Spec {
           Attribute(name: attribute, kind: .text, isRequired: required, enumName: ""))
         continue
       }
-      // `img`'s alt is decision 7's `Alt`.
       let kind: ValueKind =
         name == "img" && attribute == "alt"
         ? .alt
@@ -475,7 +465,6 @@ func olTypeStates(in page: String) throws -> [(keyword: String, state: String)] 
   return states
 }
 
-/// indices.html's elements table; throws on a row of fewer than the six cells `Spec` reads, naming it.
 func elementTableRows(in page: String) throws -> [[Cell]] {
   let rows = try tableRows(captioned: "List of elements", in: page)
   if let short = rows.first(where: { $0.count < 6 }) {

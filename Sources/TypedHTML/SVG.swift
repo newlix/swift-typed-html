@@ -1,6 +1,4 @@
-// Decision 30: the values SVG's elements take, each with its text and check. The elements are generated
-// (SVG.generated.swift, from Sources/generate/SVGTable.swift). Path data and point lists are `String`: grammars of
-// their own.
+// Decision 30. Path data and point lists are `String`: grammars of their own.
 
 public protocol SVGContent: Node {}
 
@@ -117,7 +115,7 @@ public enum SVGMeetOrSlice: String, Hashable, Sendable {
   case slice
 }
 
-/// A number not finite traps at its element's caller (decision 32), named `<element> <parameter>`.
+/// `name` is `<element> <parameter>` (decision 32).
 func checkFinite(_ value: Double?, _ name: @autoclosure () -> String, at site: CallSite) {
   if let value {
     site.require(value.isFinite, "\(name()) \(value): give a finite number")

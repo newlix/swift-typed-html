@@ -27,7 +27,6 @@ let package = Package(
     .target(name: "AttributeRules", swiftSettings: strict),
     .target(name: "TypedHTML", dependencies: ["AttributeRules"], swiftSettings: library),
     .executableTarget(name: "generate", swiftSettings: gated),
-    // Decision 35's rules and decision 40's body size rule, and the lexer they share.
     .target(name: "SourceRules", dependencies: ["AttributeRules"], swiftSettings: strict),
     .executableTarget(name: "typedhtml-lint", dependencies: ["SourceRules"], swiftSettings: strict),
     .plugin(name: "TypedHTMLLint", capability: .buildTool(), dependencies: ["typedhtml-lint"]),

@@ -1,6 +1,5 @@
 import Foundation
 
-/// The Swift source of Check.generated.swift.
 struct CheckTablesEmitter {
   let interactive: [(element: String, condition: String)]
   let sectioning: [String]
@@ -15,21 +14,13 @@ struct CheckTablesEmitter {
     out +=
       "// From spec/indices.html (WHATWG HTML, CC BY 4.0), spec/wai-aria-1.2.html and spec/html-aria.html;\n"
     out += "// DESIGN.md decision 33.\n"
-    out +=
-      "\n/// indices.html's interactive content, each with the condition the categories table gives it.\n"
-    out += "let interactiveContent: [String: InteractiveCondition] = [\n"
+    out += "\nlet interactiveContent: [String: InteractiveCondition] = [\n"
     out += interactive.map { "  \"\($0.element)\": .\($0.condition)," }.joined(separator: "\n")
     out += "\n]\n"
-    out += setDeclaration(
-      "sectioningContent", sectioning, doc: "indices.html's sectioning content.")
-    out += setDeclaration("headingContent", heading, doc: "indices.html's heading content.")
-    out += setDeclaration("labelableElements", labelable, doc: "indices.html's labelable elements.")
-    out +=
-      "\n/// WAI-ARIA 1.2's roles that are not abstract: the states and properties each supports (its own, required and\n"
-    out += "/// inherited) and those it prohibits.\n"
-    out += setDeclaration(
-      "ariaGlobalAttributes", globals,
-      doc: "WAI-ARIA 1.2's global states and properties: roletype's, which every role inherits.")
+    out += setDeclaration("sectioningContent", sectioning)
+    out += setDeclaration("headingContent", heading)
+    out += setDeclaration("labelableElements", labelable)
+    out += setDeclaration("ariaGlobalAttributes", globals)
     out += "\nlet ariaRoleAttributes: [String: ARIARoleAttributes] = [\n"
     for role in roles {
       out += "  \"\(role.name)\": ARIARoleAttributes(\n"
@@ -37,11 +28,7 @@ struct CheckTablesEmitter {
       out += "    prohibited: \(literal(role.prohibited))),\n"
     }
     out += "]\n"
-    out +=
-      "\n/// ARIA in HTML's \"Rules of ARIA attribute usage by HTML element\": the implicit role, the roles allowed, and the\n"
-    out +=
-      "/// `aria-*` attributes allowed. Each element's own row, by element name (`h1`–`h6` share one).\n"
-    out += "let htmlARIAElementRules: [String: HTMLARIARule] = [\n"
+    out += "\nlet htmlARIAElementRules: [String: HTMLARIARule] = [\n"
     let elementRows = rows.flatMap { row in
       guard case .elements(let names) = row.key else { return [(name: String, row: HTMLARIARow)]() }
       return names.map { (name: $0, row: row) }
@@ -50,18 +37,15 @@ struct CheckTablesEmitter {
       out += "  \"\(name)\": \(rule(row, indent: "    ")),\n"
     }
     out += "]\n"
-    out += "\n/// `input`'s rows, by its `type` keyword.\n"
-    out += "let htmlARIAInputRules: [String: HTMLARIARule] = [\n"
+    out += "\nlet htmlARIAInputRules: [String: HTMLARIARule] = [\n"
     for row in rows {
       guard case .inputType(let type) = row.key else { continue }
       out += "  \"\(type)\": \(rule(row, indent: "    ")),\n"
     }
     out += "]\n"
     for row in rows {
-      guard case .variant(let element, let constant) = row.key else { continue }
-      out +=
-        "\n/// Row \(row.id): what a condition on `\(element)` chooses over its own row (PageRules.swift).\n"
-      out += "let \(constant) = \(rule(row, indent: "  "))\n"
+      guard case .variant(_, let constant) = row.key else { continue }
+      out += "\nlet \(constant) = \(rule(row, indent: "  "))\n"
     }
     return out
   }
@@ -73,8 +57,8 @@ struct CheckTablesEmitter {
       + "\(indent)aria: \(row.aria))"
   }
 
-  private func setDeclaration(_ name: String, _ values: [String], doc: String) -> String {
-    "\n/// \(doc)\nlet \(name): Set<String> = \(literal(values))\n"
+  private func setDeclaration(_ name: String, _ values: [String]) -> String {
+    "\nlet \(name): Set<String> = \(literal(values))\n"
   }
 }
 
@@ -88,7 +72,6 @@ struct ARIARoleTable {
   let prohibited: [String]
 }
 
-/// Swift source for `HTMLARIARule`'s fields.
 struct HTMLARIARow {
   let id: String
   let key: HTMLARIARowKey
@@ -189,7 +172,6 @@ private func ariaRoleTables(in page: String) throws -> (
   return (tables, globals)
 }
 
-/// nil for "No corresponding role" or a cell that starts with its condition.
 private func implicitRole(_ text: String) -> String? {
   guard text.hasPrefix("role=") else { return nil }
   let role = text.dropFirst(5).prefix { $0.isLetter || $0 == "-" }
@@ -203,7 +185,6 @@ private let conditionalRoleRows: Set<String> = [
   "el-selectedcontent", "el-autonomous-custom-element", "el-form-associated-custom-element",
 ]
 
-/// Throws on a cell it does not read, which would otherwise judge nothing.
 func allowedRoles(_ text: String, row: String) throws -> String {
   if conditionalRoleRows.contains(row) { return ".notJudged" }
   if text.hasPrefix("No role or aria-* attributes") { return ".noRole" }
@@ -268,7 +249,6 @@ private func roleList(_ text: String) -> [String] {
     }
 }
 
-/// Throws on a cell naming no `aria-*`, which the default, the global attributes and the role's, would misread.
 func allowedARIA(_ text: String, row: String) throws -> String {
   if text.hasPrefix("No role or aria-* attributes") || text.contains("No aria-* attributes.") {
     return ".noAttributes"

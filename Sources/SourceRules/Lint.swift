@@ -1,12 +1,8 @@
-// `typedhtml-lint`'s work but reading files and printing, here so a test holds its refusals.
+// Here, not in typedhtml-lint, so that a test holds its refusals.
 
-/// `description` is what the tool prints.
 package enum LintUsageError: Error, Equatable, CustomStringConvertible {
-  /// A refusal of the command line or of a path it names, after the tool's name.
   case commandLine(String)
-  /// The usage line, below the refusal that sends the reader to it, if any.
   case usage(String?)
-  /// A refusal of a config line at its place, `<file>:<line>`, as the compiler's errors are.
   case configLine(place: String, String)
 
   package var description: String {
@@ -18,17 +14,12 @@ package enum LintUsageError: Error, Equatable, CustomStringConvertible {
   }
 }
 
-/// The command line. A part to show is found (`examplePlace`) and a file left out is a line of the config, so neither
-/// is an option: each is given in one place.
+/// No option names the part to show or a file to leave out: `examplePlace` finds the one and the config holds the
+/// other, so each is given in one place.
 package struct LintArguments: Sendable {
   package let paths: [String]
   package let printsCounts: Bool
-  /// Files or folders read only for the part types and type names they declare: the modules the linted one depends
-  /// on, TypedHTML not among them, as a name a module declares is the site's own (`consumerFindings`).
   package let partsFrom: [String]
-  /// `--target` and `--manifest`, which go together: the target the files are, checked in the package's manifest
-  /// (decision 46), beside which is the config (`configPath`). A run given one judges a consumer's sources
-  /// (`consumerFindings`), as the plugin's does.
   package let target: (name: String, manifestPath: String)?
 
   package init(_ arguments: [String]) throws(LintUsageError) {
@@ -71,7 +62,6 @@ package struct LintArguments: Sendable {
   }
 }
 
-/// Each option that takes a value, and what its refusal says it takes.
 private let optionValues = [
   "--parts-from": "the path of a file or folder whose parts and type names count",
   "--manifest": "the path of the package's Package.swift",
@@ -86,13 +76,11 @@ package struct LintResult: Equatable, Sendable {
   package let findings: [String]
 }
 
-/// The config a run reads, when it is there: `typedhtml-lint.txt` beside the manifest (decision 40).
 package func configPath(manifest: String) -> String {
   guard let slash = manifest.lastIndex(of: "/") else { return "typedhtml-lint.txt" }
   return manifest[...slash] + "typedhtml-lint.txt"
 }
 
-/// `typedhtml-lint.txt`: a line each, `--exclude <path>=<reason>`, paths from the file's folder (decision 40).
 package struct LintConfig: Equatable, Sendable {
   package enum PathKind: Sendable {
     case file
@@ -100,7 +88,6 @@ package struct LintConfig: Equatable, Sendable {
     case missing
   }
 
-  /// Left out where a run scans them, as the plugin runs once a target; each path `standardized`.
   package let excluded: [String: String]
 
   package static let empty = LintConfig(excluded: [:])
@@ -109,10 +96,8 @@ package struct LintConfig: Equatable, Sendable {
     self.excluded = excluded
   }
 
-  /// `file` is the config's path, named in a refusal with the line; `pathKind` says what is at a path a line names.
   package init(_ text: String, file: String, pathKind: (String) -> PathKind) throws(LintUsageError)
   {
-    // A config in the current folder names paths as a run there scans them, with no folder before them.
     let folder = file.lastIndex(of: "/").map { String(file[...$0]) } ?? ""
     var excluded: [String: String] = [:]
     for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
@@ -143,9 +128,6 @@ package struct LintConfig: Equatable, Sendable {
   }
 }
 
-/// `path` with each `.` and empty component dropped and each `..` taking the one before it away, as written, not
-/// as the file system resolves it: `./Sources//Kit/../x.swift` is `Sources/x.swift`. A leading `/` stays, and so do
-/// the `..` a relative path starts with.
 func standardized(_ path: String) -> String {
   var components: [Substring] = []
   for component in path.split(separator: "/") where component != "." {
@@ -160,12 +142,9 @@ func standardized(_ path: String) -> String {
   return joined.isEmpty ? "." : joined
 }
 
-/// A run given `--target`: a consumer's target, its sources judged by the consumer rules too.
 package struct LintTarget: Sendable {
   package let name: String
-  /// The package's manifest, read, where the target's settings are checked (decision 46).
   package let manifest: (path: String, text: String)
-  /// The `typedhtml-lint.txt` beside the manifest, `.empty` where there is none.
   package let config: LintConfig
 
   package init(name: String, manifest: (path: String, text: String), config: LintConfig) {
@@ -175,9 +154,8 @@ package struct LintTarget: Sendable {
   }
 }
 
-/// Part names and declared type names come from every file, the excluded ones and `partSources` too, so a part
-/// declared in an excluded file or a module depended on still counts where it is called (decision 40), and a type of
-/// the site's own is never read as TypedHTML's. `printsCounts` is `--counts`: each body's size first in `output`.
+/// Parts and type names are read from the excluded files and `partSources` too: a part declared there still counts
+/// where it is called (decision 40), and a type of the site's own is never read as TypedHTML's.
 package func lint(
   _ files: [(path: String, text: String)], partSources: [(path: String, text: String)],
   printsCounts: Bool, target: LintTarget?
@@ -248,8 +226,6 @@ package func lint(
   return LintResult(output: output, findings: findings)
 }
 
-/// The part each refusal points to, `<file>:<line>`: the first `FlowPart` or `PhrasingPart` declared in the files the
-/// run scans, by path, else in those of `--parts-from`; none, and a refusal names none.
 func examplePlace(
   _ scanned: [(path: String, tokens: [Token])], partsFrom: [(path: String, tokens: [Token])]
 ) -> String? {

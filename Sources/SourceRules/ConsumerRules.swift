@@ -1,21 +1,13 @@
 internal import AttributeRules
 
-// Decision 40's rules over a consumer's sources, which a run given a target applies: a node the page check cannot see,
-// and a literal TypedHTML would trap on at the first render, refused by the build.
-
-/// The conformance and literal refusals of one file. `declared` holds the type names the run's files declare, which
-/// written bare are the site's own, not TypedHTML's.
 func consumerFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   conformanceFindings(tokens, declared: declared) + literalFindings(tokens, declared: declared)
 }
 
-/// The names a run's files declare as a type or protocol of their own (an extension declares none).
 func declaredTypeNames(_ tokens: [Token]) -> Set<String> {
   Set(declarations(in: tokens).filter { $0.keyword != "extension" }.map(\.name))
 }
 
-/// Each of `nodeProtocolNames` with the fix its refusal names: a node of a site's own renders what `check()` cannot
-/// see (decision 36 lets it pass), so its content is a part's, or the elements a function returns.
 package let nodeProtocolFixes: [String: String] = {
   let part = "conform to FlowPart (or PhrasingPart) and give its content"
   return [
@@ -32,8 +24,6 @@ package let nodeProtocolFixes: [String: String] = {
   ]
 }()
 
-/// A declaration whose inheritance clause names one of `nodeProtocolFixes`' protocols, bare or as
-/// `TypedHTML.<name>`: a protocol refining one too, as each type conforming to it would be a node.
 private func conformanceFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   var found: [Finding] = []
   for declaration in declarations(in: tokens) {
@@ -51,16 +41,13 @@ private func conformanceFindings(_ tokens: [Token], declared: Set<String>) -> [F
   return found
 }
 
-/// An open `(` or `[`: `callee` the name written before a `(`, `label` the argument label before a `[`.
 private struct OpenBracket {
   let index: Int
   let callee: String?
   let label: String?
 }
 
-/// Plain string literals (no escape, no interpolation, one line) TypedHTML traps on at the first render: an element's
-/// `id:` or a `class:` item empty or with whitespace, an `Attribute` or `DataAttribute` name it refuses. Where the
-/// literal's place is not one of those forms it passes, as the page check lets pass what it cannot read (decision 36).
+/// A literal in a place of no form read here passes, as the page check lets pass what it cannot read (decision 36).
 private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Finding] {
   var found: [Finding] = []
   var open: [OpenBracket] = []
@@ -89,8 +76,6 @@ private func literalFindings(_ tokens: [Token], declared: Set<String>) -> [Findi
   return found
 }
 
-/// TypedHTML's type a call's `(` at `index` follows: a word not after a `.` that the site does not declare
-/// (`declared`), or one after `TypedHTML.`.
 private func callee(before index: Int, in tokens: [Token], declared: Set<String>) -> String? {
   guard index >= 1, tokens[index - 1].kind == .word else { return nil }
   guard index >= 2, tokens[index - 2].text == "." else {
@@ -99,7 +84,6 @@ private func callee(before index: Int, in tokens: [Token], declared: Set<String>
   return index >= 3 && tokens[index - 3].text == "TypedHTML" ? tokens[index - 1].text : nil
 }
 
-/// Whether the call whose `(` is at `index` stands as an item of the list around it: a `[` or `,` before its name.
 private func isListItem(call index: Int, in tokens: [Token]) -> Bool {
   let before = index >= 2 && tokens[index - 2].text == "." ? index - 4 : index - 2
   return before >= 0 && ["[", ","].contains(tokens[before].text)

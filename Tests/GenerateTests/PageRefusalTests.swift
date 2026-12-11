@@ -30,7 +30,6 @@ func aListTableThatCannotBeFoundStopsTheGenerator(page: String, want: String) {
   #expect(error?.description == "spec: grouping-content.html has no ids attr-ol-type-keyword-")
 }
 
-/// A WAI-ARIA page of one property section, whose Value row reads `value`.
 private func ariaPage(property: String, value: String?) -> String {
   let row = value.map {
     #"<tr><th class="property-value-head" scope="row">Value:</th><td>\#($0)</td></tr>"#
@@ -85,7 +84,6 @@ func anARIAInHTMLTableThatCannotBeReadStopsTheGenerator(page: String, want: Stri
   #expect(error?.description == "spec: html-aria.html has no row for div")
 }
 
-/// An indices page whose categories table holds one interactive row, its exceptions `exceptions`.
 private func categoriesPage(interactiveExceptions exceptions: String) -> String {
   "<table><caption>List of element content categories</caption><tbody>"
     + "<tr><td>Interactive content<td><code>button</code><td>\(exceptions)</table>"

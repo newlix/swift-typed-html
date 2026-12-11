@@ -83,16 +83,13 @@ struct ARIAAllowance: Equatable {
   let allowsRole: Bool
 }
 
-/// One row of html-aria.html's "Rules of ARIA attribute usage by HTML element" table: its id and its two cells'
-/// text.
 struct HTMLARIATableRow {
   let id: String
   let key: HTMLARIARowKey
   let implicitRole: String
   let rules: String
 
-  /// What the row allows at all: "No role or aria-* attributes" first is the whole rule; later (`button`'s) it is a
-  /// condition's.
+  /// "No role or aria-* attributes" first is the whole rule; later (`button`'s) it is a condition's.
   var allowance: ARIAAllowance {
     let none = rules.hasPrefix("No role or aria-* attributes")
     return ARIAAllowance(
@@ -104,18 +101,12 @@ struct HTMLARIATableRow {
   }
 }
 
-/// What a row of html-aria.html's rules table is the rule for, which the page check reads it by.
 enum HTMLARIARowKey: Equatable {
-  /// The row of each named element: one, or `h1`–`h6`'s six.
   case elements([String])
-  /// `input`'s row for one `type` keyword.
   case inputType(String)
-  /// A row a condition on the element chooses over the element's own, read through the constant of this name.
   case variant(element: String, constant: String)
-  /// A row of no element the page check walks, with the reason.
   case notWalked(reason: String)
 
-  /// Whether it is a rule of `element`: what `ariaAllowance(for:rows:)` takes in.
   func isRule(of element: String) -> Bool {
     switch self {
     case .elements(let names): names.contains(element)
@@ -126,7 +117,6 @@ enum HTMLARIARowKey: Equatable {
   }
 }
 
-/// The rows a condition on an element chooses over its own: `PageRules` reads each through its constant.
 let htmlARIAVariantRows: [String: (element: String, constant: String)] = [
   "el-a-no-href": ("a", "htmlARIAANoHrefRule"),
   "el-area-no-href": ("area", "htmlARIAAreaNoHrefRule"),
@@ -141,8 +131,6 @@ let htmlARIANotWalkedRows: [String: String] = [
   "el-param": "obsolete: no row of indices.html, so not built",
 ]
 
-/// `el-` and an element of the index, `el-h1-h6`, `el-input-` and a type keyword, or a row of the two tables above;
-/// any other id throws, as no rule would read its row.
 func htmlARIARowKey(
   _ id: String, elements: Set<String>, inputTypes: [String]
 ) throws -> HTMLARIARowKey {
@@ -168,7 +156,6 @@ func htmlARIARowKey(
   )
 }
 
-/// Each row keyed; throws on a row it cannot key, a variant row missing, or an input type with no row.
 func htmlARIATableRows(
   in page: String, elements: Set<String>, inputTypes: [String]
 ) throws -> [HTMLARIATableRow] {

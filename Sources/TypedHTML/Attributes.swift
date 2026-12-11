@@ -4,8 +4,7 @@ public struct Attribute: Sendable {
   let name: StaticString
   let value: String?
 
-  /// Traps on a name the HTML syntax refuses or with an ASCII capital, SVG's (`pathLength`) included: parsing.html's
-  /// "adjust SVG attributes" gives them back, so lowercase is the one spelling.
+  /// Traps on a name the HTML syntax refuses or with an ASCII capital, SVG's (`pathLength`) included.
   public init(
     name: StaticString, value: String?, fileID: StaticString = #fileID, line: UInt = #line
   ) {
@@ -72,8 +71,7 @@ public struct DataAttribute: Sendable {
   }
 }
 
-/// Decision 28: what `element`'s `attributes:` and `dataset:` refuse, named by its type, each name the rule
-/// `typedhtml-lint` applies to a literal, then a name given twice.
+/// Decision 28.
 func checkUntyped(
   _ attributes: [Attribute], dataset: [DataAttribute], element: StaticString, at site: CallSite
 ) {

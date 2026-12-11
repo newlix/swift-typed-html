@@ -1,17 +1,14 @@
 import Foundation
 import PackagePlugin
 
-/// Decision 40: `typedhtml-lint` over the target's sources on every build, its refusals the build's errors; decision
-/// 46: the target's settings in the manifest. The tool reads the `typedhtml-lint.txt` beside the manifest, an input
-/// here so an edit to it runs the command again.
+/// Decisions 40 and 46. `typedhtml-lint.txt` is an input so that an edit to it runs the command again.
 @main
 struct TypedHTMLLint: BuildToolPlugin {
   func createBuildCommands(context: PluginContext, target: Target) throws -> [Command] {
     guard let module = target.sourceModule else { return [] }
     let sources = module.sourceFiles(withSuffix: "swift").map(\.url)
     guard !sources.isEmpty else { return [] }
-    // TypedHTML's own names are TypedHTML's: read with --parts-from, a module's declarations are the site's own, which
-    // the consumer rules then let pass (decision 40). It declares no part.
+    // Not TypedHTML: a module given to --parts-from declares the site's own names, which the consumer rules let pass.
     let dependencies = module.recursiveTargetDependencies.compactMap(\.sourceModule).filter {
       $0.name != "TypedHTML"
     }

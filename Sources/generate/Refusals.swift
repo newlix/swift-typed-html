@@ -1,11 +1,9 @@
-/// Decision 45: beside an init, unavailable inits each matching one common mistake, so the compiler's first error is
-/// the message naming the fix.
+/// Decision 45.
 struct RefusedInit {
   let parameters: [String]
   let message: String
 }
 
-/// A parameter is written `label: Type` or `label: Type = default`.
 private func components(of parameter: String) -> (label: String, type: String, required: Bool) {
   let label = parameter.prefix { $0 != ":" }
   let rest = parameter.dropFirst(label.count + 2)
@@ -13,8 +11,7 @@ private func components(of parameter: String) -> (label: String, type: String, r
   return (String(label), type, !rest.contains(" = "))
 }
 
-/// A `String` given where a type made from a literal is taken (decision 6's values), or a `Double` where a length
-/// says its unit (decision 30): the parameter typed as what was given.
+/// Decisions 6 and 30.
 func valueRefusals(_ parameters: [String]) -> [RefusedInit] {
   parameters.enumerated().compactMap { index, parameter in
     let (label, type, _) = components(of: parameter)
@@ -75,8 +72,7 @@ private func valueMessage(label: String, type: String) -> (given: String, messag
   }
 }
 
-/// A required parameter left out. A required `String` is left to the compiler's "missing argument for parameter",
-/// whose fix is plain.
+/// A required `String` is left to the compiler's "missing argument for parameter", whose fix is plain.
 func requiredRefusals(of typeName: String, parameters: [String]) throws -> [RefusedInit] {
   try parameters.enumerated().compactMap { index, parameter in
     let (label, type, required) = components(of: parameter)
@@ -88,7 +84,6 @@ func requiredRefusals(of typeName: String, parameters: [String]) throws -> [Refu
   }
 }
 
-/// A field given another kind of node, and flow content where a field takes phrasing and headings.
 func fieldRefusals(
   of typeName: String, parameters: [String], fields: [Field], elementKinds: Set<String>
 ) throws -> [RefusedInit] {
@@ -117,9 +112,8 @@ func fieldRefusals(
   }
 }
 
-/// Content given without its label, as `P("Hello")` or `Button("Save")`, where the compiler names the first defaulted
-/// parameter's label (`id:`). `content` is the parameter that holds it, nil for an element of none. One argument at
-/// least, so a call of none still gets the missing parameter's refusal.
+/// For `P("Hello")` the compiler names the first defaulted parameter's label (`id:`). One argument at least, so that a
+/// call of none still gets the missing parameter's refusal.
 func unlabeledRefusal(of typeName: String, content: String?) -> RefusedInit? {
   guard let content else { return nil }
   let (label, type, _) = components(of: content)
@@ -130,8 +124,6 @@ func unlabeledRefusal(of typeName: String, content: String?) -> RefusedInit? {
     message: "\(typeName) takes its \(label) labeled: write \(typeName)(\(example))")
 }
 
-/// How a value of each type a refusal names is written; a type with none stops the generator, so a new required
-/// parameter or field comes with its phrase.
 private func phrase(_ type: String) throws -> String {
   let phrases = [
     "Alt": #".text("what it shows"), or .decorative for an image that adds nothing"#,
@@ -170,7 +162,7 @@ private func phrase(_ type: String) throws -> String {
   return phrase
 }
 
-/// The source of a refused init, which takes the caller's line as the one it stands for does.
+/// The caller's line too, as the init it stands for takes it.
 func refusedInitSource(_ refusal: RefusedInit) -> String {
   var out = "\n  @available(*, unavailable, message: \(swiftLiteral(refusal.message)))\n"
   out += "  public init(\n"
@@ -179,7 +171,6 @@ func refusedInitSource(_ refusal: RefusedInit) -> String {
   return out
 }
 
-/// A keyword enum given a `String` literal.
 func keywordLiteralRefusal(enumName: String, firstCase: String, firstKeyword: String) -> String {
   let message =
     "\(enumName) is an enum of its keywords, not a String: write the case, as .\(firstCase) for \"\(firstKeyword)\""

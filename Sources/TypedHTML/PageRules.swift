@@ -89,26 +89,23 @@ private func headerFooterSectioningHeading(_ element: CheckedElement) -> String?
 }
 
 private let descendantRuleTable: [DescendantRule] = [
-  // text-level-semantics.html, the a element: "Transparent, but there must be no interactive content descendant, a
-  // element descendant, or descendant with the tabindex attribute specified."
+  // text-level-semantics.html, the a element.
   DescendantRule(ancestors: ["a"], refuses: named(["a"])),
   DescendantRule(ancestors: ["a"], refuses: { isInteractive($0) ? "interactive content" : nil }),
   DescendantRule(
     ancestors: ["a"], refuses: { $0.has("tabindex") ? "an element with tabindex" : nil }),
-  // form-elements.html, the button element: "Phrasing content, but there must be no interactive content descendant
-  // and no descendant with the tabindex attribute specified."
+  // form-elements.html, the button element.
   DescendantRule(
     ancestors: ["button"], refuses: { isInteractive($0) ? "interactive content" : nil }),
   DescendantRule(
     ancestors: ["button"], refuses: { $0.has("tabindex") ? "an element with tabindex" : nil }),
-  // forms.html, the form element: "Flow content, but with no form element descendants."
+  // forms.html, the form element.
   DescendantRule(ancestors: ["form"], refuses: named(["form"])),
-  // forms.html, the label element: "no descendant label elements" (the labelable ones: labelRules).
+  // forms.html, the label element (the labelable ones: labelRules).
   DescendantRule(ancestors: ["label"], refuses: named(["label"])),
-  // sections.html, the header and footer elements: "Flow content, but with no header or footer element descendants."
+  // sections.html, the header and footer elements.
   DescendantRule(ancestors: ["header", "footer"], refuses: named(["header", "footer"])),
-  // sections.html, the address element: "no heading content descendants, no sectioning content descendants, and no
-  // header, footer, or address element descendants."
+  // sections.html, the address element.
   DescendantRule(
     ancestors: ["address"],
     refuses: { element in
@@ -116,24 +113,22 @@ private let descendantRuleTable: [DescendantRule] = [
       if sectioningContent.contains(element.name) { return "sectioning content" }
       return headingContent.contains(element.name) ? "heading content" : nil
     }),
-  // tables.html, the th element, and grouping-content.html, the dt element: "Flow content, but with no header,
-  // footer, sectioning content, or heading content descendants."
+  // tables.html, the th element, and grouping-content.html, the dt element.
   DescendantRule(ancestors: ["th", "dt"], refuses: headerFooterSectioningHeading),
-  // tables.html, the caption element: "Flow content, but with no descendant table elements."
+  // tables.html, the caption element.
   DescendantRule(ancestors: ["caption"], refuses: named(["table"])),
-  // text-level-semantics.html, the dfn element: "there must be no dfn element descendants"; form-elements.html, the
-  // progress and meter elements: "no progress element descendants", "no meter element descendants".
+  // text-level-semantics.html, the dfn element; form-elements.html, the progress and meter elements.
   DescendantRule(ancestors: ["dfn"], refuses: named(["dfn"])),
   DescendantRule(ancestors: ["progress"], refuses: named(["progress"])),
   DescendantRule(ancestors: ["meter"], refuses: named(["meter"])),
-  // media.html, the video and audio elements: "transparent, but with no media element descendants".
+  // media.html, the video and audio elements.
   DescendantRule(ancestors: ["video", "audio"], refuses: named(["video", "audio"])),
-  // scripting.html, the noscript element: "there must be no noscript element descendants".
+  // scripting.html, the noscript element.
   DescendantRule(ancestors: ["noscript"], refuses: named(["noscript"])),
 ]
 
-/// The names an ancestor must have for a descendant rule or a label to judge an element under it, so the walk keeps
-/// those ancestors apart (`Visit.ruledAncestors`) and the rules every element meets cost no step per other ancestor.
+/// The walk keeps these ancestors apart (`Visit.ruledAncestors`), so the rules every element meets cost no step per
+/// other ancestor.
 let ruledAncestorNames = Set(descendantRuleTable.flatMap(\.ancestors) + ["label"])
 
 private func descendantRules(_ visit: Visit) -> [Broken] {
@@ -160,8 +155,7 @@ private func descendantRules(_ visit: Visit) -> [Broken] {
   return broken
 }
 
-/// forms.html, the label element: "Phrasing content, but with no descendant labelable elements unless it is the
-/// element's labeled control".
+/// forms.html, the label element.
 private func labelRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
   guard isLabelable(element),
@@ -228,7 +222,7 @@ private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
   var broken: [Broken] = []
   switch element.name {
   case "img":
-    // embedded-content.html, the img element: "At least one of the src and srcset attributes must be present."
+    // embedded-content.html, the img element.
     if !element.has("src") && !element.has("srcset") {
       broken.append(("<img> without src or srcset", "give it src: or srcset:"))
     }
@@ -249,7 +243,7 @@ private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
   case "th":
     broken += scopeRules(visit)
   case "base":
-    // semantics.html, the base element: "There must be no more than one base element per document."
+    // semantics.html, the base element.
     page.bases += 1
     if page.bases == 2 {
       broken.append(("a second <base>", "keep one base element"))
@@ -260,9 +254,7 @@ private func structureRules(_ visit: Visit, page: inout PageState) -> [Broken] {
   return broken
 }
 
-/// embedded-content.html, the source element in a picture: "When a source element has a following sibling source
-/// element or img element with a srcset attribute specified, it must have at least one of the following: a media
-/// attribute ... not the empty string and not ... "all"; a type attribute".
+/// embedded-content.html, the source element in a picture.
 private func sourceRules(_ picture: CheckedElement) -> [Broken] {
   var broken: [Broken] = []
   let children = picture.children
@@ -271,8 +263,6 @@ private func sourceRules(_ picture: CheckedElement) -> [Broken] {
     guard
       following.contains(where: { $0.name == "source" || ($0.name == "img" && $0.has("srcset")) })
     else { continue }
-    // "after stripping leading and trailing ASCII whitespace, is not the empty string and is not an ASCII
-    // case-insensitive match for the string "all"".
     let media = Array((source["media"] ?? "").utf8).map(asciiLowercased)
     let trimmed = media.drop(while: isASCIIWhitespace).reversed().drop(while: isASCIIWhitespace)
     guard (trimmed.isEmpty || Array(trimmed.reversed()) == Array("all".utf8)) && !source.has("type")
@@ -286,9 +276,7 @@ private func sourceRules(_ picture: CheckedElement) -> [Broken] {
   return broken
 }
 
-/// media.html, the track element: "Each media element must have no more than one track element child whose kind
-/// attribute is in the subtitles or captions state and whose default attribute is specified", and the same for the
-/// descriptions and the chapters metadata states.
+/// media.html, the track element.
 private func defaultTrackRules(_ media: CheckedElement) -> [Broken] {
   var seen: Set<String> = []
   var broken: [Broken] = []
@@ -308,8 +296,7 @@ private func defaultTrackRules(_ media: CheckedElement) -> [Broken] {
   return broken
 }
 
-/// tables.html, the th element: "A th element's scope attribute must not be in the Row Group state if the element is
-/// not anchored in a row group, nor in the Column Group state if the element is not anchored in a column group."
+/// tables.html, the th element.
 private func scopeRules(_ visit: Visit) -> [Broken] {
   let cell = visit.element
   switch cell["scope"] {
@@ -348,8 +335,7 @@ private func span(_ value: String?) -> Int {
   value.flatMap { Int($0) } ?? 1
 }
 
-/// tables.html's algorithm for processing rows, colspan clamped to 1,000 and rowspan to 65,534; a rowspan of 0 spans to
-/// the group's end.
+/// tables.html's algorithm for processing rows.
 private func column(of cell: CheckedElement, inRowsOf group: CheckedElement) -> Int {
   var rowsLeft: [Int] = []
   for row in group.children where row.name == "tr" {
@@ -381,7 +367,6 @@ private func htmlARIARule(for element: CheckedElement) -> HTMLARIARule? {
   case "area" where !element.has("href"):
     return htmlARIAAreaNoHrefRule
   case "img":
-    // "If the img has an empty alt (alt="") and lacks any other img naming methods".
     let named =
       element["alt"] != "" || element.has("aria-label") || element.has("aria-labelledby")
       || element.has("title")
@@ -399,10 +384,7 @@ private func htmlARIARule(for element: CheckedElement) -> HTMLARIARule? {
   }
 }
 
-/// html-aria.html's rules table (the roles and `aria-*` an element allows) and WAI-ARIA 1.2's role characteristics
-/// (the states and properties a role supports and prohibits); and html-aria.html's "Authors MAY use the aria-hidden
-/// attribute on any HTML element that allows Global aria-* attributes to be specified, with the exception of focusable
-/// elements and the body element."
+/// html-aria.html's rules table and its rule on aria-hidden, and WAI-ARIA 1.2's role characteristics.
 private func ariaRules(_ visit: Visit) -> [Broken] {
   let element = visit.element
   let tag = "<\(element.name)>"
@@ -483,9 +465,8 @@ private func ariaRules(_ visit: Visit) -> [Broken] {
   return broken
 }
 
-/// html-aria.html: "A focusable element is any element which can be focused by use of keyboard or pointer device".
-/// Not `details` (its `summary` takes the focus) nor `img` (a usemap's areas take it); `hidden` and `inert` by
-/// interaction.html.
+/// html-aria.html's focusable element. Not `details` (its `summary` takes the focus) nor `img` (a usemap's areas take
+/// it); `hidden` and `inert` by interaction.html.
 private func isFocusable(_ visit: Visit) -> Bool {
   let element = visit.element
   if ([element] + visit.ancestorsNearestFirst).contains(where: {
@@ -503,9 +484,8 @@ private func isFocusable(_ visit: Visit) -> Bool {
   return isInteractive(element) && !["label", "details", "img"].contains(element.name)
 }
 
-/// form-control-infrastructure.html: a control is disabled when it has `disabled`, or "is a descendant of a fieldset
-/// element whose disabled attribute is specified, and is not a descendant of that fieldset element's first legend
-/// element child".
+/// form-control-infrastructure.html: "is a descendant of a fieldset element whose disabled attribute is specified,
+/// and is not a descendant of that fieldset element's first legend element child".
 private func isDisabled(_ visit: Visit) -> Bool {
   let element = visit.element
   guard ["button", "input", "select", "textarea"].contains(element.name) else { return false }
@@ -597,8 +577,7 @@ private func isRenderedAtLoad(_ visit: Visit) -> Bool {
   return true
 }
 
-/// Whole document. browsing-the-web.html's indicated part: an href's fragment as written, then percent-decoded; `#`
-/// and `top` in any ASCII case are the top of the document.
+/// Whole document. browsing-the-web.html's indicated part.
 func referenceRule(_ visit: Visit, ids: Set<String>) -> [Broken] {
   var broken: [Broken] = []
   for reference in visit.element.attributes.references where !ids.contains(reference.id.value) {

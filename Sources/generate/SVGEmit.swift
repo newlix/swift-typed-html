@@ -1,13 +1,8 @@
 let svgGeneratedPath = "Sources/TypedHTML/SVG.generated.swift"
 
-/// The Swift source of SVG.generated.swift, from `svgElements` (decision 30), each element as `Emitter` writes HTML's:
-/// one `Storage` reference (31), the caller's line (32), the value refusals beside its init (45).
 struct SVGEmitter {
   let elements: [SVGElement]
 
-  /// Stops on a table the emitter would write wrong: `dataset` without `attributes`, a left-out name that is not a
-  /// shared attribute the element leaves out, so a typed parameter's fix is the one its trap names, or a render order
-  /// that is not each parameter once, which would leave one unwritten.
   init(elements: [SVGElement]) throws {
     for element in elements {
       let name = element.typeName
@@ -47,14 +42,12 @@ struct SVGEmitter {
     return out
   }
 
-  /// The names `attributes:` refuses on every SVG element, with the fix each trap names.
   var svgGlobals: [(key: String, value: String)] {
     SVGShared.renderOrder.compactMap { shared in
       shared.attribute.map { ($0, "pass it as \(shared.rawValue):") }
     } + [(svgNamespace.attribute, svgNamespace.fix)]
   }
 
-  /// The row of each element that takes `attributes:` in `AttributeRules`' table.
   var typedAttributesRows: [TypedAttributesRow] {
     elements.filter { $0.shared.contains(.attributes) }.map { element in
       TypedAttributesRow(
@@ -63,7 +56,6 @@ struct SVGEmitter {
     }
   }
 
-  /// Each own parameter's name with its fix, then each left-out name with its reason.
   private func refusedAttributes(_ element: SVGElement) -> [(name: String, fix: String)] {
     element.parameters.map { ($0.label, "pass it as \($0.label):") }
       + element.leftOut.map { ($0.attribute, $0.fix) }
@@ -74,8 +66,7 @@ struct SVGEmitter {
   }
 
   private func commonStruct() -> String {
-    var out = "\n/// The parameters SVG's elements share; one an element does not take is absent.\n"
-    out += "struct SVGCommon: Sendable {\n"
+    var out = "\nstruct SVGCommon: Sendable {\n"
     for shared in SVGShared.allCases {
       out += "  let \(identifier(shared.rawValue)): \(shared.type)\n"
     }
@@ -241,7 +232,7 @@ extension SVGParameter {
     isRequired ? "\(label): \(type.swiftType)" : "\(label): \(type.swiftType)? = nil"
   }
 
-  /// A value not finite traps naming `<element> <label>` (decision 30).
+  /// Decision 30.
   func numberCheck(element: String) -> String? {
     let name = swiftLiteral("\(element) \(label)")
     switch type {
@@ -268,7 +259,6 @@ extension SVGParameter {
 }
 
 extension SVGShared {
-  /// The attribute it writes, which `attributes:` refuses naming its label; nil for ARIA's and the lists'.
   var attribute: String? {
     switch self {
     case .fill: "fill"

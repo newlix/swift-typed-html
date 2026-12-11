@@ -34,7 +34,6 @@ public struct Raw: Phrasing, WalkedNode {
   }
 }
 
-/// The elements whose source TypedHTML writes unescaped (decision 29).
 enum RawTextElement {
   case script
   case style

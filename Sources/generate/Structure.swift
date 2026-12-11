@@ -17,19 +17,15 @@ struct Field: Equatable {
 
 /// Decision 18.
 struct Structure {
-  /// nil: decision 14's name.
   var typeName: String?
   var conformances: [String] = []
-  /// nil: the index row's attributes but `omittedAttributes`'.
   var attributes: [String]?
   var required: Set<String> = []
-  /// Each global the type leaves out, with the fix `attributes:`' trap names for it (decision 28).
   var omittedGlobals: [String: String] = [:]
   var fields: [Field]
   var beforeTag: String?
   var firstContent: String?
   var note: String?
-  /// nil: the index's Parents column.
   var parents: [String]?
   var spi: String?
 }
@@ -235,8 +231,6 @@ let extraConformances: [String: [String]] = [
   "h6": ["Heading"],
 ]
 
-/// Each attribute a decision leaves out: `reason` is what the generator prints, `fix` what `attributes:`' trap names
-/// in its place (decision 28).
 let omittedAttributes: [(element: String, attribute: String, reason: String, fix: String)] = [
   (
     "meta", "charset", "Head writes <meta charset=\"utf-8\"> first (decision 19)",

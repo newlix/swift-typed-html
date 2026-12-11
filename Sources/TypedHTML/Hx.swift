@@ -186,7 +186,7 @@ public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 }
 
-/// htmx's extended CSS selector (hx-target.html, hx-include.html, hx-indicator.html, hx-disabled-elt.html).
+/// htmx's extended CSS selector.
 public enum HxSelector: Hashable, Sendable {
   case this
   case id(ID)

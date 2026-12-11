@@ -957,7 +957,6 @@ public struct ARIA: Sendable {
   }
 }
 
-/// The values of `aria-autocomplete` but the default, which is absence.
 public enum ARIAAutocomplete: String, Sendable {
   case inline = "inline"
   case list = "list"
@@ -971,7 +970,6 @@ extension ARIAAutocomplete: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-checked` and `aria-pressed` but the default, which is absence.
 public enum ARIATristate: String, Sendable {
   case `false` = "false"
   case mixed = "mixed"
@@ -985,7 +983,6 @@ extension ARIATristate: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-current` but the default, which is absence.
 public enum ARIACurrent: String, Sendable {
   case page = "page"
   case step = "step"
@@ -1002,7 +999,6 @@ extension ARIACurrent: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-haspopup` but the default, which is absence.
 public enum ARIAHaspopup: String, Sendable {
   case `true` = "true"
   case menu = "menu"
@@ -1019,7 +1015,6 @@ extension ARIAHaspopup: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-invalid` but the default, which is absence.
 public enum ARIAInvalid: String, Sendable {
   case grammar = "grammar"
   case spelling = "spelling"
@@ -1033,7 +1028,6 @@ extension ARIAInvalid: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-live` but the default, which is absence.
 public enum ARIALive: String, Sendable {
   case assertive = "assertive"
   case polite = "polite"
@@ -1046,7 +1040,6 @@ extension ARIALive: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-orientation` but the default, which is absence.
 public enum ARIAOrientation: String, Sendable {
   case horizontal = "horizontal"
   case vertical = "vertical"
@@ -1059,7 +1052,6 @@ extension ARIAOrientation: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-relevant` but the default, which is absence.
 public enum ARIARelevant: String, Sendable {
   case additions = "additions"
   case all = "all"
@@ -1074,7 +1066,6 @@ extension ARIARelevant: ExpressibleByStringLiteral {
   }
 }
 
-/// The values of `aria-sort` but the default, which is absence.
 public enum ARIASort: String, Sendable {
   case ascending = "ascending"
   case descending = "descending"

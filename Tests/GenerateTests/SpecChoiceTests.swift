@@ -3,7 +3,6 @@ import Testing
 
 @testable import generate
 
-/// The committed pages, with `old` on the page at `page` replaced by `new`; `old` must be there once.
 private func inputs(
   replacing old: String, with new: String, on page: WritableKeyPath<Inputs, String>
 ) throws -> Inputs {

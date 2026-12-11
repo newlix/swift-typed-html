@@ -1,35 +1,24 @@
-/// Decision 30: SVG's elements, chosen by hand, as no pinned index lists them (`spec/indices.html` leaves `svg`
-/// unmapped). `SVGEmitter` writes each as `Emitter` writes HTML's; the value types they take (`Paint`, `ViewBox`,
-/// `SVGLength`, …) are hand-written in Sources/TypedHTML/SVG.swift beside their text and checks.
+/// Decision 30: chosen by hand, as no pinned index lists SVG's elements (`spec/indices.html` leaves `svg` unmapped).
 struct SVGElement {
   let typeName: String
   let tag: String
   let placement: SVGPlacement
-  /// An element's own parameters in label order, each label the SVG attribute it writes.
   var parameters: [SVGParameter] = []
-  /// The labels of `parameters` in the order the element writes them, where it is not label order.
   var renderOrder: [String]?
-  /// The shared parameters it takes; each element takes `dataset` and `attributes` both or neither.
   let shared: [SVGShared]
-  /// Each shared attribute it takes no parameter for, with the fix `attributes:`' trap names (decision 28).
   var leftOut: [(attribute: String, fix: String)] = []
   let content: SVGElementContent
   var note: String?
 }
 
 enum SVGPlacement {
-  /// `Phrasing`, written with `xmlns`: the `svg` element HTML holds.
   case root
-  /// `SVGContent`, its unavailable `Flow` conformance naming the elements whose children take it.
   case content(containers: String)
 }
 
 enum SVGElementContent {
-  /// `children: [any SVGContent]`.
   case children
-  /// A shape, written `<tag …/>`.
   case nothing
-  /// `text: Words`.
   case text
 }
 
@@ -39,37 +28,29 @@ struct SVGParameter {
   var isRequired = false
 }
 
-/// The type of an element's own parameter. A type the table needs and this lacks is a case added here with its
-/// spelling, write, check and refusal, so the generator never meets a type it cannot emit.
 enum SVGValue {
-  /// A `Double` in SVG's number grammar; one not finite traps.
   case number
   case length
   case viewBox
   case preserveAspectRatio
-  /// A `String` in a grammar of its own (path data, a point list), written as given.
   case text
   case url
 }
 
-/// The parameters several elements share, in label order.
 enum SVGShared: String, CaseIterable {
   case fill, stroke, strokeWidth, strokeLinecap, strokeLinejoin, id, `class`, role, aria, dataset
   case attributes
 
-  /// The order an element writes them in, after its own.
   static let renderOrder: [SVGShared] = [
     .id, .class, .fill, .stroke, .strokeWidth, .strokeLinecap, .strokeLinejoin, .role, .aria,
     .dataset, .attributes,
   ]
 }
 
-/// `xmlns`, which the root writes and `attributes:` refuses on every element.
 let svgNamespace = (
   attribute: "xmlns", value: "http://www.w3.org/2000/svg", fix: "SVG writes it: leave it out"
 )
 
-/// What a drawn element takes: every shared parameter but ARIA's.
 private let drawn: [SVGShared] = SVGShared.allCases.filter { $0 != .role && $0 != .aria }
 
 private let defsDrawsNothing = "Defs draws nothing: give it to the shapes inside"

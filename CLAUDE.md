@@ -31,4 +31,5 @@ written for agents.
   `check()`, a trap), the result read back the same way; `SourceRulesTests` holds their imports to a site's. A test
   that needs an internal is a unit test, in another target. The lint's acceptance test is `scripts/plugin.sh`.
 - `scripts/compile-fail.sh` — the refusals: each `Tests/CompileFail/*.swift` must fail with an error holding the text
-  its first line names. A new refusal is added there before the code that makes it.
+  its first line names, and have its row in `docs/compile-errors.md`. A new refusal is added there before the code
+  that makes it.

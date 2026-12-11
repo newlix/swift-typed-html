@@ -2,7 +2,6 @@ import Foundation
 import SourceRules
 import Testing
 
-/// Each token as `<line> <kind> <text>`.
 private func described(_ source: String) -> [String] {
   lex(source).map { "\($0.line) \($0.kind) \($0.text)" }
 }

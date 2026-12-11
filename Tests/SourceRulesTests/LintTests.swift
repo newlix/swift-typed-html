@@ -4,7 +4,7 @@ import SourceRules
 import Testing
 import TypedHTML
 
-// Decision 40: the tool's command line, its config, the part it names, and the rules over a consumer's sources.
+// Decision 40.
 
 private let usageLine =
   "usage: typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>..."
@@ -104,7 +104,6 @@ func aConfigLineIsRefusedAtItsPlace(text: String, refusal: String) {
   #expect(config.excluded == ["Sources/Site/Measured.swift": "a fixture"])
 }
 
-/// The plugin's run of target Site, whose manifest builds it with warnings as errors.
 private func site(config: LintConfig = .empty) -> LintTarget {
   let manifest =
     "let package = Package(name: \"site\", targets: [.target(name: \"Site\", swiftSettings: [.treatAllWarnings(as: .error)])])\n"
@@ -360,7 +359,6 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
   #expect(consumerLint(source, kit: kit) == want)
 }
 
-/// Each literal at `expression` in a page, and the refusal its line gets.
 private func literalRefusals(_ expression: String) -> [String] {
   consumerLint("func page() {\n  _ = \(expression)\n}\n")
 }

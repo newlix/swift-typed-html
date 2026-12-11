@@ -20,8 +20,7 @@ Developer/Library/Frameworks> -plugin-path <the toolchain's lib/swift/host/plugi
 -debug-time-function-bodies` on the page the decision names, the fastest of several runs, alternated with a worktree
 of the commit compared where it compares two; constraint scopes are `-stats-output-dir`'s `Sema.NumConstraintScopes`;
 a debug frame is `scripts/frame-sizes.sh`'s. A measurement of `LargePageTests`' pages is of each written as one
-expression (interactive 393 elements, large 361, structured 322), a body decision 40's limit refuses; the file now
-writes the same pages, rendering the same bytes, as parts.
+expression (interactive 393 elements, large 361, structured 322), a body decision 40's limit refuses (31).
 
 ## Decisions
 
@@ -110,8 +109,8 @@ writes the same pages, rendering the same bytes, as parts.
     it stands only in its parent's field, and has an unavailable `Flow` conformance whose message names those parents
     and their field (decision 5): `Div(children: ["x", Td(…)])` reports "Td is not flow content: put it in
     Tr(cells:)", where the compiler alone said "cannot convert value of type 'Td' to expected element type … 'any
-    Flow'". An unavailable
-    `Div(children: [Td])` overload would not catch a `Td` in an array of mixed elements; the conformance does.
+    Flow'". An unavailable `Div(children: [Td])` overload would not catch a `Td` in an array of mixed elements; the
+    conformance does.
 19. **The document.** The `html` element is `Document(lang:head:body:)`, which writes `<!DOCTYPE html>` before its
     tag; there is no `Html`, as nothing else holds one. `lang` is required: a page that does not give its language
     is read aloud in the reader's own (WCAG 2, success criterion 3.1.1). It is a `LanguageTag`, as every element's
@@ -235,7 +234,7 @@ writes the same pages, rendering the same bytes, as parts.
     SVG's shapes: role and `aria-*` are taken by `SVG` alone, the subset's choice, and `attributes:` refuses them on
     another element saying the element takes none (`Path takes no role or aria-* attribute`). No SVG element takes `hx:`
     (27). Lucide needs nothing else: its files draw with `path`, `circle`, `rect`, `line`, `ellipse`, `polyline` and
-    `polygon` and the attributes the subset types (lucide-static 1.61.0's `icon-nodes.json`, counted 2026-12-10).
+    `polygon` and the attributes the subset types (lucide-static 1.61.0's `icon-nodes.json`).
     Numbers are `Double` written without `.0` (`r: 10`), unlike decision 17's HTML numbers: each is a plain number in
     SVG's grammar, as in the source an icon is copied from; one not finite traps naming its element and parameter (`Rect
     width nan`). A common attribute an element takes no parameter for traps through `attributes:` saying why (`Line`'s
@@ -261,7 +260,8 @@ writes the same pages, rendering the same bytes, as parts.
     -d` of the debug test binary), the interactive, large and structured pages of `LargePageTests`: with elements
     holding their fields, `Div` and `P` 288 bytes, `Input` 680, `Table` 1,168, the frames 155,440, 133,664 and 129,280
     bytes, about 260 bytes a node; with `Storage`, each 8 bytes and the frames 38,752, 19,552 and 18,880. Decision 40's
-    limit now refuses such a body; `LargePageTests` writes the same pages as parts of 20 elements at most, whose debug
+    limit refuses such a body; `LargePageTests` writes the same pages as parts of 20 elements at most, rendering the
+    same bytes, whose debug
     frames are 3,248 bytes (a product card), 2,080 (a section) and 1,072 (a table), and the gate fails each over about
     twice that, as an element's fields back in its struct would put some 260 bytes a node there. Rendering each page
     1,000 times in release, the best of two runs of three: 22.3, 14.5 and 87.1 ms with fields, 22.4, 16.0 and 78.0 ms
@@ -292,13 +292,13 @@ writes the same pages, rendering the same bytes, as parts.
     once, gives each child to `child` or `visit`, and what it writes after its first child (its end tag, a field after
     its children) waits on that stack behind them. The check's tree holds its children as the node tree does, and its
     rules run in one pass over the elements in document order, the ancestors and the path's segments
-    kept on stacks and a path's text joined only for a refusal. Each recursed once per element before, holding 250
+    kept on stacks and a path's text joined only for a refusal. A walk recursing once per element held 250
     (render) and 100 (check) levels on a 128 KB thread in debug on macOS, 200 and 75 under glibc. Release, each page of
     `LargePageTests` (interactive, large, structured) 1,000 renders and 100 checks, the best of three runs alternated
     with the recursive walk: render 80.1, 22.4 and 14.5 ms recursive, 106.3, 42.8 and 28.8 as a loop (each element a
     step and its end tag another); check 104.2, 66.9 and 63.0 ms recursive, 71.5, 42.0 and 34.0 as a loop (a visit had
     copied its ancestors and its path's text). Taken for correctness, which the priorities above put before
-    performance: a deep page no longer kills a handler's thread while it renders or is checked.
+    performance: a deep page does not kill a handler's thread while it renders or is checked.
 
     What stays bounded by the stack: freeing a tree. A `Storage`'s release frees its children within it, one nesting per
     level, and so does a check's element (`CheckedElement`), freed when `check()` returns. In debug on macOS
@@ -328,8 +328,7 @@ writes the same pages, rendering the same bytes, as parts.
     level past it (`nestingRefusal(in:)`, a value the walk stops at), which counts every element it enters and names the
     path, so an empty element one level past the cap is refused by the check alone, and a site's own node that renders
     elements the walk cannot see traps in the render without a path, at the line of the element whose level passed the
-    cap (a part records none). `StackTests` builds, renders, checks and frees a tree at the cap on a 128 KB thread, and
-    traps one level past it, on parts that contain themselves or each other, and in those two cases. The count cost
+    cap (a part records none). The count cost
     nothing measured: 1,000 renders 103.9, 41.5 and 28.3 ms against 105.9, 41.8 and 27.7, 100 checks 71.7, 43.2 and 34.5
     against 74.3, 43.6 and 34.1 (best of two runs of three, alternated).
 
@@ -498,14 +497,14 @@ writes the same pages, rendering the same bytes, as parts.
     | 258 | 312 ms | 24,976 | | | |
     | 386 | 476 ms | 36,816 | | | |
 
-    The frame grows about 93 bytes an element with the cards' arguments and 54 with the sections', so decision
-    31's 64,000 bytes is reached near 690 elements; the type check passes 100 ms near 130 cards' elements, where
-    its curve bends. So the type check sets the limit: 100 elements cost at most about 45 ms and 10 KB of frame
-    with the heaviest arguments measured, half the time and a sixth of the frame budget, leaving room for heavier
-    elements than the suite has. A closure is its own frame but not its own type check: Swift solves a closure in
-    an expression with that expression (SE-0326), so 12 cards each in a closure of their own took 120 ms against
-    140 ms as one expression (decision 37: 24 cards as functions, 87 ms in all). So a part is a function, as the
-    fix says, and a page of closures each under the limit is left to the backstop below.
+    The frame grows linearly, about 93 bytes an element with the cards' arguments and 54 with the sections'; the type
+    check passes 100 ms near 130 cards' elements, where its curve bends. So the type check sets the limit: 100 elements
+    cost at most about 45 ms and 10 KB of frame with the heaviest arguments measured, half the time and under a twelfth
+    of a 128 KB thread (31), leaving room for heavier elements than the suite has. A closure is its own frame but not
+    its own type check: Swift solves a closure in an expression with that expression (SE-0326), so 12 cards each in a
+    closure of their own took 120 ms against 140 ms as one expression (decision 37: 24 cards as functions, 87 ms in
+    all). So a part is a function, as the fix says, and a page of closures each under the limit is left to the backstop
+    below.
 
     The backstop: the targets no product holds (the tests and `generate`) build with `-Xfrontend
     -warn-long-expression-type-checking=500`, an error as every warning is. A time depends on the machine's load
@@ -525,8 +524,7 @@ writes the same pages, rendering the same bytes, as parts.
     as much, so a body of single elements keeps "split it into parts, each its own function". The name comes from the
     first class literal inside the subtree (a class names a kind, as a part does), else the first id, in UpperCamelCase,
     with `Part` after it when an element or a counted part has that name (class "header" gives HeaderPart); `class` and
-    `e.g.` are left out when there is none. On `LargePageTests`' pages it names a `Section` (class "part"), an `Article`
-    (class "card") and a `Ul`.
+    `e.g.` are left out when there is none.
 
     **Siblings of one shape are refused**: three or more calls side by side in one list whose trees of element names
     match, each of two elements or more: `<file>:<line>: error: <k> siblings at lines <a>–<b> have one shape (<shape>):
@@ -599,17 +597,12 @@ writes the same pages, rendering the same bytes, as parts.
     file and not the manifest, as a build tool plugin takes no arguments from its use site; and not a command-line
     option too, so a file left out is said in one place. The plugin declares it an input when it is there (an input that
     is not fails the build), so an edit runs the command again. A line naming no file or a folder is refused at that
-    line, as written: `<config>:<line>: error: --exclude <path>: no such file` (`… is a folder; name each file`); an
-    excluded file the run does not scan is left to the run that does, as the plugin runs once a target. A usage error
-    with a place is printed at it as the compiler's errors are; one without, after `typedhtml-lint:`, and an unknown
-    option (`--help` too) with the usage line below. On a failure SwiftPM also prints the command line it ran, the
-    sandbox profile included, below the refusals. `scripts/plugin.sh` builds `Tests/PluginFixture`, a package depending
-    on this one by path: its `Site` target's body holds 100 elements and 20 calls of a part its `Kit` target declares,
-    so it is over the limit only as the plugin reads `Kit`, whose part the refusal names; another file of 120 is
-    excluded; a third declares a `Phrasing` of its own and a class literal with a space. The build fails with the
-    first's line and `(see <Kit's Card.swift>:3)`, the third's two, and not the second's, on macOS and in the Linux
-    container. The executable stays, for the gates that run it on paths (this package's own, as its library target holds
-    no plugin: a consumer building TypedHTML would run it on TypedHTML) and for `--counts`.
+    line, as written; an excluded file the run does not scan is left to the run that does, as the plugin runs once a
+    target. On a failure SwiftPM also prints the command line it ran, the sandbox profile included, below the refusals.
+    `scripts/plugin.sh` builds `Tests/PluginFixture`, a package depending on this one by path, and expects each refusal
+    and each pass its files plant, on macOS and in the Linux container. The executable stays, for the gates that run it
+    on paths (this package's own, as its library target holds no plugin: a consumer building TypedHTML would run it on
+    TypedHTML) and for `--counts`.
 
     The limit stays 100, where the type check's measured cost is: the largest body in the paths TypedHTML's gate scans
     is 31 elements and swift-ciderui's at af7c919 20, and a lower limit has no measured harm behind it.
@@ -745,27 +738,20 @@ writes the same pages, rendering the same bytes, as parts.
     whose error did not say the fix; taken.
 
 46. **A target the lint plugin builds builds with warnings as errors.** Decision 42 refuses `Words` in a `String`
-    interpolation only by a deprecation (an unavailable overload is passed over for the standard library's generic
-    one), an error only under warnings as errors; a consumer's target without them compiled it with a warning,
-    carrying the words past every check. So the `TypedHTMLLint` plugin passes its package's `Package.swift` and the
-    target's name (`--manifest`, `--target`), and `typedhtml-lint` refuses the target unless the manifest gives it
+    interpolation only by a deprecation (an unavailable overload is passed over for the standard library's generic one),
+    an error only under warnings as errors; a consumer's target without them compiled it with a warning, carrying the
+    words past every check. So the `TypedHTMLLint` plugin passes its package's `Package.swift` and the target's name
+    (`--manifest`, `--target`), and `typedhtml-lint` refuses the target unless the manifest gives it
     `.treatAllWarnings(as: .error)`, `.treatWarning("DeprecatedDeclaration", as: .error)` or `-warnings-as-errors`:
     `<path>/Package.swift:<line>: error: target <T> must build with warnings as errors (swiftSettings:
-    [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning`, at the
-    target's `name:`. Read from the manifest's text (`Sources/SourceRules/Manifest.swift`), as SwiftPM's
-    `PackagePlugin` gives a target's compilation conditions and none of its other settings (Swift 6.4.2's plugin
-    API); not from `swift package dump-package`, which a build command cannot run inside the build it is part of. It
-    reads the target's `swiftSettings:` argument (a `.target(name:)` in a `dependencies:` list is not its
-    declaration), each top-level `let` or `var` it names read in its place, and a `<t>.swiftSettings =` that is the
-    whole body of `for <t> in package.targets {`, read as covering every target; a loop with a `where` or a condition
-    before the assignment covers none. What it cannot read it lets pass, as the page check does (36): a target not
-    declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`); settings a function builds are refused, as
-    no `let` or `var` gives them. A passing run's summary line says which it was (`target <T> builds with warnings as
-    errors`, or `target <T>'s settings not read`), as it names each file excluded with its reason, so a pass is told
-    from a skip without a rerun. A setting
-    under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused, as the other builds would only
-    warn, and so is one a later `as: .warning` for every warning or the deprecation's undoes. Not read: a
-    `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build
-    command, so an edit to it runs the check again. `scripts/plugin.sh`'s fixture's `Site` target sets none, and its
-    build fails with this line beside decision 40's, on macOS and in the Linux container; with the setting added, with
-    decision 40's alone (run by hand).
+    [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning`, at the target's
+    `name:`. Read from the manifest's text (`Sources/SourceRules/Manifest.swift`), as SwiftPM's `PackagePlugin` gives a
+    target's compilation conditions and none of its other settings (Swift 6.4.2's plugin API); not from `swift package
+    dump-package`, which a build command cannot run inside the build it is part of. What it cannot read it lets pass, as
+    the page check does (36): a target not declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`);
+    settings a function builds are refused, as the reader follows no call. A passing run's summary line says which it
+    was (`target <T> builds with warnings as errors`, or `target <T>'s settings not read`), so a pass is told from a
+    skip without a rerun. A setting under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused,
+    as the other builds would only warn, and so is one a later `as: .warning` for every warning or the deprecation's
+    undoes. Not read: a `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an
+    input of the build command, so an edit to it runs the check again.

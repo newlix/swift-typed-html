@@ -33,7 +33,6 @@ import Testing
     ])
 }
 
-/// The sources `generate` builds, by path.
 private func generatedSources() throws -> [String: String] {
   Dictionary(
     uniqueKeysWithValues: try generate(Inputs(root: packageRoot)).files.map { ($0.path, $0.source) }
@@ -137,7 +136,6 @@ func anSVGTableTheEmitterWouldWriteWrongStopsIt(element: SVGElement, want: Strin
   #expect(try nodeProtocolNames(in: sources) == ["Cell", "Flow", "Node", "Tile"])
 }
 
-/// The lint reads the part protocols and the node protocols TypedHTML declares now.
 @Test func theElementNamesListThePartAndNodeProtocols() throws {
   let source = try #require(try generatedSources()[elementNamesPath])
   #expect(
@@ -423,7 +421,6 @@ func aMissingARIAInHTMLRowStopsTheGenerator(id: String, want: String) throws {
   }
 }
 
-/// gomponents' names as `Emitted` reads them from a Go source of one element and one attribute.
 private let oneOfEach = try! Emitted(
   elementsSource: #"g.El("div")"#, attributesSource: #"g.Attr("class")"#)
 

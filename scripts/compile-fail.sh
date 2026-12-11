@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decision 15. A fixture names an unavailable init's message without the init's labels, which every new parameter
-# changes. Warnings are errors, as decision 15 says why.
+# changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 swift build --product TypedHTML >/dev/null

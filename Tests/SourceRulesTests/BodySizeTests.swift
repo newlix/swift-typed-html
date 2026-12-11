@@ -4,14 +4,11 @@ import Testing
 
 // Decision 40.
 
-/// `--counts`' lines for `source` as `Page.swift`, the summary left out: each body building an element, largest
-/// first.
 private func sizes(_ source: String) -> [String] {
   lint([(path: "Page.swift", text: source)], partSources: [], printsCounts: true, target: nil)
     .output.filter { !$0.hasPrefix("typedhtml-lint: ") }
 }
 
-/// The refusals of `source` as `Page.swift`, beside `others`.
 private func refusals(_ source: String, others: [(path: String, text: String)] = []) -> [String] {
   lint(
     [(path: "Page.swift", text: source)] + others, partSources: [], printsCounts: false,

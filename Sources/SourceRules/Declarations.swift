@@ -1,24 +1,16 @@
-// The type declarations of a file, which the part finder and the consumer rules read alike.
-
 let typeKeywords: Set<String> = ["struct", "enum", "class", "actor", "extension", "protocol"]
 
-/// One declaration, at its keyword's line. `name` is as written (`Kit.Badge` for an extension); `inherited` is its
-/// inheritance clause, after the name and its generic parameters and before `where` or `{`, each type as written
-/// (`Sendable`, `TypedHTML.Flow`), its attributes and generic arguments left out.
 struct Declaration {
   let keyword: String
   let name: String
   let line: Int
   let inherited: [String]
 
-  /// The name a call writes: the last of a dotted one.
   var callName: String {
     String(name.split(separator: ".").last ?? Substring(name))
   }
 }
 
-/// A keyword followed by a name, its generic parameters, then `:`, `where` or `{`: so `class func`, a member
-/// `.class` and a label `class:` declare nothing.
 func declarations(in tokens: [Token]) -> [Declaration] {
   var found: [Declaration] = []
   for (index, keyword) in tokens.enumerated()
@@ -63,16 +55,13 @@ func declarations(in tokens: [Token]) -> [Declaration] {
   return found
 }
 
-/// The name of TypedHTML's that `written`, an inherited type or a callee, names: itself written bare, unless the
-/// site declares a type of that name (`declared`), or the part after `TypedHTML.`.
 func typedHTMLName(_ written: String, declared: Set<String>) -> String? {
   let parts = written.split(separator: ".")
   if parts.count == 1 { return declared.contains(written) ? nil : written }
   return parts.count == 2 && parts[0] == "TypedHTML" ? String(parts[1]) : nil
 }
 
-/// The position after a `<…>` starting at `position` (the lexer joins `>>` into one symbol), or `position` itself
-/// where none starts.
+/// The lexer joins `>>` into one symbol, so each symbol's `<`s and `>`s are counted.
 func afterAngles(from position: Int, in tokens: [Token]) -> Int {
   guard position < tokens.count, tokens[position].kind == .symbol,
     tokens[position].text.hasPrefix("<")

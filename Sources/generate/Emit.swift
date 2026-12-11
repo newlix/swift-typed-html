@@ -1,8 +1,7 @@
-/// The Swift source of Elements.generated.swift, from what `Spec` read.
 struct Emitter {
   let spec: Spec
   let enumNames: [[String]: String]
-  /// What decision 45's field refusal names: the element types and the protocols of a field's elements.
+  /// What decision 45's field refusal names.
   let elementKinds: Set<String>
 
   init(spec: Spec) throws {
@@ -32,7 +31,6 @@ struct Emitter {
     ])
   }
 
-  /// The row of each element type in `AttributeRules`' table, which TypedHTML's trap and typedhtml-lint read.
   var typedAttributesRows: [TypedAttributesRow] {
     spec.elements.flatMap { element in
       typeNames(element).map { name in
@@ -43,12 +41,10 @@ struct Emitter {
     }
   }
 
-  /// The names `attributes:` refuses on every HTML element, with the fix each trap names.
   var htmlGlobals: [(key: String, value: String)] {
     globalAttributes.map { ($0.name, "pass it as \(lowerCamel($0.name)):") }
   }
 
-  /// Why an element's `attributes:` refuses role and aria-*, nil when it takes `aria:`.
   private func ariaRefusal(_ element: Element, typeName: String) -> String? {
     element.allowance.allowsARIA
       ? nil : "ARIA in HTML allows \(typeName) no role or aria-* attribute"
@@ -196,11 +192,7 @@ struct Emitter {
   }
 
   private func keywordEnum(name: String, keywords: [String]) -> String {
-    let users = spec.attributeRows.filter { $0.kind.keywordList == keywords }.map { row in
-      "`\(row.name)` (\(row.isGlobal ? "global" : row.elements.map { "`\($0)`" }.joined(separator: ", ")))"
-    }
-    var out = "\n/// The keywords of \(Array(Set(users)).sorted().joined(separator: "; ")).\n"
-    out += "public enum \(name): String, Sendable {\n"
+    var out = "\npublic enum \(name): String, Sendable {\n"
     let cases = spec.caseNames[keywords] ?? keywords.map { caseName($0, in: name) }
     for (keyword, caseName) in zip(keywords, cases) {
       out += "  case \(identifier(caseName)) = \"\(keyword)\"\n"
@@ -429,7 +421,6 @@ struct Emitter {
     return out
   }
 
-  /// Each parent with the field that takes the element, where one does by its type or a protocol it conforms to.
   private func notFlowMessage(_ type: String, conformances: [String], parents: [String]) -> String {
     let kinds = Set([type] + conformances.map { "any " + $0 })
     let names = parents.map { parent in
@@ -554,7 +545,6 @@ func typeNames(_ element: Element) -> [String] {
   return twoTypeElements.contains(element.name) ? [name, name + "Block"] : [name]
 }
 
-/// The elements a field's value type holds, each with the case or init that takes it, for the not-flow message.
 let wrappedElements: [String: [String: String]] = [
   "TableRows": ["Tbody": ".bodies", "Tr": ".rows"],
   "DlGroups": [

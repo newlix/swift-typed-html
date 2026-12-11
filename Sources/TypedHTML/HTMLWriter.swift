@@ -1,12 +1,9 @@
 /// Decision 12. It renders a tree as a loop over its own stack, so nesting depth costs heap, not the thread's stack
-/// (decision 31): an element writes its start tag at once and gives its children with `child`, and what it writes
-/// after its first child waits on that stack behind them.
+/// (decision 31).
 public struct HTMLWriter: ~Copyable, Sendable {
   private var bytes: [UInt8] = []
   private var stack: [Step] = []
-  /// The stack's height when the step being run was taken off it: what the step gives above this waits there.
   private var deferredFrom = 0
-  /// The elements and parts open around the step being run (decision 31's nesting cap).
   private var depth = 0
   private let root: any Node
 
@@ -56,7 +53,6 @@ public struct HTMLWriter: ~Copyable, Sendable {
     stack.append(.node(node))
   }
 
-  /// A part's content, a level of the nesting the cap counts.
   mutating func part(_ content: [any Node]) {
     guard !content.isEmpty else { return }
     for node in content {
@@ -66,9 +62,8 @@ public struct HTMLWriter: ~Copyable, Sendable {
     enterLevel(at: nil)
   }
 
-  /// `site` is that of the element whose end tag waits; nil for a part, which records none. Past the cap it traps
-  /// with the walk's refusal, which names the levels; a node of a site's own that renders elements the walk cannot
-  /// see is the one way the walk finds none.
+  /// `site` is nil for a part, which records none. A node of a site's own that renders elements the walk cannot see
+  /// is the one way the walk finds no refusal.
   private mutating func enterLevel(at site: CallSite?) {
     depth += 1
     guard depth > nestingLimit else { return }
@@ -107,8 +102,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
     value.withUTF8Buffer { bytes.append(contentsOf: $0) }
   }
 
-  /// Unescaped: `Raw`'s markup, and a raw text element's source, whose init refused what would end the element
-  /// (decision 29).
+  /// Unescaped: a raw text element's init refused what would end the element (decision 29).
   mutating func raw(_ value: String) {
     guard !isDeferring else { return stack.append(.raw(value)) }
     bytes.append(contentsOf: value.utf8)
@@ -223,8 +217,7 @@ extension AttributeWriter where Self: ~Copyable {
 }
 
 extension Array {
-  /// What a step gave, in the order it gave it, to be taken off the stack first to last. A loop of swaps, as
-  /// `self[start...].reverse()` measured slower in release (decision 31).
+  /// A loop of swaps, as `self[start...].reverse()` measured slower in release.
   mutating func reverseSuffix(from start: Int) {
     var low = start
     var high = count - 1

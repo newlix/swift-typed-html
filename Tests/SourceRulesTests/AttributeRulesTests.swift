@@ -1,8 +1,6 @@
 import AttributeRules
 import Testing
 
-// The rules TypedHTML traps with and typedhtml-lint refuses a literal with, called with values.
-
 private let unparsable =
   "a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
 

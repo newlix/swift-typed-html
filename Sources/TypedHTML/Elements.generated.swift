@@ -60,7 +60,6 @@ struct GlobalAttributes: Sendable {
   }
 }
 
-/// The keywords of `autocapitalize` (global).
 public enum Autocapitalize: String, Sendable {
   case on = "on"
   case off = "off"
@@ -77,7 +76,6 @@ extension Autocapitalize: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `type` (`button`).
 public enum ButtonType: String, Sendable {
   case submit = "submit"
   case reset = "reset"
@@ -91,7 +89,6 @@ extension ButtonType: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `contenteditable` (global).
 public enum Contenteditable: String, Sendable {
   case `true` = "true"
   case `false` = "false"
@@ -105,7 +102,6 @@ extension Contenteditable: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `crossorigin` (`audio`, `img`, `link`, `script`, `video`).
 public enum Crossorigin: String, Sendable {
   case anonymous = "anonymous"
   case useCredentials = "use-credentials"
@@ -118,7 +114,6 @@ extension Crossorigin: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `dir` (global).
 public enum Dir: String, Sendable {
   case ltr = "ltr"
   case rtl = "rtl"
@@ -132,7 +127,6 @@ extension Dir: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `enctype` (`form`); `formenctype` (`button`, `input`).
 public enum Enctype: String, Sendable {
   case applicationXWwwFormUrlencoded = "application/x-www-form-urlencoded"
   case multipartFormData = "multipart/form-data"
@@ -146,7 +140,6 @@ extension Enctype: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `enterkeyhint` (global).
 public enum Enterkeyhint: String, Sendable {
   case enter = "enter"
   case done = "done"
@@ -164,7 +157,6 @@ extension Enterkeyhint: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `formmethod` (`button`, `input`); `method` (`form`).
 public enum FormMethod: String, Sendable {
   case get = "get"
   case post = "post"
@@ -178,7 +170,6 @@ extension FormMethod: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `http-equiv` (`meta`).
 public enum HttpEquiv: String, Sendable {
   case contentType = "content-type"
   case defaultStyle = "default-style"
@@ -194,7 +185,6 @@ extension HttpEquiv: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `type` (`input`).
 public enum InputType: String, Sendable {
   case hidden = "hidden"
   case text = "text"
@@ -227,7 +217,6 @@ extension InputType: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `inputmode` (global).
 public enum Inputmode: String, Sendable {
   case noInputmode = "none"
   case text = "text"
@@ -246,7 +235,6 @@ extension Inputmode: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `loading` (`iframe`, `img`, `audio`, `video`).
 public enum Loading: String, Sendable {
   case lazy = "lazy"
   case eager = "eager"
@@ -259,7 +247,6 @@ extension Loading: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `type` (`ol`).
 public enum OlType: String, Sendable {
   case decimal = "1"
   case lowerAlpha = "a"
@@ -275,7 +262,6 @@ extension OlType: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `popover` (global).
 public enum Popover: String, Sendable {
   case auto = "auto"
   case manual = "manual"
@@ -289,7 +275,6 @@ extension Popover: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `popovertargetaction` (`button`, `input`).
 public enum Popovertargetaction: String, Sendable {
   case toggle = "toggle"
   case show = "show"
@@ -303,7 +288,6 @@ extension Popovertargetaction: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `preload` (`audio`, `video`).
 public enum Preload: String, Sendable {
   case noPreload = "none"
   case metadata = "metadata"
@@ -317,7 +301,6 @@ extension Preload: ExpressibleByStringLiteral {
   }
 }
 
-/// The keywords of `scope` (`th`).
 public enum Scope: String, Sendable {
   case row = "row"
   case col = "col"

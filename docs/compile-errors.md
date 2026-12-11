@@ -9,7 +9,8 @@ argument, take a label it names, write the type it names as the given one is wri
 list the compiler prints before an unavailable init's message.
 
 Named the fix: 27 of 116 before, 109 of 116 now; of the prototype's 8 (the first 8 rows), 2 before and 7 now. The 7 left
-cannot be improved, each for the reason in its row. A new mistake gets a fixture and a row here.
+cannot be improved, each for the reason in its row. A new mistake gets a fixture and a row here, and these counts
+change with it (`scripts/compile-fail.sh` refuses a fixture with no row; nothing checks the counts).
 
 | Mistake | Code | Before | Now | Named |
 |---|---|---|---|---|

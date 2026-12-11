@@ -3,9 +3,9 @@
 What `swift run generate` reads and what the hand-written code cites; nothing is fetched when it runs. Each page's
 `.date` file names its URL, when it was downloaded and the date the page or its server gives.
 
-- `indices.html`: the elements table, the attributes table,
-  and the element content categories table, which the generator reads for the page check's interactive (with its
-  conditions), sectioning, heading and labelable elements (decision 33).
+- `indices.html`: the elements table, the attributes table, and the element content categories table, which the
+  generator reads for the page check's interactive (with its conditions), sectioning, heading and labelable elements
+  (decision 33).
 - `forms.html`: the `form` and `label` elements' content models, which the page check holds (decision 33).
 - `dom.html`: the `id` attribute (unique in its tree) and custom data attributes' names, which `DataAttribute` and the
   page check hold (decisions 28 and 33).
