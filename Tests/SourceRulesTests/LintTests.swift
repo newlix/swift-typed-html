@@ -9,29 +9,24 @@ import TypedHTML
 private let usageLine =
   "usage: typedhtml-lint [--counts] [--parts-from <path>]... [--manifest <path> --target <name>] <path>..."
 
-@Test(arguments: [
-  (["Sources"], nil),
-  (["--counts", "Sources", "Tests"], nil),
-  (["--parts-from", "Sources/Kit", "Tests"], nil),
-  (
-    ["Tests", "--parts-from"],
-    "typedhtml-lint: --parts-from takes the path of a file or folder whose parts and type names count"
-  ),
-  (["--counts"], usageLine),
-])
-func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
-  do {
-    _ = try LintArguments(arguments)
-    #expect(refusal == nil)
-  } catch {
-    #expect(error.description == refusal)
-  }
+/// An option that takes a value is refused when the value is missing or is another option.
+@Test(arguments: [["Tests", "--parts-from"], ["--parts-from", "--counts", "Sources"]])
+func anOptionWithoutItsValueIsRefused(arguments: [String]) {
+  #expect(
+    throws: LintUsageError.commandLine(
+      "--parts-from takes the path of a file or folder whose parts and type names count")
+  ) { try LintArguments(arguments) }
+}
+
+@Test func aCommandLineWithNoPathGivesTheUsage() {
+  let error = #expect(throws: LintUsageError.self) { try LintArguments(["--counts"]) }
+  #expect(error?.description == usageLine)
 }
 
 @Test func theToolsArgumentsAreReadIntoTheRunsValues() throws {
   let plain = try LintArguments(["Sources", "Tests"])
   #expect(plain.paths == ["Sources", "Tests"])
-  #expect(!plain.printsCounts)
+  #expect(plain.printsCounts == false)
   #expect(plain.partsFrom == [])
   #expect(plain.target == nil)
   let plugin = try LintArguments([
@@ -39,7 +34,7 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
     "--parts-from", "/p/Util", "/p/Site",
   ])
   #expect(plugin.paths == ["/p/Site"])
-  #expect(plugin.printsCounts)
+  #expect(plugin.printsCounts == true)
   #expect(plugin.partsFrom == ["/p/Kit", "/p/Util"])
   #expect(plugin.target?.name == "Site")
   #expect(plugin.target?.manifestPath == "/p/Package.swift")
@@ -65,38 +60,40 @@ private func pathKind(_ path: String) -> LintConfig.PathKind {
   }
 }
 
-@Test(arguments: [
-  (
+/// Each line excludes the file it names, from the config's folder, with its reason; a blank line is no line.
+@Test func aConfigExcludesEachFileItNamesWithItsReason() throws {
+  let config = try LintConfig(
     "--exclude Site/Big.swift=a measurement, kept\n\n--exclude Site/Old.swift=moved\n",
-    ConfigRead.excluded(["/p/Site/Big.swift": "a measurement, kept", "/p/Site/Old.swift": "moved"])
-  ),
-  (
-    "--example Kit/Card.swift\n",
-    .refusal("/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>")
-  ),
-  ("--counts\n", .refusal("/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>")),
+    file: "/p/typedhtml-lint.txt", pathKind: pathKind)
+  #expect(
+    config.excluded == ["/p/Site/Big.swift": "a measurement, kept", "/p/Site/Old.swift": "moved"])
+}
+
+@Test(arguments: [
+  ("--example Kit/Card.swift\n", "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>"),
+  ("--counts\n", "/p/typedhtml-lint.txt:1: error: write --exclude <path>=<reason>"),
   (
     "\n--exclude Site/Big.swift\n",
-    .refusal(
-      "/p/typedhtml-lint.txt:2: error: --exclude takes <path>=<reason>: say why the file is left out"
-    )
+    "/p/typedhtml-lint.txt:2: error: --exclude takes <path>=<reason>: say why the file is left out"
+  ),
+  (
+    "--exclude Site/Big.swift= \n",
+    "/p/typedhtml-lint.txt:1: error: --exclude takes <path>=<reason>: say why the file is left out"
   ),
   (
     "--exclude Site/Big.swift=kept\n--exclude Gone.swift=moved\n",
-    .refusal("/p/typedhtml-lint.txt:2: error: --exclude Gone.swift: no such file")
+    "/p/typedhtml-lint.txt:2: error: --exclude Gone.swift: no such file"
   ),
   (
     "--exclude Site=generated\n",
-    .refusal("/p/typedhtml-lint.txt:1: error: --exclude Site is a folder; name each file")
+    "/p/typedhtml-lint.txt:1: error: --exclude Site is a folder; name each file"
   ),
 ])
-func aConfigFileIsReadOrRefusedAtItsLine(text: String, want: ConfigRead) {
-  do {
-    let config = try LintConfig(text, file: "/p/typedhtml-lint.txt", pathKind: pathKind)
-    #expect(want == .excluded(config.excluded))
-  } catch {
-    #expect(want == .refusal(error.description))
+func aConfigLineIsRefusedAtItsPlace(text: String, refusal: String) {
+  let error = #expect(throws: LintUsageError.self) {
+    try LintConfig(text, file: "/p/typedhtml-lint.txt", pathKind: pathKind)
   }
+  #expect(error?.description == refusal)
 }
 
 /// A run by hand in the package's folder, `--manifest Package.swift`, scans paths with no folder before them.
@@ -105,11 +102,6 @@ func aConfigFileIsReadOrRefusedAtItsLine(text: String, want: ConfigRead) {
     "--exclude Sources/Site/Measured.swift=a fixture",
     file: configPath(manifest: "Package.swift"), pathKind: { _ in .file })
   #expect(config.excluded == ["Sources/Site/Measured.swift": "a fixture"])
-}
-
-enum ConfigRead: Equatable, Sendable {
-  case excluded([String: String])
-  case refusal(String)
 }
 
 /// The plugin's run of target Site, whose manifest builds it with warnings as errors.
@@ -126,24 +118,20 @@ private func brs(_ count: Int) -> String {
 
 private let big = "func page() -> P {\n  P(children: [\(brs(100))])\n}\n"
 
-@Test func anExcludedFileIsLeftOutWithItsReasonAndOneTheRunDoesNotScanPasses() throws {
+/// An excluded file is not judged, and the summary names each, in the order the run read them, with its reason.
+@Test func anExcludedFileIsLeftOutAndNamedWithItsReason() throws {
   let config = try LintConfig(
-    "--exclude Big.swift=a fixture\n--exclude Other.swift=another target's", file: "/p/t.txt",
+    "--exclude B.swift=generated\n--exclude A.swift=a fixture", file: "/p/typedhtml-lint.txt",
     pathKind: { _ in .file })
   let files = [
-    (path: "/p/Big.swift", text: big),
-    (path: "/p/Card.swift", text: "struct Card: FlowPart {\n  init() {}\n}\n"),
+    (path: "/p/Page.swift", text: "func page() {}\n"), (path: "/p/A.swift", text: big),
+    (path: "/p/B.swift", text: big),
   ]
-  let refused = lint(files, partSources: [], printsCounts: false, target: nil)
+  let result = lint(files, partSources: [], printsCounts: false, target: site(config: config))
+  #expect(result.findings == [])
   #expect(
-    refused.findings == [
-      "/p/Big.swift:1: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function (see /p/Card.swift:1)"
-    ])
-  let excluded = lint(files, partSources: [], printsCounts: true, target: site(config: config))
-  #expect(excluded.findings == [])
-  #expect(
-    excluded.output == [
-      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (/p/Big.swift: a fixture); target Site builds with warnings as errors"
+    result.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; 2 excluded (/p/A.swift: a fixture; /p/B.swift: generated); target Site builds with warnings as errors"
     ])
 }
 
@@ -161,6 +149,49 @@ func anExcludedPathMatchesHoweverEitherSideSpellsIt(scanned: String) throws {
   #expect(
     result.output == [
       "typedhtml-lint: 0 files, largest body none, limit 100; 1 excluded (\(scanned): a fixture); target Site builds with warnings as errors"
+    ])
+}
+
+/// A `..` a relative path starts with stays: it names a folder above the run's, not one of its own.
+@Test func anExcludedPathKeepsTheParentStepsItStartsWith() throws {
+  let config = try LintConfig(
+    "--exclude ../../Shared/X.swift=a fixture", file: "typedhtml-lint.txt", pathKind: { _ in .file }
+  )
+  let result = lint(
+    [(path: "Shared/X.swift", text: "")], partSources: [], printsCounts: false,
+    target: site(config: config))
+  #expect(
+    result.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; target Site builds with warnings as errors"
+    ])
+}
+
+@Test func aRunWithRefusalsPrintsNoSummary() {
+  let result = lint(
+    [(path: "Page.swift", text: big)], partSources: [], printsCounts: false, target: nil)
+  #expect(result.findings.count == 1)
+  #expect(result.output == [])
+}
+
+/// `--counts` lists bodies largest first, then by file and line.
+@Test func countsListEqualBodiesByFileThenLine() {
+  let body = "func f() {\n  _ = Hr()\n}\nfunc g() {\n  _ = Hr()\n}\n"
+  let result = lint(
+    [(path: "B.swift", text: body), (path: "A.swift", text: body)], partSources: [],
+    printsCounts: true, target: nil)
+  #expect(
+    result.output.dropLast() == [
+      "A.swift:1: f: 1", "A.swift:4: g: 1", "B.swift:1: f: 1", "B.swift:4: g: 1",
+    ])
+}
+
+/// A file's refusals are in line order, whichever rule made each.
+@Test func aFilesRefusalsAreInLineOrder() {
+  let found = consumerLint("struct Badge: Phrasing {}\n" + big)
+  #expect(
+    found == [
+      "Page.swift:1: error: " + node("Badge", "Phrasing"),
+      "Page.swift:2: error: page builds 101 elements in one body (limit 100): split it into parts, each its own function",
     ])
 }
 
@@ -289,6 +320,7 @@ func aNodeOfTheSitesOwnIsRefusedAtItsDeclaration(source: String, line: Int, want
   "func page() -> some Flow {\n  Div()\n}",
   "struct Other: Elsewhere.Flow {}",
   "final class Kit {\n  class func make() -> any Flow { Div() }\n}",
+  "final class Card: Base<Phrasing> {}",
 ])
 func aPartOrAConstraintIsNoNodeOfTheSitesOwn(source: String) throws {
   #expect(consumerLint(source) == [])
@@ -296,30 +328,44 @@ func aPartOrAConstraintIsNoNodeOfTheSitesOwn(source: String) throws {
 
 /// A protocol or type of the same name the site or a module it depends on declares is its own, not TypedHTML's;
 /// written `TypedHTML.<name>`, it is TypedHTML's.
-@Test(arguments: [
-  ("protocol Node {}\nstruct Badge: Node {}", nil, [String]()),
-  ("struct Badge: Node {}", "public protocol Node {}", []),
-  (
-    "protocol Node {}\nstruct Badge: TypedHTML.Node {}", nil,
-    ["Page.swift:2: error: " + node("Badge", "Node")]
-  ),
-  (
-    "struct Attribute {\n  init(name: String, value: String?) {}\n}\nlet a = Attribute(name: \"Color\", value: nil)",
-    nil, []
-  ),
-  ("let a = DataAttribute(name: \"data-x\", value: \"y\")", "public struct DataAttribute {}", []),
-  ("let d = Div(id: \"a b\")", "public struct Div {}", []),
-  (
-    "struct Attribute {}\nlet a = TypedHTML.Attribute(name: \"Color\", value: nil)", nil,
-    [
-      #"Page.swift:2: error: Attribute name "Color": the HTML parser lowers a name (and gives SVG's its capitals back): write it as "color""#
-    ]
-  ),
-])
+@Test(
+  arguments: [
+    ("protocol Node {}\nstruct Badge: Node {}", nil, [String]()),
+    ("struct Badge: Node {}", "public protocol Node {}", []),
+    (
+      "protocol Node {}\nstruct Badge: TypedHTML.Node {}", nil,
+      ["Page.swift:2: error: " + node("Badge", "Node")]
+    ),
+    (
+      "struct Attribute {\n  init(name: String, value: String?) {}\n}\nlet a = Attribute(name: \"Color\", value: nil)",
+      nil, []
+    ),
+    ("let a = DataAttribute(name: \"data-x\", value: \"y\")", "public struct DataAttribute {}", []),
+    ("let d = Div(id: \"a b\")", "public struct Div {}", []),
+    ("struct Div<T> where T: Sendable {}\nlet d = Div(id: \"a b\")", nil, []),
+    (
+      "extension Div {}\nlet d = Div(id: \"a b\")", nil,
+      [
+        #"Page.swift:2: error: ID "a b": an id is one token, not empty and without whitespace; write it as one word such as "email-field""#
+      ]
+    ),
+    (
+      "struct Attribute {}\nlet a = TypedHTML.Attribute(name: \"Color\", value: nil)", nil,
+      [
+        #"Page.swift:2: error: Attribute name "Color": the HTML parser lowers a name (and gives SVG's its capitals back): write it as "color""#
+      ]
+    ),
+  ] as [(String, String?, [String])])
 func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) throws {
   #expect(consumerLint(source, kit: kit) == want)
 }
 
+/// Each literal at `expression` in a page, and the refusal its line gets.
+private func literalRefusals(_ expression: String) -> [String] {
+  consumerLint("func page() {\n  _ = \(expression)\n}\n")
+}
+
+/// An element's `id:` literal, or a `class:` item, empty or holding whitespace.
 @Test(arguments: [
   (
     "Div(id: \"\", children: [])",
@@ -330,6 +376,10 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
     #"ID "main nav": an id is one token, not empty and without whitespace; write it as one word such as "email-field""#
   ),
   (
+    "Div(children: [label()], id: \"\")",
+    #"ID "": an id is one token, not empty and without whitespace; write it as one word such as "email-field""#
+  ),
+  (
     "Div(class: [\"card\", \"wide card\"])",
     #"Class "wide card": a Class is one class name; write each as its own value, as in ["card", "wide"]"#
   ),
@@ -337,6 +387,33 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
     "Div(class: [\"\"])",
     #"Class "": a Class is one class name; write each as its own value, as in ["card", "wide"]"#
   ),
+])
+func anIDOrClassLiteralTheRenderWouldTrapOnIsRefused(expression: String, want: String) {
+  #expect(literalRefusals(expression) == ["Page.swift:2: error: " + want])
+}
+
+/// An `Attribute` or `DataAttribute` name the HTML syntax or the data attribute names refuse.
+@Test(arguments: [
+  (
+    "Attribute(name: \"x y\", value: nil)",
+    #"Attribute name "x y": a name holds no space, quote, ">", "/" or "="; write it as the parser reads it"#
+  ),
+  (
+    "Attribute(name: \"pathLength\", value: \"1\")",
+    #"Attribute name "pathLength": the HTML parser lowers a name (and gives SVG's its capitals back): write it as "pathlength""#
+  ),
+  (
+    "DataAttribute(name: \"data-plan\", value: \"pro\")",
+    #"DataAttribute name "data-plan": give the part after data-, in lowercase ASCII letters, digits, "-", "_" or ".""#
+  ),
+])
+func anAttributeNameLiteralTheRenderWouldTrapOnIsRefused(expression: String, want: String) {
+  #expect(literalRefusals(expression) == ["Page.swift:2: error: " + want])
+}
+
+/// An `attributes:` item naming what the element types (an attribute of its own, a global, aria, htmx, data-, an
+/// event handler), with the fix for that element.
+@Test(arguments: [
   (
     "Div(attributes: [Attribute(name: \"aria-label\", value: \"x\")])",
     "Div's attributes give aria-label: pass it as role: or aria: ARIA(…)"
@@ -382,6 +459,10 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
     "Div's attributes give title, which TypedHTML decides for Div: pass it as title:"
   ),
   (
+    "Div(attributes: [Attribute(name: \"x-cloak\", value: nil), Attribute(name: \"title\", value: \"x\")])",
+    "Div's attributes give title, which TypedHTML decides for Div: pass it as title:"
+  ),
+  (
     "SVG(attributes: [Attribute(name: \"viewbox\", value: \"0 0 1 1\")])",
     "SVG's attributes give viewbox, which the HTML parser reads as SVG's viewBox: pass it as viewBox:"
   ),
@@ -397,27 +478,21 @@ func aNameTheSiteDeclaresIsItsOwn(source: String, kit: String?, want: [String]) 
     "Card(attributes: [Attribute(name: \"class\", value: \"x\")])",
     "an element's attributes give class, which TypedHTML decides for every element: pass it as class:"
   ),
-  (
-    "Attribute(name: \"x y\", value: nil)",
-    #"Attribute name "x y": a name holds no space, quote, ">", "/" or "="; write it as the parser reads it"#
-  ),
-  (
-    "Attribute(name: \"pathLength\", value: \"1\")",
-    #"Attribute name "pathLength": the HTML parser lowers a name (and gives SVG's its capitals back): write it as "pathlength""#
-  ),
-  (
-    "DataAttribute(name: \"data-plan\", value: \"pro\")",
-    #"DataAttribute name "data-plan": give the part after data-, in lowercase ASCII letters, digits, "-", "_" or ".""#
-  ),
 ])
-func aLiteralTheRenderWouldTrapOnIsRefused(expression: String, want: String) throws {
-  let source = "func page() {\n  _ = \(expression)\n}\n"
-  #expect(consumerLint(source) == ["Page.swift:2: error: " + want])
+func anAttributeItemTheElementTypesIsRefused(expression: String, want: String) {
+  #expect(literalRefusals(expression) == ["Page.swift:2: error: " + want])
 }
 
 @Test(arguments: [
   "Div(id: \"\\(prefix)-x\")",
-  "Div(id: \"a\" + suffix)",
+  "Div(id: \"main \" + suffix)",
+  "Div(id: flag ? id : \"\")",
+  "Div(id: \"a\\\\ b\")",
+  "Div(id: \"\"\"\n    a b\n    \"\"\")",
+  "Kit.Div(id: \"a b\")",
+  "Div(class: [prefix + \" wide\"])",
+  "Card(class: [\"a b\"])",
+  "Div(attributes: base + [Attribute(name: \"title\", value: \"x\")])",
   "Div(class: [\"a\\tb\"])",
   "Card(id: \"\")",
   "Div(attributes: [Attribute(name: \"hx-swap-oob\", value: \"true\"), Attribute(name: \"x-cloak\", value: nil)])",
@@ -435,7 +510,11 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
   let source =
     "private struct Badge: Phrasing {}\nlet a = Div(attributes: [Attribute(name: \"aria-label\", value: \"x\")])\n"
   #expect(consumerLint(source, target: false) == [])
-  #expect(consumerLint(source).count == 2)
+  #expect(
+    consumerLint(source) == [
+      "Page.swift:1: error: " + node("Badge", "Phrasing"),
+      "Page.swift:2: error: Div's attributes give aria-label: pass it as role: or aria: ARIA(…)",
+    ])
 }
 
 /// A protocol TypedHTML adds that refines `Node` needs its fix written before the lint refuses it.

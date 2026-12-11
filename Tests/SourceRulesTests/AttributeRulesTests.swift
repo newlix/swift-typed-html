@@ -1,0 +1,66 @@
+import AttributeRules
+import Testing
+
+// The rules TypedHTML traps with and typedhtml-lint refuses a literal with, called with values.
+
+private let unparsable =
+  "a name holds no space, quote, \">\", \"/\" or \"=\"; write it as the parser reads it"
+
+@Test(arguments: ["", "a\u{7F}", "a=b", "a<b", "a b"])
+func anAttributeNameTheParserCannotReadIsRefused(name: String) {
+  #expect(attributeNameRefusal(name) == "Attribute name \"\(name)\": \(unparsable)")
+}
+
+@Test(arguments: [("Z", "z"), ("pathLength", "pathlength")])
+func anAttributeNameWithACapitalIsRefusedNamingItsLowercase(name: String, lowercase: String) {
+  #expect(
+    attributeNameRefusal(name)
+      == "Attribute name \"\(name)\": the HTML parser lowers a name (and gives SVG's its capitals back): write it as \"\(lowercase)\""
+  )
+}
+
+@Test(arguments: ["v2", "9", "a-b", "a_b", "a.b", "plan"])
+func aDataAttributeNameOfLowercaseDigitsAndPunctuationIsTaken(name: String) {
+  #expect(dataAttributeNameRefusal(name) == nil)
+}
+
+@Test(arguments: ["", "data-plan", "Plan", "a b"])
+func anyOtherDataAttributeNameIsRefused(name: String) {
+  #expect(
+    dataAttributeNameRefusal(name)
+      == "DataAttribute name \"\(name)\": give the part after data-, in lowercase ASCII letters, digits, \"-\", \"_\" or \".\""
+  )
+}
+
+/// infra's ASCII whitespace, each of its five bytes, splits an id.
+@Test(arguments: [" ", "\t", "\n", "\u{0C}", "\r"])
+func anIDHoldingWhitespaceIsRefused(space: String) {
+  let id = "a\(space)b"
+  #expect(
+    idRefusal(id)
+      == "ID \"\(id)\": an id is one token, not empty and without whitespace; write it as one word such as \"email-field\""
+  )
+}
+
+/// An event handler is `on` and lowercase letters alone; `on-thing` is no handler.
+@Test func aNameStartingWithOnIsAHandlerOnlyInLowercaseLetters() {
+  #expect(attributeRefusal("on-thing", element: "Div") == nil)
+}
+
+/// An element not read (a site's part) is taken to take `hx:`.
+@Test func anElementNotReadTakesHx() {
+  #expect(
+    attributeRefusal("onclick", element: nil)
+      == "an element's attributes give onclick, an event handler, which runs inline script: use htmx (hx:) or a Script file"
+  )
+}
+
+/// An element not read refuses only what every element types: `hidden` is typed by HTML's elements, not SVG's.
+@Test func anElementNotReadRefusesOnlyWhatEveryElementTypes() {
+  #expect(attributeRefusal("hidden", element: "Div") != nil)
+  #expect(attributeRefusal("hidden", element: nil) == nil)
+}
+
+@Test func aDatasetNameHtmxDoesNotReadIsTaken() {
+  #expect(datasetRefusal("plan", element: "Div") == nil)
+}

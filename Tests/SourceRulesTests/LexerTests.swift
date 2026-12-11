@@ -2,30 +2,22 @@ import Foundation
 import SourceRules
 import Testing
 
+/// Each token as `<line> <kind> <text>`.
 private func described(_ source: String) -> [String] {
   lex(source).map { "\($0.line) \($0.kind) \($0.text)" }
 }
 
-@Test func aBacktickInARegexLiteralIsTheLiteralsText() {
-  #expect(
-    described("let quoted = /a`b/\nlet x = 1") == [
-      "1 word let", "1 word quoted", "1 symbol =", "1 regex a`b",
-      "2 word let", "2 word x", "2 symbol =", "2 word 1",
-    ])
-  #expect(
-    described("_ = #/a`b/#\nx") == [
-      "1 word _", "1 symbol =", "1 regex a`b", "2 word x",
-    ])
+@Test func aWordMayHoldLettersBeyondASCII() {
+  #expect(described("let café = 1") == ["1 word let", "1 word café", "1 symbol =", "1 word 1"])
 }
 
-@Test func aBacktickInAStringIsTheStringsText() {
-  #expect(described("_ = \"a`b\"\nx") == ["1 word _", "1 symbol =", "1 string a`b", "2 word x"])
+@Test func aSigilAndTheWordAfterItAreOneWord() {
+  #expect(
+    described("@MainActor $0 #if") == ["1 word @MainActor", "1 word $0", "1 word #if"])
 }
 
-@Test func anUnpairedBacktickIsASymbolOfItsOwn() {
-  #expect(described("let x = `") == ["1 word let", "1 word x", "1 symbol =", "1 symbol `"])
-  #expect(
-    described("a ` b\nc `") == ["1 word a", "1 symbol `", "1 word b", "2 word c", "2 symbol `"])
+@Test func hashesBeforeAWordAreNoString() {
+  #expect(described("##x\ny") == ["1 word #", "1 word #x", "2 word y"])
 }
 
 @Test func aRawIdentifierIsOneWord() {
@@ -36,8 +28,60 @@ private func described(_ source: String) -> [String] {
     ])
 }
 
-/// A regex literal's quote, comment opener or slash is its text: none starts a string or a comment.
+@Test func anUnpairedBacktickIsASymbolOfItsOwn() {
+  #expect(described("let x = `") == ["1 word let", "1 word x", "1 symbol =", "1 symbol `"])
+  #expect(
+    described("a ` b\nc `") == ["1 word a", "1 symbol `", "1 word b", "2 word c", "2 symbol `"])
+}
+
+/// A comment is no token, whatever it holds: a nested block comment ends at its own close, and a line comment right
+/// after an operator is not part of it.
+@Test(arguments: [
+  ("a /* b /* c */ d */ e", ["1 word a", "1 word e"]),
+  ("a+// c\nb", ["1 word a", "1 symbol +", "2 word b"]),
+  ("a+/* c */b", ["1 word a", "1 symbol +", "1 word b"]),
+])
+func aCommentIsNoToken(source: String, want: [String]) {
+  #expect(described(source) == want)
+}
+
+/// A string is one token of what stands between its delimiters, as written: a backtick, an escaped quote, a quote
+/// inside a multiline string or a quote and hash fewer than a raw string's closing ones end nothing.
+@Test(arguments: [
+  ("_ = \"a`b\"\nx", ["1 word _", "1 symbol =", "1 string a`b", "2 word x"]),
+  (#"_ = "a\"b" + c"#, ["1 word _", "1 symbol =", #"1 string a\"b"#, "1 symbol +", "1 word c"]),
+  (
+    "_ = \"\"\"\na \"b\"\n\"\"\"\nx",
+    ["1 word _", "1 symbol =", "1 string \na \"b\"\n", "4 word x"]
+  ),
+  ("_ = ##\"a\"#b\"##\nx", ["1 word _", "1 symbol =", "1 string a\"#b", "2 word x"]),
+])
+func aStringIsOneTokenOfItsText(source: String, want: [String]) {
+  #expect(described(source) == want)
+}
+
+/// An interpolation's code follows its string's token, read up to the `)` that closes it.
+@Test func anInterpolationsTokensFollowItsString() {
+  #expect(
+    described(#"_ = "\(f(a)) b" + c"#) == [
+      "1 word _", "1 symbol =", #"1 string \(f(a)) b"#, "1 word f", "1 symbol (", "1 word a",
+      "1 symbol )", "1 symbol +", "1 word c",
+    ])
+}
+
+@Test func aMultilineStringIsAtItsOpeningLine() {
+  let string = lex("_ = \"\"\"\na\n\"\"\" + b").filter { $0.kind == .string }
+  #expect(string.map(\.line) == [1])
+}
+
+/// A regex literal's backtick, quote, comment opener or escaped slash is its text: none starts a raw identifier, a
+/// string or a comment, or closes the literal.
 @Test func aRegexLiteralHidesWhatWouldStartAStringOrAComment() {
+  #expect(
+    described("let quoted = /a`b/\nlet x = 1") == [
+      "1 word let", "1 word quoted", "1 symbol =", "1 regex a`b",
+      "2 word let", "2 word x", "2 symbol =", "2 word 1",
+    ])
   #expect(
     described(#"_ = #/\/\*"(?s:.*?)\*\//#, /a\/"b/"# + "\nx") == [
       "1 word _", "1 symbol =", #"1 regex \/\*"(?s:.*?)\*\/"#, "1 symbol ,", #"1 regex a\/"b"#,
@@ -56,22 +100,21 @@ private func described(_ source: String) -> [String] {
     described("(a)/2/3") == [
       "1 symbol (", "1 word a", "1 symbol )", "1 symbol /", "1 word 2", "1 symbol /", "1 word 3",
     ])
+  #expect(described("x[0]/2/3").filter { $0.contains("regex") } == [])
+  #expect(described("f {}/2/3").filter { $0.contains("regex") } == [])
+  #expect(described("\"s\"/2/3").filter { $0.contains("regex") } == [])
 }
 
-@Test func aSlashAfterAKeywordOrAnOperatorOpensARegex() {
+@Test func aSlashBeginningAnOperandOpensARegex() {
+  #expect(described("/a/") == ["1 regex a"])
   #expect(described("return /a/") == ["1 word return", "1 regex a"])
   #expect(described("[/a/]") == ["1 symbol [", "1 regex a", "1 symbol ]"])
 }
 
-@Test func aSlashAfterAClosedValueDivides() {
-  #expect(described("x[0]/2/3").filter { $0.contains("regex") } == [])
-  #expect(described("f {}/2/3").filter { $0.contains("regex") } == [])
-  #expect(described("\"s\"/2/3").filter { $0.contains("regex") } == [])
-  #expect(described("_ = / a/").filter { $0.contains("regex") } == [])
-}
-
-/// Swift reads a bare `/` before an unbalanced `)` as an operator passed as a function.
-@Test func aSlashBeforeAnUnbalancedParenthesisIsAnOperator() {
+/// Swift reads a bare `/` before a space or an unbalanced `)` as an operator, the second passed as a function.
+@Test func aSlashBeforeASpaceOrAnUnbalancedParenthesisIsAnOperator() {
+  #expect(
+    described("_ = / a/") == ["1 word _", "1 symbol =", "1 symbol /", "1 word a", "1 symbol /"])
   #expect(
     described("x.reduce(1, /) // product") == [
       "1 word x", "1 symbol .", "1 word reduce", "1 symbol (", "1 word 1", "1 symbol ,",
@@ -86,11 +129,10 @@ private func described(_ source: String) -> [String] {
     described("_ = /a\nb/") == [
       "1 word _", "1 symbol =", "1 symbol /", "1 word a", "2 word b", "2 symbol /",
     ])
+  #expect(described("_ = [\n/\nb/]").filter { $0.contains("regex") } == [])
   #expect(described("_ = #/a") == ["1 word _", "1 symbol =", "1 word #", "1 symbol /", "1 word a"])
-}
-
-@Test func hashesBeforeAWordAreNoString() {
-  #expect(described("##x\ny") == ["1 word #", "1 word #x", "2 word y"])
+  #expect(
+    described("_ = /a\\") == ["1 word _", "1 symbol =", "1 symbol /", "1 word a", "1 symbol \\"])
 }
 
 /// Every prefix of real files, each cut anywhere (in a string, a comment, an escape, a UTF-8 sequence), lexes

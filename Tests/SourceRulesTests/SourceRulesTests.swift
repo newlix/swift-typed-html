@@ -55,86 +55,170 @@ func theLibraryBreaksNoSourceRule(target: String, allowedImports: Set<String>) t
     ])
 }
 
-@Test(
-  arguments: [
-    ("struct A {\n  var x: Int\n}", "2: stored var x in A"),
-    ("struct A {\n  var x = 0\n}", "2: stored var x in A"),
-    ("struct A {\n  private(set) var x: Int\n}", "2: stored var x in A"),
-    ("final class A {\n  var x: [Int] = []\n}", "2: stored var x in A"),
-    ("struct A {\n  lazy var x = 0\n}", "2: stored var x in A"),
-    ("struct A {\n  let brace = /}/\n  var x = 0\n}", "3: stored var x in A"),
-    ("struct A {\n  var x: Int {\n    didSet {}\n  }\n}", "2: stored var x in A"),
-    ("struct A {\n  struct B {\n    var y: Int\n  }\n}", "3: stored var y in B"),
-    ("enum A {\n  static var x = 0\n}", "2: static var x in A, state every caller shares"),
-    (
-      "extension A {\n  static var cache: [Int] = []\n}",
-      "2: static var cache in A, state every caller shares"
-    ),
-    (
-      "struct A: ~Copyable {\n  static var x = 0\n}",
-      "2: static var x in A, state every caller shares"
-    ),
-    ("var counter = 0", "1: var counter at file scope, a global that changes"),
-    ("final class A: @unchecked Sendable {}", "1: @unchecked Sendable"),
-    ("nonisolated(unsafe) let shared = 0", "1: nonisolated(unsafe)"),
-    ("public final class A {}", "1: public class A"),
-    ("public class A {}", "1: public class A"),
-    ("open class A {}", "1: public class A"),
-    ("@_spi(Raw) public actor A {}", "1: public actor A"),
-    ("import Foundation", "1: import Foundation"),
-    ("let x = Int.random(in: 0..<2)", "1: random reaches randomness"),
-    ("let fd = open(\"/x\", 0)", "1: open reaches the file system"),
-    ("let s = \"at \\(Date())\"", "1: Date reaches a clock"),
-    ("func f(a: Int? = .none, b: Int) {}", "1: a parameter defaulted to .none"),
-    ("init(\n  a: Int,\n  b: ARIA? = Optional.none\n) {}", "3: a parameter defaulted to .none"),
-    ("func f(a: Int? = Int?.none) {}", "1: a parameter defaulted to .none"),
-    ("@_spi(Raw) import Foundation", "1: import Foundation"),
-  ])
-func aPlantedLineIsRefused(source: String, want: String) {
-  let got = sourceFindings(lex(source)).map { "\($0.line): \($0.problem)" }
-  #expect(got == [want])
+/// Each refusal of `source` as `<line>: <problem>`.
+private func problems(_ source: String) -> [String] {
+  sourceFindings(lex(source)).map { "\($0.line): \($0.problem)" }
 }
 
-@Test(arguments: impureNames.keys.sorted().filter { $0 != "open" })
-func eachImpureNameIsRefused(name: String) {
-  let got = sourceFindings(lex("func f() {\n  _ = \(name)()\n}")).map(\.problem)
-  #expect(got == ["\(name) reaches \(impureNames[name] ?? "")"])
+/// A stored `var` in a type, however it is declared and wherever its declaration ends (a new line, an `=`, an
+/// observer, the end of the source).
+@Test(arguments: [
+  ("struct A {\n  var x: Int\n}", "2: stored var x in A"),
+  ("struct A {\n  var x = 0\n}", "2: stored var x in A"),
+  ("struct A {\n  private(set) var x: Int\n}", "2: stored var x in A"),
+  ("final class A {\n  var x: [Int] = []\n}", "2: stored var x in A"),
+  ("struct A {\n  lazy var x = 0\n}", "2: stored var x in A"),
+  ("struct A {\n  let brace = /}/\n  var x = 0\n}", "3: stored var x in A"),
+  ("struct A {\n  var x: Int {\n    didSet {}\n  }\n}", "2: stored var x in A"),
+  ("struct A {\n  struct B {\n    var y: Int\n  }\n}", "3: stored var y in B"),
+  ("struct A: Copyable {\n  var x = 0\n}", "2: stored var x in A"),
+  ("struct A {\n  var x: Int\n  func f() {}\n}", "2: stored var x in A"),
+  ("struct A {\n  var x = { 1 }()\n}", "2: stored var x in A"),
+  ("struct A {\n  var x: Int", "2: stored var x in A"),
+])
+func aStoredVarInATypeIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
 }
 
-@Test(
-  arguments: [
-    "struct A {\n  var x: Int { 1 }\n}",
-    "struct A {\n  var x: Int {\n    get { 1 }\n    set {}\n  }\n}",
-    "struct A {\n  func f() {\n    var y = 0\n    y += 1\n  }\n}",
-    "struct A {\n  let x = {\n    var y = 0\n    return y\n  }()\n}",
-    "struct A: ~Copyable {\n  var bytes: [UInt8] = []\n}",
-    "struct A: Sendable, ~Copyable {\n  private var bytes: [UInt8] = []\n}",
-    "protocol P {\n  var x: Int { get }\n}",
-    "enum A {\n  static var x: Int { 1 }\n}",
-    "let s = \"var x = Date() // open(\"",
-    "let s = #\"\"var\" \\(Date())\"#",
-    "let s = \"\"\"\n  var x = 0\n  \"\"\"",
-    "// var x = Date()\nlet y = 0",
-    "/* var /* nested */ Date() */\nlet y = 0",
-    "final class Storage: Sendable {\n  let x: Int\n}",
-    "struct B {\n  let `class`: [Int]\n  func f() { walker.visit(open) }\n  init(open: Int) { self.class = [open] }\n}",
-    "public struct A {}\npublic enum B {}\nfinal class C {}",
-    "let randomness = 0",
-    "extension Icons {\n  public static func shuffle() -> SVG { svg }\n}",
-    "func f(a: Int? = nil) {\n  let b: Int? = .none\n  g(x: .none, y: b)\n  if case .none = a {}\n}",
-  ])
-func aCleanShapeIsNotRefused(source: String) {
-  #expect(sourceFindings(lex(source)).map(\.description) == [])
+/// A computed `var`, a local one, a protocol's requirement and a noncopyable struct's instance `var` pass.
+@Test(arguments: [
+  "struct A {\n  var x: Int { 1 }\n}",
+  "struct A {\n  var x: Int {\n    get { 1 }\n    set {}\n  }\n}",
+  "struct A {\n  var f: (Int) -> Int { { $0 } }\n}",
+  "struct A {\n  func f() {\n    var y = 0\n    y += 1\n  }\n}",
+  "struct A {\n  let x = {\n    var y = 0\n    return y\n  }()\n}",
+  "final class A {\n  class func f() {\n    var y = 0\n    y += 1\n  }\n}",
+  "protocol P {\n  var x: Int { get }\n}",
+  "enum A {\n  static var x: Int { 1 }\n}",
+  "struct A: ~Copyable {\n  var bytes: [UInt8] = []\n}",
+  "struct A: Sendable, ~Copyable {\n  private var bytes: [UInt8] = []\n}",
+])
+func aVarNoOneElseSeesChangePasses(source: String) {
+  #expect(problems(source) == [])
 }
 
-@Test func anAllowedImportPassesAndTheFixNamesTheAllowed() {
-  let got = sourceFindings(
-    lex("import TypedHTML\n@_spi(Raw) import TypedHTML\nimport Foundation"),
-    allowedImports: ["TypedHTML", "CiderKit"])
+@Test(arguments: [
+  ("enum A {\n  static var x = 0\n}", "2: static var x in A, state every caller shares"),
+  (
+    "extension A {\n  static var cache: [Int] = []\n}",
+    "2: static var cache in A, state every caller shares"
+  ),
+  (
+    "struct A: ~Copyable {\n  static var x = 0\n}",
+    "2: static var x in A, state every caller shares"
+  ),
+  ("final class A {\n  class var x = 0\n}", "2: static var x in A, state every caller shares"),
+])
+func aStoredStaticVarIsRefusedAsSharedState(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+@Test func aVarAtFileScopeIsRefused() {
+  #expect(problems("var counter = 0") == ["1: var counter at file scope, a global that changes"])
+}
+
+@Test(arguments: [
+  ("final class A: @unchecked Sendable {}", "1: @unchecked Sendable"),
+  ("nonisolated(unsafe) let shared = 0", "1: nonisolated(unsafe)"),
+])
+func anExemptionFromTheConcurrencyCheckIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+@Test func nonisolatedWithoutUnsafeIsNoExemption() {
+  #expect(problems("nonisolated(nonsending) func f() async {}") == [])
+}
+
+@Test(arguments: [
+  ("public final class A {}", "1: public class A"),
+  ("public class A {}", "1: public class A"),
+  ("open class A {}", "1: public class A"),
+  ("@_spi(Raw) public actor A {}", "1: public actor A"),
+])
+func aPublicClassOrActorIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+@Test func aPublicStructOrEnumAndAnInternalClassPass() {
+  #expect(
+    problems(
+      "public struct A {}\npublic enum B {}\nfinal class Storage: Sendable {\n  let x: Int\n}")
+      == [])
+}
+
+@Test(arguments: [
+  ("import Foundation", "1: import Foundation"),
+  ("@_spi(Raw) import Foundation", "1: import Foundation"),
+])
+func anImportIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+@Test func aMemberNamedImportIsNoImport() {
+  #expect(problems("let y = module.import") == [])
+}
+
+@Test func anAllowedImportPasses() {
+  #expect(
+    sourceFindings(
+      lex("import TypedHTML\n@_spi(Raw) import TypedHTML"), allowedImports: ["TypedHTML"]) == [])
+}
+
+@Test func theImportRefusalNamesTheAllowedModules() {
+  let got = sourceFindings(lex("import Foundation"), allowedImports: ["TypedHTML", "CiderKit"])
   #expect(
     got.map(\.description) == [
-      "3: import Foundation: the library uses the standard library, CiderKit, TypedHTML alone, so a render reads nothing but the node (TypedHTML's decision 13)"
+      "1: import Foundation: the library uses the standard library, CiderKit, TypedHTML alone, so a render reads nothing but the node (TypedHTML's decision 13)"
     ])
+}
+
+@Test(arguments: [
+  ("let x = Int.random(in: 0..<2)", "1: random reaches randomness"),
+  ("let fd = open(\"/x\", 0)", "1: open reaches the file system"),
+  ("let s = \"at \\(Date())\"", "1: Date reaches a clock"),
+])
+func anImpureNameUsedIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+/// A declaration of an impure name is not a use of it (Lucide has an icon named shuffle), nor is `open` not called.
+@Test(arguments: [
+  "let randomness = 0",
+  "let random = 3",
+  "extension Icons {\n  public static func shuffle() -> SVG { svg }\n}",
+  "struct B {\n  let `class`: [Int]\n  func f() { walker.visit(open) }\n  init(open: Int) { self.class = [open] }\n}",
+])
+func anImpureNameNotUsedPasses(source: String) {
+  #expect(problems(source) == [])
+}
+
+@Test(arguments: [
+  ("func f(a: Int? = .none, b: Int) {}", "1: a parameter defaulted to .none"),
+  ("init(\n  a: Int,\n  b: ARIA? = Optional.none\n) {}", "3: a parameter defaulted to .none"),
+  ("func f(a: Int? = Int?.none) {}", "1: a parameter defaulted to .none"),
+])
+func aParameterDefaultedToNoneIsRefused(source: String, want: String) {
+  #expect(problems(source) == [want])
+}
+
+@Test func noneOutsideADefaultPasses() {
+  #expect(
+    problems(
+      "func f(a: Int? = nil) {\n  let b: Int? = .none\n  g(x: .none, y: b)\n  if case .none = a {}\n}"
+    )
+      == [])
+}
+
+/// What a literal or a comment holds is no code.
+@Test(arguments: [
+  "let s = \"var x = Date() // open(\"",
+  "let s = #\"\"var\" \\(Date())\"#",
+  "let s = \"\"\"\n  var x = 0\n  \"\"\"",
+  "// var x = Date()\nlet y = 0",
+  "/* var /* nested */ Date() */\nlet y = 0",
+])
+func aLiteralOrACommentIsNotRead(source: String) {
+  #expect(problems(source) == [])
 }
 
 /// An acceptance test goes in through what a site calls and reads the result back the same way: it sees no

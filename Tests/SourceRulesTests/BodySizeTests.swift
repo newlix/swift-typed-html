@@ -19,15 +19,25 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
   ).findings
 }
 
-@Test func aClosureIsABodyOfItsOwn() {
-  let source = """
-    func table(rows: [String]) -> Table {
-      Table(rows: .rows(rows.map { row in
-        Tr(cells: [Td(children: [Text(row)]), Td(children: [])])
-      }))
-    }
-    """
-  #expect(sizes(source) == ["Page.swift:2: a closure in table: 3", "Page.swift:1: table: 1"])
+/// A `{` opens a closure, a body of its own named for the body around it, unless it follows what opens a declaration's
+/// body or a block: a keyword written as a member or an accessor's word used as a name opens neither, and a property
+/// opens its body only on its own line.
+@Test(arguments: [
+  (
+    "func table(rows: [String]) -> Table {\n  Table(rows: .rows(rows.map { row in\n    Tr(cells: [Td(children: [Text(row)]), Td(children: [])])\n  }))\n}",
+    ["Page.swift:2: a closure in table: 3", "Page.swift:1: table: 1"]
+  ),
+  (
+    "func f(rows: [[Int]]) {\n  _ = rows.map { $0.map { _ in Hr() } }\n}",
+    ["Page.swift:2: a closure in f: 1"]
+  ),
+  ("run { Hr() }", ["Page.swift:1: a closure in the file: 1"]),
+  ("func f(x: Kit) {\n  _ = x.do { Hr() }\n}", ["Page.swift:2: a closure in f: 1"]),
+  ("func f(get: Int) {\n  _ = get\n  run { Hr() }\n}", ["Page.swift:3: a closure in f: 1"]),
+  ("func f() {\n  let x: Int\n  run { Hr() }\n}", ["Page.swift:3: a closure in f: 1"]),
+])
+func aClosureIsABodyOfItsOwn(source: String, want: [String]) {
+  #expect(sizes(source) == want)
 }
 
 @Test func aKeywordAsALabelIsALabel() {
@@ -44,7 +54,7 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
   let source = """
     func f(a: Int?, items: [Int]) -> [any Flow] {
       var out: [any Flow] = [Div(children: [])]
-      if let a, a > 0 {
+      if let a, let b = Optional(a), b > 0 {
         out.append(P(children: []))
       } else if a == nil {
         out.append(Hr())
@@ -87,6 +97,23 @@ private func refusals(_ source: String, others: [(path: String, text: String)] =
       "Page.swift:1: banner: 2", "Page.swift:5: body: 2", "Page.swift:4: rule: 1",
       "Page.swift:8: title: 1", "Page.swift:9: init: 1", "Page.swift:13: render: 1",
     ])
+}
+
+/// A stored property's initializer is its body up to the next declaration of its own scope: a member named like a
+/// declaration keyword and a closure inside it, the declarations it holds too, leave it open.
+@Test func anInitializerRunsToTheNextDeclarationOfItsScope() {
+  let source = """
+    let rows = [
+      Hr(),
+      Kind.init(),
+      items.map { item in
+        let copy = item
+        return Br()
+      },
+      Hr(),
+    ]
+    """
+  #expect(sizes(source) == ["Page.swift:1: rows: 2", "Page.swift:4: a closure in rows: 1"])
 }
 
 @Test func aPartIsCountedWhereItIsCalled() {
@@ -234,6 +261,16 @@ private func brs(_ count: Int) -> String {
     refusals(source) == [
       "Page.swift:1: error: list builds 109 elements in one body (limit 100): move the Div at line 3 (61 elements, id \"open-jobs\") into a part, e.g. OpenJobs"
     ])
+  // A children: list of a call that builds no element is not the Main's.
+  let wrapped = """
+    func page() -> Main {
+      Main(children: [wrap(children: [Section(children: [\(brs(60))])]), \(brs(45))])
+    }
+    """
+  #expect(
+    refusals(wrapped) == [
+      "Page.swift:1: error: page builds 107 elements in one body (limit 100): split it into parts, each its own function"
+    ])
 }
 
 @Test func aSuggestedNameIsNoElementsName() {
@@ -248,12 +285,59 @@ private func brs(_ count: Int) -> String {
     ])
 }
 
-@Test func aBodyOfSingleElementsHasNoCut() {
-  let source = "func page() -> P {\n  P(children: [\(brs(101))])\n}\n"
-  let card = (path: "Card.swift", text: "struct Card: FlowPart {}\n")
+/// A cut is described by a class or id literal its own call holds, written plainly: not an empty one, one with an
+/// escape, or one of an element after it.
+@Test func aCutIsDescribedOnlyByAPlainLiteralItHolds() {
+  let source = """
+    func page() -> Main {
+      Main(children: [
+        Div(class: [""], id: "jobs-\\(x)", children: [\(brs(60))]),
+        P(class: ["note"]),
+        \(brs(45)),
+      ])
+    }
+    """
   #expect(
-    refusals(source, others: [card]) == [
-      "Page.swift:1: error: page builds 102 elements in one body (limit 100): split it into parts, each its own function (see Card.swift:1)"
+    refusals(source) == [
+      "Page.swift:1: error: page builds 108 elements in one body (limit 100): move the Div at line 3 (61 elements) into a part"
+    ])
+}
+
+@Test func aLiteralNotStartingWithALetterSuggestsNoName() {
+  let source = """
+    func page() -> Body {
+      Body(children: [Div(class: ["2-col"], children: [\(brs(60))]), \(brs(45))])
+    }
+    """
+  #expect(
+    refusals(source) == [
+      "Page.swift:1: error: page builds 107 elements in one body (limit 100): move the Div at line 2 (61 elements, class \"2-col\") into a part"
+    ])
+}
+
+/// A part's call stays in the body, so a cut of n elements takes n - 1 away: of 105, the Div's 5 leave 101, and the
+/// Section's 6 leave 100.
+@Test func aCutLeavesThePartsCallInTheBody() {
+  let source = """
+    func page() -> Main {
+      Main(children: [Div(children: [\(brs(4))]), Section(children: [\(brs(5))]), \(brs(93))])
+    }
+    """
+  #expect(
+    refusals(source) == [
+      "Page.swift:1: error: page builds 105 elements in one body (limit 100): move the Section at line 2 (6 elements) into a part"
+    ])
+}
+
+@Test func aSubtreeOverTheLimitIsNoCut() {
+  let source = """
+    func page() -> Main {
+      Main(children: [Div(children: [\(brs(100))]), \(brs(10))])
+    }
+    """
+  #expect(
+    refusals(source) == [
+      "Page.swift:1: error: page builds 112 elements in one body (limit 100): split it into parts, each its own function"
     ])
 }
 
@@ -286,8 +370,23 @@ private func brs(_ count: Int) -> String {
   "Div(children: [P(children: [Em()])]); _ = Div(children: [P(children: [Em()])]); _ = Div(children: [P(children: [Em()])])",
   // Mapped already: one call in a closure.
   "Ul(children: items.map { Li(children: [A(href: $0)]) })",
+  // A call in a closure is no child of the call around it.
+  "Ul(children: [Li(children: a.map { A(href: $0) }), Li(children: b.map { A(href: $0) }), Li(children: c.map { A(href: $0) })])",
 ])
 func aRepeatedShapeNeedsThreeSiblingsOfTwoElementsSideBySide(body: String) {
   let source = "func f() {\n  _ = \(body)\n}\n"
   #expect(refusals(source) == [])
+}
+
+@Test func repeatedShapesAreNamedInWrittenOrder() {
+  let em = "P(children: [Em()])"
+  let li = "Li(children: [A()])"
+  let source =
+    "func f() {\n  _ = Div(children: [\(em), Div(children: [\(li), \(li), \(li)]), \(em), \(em), \(em)])\n}\n"
+  let fix = "write one part and map an array of their values"
+  #expect(
+    refusals(source) == [
+      "Page.swift:2: error: 3 siblings at line 2 have one shape (Li(A)): \(fix)",
+      "Page.swift:2: error: 3 siblings at line 2 have one shape (P(Em)): \(fix)",
+    ])
 }

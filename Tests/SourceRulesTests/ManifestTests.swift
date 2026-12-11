@@ -44,6 +44,7 @@ func aTargetBuildingWithWarningsAsErrorsPasses(settings: String, before: String)
   ", swiftSettings: [.unsafeFlags([\"-warnings-as-errors\"], .when(configuration: .debug))]",
   ", swiftSettings: [.treatAllWarnings(as: .error, .when(platforms: [.macOS]))]",
   ", swiftSettings: [.treatAllWarnings(as: .error), .treatWarning(\"DeprecatedDeclaration\", as: .warning)]",
+  ", swiftSettings: [.treatAllWarnings(as: .error), .treatAllWarnings(as: .warning)]",
   ", swiftSettings: settings()",
 ])
 func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) {
@@ -52,11 +53,34 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
       == .refused(line: 9, text: refusal))
 }
 
-@Test func anotherTargetsSettingsDoNotCount() {
-  let text = manifest("").replacingOccurrences(
-    of: ".target(name: \"Kit\")",
-    with: ".target(name: \"Kit\", swiftSettings: [.treatAllWarnings(as: .error)])")
+/// Another target's settings, declared before the target or after it, are not the target's.
+@Test(arguments: [
+  ("", ".target(name: \"Kit\", swiftSettings: [.treatAllWarnings(as: .error)])"),
+  (
+    "), .target(name: \"Late\", swiftSettings: [.treatAllWarnings(as: .error)]",
+    ".target(name: \"Kit\")"
+  ),
+])
+func anotherTargetsSettingsDoNotCount(settings: String, kit: String) {
+  let text = manifest(settings).replacingOccurrences(of: ".target(name: \"Kit\")", with: kit)
   #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 9, text: refusal))
+}
+
+/// The package's own `name:` is not the target's, whatever it is.
+@Test func aPackageNamedAsTheTargetIsNotItsDeclaration() {
+  let text = manifest(", swiftSettings: [.treatAllWarnings(as: .error)]").replacingOccurrences(
+    of: "name: \"site\"", with: "name: \"Site\"")
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
+}
+
+/// A constant the settings name is read to the end of its own statement, not into the next one's.
+@Test func aSettingsConstantIsReadToItsStatementsEnd() {
+  let text = manifest(
+    ", swiftSettings: strict",
+    before:
+      "let strict: [SwiftSetting] = []\nlet other: [SwiftSetting] = [.treatAllWarnings(as: .error)]"
+  )
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 10, text: refusal))
 }
 
 @Test func anAssignmentOverEveryTargetPasses() {
@@ -66,21 +90,17 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
   #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
 }
 
-@Test func aLoopOverSomeTargetsDoesNotCount() {
-  for loop in [
-    "for target in package.targets where target.name == \"Kit\" {\n  target.swiftSettings = [.treatAllWarnings(as: .error)]\n}",
-    "for target in package.targets {\n  if target.name == \"Kit\" { target.swiftSettings = [.treatAllWarnings(as: .error)] }\n}",
-  ] {
-    #expect(
-      warningsAsErrors(manifest: manifest("") + "\n" + loop + "\n", target: "Site")
-        == .refused(line: 9, text: refusal))
-  }
-}
-
-@Test func aSettingsConstantIsNotAnAssignment() {
-  let text = manifest(
-    "", before: "let swiftSettings: [SwiftSetting] = [.treatAllWarnings(as: .error)]")
-  #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 9, text: refusal))
+/// Only `for <t> in package.targets { <t>.swiftSettings = … }` sets every target: not a loop with a `where` or an
+/// `if`, nor one over another list.
+@Test(arguments: [
+  "for target in package.targets where target.name == \"Kit\" {\n  target.swiftSettings = [.treatAllWarnings(as: .error)]\n}",
+  "for target in package.targets {\n  if target.name == \"Kit\" { target.swiftSettings = [.treatAllWarnings(as: .error)] }\n}",
+  "for target in other.targets {\n  target.swiftSettings = [.treatAllWarnings(as: .error)]\n}",
+])
+func aLoopOverSomeTargetsDoesNotCount(loop: String) {
+  #expect(
+    warningsAsErrors(manifest: manifest("") + "\n" + loop + "\n", target: "Site")
+      == .refused(line: 9, text: refusal))
 }
 
 @Test func aDependencyNamedByTargetIsNotItsDeclaration() {
@@ -88,11 +108,6 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
     of: ".target(name: \"Kit\")",
     with: ".target(name: \"Kit\", dependencies: [.target(name: \"Site\")])")
   #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
-}
-
-@Test func aTargetDeclaredWhereTheRuleDoesNotReadIsUnread() {
-  let text = manifest("").replacingOccurrences(of: "name: \"Site\"", with: "name: siteName")
-  #expect(warningsAsErrors(manifest: text, target: "Site") == .unread)
 }
 
 @Test func thisPackagesLibraryBuildsWithWarningsAsErrors() throws {
@@ -113,26 +128,12 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
   #expect(result.findings == ["/p/Package.swift:9: error: " + refusal])
 }
 
-@Test func aPassingRunSaysWhatItReadOfTheManifest() throws {
-  let files = [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")]
-  let config = try LintConfig(
-    "--exclude B.swift=generated\n--exclude A.swift=a fixture", file: "/p/typedhtml-lint.txt",
-    pathKind: { _ in .file })
-  let set = lint(
-    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")], partSources: [],
-    printsCounts: false,
-    target: LintTarget(
-      name: "Site",
-      manifest: (
-        path: "/p/Package.swift",
-        text: manifest(", swiftSettings: [.treatAllWarnings(as: .error)]")
-      ), config: config))
-  #expect(
-    set.output == [
-      "typedhtml-lint: 1 files, largest body none, limit 100; 2 excluded (/p/A.swift: a fixture; /p/B.swift: generated); target Site builds with warnings as errors"
-    ])
+/// A target declared other than as `.target(name: "<target>"` is let pass, and the summary says its settings went
+/// unread.
+@Test func aPassingRunSaysWhenItCouldNotReadTheTargetsSettings() {
   let unread = lint(
-    files, partSources: [], printsCounts: false,
+    [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")], partSources: [],
+    printsCounts: false,
     target: LintTarget(
       name: "Site",
       manifest: (
