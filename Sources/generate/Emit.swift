@@ -369,7 +369,7 @@ struct Emitter {
       render += fieldWrites(fields)
     }
     if !voidElements.contains(element.name) {
-      render += "    writer.endTag(\"\(element.name)\")\n"
+      render += "    writer.endTag(\"\(element.name)\", at: site)\n"
     }
     var walk = "    var attributes = ElementAttributes()\n"
     walk += "    renderAttributes(into: &attributes)\n"
@@ -470,7 +470,7 @@ struct Emitter {
       case .element(let tag):
         out += "    writer.startTag(\"\(tag)\")\n    writer.markup(\">\")\n"
         out += "    writer.text(\(name)\(field.type == "Words" ? ".text" : ""))\n"
-        out += "    writer.endTag(\"\(tag)\")\n"
+        out += "    writer.endTag(\"\(tag)\", at: site)\n"
       }
       if let pending = after {
         out += pending

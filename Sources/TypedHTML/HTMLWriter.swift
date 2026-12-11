@@ -42,7 +42,7 @@ public struct HTMLWriter: ~Copyable, Sendable {
       case .markup(let value): markup(value)
       case .endTag(let name):
         depth -= 1
-        endTag(name)
+        writeEndTag(name)
       case .partEnd: depth -= 1
       case .text(let value): text(value)
       case .attributeValue(let value): attributeValue(value)
@@ -62,10 +62,12 @@ public struct HTMLWriter: ~Copyable, Sendable {
       child(node)
     }
     stack.append(.partEnd)
-    enterLevel()
+    enterLevel(at: nil)
   }
 
-  private mutating func enterLevel() {
+  /// `site` is that of the element whose end tag waits; nil for a part, which records none and is met past the cap
+  /// only inside a node of a site's own.
+  private mutating func enterLevel(at site: CallSite?) {
     depth += 1
     guard depth > nestingLimit else { return }
     // The walker counts the same levels and names them; a node of a site's own that renders elements the walker
@@ -74,8 +76,9 @@ public struct HTMLWriter: ~Copyable, Sendable {
       var walker = PageWalker()
       walker.run(root)
     }
-    preconditionFailure(
-      "nested deeper than \(nestingLimit) elements and parts: \(nestingFix)")
+    let message = "nested deeper than \(nestingLimit) elements and parts: \(nestingFix)"
+    guard let site else { preconditionFailure(message) }
+    site.fail(message)
   }
 
   mutating func text(_ value: String) {
@@ -123,11 +126,15 @@ extension HTMLWriter {
     markup(name)
   }
 
-  mutating func endTag(_ name: StaticString) {
+  mutating func endTag(_ name: StaticString, at site: CallSite) {
     guard !isDeferring else {
       stack.append(.endTag(name))
-      return enterLevel()
+      return enterLevel(at: site)
     }
+    writeEndTag(name)
+  }
+
+  private mutating func writeEndTag(_ name: StaticString) {
     markup("</")
     markup(name)
     markup(">")

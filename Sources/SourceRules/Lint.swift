@@ -179,10 +179,17 @@ public func lint(
     builders.formUnion(partTypeNames(in: lex(source)))
   }
   var findings: [String] = []
-  if let manifest, let target = arguments.target,
-    let refusal = warningsAsErrorsRefusal(manifest: manifest.text, target: target)
-  {
-    findings.append("\(manifest.path):\(refusal.line): error: \(refusal.text)")
+  var settings: String?
+  if let manifest, let target = arguments.target {
+    switch warningsAsErrors(manifest: manifest.text, target: target) {
+    case .set:
+      settings = "target \(target) builds with warnings as errors"
+    case .refused(let line, let text):
+      findings.append("\(manifest.path):\(line): error: \(text)")
+    case .unread:
+      settings =
+        "target \(target)'s settings not read: \(manifest.path) declares it other than as .target(name: \"\(target)\", …)"
+    }
   }
   var sizes: [(file: String, size: BodySize)] = []
   for file in tokens where excluded[file.path] == nil {
@@ -204,9 +211,17 @@ public func lint(
     let largest = sizes.first(where: { $0.size.elements > 0 }).map {
       "\($0.size.elements) elements (\($0.file):\($0.size.line) \($0.size.name))"
     }
-    output.append(
-      "typedhtml-lint: \(files.count { excluded[$0.path] == nil }) files, largest body \(largest ?? "none"), limit \(bodyElementLimit)"
-    )
+    let excludedFiles = files.compactMap { file in excluded[file.path].map { "\(file.path): \($0)" }
+    }
+    var summary =
+      "typedhtml-lint: \(files.count - excludedFiles.count) files, largest body \(largest ?? "none"), limit \(bodyElementLimit)"
+    if !excludedFiles.isEmpty {
+      summary += "; \(excludedFiles.count) excluded (\(excludedFiles.joined(separator: "; ")))"
+    }
+    if let settings {
+      summary += "; \(settings)"
+    }
+    output.append(summary)
   }
   return LintResult(output: output, findings: findings)
 }

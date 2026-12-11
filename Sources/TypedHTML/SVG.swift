@@ -260,7 +260,7 @@ public struct SVG: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("svg")
+      writer.endTag("svg", at: common.site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -329,7 +329,7 @@ public struct G: SVGContent, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("g")
+      writer.endTag("g", at: common.site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -392,7 +392,7 @@ public struct Defs: SVGContent, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("defs")
+      writer.endTag("defs", at: common.site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -422,7 +422,7 @@ public struct SVGTitle: SVGContent, WalkedNode {
     writer.startTag("title")
     writer.markup(">")
     writer.text(text.text)
-    writer.endTag("title")
+    writer.endTag("title", at: site)
   }
 
   func walk(_ walker: inout PageWalker) {

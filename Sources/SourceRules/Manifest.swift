@@ -1,14 +1,19 @@
-/// Decision 46: a target the plugin lints builds with warnings as errors, read from its package's manifest. Nil when
-/// it does, and when the manifest declares the target where this does not read (not as `.target(name: "<target>"`,
-/// or `executableTarget`, `testTarget`), as what it cannot read it lets pass.
-public func warningsAsErrorsRefusal(manifest: String, target: String) -> (line: Int, text: String)?
-{
+/// Decision 46: what a package's manifest says of a target the plugin lints.
+public enum WarningsAsErrors: Equatable, Sendable {
+  case set
+  case refused(line: Int, text: String)
+  /// Declared where this does not read (not as `.target(name: "<target>"`, or `executableTarget`, `testTarget`):
+  /// what it cannot read it lets pass.
+  case unread
+}
+
+public func warningsAsErrors(manifest: String, target: String) -> WarningsAsErrors {
   let tokens = lex(manifest)
   for index in tokens.indices.dropFirst().dropLast()
   where tokens[index].text == "swiftSettings" && tokens[index - 1].text == "."
     && tokens[index + 1].text == "=" && coversEveryTarget(assignment: index - 1, in: tokens)
   {
-    if setsWarningsAsErrors(expression(tokens, from: index + 2), in: tokens) { return nil }
+    if setsWarningsAsErrors(expression(tokens, from: index + 2), in: tokens) { return .set }
   }
   guard
     let name = tokens.indices.dropFirst(2).dropLast(2).first(where: {
@@ -17,7 +22,7 @@ public func warningsAsErrorsRefusal(manifest: String, target: String) -> (line: 
         && tokens[$0 + 2].kind == .string && tokens[$0 + 2].text == target
         && !isDependency(call: $0 - 1, in: tokens)
     })
-  else { return nil }
+  else { return .unread }
   var depth = 0
   var index = name
   while index < tokens.count - 1 {
@@ -28,14 +33,15 @@ public func warningsAsErrorsRefusal(manifest: String, target: String) -> (line: 
       if depth < 0 { break }
     }
     if depth == 0 && text == "swiftSettings" && tokens[index + 1].text == ":" {
-      if setsWarningsAsErrors(expression(tokens, from: index + 2), in: tokens) { return nil }
+      if setsWarningsAsErrors(expression(tokens, from: index + 2), in: tokens) { return .set }
       break
     }
     index += 1
   }
-  return (
-    tokens[name].line,
-    "target \(target) must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
+  return .refused(
+    line: tokens[name].line,
+    text:
+      "target \(target) must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
   )
 }
 

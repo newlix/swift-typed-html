@@ -313,7 +313,10 @@ func theToolsArgumentsAreReadOrRefused(arguments: [String], refusal: String?) {
     files, LintArguments(["--counts", "--exclude", "Big.swift=a fixture", "."]), partSources: [],
     config: .empty, manifest: nil)
   #expect(excluded.findings == [])
-  #expect(excluded.output == ["typedhtml-lint: 1 files, largest body none, limit 100"])
+  #expect(
+    excluded.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; 1 excluded (Big.swift: a fixture)"
+    ])
   #expect(
     throws: LintUsageError(
       description: "--exclude Gone.swift: no file scanned has that path; remove it")

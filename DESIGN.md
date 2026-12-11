@@ -294,7 +294,8 @@ writes the same pages, rendering the same bytes, as parts.
     TypedHTML's line, naming the part. The render counts an element whose end tag waits on its children and a part
     with content; reaching the cap it runs the check's walk, which counts every element it enters and traps with the
     path, so an empty element one level past the cap is refused by the check alone, and a site's own node that
-    renders elements the walk cannot see traps in the render without a path. `StackTests` builds, renders, checks and
+    renders elements the walk cannot see traps in the render without a path, at the line of the element whose level
+    passed the cap (a part records none). `StackTests` builds, renders, checks and
     frees a tree at the cap on a 128 KB thread, and traps one level past it, on parts that contain themselves or each
     other, and in those two cases. The count cost nothing measured: 1,000 renders 103.9, 41.5 and 28.3 ms against
     105.9, 41.8 and 27.7, 100 checks 71.7, 43.2 and 34.5 against 74.3, 43.6 and 34.1 (best of two runs of three,
@@ -665,7 +666,10 @@ writes the same pages, rendering the same bytes, as parts.
     declaration), each top-level `let` or `var` it names read in its place, and a `<t>.swiftSettings =` that is the
     whole body of `for <t> in package.targets {`, read as covering every target; a loop with a `where` or a condition
     before the assignment covers none. What it cannot read it lets pass, as the page check does (36): a target not
-    declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`), settings a function builds. A setting
+    declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`); settings a function builds are refused, as
+    no `let` or `var` gives them. A passing run's summary line says which it was (`target <T> builds with warnings as
+    errors`, or `target <T>'s settings not read`), as it names each file excluded with its reason, so a pass is told
+    from a skip without a rerun. A setting
     under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused, as the other builds would only
     warn, and so is one a later `as: .warning` for every warning or the deprecation's undoes. Not read: a
     `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build

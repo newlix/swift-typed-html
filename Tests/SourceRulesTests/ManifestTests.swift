@@ -34,7 +34,7 @@ private func manifest(_ settings: String, before: String = "") -> String {
 ])
 func aTargetBuildingWithWarningsAsErrorsPasses(settings: String, before: String) {
   #expect(
-    warningsAsErrorsRefusal(manifest: manifest(settings, before: before), target: "Site") == nil)
+    warningsAsErrors(manifest: manifest(settings, before: before), target: "Site") == .set)
 }
 
 @Test(arguments: [
@@ -44,25 +44,26 @@ func aTargetBuildingWithWarningsAsErrorsPasses(settings: String, before: String)
   ", swiftSettings: [.unsafeFlags([\"-warnings-as-errors\"], .when(configuration: .debug))]",
   ", swiftSettings: [.treatAllWarnings(as: .error, .when(platforms: [.macOS]))]",
   ", swiftSettings: [.treatAllWarnings(as: .error), .treatWarning(\"DeprecatedDeclaration\", as: .warning)]",
+  ", swiftSettings: settings()",
 ])
 func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) {
-  let got = warningsAsErrorsRefusal(manifest: manifest(settings), target: "Site")
-  #expect(got?.line == 9)
-  #expect(got?.text == refusal)
+  #expect(
+    warningsAsErrors(manifest: manifest(settings), target: "Site")
+      == .refused(line: 9, text: refusal))
 }
 
 @Test func anotherTargetsSettingsDoNotCount() {
   let text = manifest("").replacingOccurrences(
     of: ".target(name: \"Kit\")",
     with: ".target(name: \"Kit\", swiftSettings: [.treatAllWarnings(as: .error)])")
-  #expect(warningsAsErrorsRefusal(manifest: text, target: "Site")?.text == refusal)
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 9, text: refusal))
 }
 
 @Test func anAssignmentOverEveryTargetPasses() {
   let text =
     manifest("")
     + "\nfor target in package.targets {\n  target.swiftSettings = (target.swiftSettings ?? []) + [.treatAllWarnings(as: .error)]\n}\n"
-  #expect(warningsAsErrorsRefusal(manifest: text, target: "Site") == nil)
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
 }
 
 @Test func aLoopOverSomeTargetsDoesNotCount() {
@@ -71,27 +72,27 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
     "for target in package.targets {\n  if target.name == \"Kit\" { target.swiftSettings = [.treatAllWarnings(as: .error)] }\n}",
   ] {
     #expect(
-      warningsAsErrorsRefusal(manifest: manifest("") + "\n" + loop + "\n", target: "Site")?.text
-        == refusal)
+      warningsAsErrors(manifest: manifest("") + "\n" + loop + "\n", target: "Site")
+        == .refused(line: 9, text: refusal))
   }
 }
 
 @Test func aSettingsConstantIsNotAnAssignment() {
   let text = manifest(
     "", before: "let swiftSettings: [SwiftSetting] = [.treatAllWarnings(as: .error)]")
-  #expect(warningsAsErrorsRefusal(manifest: text, target: "Site")?.text == refusal)
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .refused(line: 9, text: refusal))
 }
 
 @Test func aDependencyNamedByTargetIsNotItsDeclaration() {
   let text = manifest(", swiftSettings: [.treatAllWarnings(as: .error)]").replacingOccurrences(
     of: ".target(name: \"Kit\")",
     with: ".target(name: \"Kit\", dependencies: [.target(name: \"Site\")])")
-  #expect(warningsAsErrorsRefusal(manifest: text, target: "Site") == nil)
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .set)
 }
 
-@Test func aTargetDeclaredWhereTheRuleDoesNotReadPasses() {
+@Test func aTargetDeclaredWhereTheRuleDoesNotReadIsUnread() {
   let text = manifest("").replacingOccurrences(of: "name: \"Site\"", with: "name: siteName")
-  #expect(warningsAsErrorsRefusal(manifest: text, target: "Site") == nil)
+  #expect(warningsAsErrors(manifest: text, target: "Site") == .unread)
 }
 
 @Test func thisPackagesLibraryBuildsWithWarningsAsErrors() throws {
@@ -99,7 +100,7 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
     .deletingLastPathComponent()
   let text = try String(contentsOf: root.appending(path: "Package.swift"), encoding: .utf8)
   for target in ["TypedHTML", "SourceRules", "typedhtml-lint", "TypedHTMLTests"] {
-    #expect(warningsAsErrorsRefusal(manifest: text, target: target) == nil, "\(target)")
+    #expect(warningsAsErrors(manifest: text, target: target) == .set, "\(target)")
   }
 }
 
@@ -109,6 +110,35 @@ func aTargetBuildingWithoutWarningsAsErrorsIsRefusedAtItsName(settings: String) 
     [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")], arguments, partSources: [],
     config: .empty, manifest: (path: "/p/Package.swift", text: manifest("")))
   #expect(result.findings == ["/p/Package.swift:9: error: " + refusal])
+}
+
+@Test func aPassingRunSaysWhatItReadOfTheManifest() throws {
+  let arguments = try LintArguments(["--manifest", "/p/Package.swift", "--target", "Site", "."])
+  let files = [(path: "/p/Sources/Site/Page.swift", text: "func page() {}\n")]
+  let set = try lint(
+    files + [(path: "/p/A.swift", text: ""), (path: "/p/B.swift", text: "")],
+    LintArguments([
+      "--manifest", "/p/Package.swift", "--target", "Site", "--exclude", "/p/B.swift=generated",
+      "--exclude", "/p/A.swift=a fixture", ".",
+    ]), partSources: [], config: .empty,
+    manifest: (
+      path: "/p/Package.swift",
+      text: manifest(", swiftSettings: [.treatAllWarnings(as: .error)]")
+    ))
+  #expect(
+    set.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; 2 excluded (/p/A.swift: a fixture; /p/B.swift: generated); target Site builds with warnings as errors"
+    ])
+  let unread = try lint(
+    files, arguments, partSources: [], config: .empty,
+    manifest: (
+      path: "/p/Package.swift",
+      text: manifest("").replacingOccurrences(of: "name: \"Site\"", with: "name: siteName")
+    ))
+  #expect(
+    unread.output == [
+      "typedhtml-lint: 1 files, largest body none, limit 100; target Site's settings not read: /p/Package.swift declares it other than as .target(name: \"Site\", …)"
+    ])
 }
 
 @Test func aManifestWithoutItsTargetIsAUsageError() {

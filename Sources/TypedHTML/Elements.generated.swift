@@ -745,7 +745,7 @@ public struct A: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("a")
+      writer.endTag("a", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -1109,7 +1109,7 @@ public struct ABlock: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("a")
+      writer.endTag("a", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -1407,7 +1407,7 @@ public struct Abbr: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("abbr")
+      writer.endTag("abbr", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -1672,7 +1672,7 @@ public struct Address: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("address")
+      writer.endTag("address", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -2275,7 +2275,7 @@ public struct Article: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("article")
+      writer.endTag("article", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -2540,7 +2540,7 @@ public struct Aside: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("aside")
+      writer.endTag("aside", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -2971,7 +2971,7 @@ public struct Audio: Phrasing, WalkedNode {
       for child in fallback {
         writer.child(child)
       }
-      writer.endTag("audio")
+      writer.endTag("audio", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -3271,7 +3271,7 @@ public struct B: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("b")
+      writer.endTag("b", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -3856,7 +3856,7 @@ public struct Blockquote: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("blockquote")
+      writer.endTag("blockquote", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -4116,7 +4116,7 @@ public struct Body: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("body")
+      writer.endTag("body", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -5050,7 +5050,7 @@ public struct Button: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("button")
+      writer.endTag("button", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -5370,7 +5370,7 @@ public struct Canvas: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("canvas")
+      writer.endTag("canvas", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -5630,7 +5630,7 @@ public struct Caption: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("caption")
+      writer.endTag("caption", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -5931,7 +5931,7 @@ public struct Cite: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("cite")
+      writer.endTag("cite", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -6229,7 +6229,7 @@ public struct Code: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("code")
+      writer.endTag("code", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -6736,7 +6736,7 @@ public struct Colgroup: Node, WalkedNode {
       for child in cols {
         writer.child(child)
       }
-      writer.endTag("colgroup")
+      writer.endTag("colgroup", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -7048,7 +7048,7 @@ public struct DataElement: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("data")
+      writer.endTag("data", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -7327,7 +7327,7 @@ public struct Datalist: Phrasing, WalkedNode {
       for child in options {
         writer.child(child)
       }
-      writer.endTag("datalist")
+      writer.endTag("datalist", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -7587,7 +7587,7 @@ public struct Dd: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("dd")
+      writer.endTag("dd", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -7945,7 +7945,7 @@ public struct Del: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("del")
+      writer.endTag("del", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -8265,7 +8265,7 @@ public struct DelBlock: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("del")
+      writer.endTag("del", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -8614,7 +8614,7 @@ public struct Details: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("details")
+      writer.endTag("details", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -8913,7 +8913,7 @@ public struct Dfn: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("dfn")
+      writer.endTag("dfn", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -9188,7 +9188,7 @@ public struct Dialog: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("dialog")
+      writer.endTag("dialog", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -9453,7 +9453,7 @@ public struct Div: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("div")
+      writer.endTag("div", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -9748,7 +9748,7 @@ public struct DlDiv: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       group.render(into: &writer)
-      writer.endTag("div")
+      writer.endTag("div", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -10045,7 +10045,7 @@ public struct Dl: Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       groups.render(into: &writer)
-      writer.endTag("dl")
+      writer.endTag("dl", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -10310,7 +10310,7 @@ public struct Dt: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("dt")
+      writer.endTag("dt", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -10611,7 +10611,7 @@ public struct Em: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("em")
+      writer.endTag("em", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -11335,7 +11335,7 @@ public struct Fieldset: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("fieldset")
+      writer.endTag("fieldset", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -11601,7 +11601,7 @@ public struct Figcaption: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("figcaption")
+      writer.endTag("figcaption", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -11870,7 +11870,7 @@ public struct Figure: Flow, WalkedNode {
         writer.child(child)
       }
       caption?.renderAfter(into: &writer)
-      writer.endTag("figure")
+      writer.endTag("figure", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -12137,7 +12137,7 @@ public struct Footer: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("footer")
+      writer.endTag("footer", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -12512,7 +12512,7 @@ public struct Form: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("form")
+      writer.endTag("form", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -12810,7 +12810,7 @@ public struct H1: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h1")
+      writer.endTag("h1", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -13108,7 +13108,7 @@ public struct H2: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h2")
+      writer.endTag("h2", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -13406,7 +13406,7 @@ public struct H3: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h3")
+      writer.endTag("h3", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -13704,7 +13704,7 @@ public struct H4: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h4")
+      writer.endTag("h4", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -14002,7 +14002,7 @@ public struct H5: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h5")
+      writer.endTag("h5", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -14300,7 +14300,7 @@ public struct H6: Flow, Heading, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("h6")
+      writer.endTag("h6", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -14573,11 +14573,11 @@ public struct Head: Node, WalkedNode {
       writer.startTag("title")
       writer.markup(">")
       writer.text(title.text)
-      writer.endTag("title")
+      writer.endTag("title", at: site)
       for child in children {
         writer.child(child)
       }
-      writer.endTag("head")
+      writer.endTag("head", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -14848,7 +14848,7 @@ public struct Header: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("header")
+      writer.endTag("header", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -15263,7 +15263,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
       for child in after {
         writer.child(child)
       }
-      writer.endTag("hgroup")
+      writer.endTag("hgroup", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -15864,7 +15864,7 @@ public struct Document: Node, WalkedNode {
       writer.markup(">")
       head.render(into: &writer)
       body.render(into: &writer)
-      writer.endTag("html")
+      writer.endTag("html", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -16166,7 +16166,7 @@ public struct I: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("i")
+      writer.endTag("i", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -16506,7 +16506,7 @@ public struct Iframe: Phrasing, WalkedNode {
       writer.startTag("iframe")
       renderAttributes(into: &writer)
       writer.markup(">")
-      writer.endTag("iframe")
+      writer.endTag("iframe", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -18263,7 +18263,7 @@ public struct Ins: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("ins")
+      writer.endTag("ins", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -18583,7 +18583,7 @@ public struct InsBlock: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("ins")
+      writer.endTag("ins", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -18881,7 +18881,7 @@ public struct Kbd: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("kbd")
+      writer.endTag("kbd", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -19225,7 +19225,7 @@ public struct Label: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("label")
+      writer.endTag("label", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -19517,7 +19517,7 @@ public struct Legend: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("legend")
+      writer.endTag("legend", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -19795,7 +19795,7 @@ public struct Li: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("li")
+      writer.endTag("li", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -20411,7 +20411,7 @@ public struct Main: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("main")
+      writer.endTag("main", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -20709,7 +20709,7 @@ public struct Mark: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("mark")
+      writer.endTag("mark", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -21006,7 +21006,7 @@ public struct Menu: Flow, WalkedNode {
       for child in items {
         writer.child(child)
       }
-      writer.endTag("menu")
+      writer.endTag("menu", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -21586,7 +21586,7 @@ public struct Meter: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("meter")
+      writer.endTag("meter", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -21851,7 +21851,7 @@ public struct Nav: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("nav")
+      writer.endTag("nav", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -22101,7 +22101,7 @@ public struct Noscript: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("noscript")
+      writer.endTag("noscript", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -22493,7 +22493,7 @@ public struct Object: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("object")
+      writer.endTag("object", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -22801,7 +22801,7 @@ public struct Ol: Flow, WalkedNode {
       for child in items {
         writer.child(child)
       }
-      writer.endTag("ol")
+      writer.endTag("ol", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -23182,7 +23182,7 @@ public struct Optgroup: SelectOption, WalkedNode {
       for child in options {
         writer.child(child)
       }
-      writer.endTag("optgroup")
+      writer.endTag("optgroup", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -23472,7 +23472,7 @@ public struct Option: SelectOption, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
-      writer.endTag("option")
+      writer.endTag("option", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -23919,7 +23919,7 @@ public struct Output: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("output")
+      writer.endTag("output", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -24217,7 +24217,7 @@ public struct P: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("p")
+      writer.endTag("p", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -24574,7 +24574,7 @@ public struct Picture: Phrasing, WalkedNode {
         writer.child(child)
       }
       img.render(into: &writer)
-      writer.endTag("picture")
+      writer.endTag("picture", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -24873,7 +24873,7 @@ public struct Pre: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("pre")
+      writer.endTag("pre", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -25187,7 +25187,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("progress")
+      writer.endTag("progress", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -25530,7 +25530,7 @@ public struct Q: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("q")
+      writer.endTag("q", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -25792,7 +25792,7 @@ public struct Rp: Node, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
-      writer.endTag("rp")
+      writer.endTag("rp", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -26093,7 +26093,7 @@ public struct Rt: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("rt")
+      writer.endTag("rt", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -26441,7 +26441,7 @@ public struct Ruby: Phrasing, WalkedNode {
       parentheses?.renderBefore(into: &writer)
       annotation.render(into: &writer)
       parentheses?.renderAfter(into: &writer)
-      writer.endTag("ruby")
+      writer.endTag("ruby", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -26742,7 +26742,7 @@ public struct S: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("s")
+      writer.endTag("s", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -27040,7 +27040,7 @@ public struct Samp: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("samp")
+      writer.endTag("samp", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -27408,7 +27408,7 @@ public struct Script: Metadata, Phrasing, WalkedNode {
       writer.startTag("script")
       renderAttributes(into: &writer)
       writer.markup(">")
-      writer.endTag("script")
+      writer.endTag("script", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -27666,7 +27666,7 @@ public struct InlineScript: Metadata, Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       writer.rawText(source)
-      writer.endTag("script")
+      writer.endTag("script", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -27930,7 +27930,7 @@ public struct Search: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("search")
+      writer.endTag("search", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -28195,7 +28195,7 @@ public struct Section: Flow, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("section")
+      writer.endTag("section", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -28638,7 +28638,7 @@ public struct Select: Phrasing, WalkedNode {
       for child in options {
         writer.child(child)
       }
-      writer.endTag("select")
+      writer.endTag("select", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -28929,7 +28929,7 @@ public struct Slot: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("slot")
+      writer.endTag("slot", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -29227,7 +29227,7 @@ public struct Small: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("small")
+      writer.endTag("small", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -30114,7 +30114,7 @@ public struct Span: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("span")
+      writer.endTag("span", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -30412,7 +30412,7 @@ public struct Strong: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("strong")
+      writer.endTag("strong", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -30660,7 +30660,7 @@ public struct Style: Metadata, Flow, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       writer.rawText(source)
-      writer.endTag("style")
+      writer.endTag("style", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -30957,7 +30957,7 @@ public struct Sub: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("sub")
+      writer.endTag("sub", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -31255,7 +31255,7 @@ public struct Summary: Node, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("summary")
+      writer.endTag("summary", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -31556,7 +31556,7 @@ public struct Sup: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("sup")
+      writer.endTag("sup", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -32034,7 +32034,7 @@ public struct Table: Flow, WalkedNode {
       head?.render(into: &writer)
       rows.render(into: &writer)
       foot?.render(into: &writer)
-      writer.endTag("table")
+      writer.endTag("table", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -32335,7 +32335,7 @@ public struct Tbody: Node, WalkedNode {
       for child in rows {
         writer.child(child)
       }
-      writer.endTag("tbody")
+      writer.endTag("tbody", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -32623,7 +32623,7 @@ public struct Td: TableCell, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("td")
+      writer.endTag("td", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -32885,7 +32885,7 @@ public struct Template: Metadata, Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("template")
+      writer.endTag("template", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -33340,7 +33340,7 @@ public struct Textarea: Phrasing, WalkedNode {
       renderAttributes(into: &writer)
       writer.markup(">")
       writer.text(text)
-      writer.endTag("textarea")
+      writer.endTag("textarea", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -33637,7 +33637,7 @@ public struct Tfoot: Node, WalkedNode {
       for child in rows {
         writer.child(child)
       }
-      writer.endTag("tfoot")
+      writer.endTag("tfoot", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -33935,7 +33935,7 @@ public struct Th: TableCell, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("th")
+      writer.endTag("th", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -34235,7 +34235,7 @@ public struct Thead: Node, WalkedNode {
       for child in rows {
         writer.child(child)
       }
-      writer.endTag("thead")
+      writer.endTag("thead", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -34547,7 +34547,7 @@ public struct Time: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("time")
+      writer.endTag("time", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -34844,7 +34844,7 @@ public struct Tr: Node, WalkedNode {
       for child in cells {
         writer.child(child)
       }
-      writer.endTag("tr")
+      writer.endTag("tr", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -35486,7 +35486,7 @@ public struct U: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("u")
+      writer.endTag("u", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -35783,7 +35783,7 @@ public struct Ul: Flow, WalkedNode {
       for child in items {
         writer.child(child)
       }
-      writer.endTag("ul")
+      writer.endTag("ul", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -36081,7 +36081,7 @@ public struct Var: Phrasing, WalkedNode {
       for child in children {
         writer.child(child)
       }
-      writer.endTag("var")
+      writer.endTag("var", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {
@@ -36606,7 +36606,7 @@ public struct Video: Phrasing, WalkedNode {
       for child in fallback {
         writer.child(child)
       }
-      writer.endTag("video")
+      writer.endTag("video", at: site)
     }
 
     func walk(_ walker: inout PageWalker) {

@@ -28,10 +28,12 @@ private final class ResultBox<Value>: @unchecked Sendable {
   var value: Value?
 }
 
+private let nestedLine: UInt = #line
+
 private func nested(_ depth: Int) -> any Flow {
   var node: any Flow = "leaf"
   for _ in 0..<depth {
-    node = Div(children: [node])
+    node = Div(children: [node], line: nestedLine)
   }
   return node
 }
@@ -138,14 +140,21 @@ private struct Reply: FlowPart {
     "stderr: \(stderr)")
 }
 
+private let deepestLine: UInt = #line
+
 /// A node of a site's own renders what the check cannot see, so the render traps without the check's path.
 private struct Opaque: Flow {
   func render(into writer: inout HTMLWriter) {
-    nested(129).render(into: &writer)
+    // Below the test's Div: levels 2 to 128, then the one past the cap.
+    var node: any Flow = Div(children: ["leaf"], line: deepestLine)
+    for _ in 0..<127 {
+      node = Div(children: [node], line: nestedLine)
+    }
+    node.render(into: &writer)
   }
 }
 
-@Test func aDeepTreeTheCheckCannotSeeTrapsInRender() async {
+@Test func aDeepTreeTheCheckCannotSeeTrapsInRenderAtItsLine() async {
   let result = await #expect(
     processExitsWith: .failure, observing: [\.standardErrorContent]
   ) {
@@ -156,6 +165,7 @@ private struct Opaque: Flow {
     stderr.contains(
       "nested deeper than 128 elements and parts: a page nests tens of elements: build the deep levels as a list of siblings"
     ), "stderr: \(stderr)")
+  #expect(stderr.contains("TypedHTMLTests/StackTests.swift:\(deepestLine)"), "stderr: \(stderr)")
 }
 
 /// The check counts an element as it enters it, the render one whose end tag waits on its children: an empty
