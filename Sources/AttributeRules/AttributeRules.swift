@@ -66,6 +66,9 @@ package func attributeRefusal(_ name: String, element: String?) -> String? {
   }
   let takesHx = takesHx(read?.row)
   if hxAttributeNames.contains(name) {
+    // Decision 49: an element with no hx: is still swapped out of band (hx-swap-oob.html's svg circle), so not
+    // every element refuses the name.
+    if name == swapOOBName && (read == nil || !takesHx) { return nil }
     guard let read, !takesHx else { return "\(who) give \(name): pass it as hx: Hx(…)" }
     return "\(who) give \(name), but \(read.element) takes no htmx attributes"
   }
@@ -89,8 +92,10 @@ package func datasetRefusal(_ name: String, element: String) -> String? {
     return "\(read), an event handler, which runs inline script: use a Script file"
   }
   guard hxAttributeNames.contains(name) else { return nil }
-  return takesHx(typedAttributes[element])
-    ? "\(read): pass it as hx: Hx(…)" : "\(read), but \(element) takes no htmx attributes"
+  if takesHx(typedAttributes[element]) { return "\(read): pass it as hx: Hx(…)" }
+  return name == swapOOBName
+    ? "\(read): pass it as attributes: [Attribute(name: \"\(name)\", value: …)]"
+    : "\(read), but \(element) takes no htmx attributes"
 }
 
 /// An element not read is taken to take `hx:`, as most do.
@@ -113,10 +118,11 @@ private let typedByEveryElement: [String: String] = {
   return htmlTypedGlobals.filter { names.contains($0.key) }
 }()
 
-/// The attributes `Hx` writes (decision 27), which `attributes:` and `dataset:` refuse.
+/// The attributes `Hx` writes (decision 27), which `attributes:` and `dataset:` refuse; `attributes:` takes
+/// `hx-swap-oob` on an element with no `hx:` (decision 49).
 package enum HxAttribute: CaseIterable, Sendable {
   case get, post, put, patch, delete, target, swap, trigger, select, vals, confirm, indicator
-  case pushURL, boost, disabledElt, include, params, headers, sync
+  case pushURL, boost, disabledElt, include, params, headers, sync, swapOOB, disinherit
 
   package var name: StaticString {
     switch self {
@@ -139,11 +145,15 @@ package enum HxAttribute: CaseIterable, Sendable {
     case .params: "hx-params"
     case .headers: "hx-headers"
     case .sync: "hx-sync"
+    case .swapOOB: "hx-swap-oob"
+    case .disinherit: "hx-disinherit"
     }
   }
 }
 
 package let hxAttributeNames: Set<String> = Set(HxAttribute.allCases.map { $0.name.description })
+
+private let swapOOBName = HxAttribute.swapOOB.name.description
 
 /// The syntax refuses all but `<`, which no name needs.
 private let forbiddenInName: Set<UInt8> = [0x22, 0x27, 0x3E, 0x2F, 0x3D, 0x3C]

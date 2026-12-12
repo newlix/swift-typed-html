@@ -1,6 +1,6 @@
 internal import AttributeRules
 
-/// htmx 2.0.11, pinned in spec/htmx/ (decision 27). What `Hx` lacks (`hx-swap-oob`, `hx-ext`) goes through
+/// htmx 2.0.11, pinned in spec/htmx/ (decision 27). What `Hx` lacks (`hx-ext`, `hx-inherit`) goes through
 /// `attributes:`.
 public struct Hx: Sendable {
   let storage: Storage
@@ -23,6 +23,8 @@ public struct Hx: Sendable {
     params: HxParams? = nil,
     headers: [String: String] = [:],
     sync: HxSync? = nil,
+    swapOOB: HxSwapOOB? = nil,
+    disinherit: HxDisinherit? = nil,
     fileID: StaticString = #fileID,
     line: UInt = #line
   ) {
@@ -39,6 +41,8 @@ public struct Hx: Sendable {
     }
     select?.check(at: site)
     params?.check(at: site)
+    swapOOB?.check(at: site)
+    disinherit?.check(at: site)
     storage = Storage(
       request: request,
       target: target,
@@ -54,7 +58,19 @@ public struct Hx: Sendable {
       include: include,
       params: params,
       headers: headers,
-      sync: sync)
+      sync: sync,
+      swapOOB: swapOOB,
+      disinherit: disinherit)
+  }
+
+  /// Decision 49: an element swapped out of band by its own id has one. `element` is the type's name.
+  func checkSwapOOB(id: ID?, element: StaticString, at site: CallSite) {
+    guard id == nil, let swapOOB = storage.swapOOB, let spelling = swapOOB.spellingByOwnID else {
+      return
+    }
+    site.fail(
+      "\(element)'s hx gives swapOOB: \(spelling) with no id: htmx swaps it for the element of the same id, and swaps nothing without one: give \(element) its id:, or name the element to swap with .bySelector"
+    )
   }
 
   func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
@@ -78,6 +94,8 @@ public struct Hx: Sendable {
     let params: HxParams?
     let headers: [String: String]
     let sync: HxSync?
+    let swapOOB: HxSwapOOB?
+    let disinherit: HxDisinherit?
 
     init(
       request: HxRequest?,
@@ -94,7 +112,9 @@ public struct Hx: Sendable {
       include: [HxSelector],
       params: HxParams?,
       headers: [String: String],
-      sync: HxSync?
+      sync: HxSync?,
+      swapOOB: HxSwapOOB?,
+      disinherit: HxDisinherit?
     ) {
       self.request = request
       self.target = target
@@ -111,6 +131,8 @@ public struct Hx: Sendable {
       self.params = params
       self.headers = headers
       self.sync = sync
+      self.swapOOB = swapOOB
+      self.disinherit = disinherit
     }
 
     func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
@@ -137,6 +159,8 @@ public struct Hx: Sendable {
       writer.attribute(HxAttribute.headers.name, headers.isEmpty ? nil : json(headers))
       writer.attribute(HxAttribute.sync.name, sync?.text)
       writer.namedIDs(HxAttribute.sync.name, sync.map { $0.element.ids } ?? [])
+      writer.attribute(HxAttribute.swapOOB.name, swapOOB?.text)
+      writer.attribute(HxAttribute.disinherit.name, disinherit?.text)
     }
 
     private func commaSeparated(_ selectors: [HxSelector]) -> String? {
@@ -178,6 +202,15 @@ public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation 
 
   public init(stringInterpolation: DefaultStringInterpolation) {
     self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+  }
+
+  /// The id of a selector that is `#id` alone: an element an `ID` names (decision 6).
+  var loneID: Substring? {
+    let id = value.dropFirst()
+    let isOneID =
+      value.hasPrefix("#") && !value.contains(where: \.isWhitespace)
+      && id.utf8.allSatisfy { $0 >= 0x80 || isCSSNameByte($0) }
+    return isOneID ? id : nil
   }
 
   /// As a trigger modifier's value, parenthesized where it holds whitespace (hx-trigger.html: "from:(form input) or
@@ -245,12 +278,11 @@ public enum HxSelector: Hashable, Sendable {
       site.fail(
         "HxSelector.css(\"\(selector.value)\") starts with htmx's keyword \(first): use \(fix)")
     }
-    let id = selector.value.dropFirst()
-    site.require(
-      !(selector.value.hasPrefix("#") && words.count == 1
-        && id.utf8.allSatisfy { $0 >= 0x80 || isCSSNameByte($0) }),
-      "HxSelector.css(\"\(selector.value)\") names one id: use .id(\"\(id)\"), the ID the element's id takes"
-    )
+    if let id = selector.loneID {
+      site.fail(
+        "HxSelector.css(\"\(selector.value)\") names one id: use .id(\"\(id)\"), the ID the element's id takes"
+      )
+    }
   }
 }
 
@@ -490,6 +522,103 @@ public enum HxParams: Sendable {
     case .not(let names):
       site.require(!names.isEmpty, "Hx params: .not([]) excludes no parameter: use .all")
     case .all, .noParams: break
+    }
+  }
+}
+
+/// hx-swap-oob.html: `true`, a swap style, or a swap style and the selector of what to swap (decision 49).
+public enum HxSwapOOB: Sendable {
+  /// `true`: replaces the element of this element's id.
+  case replace
+  /// Swaps this element's children, by the style, at the element of this element's id.
+  case byID(HxSwapStyle)
+  /// Swaps this element's children (itself for `.outerHTML`), by the style, at every element the selector matches.
+  case bySelector(HxSwapStyle, CSSSelector)
+
+  var text: String {
+    switch self {
+    case .replace: "true"
+    case .byID(let style): style.rawValue
+    case .bySelector(let style, let selector): style.rawValue + ":" + selector.value
+    }
+  }
+
+  /// As the site wrote it, when it names the element by this element's id.
+  var spellingByOwnID: String? {
+    switch self {
+    case .replace: ".replace"
+    case .byID(let style): ".byID(.\(style))"
+    case .bySelector: nil
+    }
+  }
+
+  func check(at site: CallSite) {
+    switch self {
+    case .byID(.outerHTML):
+      site.fail("Hx swapOOB: .byID(.outerHTML) is htmx's true: write .replace")
+    case .bySelector(let style, let selector):
+      selector.check(at: site)
+      if let id = selector.loneID {
+        site.fail(
+          "Hx swapOOB: .bySelector(.\(style), \"\(selector.value)\") names one id: give this element id: \"\(id)\", the ID that element's id takes, and write "
+            + (style == .outerHTML ? ".replace" : ".byID(.\(style))"))
+      }
+    case .replace, .byID: break
+    }
+  }
+}
+
+/// hx-disinherit.html: `*` or the attributes this element's descendants do not inherit (decision 49).
+public enum HxDisinherit: Sendable {
+  case all
+  case only([HxInherited])
+
+  var text: String {
+    switch self {
+    case .all: "*"
+    case .only(let attributes): attributes.map(\.attribute.name.description).joined(separator: " ")
+    }
+  }
+
+  func check(at site: CallSite) {
+    if case .only(let attributes) = self {
+      site.require(
+        !attributes.isEmpty, "Hx disinherit: .only([]) disinherits nothing: leave disinherit out")
+    }
+  }
+}
+
+/// The attributes `Hx` writes whose pinned page says "is inherited".
+public enum HxInherited: Sendable {
+  case target
+  case swap
+  case select
+  case vals
+  case confirm
+  case indicator
+  case pushURL
+  case boost
+  case disabledElt
+  case include
+  case params
+  case headers
+  case sync
+
+  var attribute: HxAttribute {
+    switch self {
+    case .target: .target
+    case .swap: .swap
+    case .select: .select
+    case .vals: .vals
+    case .confirm: .confirm
+    case .indicator: .indicator
+    case .pushURL: .pushURL
+    case .boost: .boost
+    case .disabledElt: .disabledElt
+    case .include: .include
+    case .params: .params
+    case .headers: .headers
+    case .sync: .sync
     }
   }
 }

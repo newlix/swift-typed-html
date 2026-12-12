@@ -263,6 +263,9 @@ struct Emitter {
     for attribute in element.attributes + globals {
       if let check = valueCheck(attribute) { out += "    \(check)\n" }
     }
+    if element.allowance.allowsARIA {
+      out += "    hx?.checkSwapOOB(id: id, element: \"\(typeName)\", at: site)\n"
+    }
     switch content {
     case .children(.flow), .children(.phrasing), .children(.transparent):
       out += "    checkWords(children, at: site)\n"

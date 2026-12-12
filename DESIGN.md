@@ -187,7 +187,7 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     value is spliced into JSON by hand. What the pages leave open stays `String`: a `CSSSelector`'s text, a
     `Paint.color`, an event filter. `hx-on*` is not taken (inline script): `attributes:` refuses it, and `dataset:`
     `data-hx-on*`, as an event handler, its fix a Script file, which `hx:` is not. The htmx attributes `Hx` lacks
-    (`hx-swap-oob`, `hx-ext`, …) go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute`
+    (`hx-ext`, `hx-inherit`, …) go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute`
     (13), which its render writes and the refusals of 28 and 40 read.
 28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not type,
     after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init
@@ -199,7 +199,7 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     per element: the parameter's label (`http-equiv` names `httpEquiv:`), the other type that takes it (`InlineScript`'s
     `src` names `Script(src:)`), or what writes it instead (`Video`'s `src` names `resource: .src(…)`); the generator
     stops at a refused name it has no fix for. On an element that takes no `aria:` or no `hx:`, a role, `aria-*` or htmx
-    name (in `dataset:` too) traps saying so, naming no parameter the element lacks: `Col's attributes give hx-get, but
+    name (in `dataset:` too; `hx-swap-oob` excepted, 49) traps saying so, naming no parameter the element lacks: `Col's attributes give hx-get, but
     Col takes no htmx attributes`, and for role and `aria-*` the reason the generator writes per element, ARIA in HTML's
     for HTML's and the subset's for SVG's (30). A capital is refused on SVG's elements too, its fix the name in
     lowercase: the tokenizer lowers every attribute name and gives an SVG element's back its capitals (parsing.html,
@@ -564,7 +564,8 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     `attributes:` refuses where the call is an item of an element's `attributes: [` (the names it types,
     `Sources/AttributeRules/AttributeNames.generated.swift`, from the generator's tables, and `HxAttribute`'s, with
     whether the element takes `aria:` and `hx:` and the words its trap says when not; `aria-*` and `role`; htmx's
-    typed names; `data-*`; an event handler); out of an element's list, only what every element refuses, in
+    typed names; `data-*`; an event handler); out of an element's list, only what every element refuses (so not
+    `hx-swap-oob`, 49), in
     the trap's words with `an element's attributes` for the element's and `id` or `class` decided `for every element`; a
     `DataAttribute(name:` its init refuses (`data-` written for it). Only a plain literal (no escape, no
     interpolation, one line) followed by the argument's `,` or `)` (`]` for a list item) is read; anything else passes,
@@ -710,8 +711,9 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
       names the parent's field (`Tr(cells:)`, `Dl(groups: .divs)`).
     - An enum a literal is written for has an unavailable literal conformance naming its cases: each keyword enum
       (generated) and `Role`, `Alt`, `Paint`, `PreserveAspectRatio`, `SVGAlignment`, `SVGMeetOrSlice`,
-      `StrokeLinecap`, `StrokeLinejoin`, `SVGLength` (integer and float), `FigureCaption`, the `Hx` enums, `DlGroups`,
-      `TableRows` and `MediaResource` (an array literal). An enum case given the wrong payload has an unavailable
+      `StrokeLinecap`, `StrokeLinejoin`, `SVGLength` (integer and float), `FigureCaption`, the `Hx` enums (`HxSwapOOB`
+      a Boolean literal too, `HxDisinherit` an array literal), `DlGroups`, `TableRows` and `MediaResource` (an array
+      literal). An enum case given the wrong payload has an unavailable
       static function of its name (`TableRows.rows(_: [any Node])`, `Alt.text(_: String)`, `HxSelector.id(_:
       String)`). `Attribute` and `DataAttribute` take an unavailable `String` name.
     - A type of HTML or of habit with no type here is an unavailable type: `Text` (41), `Title`, `Html`. The compiler
@@ -800,3 +802,23 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     passes. It is the same check under a name, not a second rule: the text and the rule stay in one place, and an
     element taking the value checks it again. Not taken: a public `isBlank` and the like, with which each kit would
     write the rule's text again.
+49. **An out-of-band swap and what descendants do not inherit are `Hx`'s.** `hx-swap-oob` and `hx-disinherit` went
+    through `attributes:`, text no check read: totality's pages wrote the first seven times and the second naming two
+    attributes the `Hx` beside it wrote. `swapOOB:` is hx-swap-oob.html's three forms: `.replace` (`true`),
+    `.byID(HxSwapStyle)` and `.bySelector(HxSwapStyle, CSSSelector)`; `.byID(.outerHTML)`, the page's other spelling of
+    `true`, traps naming `.replace`. htmx finds the element to swap by the swapped element's own id unless a selector
+    is given, and swaps nothing without one, so each element's init traps on `.replace` or `.byID` with no `id:`,
+    naming both fixes; the init, not `Hx`'s, as only it sees the id, and not the page check, which a fragment's test
+    may never call. Not an argument of the element's beside `id:`: the attribute is htmx's, and every other of htmx's
+    is in `hx:`. A selector that is one `#id` is the second spelling of that id on the element, in text where an `ID`
+    stands (6), so `.bySelector` traps on it naming the id and `.replace` or `.byID`. `disinherit:` is `.all` (`*`) or
+    `.only([HxInherited])`, the attributes `Hx` writes whose pinned page says "is inherited", so a name is never
+    misspelled; `.only([])` traps. No verb is among them, though hx-disinherit.html's own example names `hx-get`: no
+    page of a verb is pinned, and no pinned page says a verb is inherited. An inherited attribute `Hx` does not write
+    (`hx-ext`) is disinherited by `.all` alone, until a site needs it by name (38). Not checked against what the same
+    `Hx` sets: hx-disinherit.html's third example disinherits what an ancestor set. `attributes:` refuses both names
+    as it does every name `Hx` writes (28), but takes `hx-swap-oob` on an element with no `hx:` (an SVG element,
+    `col`), which the page swaps out of band inside an `svg` in a `template`: there it is an attribute TypedHTML does
+    not type, its value text and its id unchecked as any `attributes:` value is, and `dataset:` names `attributes:`
+    for it. Not taken: `hx-inherit`, which only a page setting `htmx.config.disableInheritance` reads, no site having
+    needed it (38).

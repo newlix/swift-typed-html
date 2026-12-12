@@ -237,6 +237,46 @@ extension HxParams: ExpressibleByStringLiteral {
   }
 }
 
+@available(
+  *, unavailable,
+  message:
+    "an HxSwapOOB is .replace for \"true\", .byID(.beforeend) for a style, or .bySelector(.beforeend, \"…\") for a style and a selector"
+)
+extension HxSwapOOB: ExpressibleByStringLiteral, ExpressibleByBooleanLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+
+  public init(booleanLiteral value: Bool) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message: "an HxDisinherit is .all for \"*\" or .only([.select, .swap]) for the attributes named"
+)
+extension HxDisinherit: ExpressibleByStringLiteral, ExpressibleByArrayLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+
+  public init(arrayLiteral elements: HxInherited...) {
+    fatalError("unavailable")
+  }
+}
+
+@available(
+  *, unavailable,
+  message:
+    "an HxInherited is a case named as Hx's parameter: .select for \"hx-select\", .swap, .target, …"
+)
+extension HxInherited: ExpressibleByStringLiteral {
+  public init(stringLiteral value: String) {
+    fatalError("unavailable")
+  }
+}
+
 @available(*, unavailable, message: "a StrokeLinecap is a case: .butt, .round or .square")
 extension StrokeLinecap: ExpressibleByStringLiteral {
   public init(stringLiteral value: String) {

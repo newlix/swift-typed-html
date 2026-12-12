@@ -362,6 +362,7 @@ public struct A: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "A", at: site)
     checkWords(children, at: site)
     storage = Storage(
       href: href,
@@ -762,6 +763,7 @@ public struct ABlock: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "ABlock", at: site)
     checkWords(children, at: site)
     storage = Storage(
       href: href,
@@ -1117,6 +1119,7 @@ public struct Abbr: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Abbr", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -1412,6 +1415,7 @@ public struct Address: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Address", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -1679,6 +1683,7 @@ public struct Area: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Area", at: site)
     storage = Storage(
       alt: alt,
       href: href,
@@ -2009,6 +2014,7 @@ public struct Article: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Article", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -2271,6 +2277,7 @@ public struct Aside: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Aside", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -2542,6 +2549,7 @@ public struct Audio: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Audio", at: site)
     checkWords(fallback, at: site)
     storage = Storage(
       crossorigin: crossorigin,
@@ -2963,6 +2971,7 @@ public struct B: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "B", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -3532,6 +3541,7 @@ public struct Blockquote: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Blockquote", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -3836,6 +3846,7 @@ public struct Body: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Body", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -4096,6 +4107,7 @@ public struct Br: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Br", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -4352,6 +4364,7 @@ public struct Button: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Button", at: site)
     checkWords(children, at: site)
     storage = Storage(
       command: command,
@@ -5024,6 +5037,7 @@ public struct Canvas: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Canvas", at: site)
     checkWords(children, at: site)
     storage = Storage(
       width: width,
@@ -5338,6 +5352,7 @@ public struct Caption: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Caption", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -5599,6 +5614,7 @@ public struct Cite: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Cite", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -5894,6 +5910,7 @@ public struct Code: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Code", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -6694,6 +6711,7 @@ public struct DataElement: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "DataElement", at: site)
     checkWords(children, at: site)
     storage = Storage(
       value: value,
@@ -7274,6 +7292,7 @@ public struct Dd: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Dd", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -7537,6 +7556,7 @@ public struct Del: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Del", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -7889,6 +7909,7 @@ public struct DelBlock: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "DelBlock", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -8206,6 +8227,7 @@ public struct Details: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Details", at: site)
     checkWords(children, at: site)
     storage = Storage(
       name: name,
@@ -8551,6 +8573,7 @@ public struct Dfn: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Dfn", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -8847,6 +8870,7 @@ public struct Dialog: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Dialog", at: site)
     checkWords(children, at: site)
     storage = Storage(
       open: open,
@@ -9118,6 +9142,7 @@ public struct Div: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Div", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -9381,6 +9406,7 @@ public struct DlDiv: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "DlDiv", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9675,6 +9701,7 @@ public struct Dl: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Dl", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -9966,6 +9993,7 @@ public struct Dt: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Dt", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -10231,6 +10259,7 @@ public struct Em: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Em", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -10529,6 +10558,7 @@ public struct Embed: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Embed", at: site)
     storage = Storage(
       src: src,
       type: type,
@@ -10845,6 +10875,7 @@ public struct Fieldset: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Fieldset", at: site)
     checkWords(children, at: site)
     storage = Storage(
       disabled: disabled,
@@ -11245,6 +11276,7 @@ public struct Figcaption: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Figcaption", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -11511,6 +11543,7 @@ public struct Figure: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Figure", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -11775,6 +11808,7 @@ public struct Footer: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Footer", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -12044,6 +12078,7 @@ public struct Form: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Form", at: site)
     checkWords(children, at: site)
     storage = Storage(
       action: action,
@@ -12409,6 +12444,7 @@ public struct H1: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H1", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -12704,6 +12740,7 @@ public struct H2: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H2", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -12999,6 +13036,7 @@ public struct H3: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H3", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -13294,6 +13332,7 @@ public struct H4: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H4", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -13589,6 +13628,7 @@ public struct H5: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H5", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -13884,6 +13924,7 @@ public struct H6: Flow, Heading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "H6", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -14459,6 +14500,7 @@ public struct Header: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Header", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -14723,6 +14765,7 @@ public struct Hgroup: Flow, PhrasingOrHeading, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Hgroup", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15134,6 +15177,7 @@ public struct Hr: Flow, SelectOption, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Hr", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -15732,6 +15776,7 @@ public struct I: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "I", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -16032,6 +16077,7 @@ public struct Iframe: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Iframe", at: site)
     storage = Storage(
       src: src,
       name: name,
@@ -16373,6 +16419,7 @@ public struct Img: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Img", at: site)
     storage = Storage(
       alt: alt,
       src: src,
@@ -16818,6 +16865,7 @@ public struct Input: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Input", at: site)
     storage = Storage(
       accept: accept,
       alt: alt,
@@ -17762,6 +17810,7 @@ public struct Ins: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Ins", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -18114,6 +18163,7 @@ public struct InsBlock: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "InsBlock", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -18429,6 +18479,7 @@ public struct Kbd: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Kbd", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -18726,6 +18777,7 @@ public struct Label: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Label", at: site)
     checkWords(children, at: site)
     storage = Storage(
       for: `for`,
@@ -19064,6 +19116,7 @@ public struct Legend: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Legend", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -19358,6 +19411,7 @@ public struct Li: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Li", at: site)
     checkWords(children, at: site)
     storage = Storage(
       value: value,
@@ -19981,6 +20035,7 @@ public struct Main: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Main", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -20239,6 +20294,7 @@ public struct Mark: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Mark", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -20534,6 +20590,7 @@ public struct Menu: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Menu", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -21082,6 +21139,7 @@ public struct Meter: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Meter", at: site)
     checkWords(children, at: site)
     storage = Storage(
       value: value,
@@ -21402,6 +21460,7 @@ public struct Nav: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Nav", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -21917,6 +21976,7 @@ public struct Object: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Object", at: site)
     checkWords(children, at: site)
     storage = Storage(
       type: type,
@@ -22301,6 +22361,7 @@ public struct Ol: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Ol", at: site)
     storage = Storage(
       type: type,
       global: GlobalAttributes(
@@ -22607,6 +22668,7 @@ public struct Optgroup: SelectOption, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Optgroup", at: site)
     storage = Storage(
       disabled: disabled,
       label: label,
@@ -22988,6 +23050,7 @@ public struct Option: SelectOption, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Option", at: site)
     storage = Storage(
       disabled: disabled,
       selected: selected,
@@ -23281,6 +23344,7 @@ public struct Output: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Output", at: site)
     checkWords(children, at: site)
     storage = Storage(
       for: `for`,
@@ -23714,6 +23778,7 @@ public struct P: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "P", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -24009,6 +24074,7 @@ public struct Picture: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Picture", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -24364,6 +24430,7 @@ public struct Pre: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Pre", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -24660,6 +24727,7 @@ public struct ProgressElement: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "ProgressElement", at: site)
     checkWords(children, at: site)
     storage = Storage(
       value: value,
@@ -24971,6 +25039,7 @@ public struct Q: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Q", at: site)
     checkWords(children, at: site)
     storage = Storage(
       cite: cite,
@@ -25310,6 +25379,7 @@ public struct Rp: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Rp", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -25572,6 +25642,7 @@ public struct Rt: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Rt", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -25872,6 +25943,7 @@ public struct Ruby: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Ruby", at: site)
     checkWords(base, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -26215,6 +26287,7 @@ public struct S: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "S", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -26510,6 +26583,7 @@ public struct Samp: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Samp", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -27488,6 +27562,7 @@ public struct Search: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Search", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -27750,6 +27825,7 @@ public struct Section: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Section", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -28020,6 +28096,7 @@ public struct Select: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Select", at: site)
     storage = Storage(
       autocomplete: autocomplete,
       disabled: disabled,
@@ -28740,6 +28817,7 @@ public struct Small: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Small", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -29618,6 +29696,7 @@ public struct Span: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Span", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -29913,6 +29992,7 @@ public struct Strong: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Strong", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -30452,6 +30532,7 @@ public struct Sub: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Sub", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -30747,6 +30828,7 @@ public struct Summary: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Summary", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -31045,6 +31127,7 @@ public struct Sup: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Sup", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -31344,6 +31427,7 @@ public struct Table: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Table", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -31819,6 +31903,7 @@ public struct Tbody: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Tbody", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -32118,6 +32203,7 @@ public struct Td: TableCell, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Td", at: site)
     checkWords(children, at: site)
     storage = Storage(
       colspan: colspan,
@@ -32669,6 +32755,7 @@ public struct Textarea: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Textarea", at: site)
     storage = Storage(
       autocomplete: autocomplete,
       cols: cols,
@@ -33109,6 +33196,7 @@ public struct Tfoot: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Tfoot", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -33409,6 +33497,7 @@ public struct Th: TableCell, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Th", at: site)
     checkWords(children, at: site)
     storage = Storage(
       colspan: colspan,
@@ -33701,6 +33790,7 @@ public struct Thead: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Thead", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -33999,6 +34089,7 @@ public struct Time: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Time", at: site)
     checkWords(children, at: site)
     storage = Storage(
       datetime: datetime,
@@ -34304,6 +34395,7 @@ public struct Tr: Node, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Tr", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -34939,6 +35031,7 @@ public struct U: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "U", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -35234,6 +35327,7 @@ public struct Ul: Flow, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Ul", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,
@@ -35528,6 +35622,7 @@ public struct Var: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Var", at: site)
     checkWords(children, at: site)
     storage = Storage(
       global: GlobalAttributes(
@@ -35836,6 +35931,7 @@ public struct Video: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Video", at: site)
     checkWords(fallback, at: site)
     storage = Storage(
       crossorigin: crossorigin,
@@ -36346,6 +36442,7 @@ public struct Wbr: Phrasing, WalkedNode {
     }
     lang?.check(at: site)
     title?.check(at: site)
+    hx?.checkSwapOOB(id: id, element: "Wbr", at: site)
     storage = Storage(
       global: GlobalAttributes(
         id: id,

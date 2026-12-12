@@ -8,7 +8,7 @@ says what to write, or when the change is plain from it alone: wrap a value in a
 argument, take a label it names, write the type it names as the given one is written. `init(…)` stands for the label
 list the compiler prints before an unavailable init's message.
 
-Named the fix: 27 of 116 before, 109 of 116 now; of the prototype's 8 (the first 8 rows), 2 before and 7 now. Those left
+Named the fix: 27 of 121 before, 114 of 121 now; of the prototype's 8 (the first 8 rows), 2 before and 7 now. Those left
 cannot be improved, each for the reason in its row. A new mistake gets a fixture and a row here, and these counts
 change with it (`scripts/compile-fail.sh` refuses a fixture with no row, and counts that are not the table's).
 
@@ -27,7 +27,7 @@ change with it (`scripts/compile-fail.sh` refuses a fixture with no row, and cou
 | alt-text-from-string-variable | `let caption = "A chart" / let chart = Img(alt: .text(caption), src: "/chart.png")` | cannot convert value of type 'String' to expected argument type 'Words' | Alt.text takes Words, not a String: write .text("\(text)") for a String known never to be empty | no → yes |
 | aria-describedby-from-string | `let help = "email-help" / let field = Input(type: .email, aria: ARIA(describedby: [help]))` | cannot convert value of type '[String]' to expected argument type '[ID]' | describedby takes [ID], not [String]: pass along the IDs the values were made as, or write "\(text)" for each String known to be one token | no → yes |
 | aria-on-meta | `let viewport = Meta(name: "viewport", content: "width=device-width", aria: ARIA(label: "viewport"))` | extra argument 'aria' in call | same | yes → yes |
-| attribute-with-computed-name | `let name = "hx-swap-oob" / let row = Div(attributes: [Attribute(name: name, value: "true")], children: [])` | cannot convert value of type 'String' to expected argument type 'StaticString' | an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: "hx-swap-oob", value: …) | no → yes |
+| attribute-with-computed-name | `let name = "hx-ext" / let row = Div(attributes: [Attribute(name: name, value: "sse")], children: [])` | cannot convert value of type 'String' to expected argument type 'StaticString' | an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: "hx-ext", value: …) | no → yes |
 | body-as-children | `let page = Document(lang: "en", head: Head(title: "Home"), body: [Main(children: [])])` | cannot convert value of type '[Main]' to expected argument type 'Body' | Document takes body: Body(children: [...]) | no → yes |
 | children-not-a-list | `let box = Div(children: P(children: ["one"]))` | cannot convert value of type 'P' to expected argument type '[any Flow]' | same | yes → yes |
 | data-attribute-with-computed-name | `let key = "plan" / let card = Div(dataset: [DataAttribute(name: key, value: "pro")], children: [])` | cannot convert value of type 'String' to expected argument type 'StaticString' | a data attribute's name is a literal (a StaticString): write it in the call, or make the value a type of the kit's own that names it | no → yes |
@@ -48,13 +48,18 @@ change with it (`scripts/compile-fail.sh` refuses a fixture with no row, and cou
 | head-without-title | `let head = Head(children: [Meta(name: "viewport", content: "width=device-width")])` | missing argument for parameter 'title' in call | Head requires title: words that name it, as "Settings" | no → yes |
 | html-element | `let page = Html(lang: "en", children: [])` | cannot find 'Html' in scope | the html element is Document(lang:head:body:), which writes it | no → yes |
 | html-element-with-head-and-body | `let page = Html(lang: "en", head: Head(title: "Home"), body: Body(children: []))` | cannot find 'Html' in scope | the html element is Document(lang:head:body:), which writes it | no → yes |
+| hx-disinherit-from-array | `let account = Div(hx: Hx(disinherit: [.select, .swap]), children: [])` | cannot convert value of type '[Any]' to expected argument type 'HxDisinherit' | an HxDisinherit is .all for "*" or .only([.select, .swap]) for the attributes named | no → yes |
+| hx-disinherit-from-string | `let account = Div(hx: Hx(disinherit: "hx-select hx-swap"), children: [])` | cannot convert value of type 'String' to expected argument type 'HxDisinherit' | an HxDisinherit is .all for "*" or .only([.select, .swap]) for the attributes named | no → yes |
 | hx-event-from-string | `let trigger = HxTrigger("click")` | cannot convert value of type 'String' to expected argument type 'HxEvent' | an HxEvent is a case, as .click, or .custom("…") for an event of a site's own | no → yes |
+| hx-inherited-from-string | `let account = Div(hx: Hx(disinherit: .only(["hx-select"])), children: [])` | cannot convert value of type '[String]' to expected argument type '[HxInherited]' | an HxInherited is a case named as Hx's parameter: .select for "hx-select", .swap, .target, … | no → yes |
 | hx-params-from-string | `let hx = Hx(request: .get("/more"), params: "*")` | cannot convert value of type 'String' to expected argument type 'HxParams' | an HxParams is .all for "*", .noParams, .only([…]) or .not([…]) | no → yes |
 | hx-push-url-from-string | `let hx = Hx(request: .get("/more"), pushURL: "true")` | cannot convert value of type 'String' to expected argument type 'HxPushURL' | an HxPushURL is .true, .false or .url("…") | no → yes |
 | hx-queue-from-string | `let trigger = HxTrigger(.click, queue: "last")` | cannot convert value of type 'String' to expected argument type 'HxQueue' | an HxQueue is .first, .last or .all | no → yes |
 | hx-request-from-string | `let more = Button(hx: Hx(request: "/more"), children: ["More"])` | cannot convert value of type 'String' to expected argument type 'HxRequest' | an HxRequest is its verb and URL: .get("/x"), .post("/x"), … | no → yes |
 | hx-scroll-from-string | `let swap = HxSwap(.innerHTML, scroll: "top")` | cannot convert value of type 'String' to expected argument type 'HxScroll' | an HxScroll is .top, .bottom, .topOf("…"), .bottomOf("…"), … | no → yes |
 | hx-selector-id-from-string-variable | `func more(list: String) -> Button { Button(hx: Hx(request: .get("/more"), target: .id(list)), children: ["More"]) }` | cannot convert value of type 'String' to expected argument type 'ID' | HxSelector.id takes an ID, not a String: pass along the ID the value was made as, or write .id("\(text)") for a String known to be one token | no → yes |
+| hx-swap-oob-from-bool | `let alerts = Div(id: "alerts", hx: Hx(swapOOB: true), children: [])` | cannot convert value of type 'Bool' to expected argument type 'HxSwapOOB' | an HxSwapOOB is .replace for "true", .byID(.beforeend) for a style, or .bySelector(.beforeend, "…") for a style and a selector | no → yes |
+| hx-swap-oob-from-string | `let alerts = Div(id: "alerts", hx: Hx(swapOOB: "true"), children: [])` | cannot convert value of type 'String' to expected argument type 'HxSwapOOB' | an HxSwapOOB is .replace for "true", .byID(.beforeend) for a style, or .bySelector(.beforeend, "…") for a style and a selector | no → yes |
 | hx-swap-style-from-string | `let swap = HxSwap("outerHTML")` | cannot convert value of type 'String' to expected argument type 'HxSwapStyle' | an HxSwapStyle is a case, as .innerHTML or .outerHTML | no → yes |
 | hx-sync-strategy-from-string | `let hx = Hx(request: .get("/more"), sync: HxSync(.this, strategy: "drop"))` | cannot convert value of type 'String' to expected argument type 'HxSyncStrategy' | an HxSyncStrategy is a case, as .drop, .abort or .replace | no → yes |
 | hx-target-from-string | `let more = Button(hx: Hx(request: .get("/more"), target: "#list"), children: ["More"])` | cannot convert value of type 'String' to expected argument type 'HxSelector' | an HxSelector says its kind: .id("list") for "#list", .closest("…"), .find("…"), .css("…") or .this | no → yes |
@@ -137,5 +142,6 @@ An attribute TypedHTML types, given through `attributes:` (`Div(attributes: [Att
 compiles: an `Attribute`'s name is a `StaticString`, whose text the compiler does not check without a macro (decision
 28). Its init traps on the first render, at the caller's line (decision 32): `Div's attributes give id, which
 TypedHTML decides for Div: pass it as id:`; an `aria-*` or `role` name, an `hx-*` name and a `data-*` name each
-trap naming the parameter that takes it (or saying the element takes none), and an event handler (`on*`, `hx-on*`)
+trap naming the parameter that takes it (or saying the element takes none; `hx-swap-oob` is taken there, decision
+49), and an event handler (`on*`, `hx-on*`)
 names a Script file.

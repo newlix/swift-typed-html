@@ -33,11 +33,11 @@ import TypedHTML
     Div(
       id: "row", dataset: [DataAttribute(name: "plan", value: "pro & co")],
       attributes: [
-        Attribute(name: "hx-swap-oob", value: "true"), Attribute(name: "x-cloak", value: nil),
+        Attribute(name: "hx-ext", value: "sse"), Attribute(name: "x-cloak", value: nil),
       ],
       children: []
     ).render()
-      == #"<div id="row" data-plan="pro &amp; co" hx-swap-oob="true" x-cloak></div>"#)
+      == #"<div id="row" data-plan="pro &amp; co" hx-ext="sse" x-cloak></div>"#)
 }
 
 @Test func styleGoesThroughAttributesAsNoParameterTypesIt() {

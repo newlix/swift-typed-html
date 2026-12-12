@@ -312,3 +312,204 @@ import TypedHTML
       == #"<div hx-swap="innerHTML swap:0s settle:0s" hx-trigger="input delay:0s throttle:0s"></div>"#
   )
 }
+
+@Test func anOutOfBandSwapWritesTrueAStyleOrAStyleAndASelector() {
+  #expect(
+    Div(id: "alerts", hx: Hx(swapOOB: .replace), children: []).render()
+      == #"<div id="alerts" hx-swap-oob="true"></div>"#)
+  #expect(
+    Div(id: "log", hx: Hx(swapOOB: .byID(.beforeend)), children: []).render()
+      == #"<div id="log" hx-swap-oob="beforeend"></div>"#)
+  #expect(
+    Div(hx: Hx(swapOOB: .bySelector(.beforeend, "#table tbody")), children: []).render()
+      == #"<div hx-swap-oob="beforeend:#table tbody"></div>"#)
+}
+
+@Test func anOutOfBandSwapByItsOwnIDWithNoIDTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Tbody(hx: Hx(swapOOB: .replace), rows: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      "Tbody's hx gives swapOOB: .replace with no id: htmx swaps it for the element of the same id, and swaps nothing without one: give Tbody its id:, or name the element to swap with .bySelector\n"
+    ),
+    "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandSwapByAStyleWithNoIDTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(hx: Hx(swapOOB: .byID(.beforeend)), children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Div's hx gives swapOOB: .byID(.beforeend) with no id: "), "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandSwapOfOuterHTMLByIDTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(swapOOB: .byID(.outerHTML))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Hx swapOOB: .byID(.outerHTML) is htmx's true: write .replace\n"),
+    "stderr: \(stderr)")
+}
+
+@Test func disinheritWritesAStarOrTheAttributesNames() {
+  #expect(
+    Div(
+      hx: Hx(request: .get("/account"), select: "#account", disinherit: .only([.select, .swap])),
+      children: []
+    ).render()
+      == ##"<div hx-get="/account" hx-select="#account" hx-disinherit="hx-select hx-swap"></div>"##)
+  #expect(
+    Div(hx: Hx(boost: true, disinherit: .all), children: []).render()
+      == #"<div hx-boost="true" hx-disinherit="*"></div>"#)
+}
+
+@Test func disinheritingNothingTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(disinherit: .only([]))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains("Hx disinherit: .only([]) disinherits nothing: leave disinherit out\n"),
+    "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandSwapInAttributesNamesHx() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(attributes: [Attribute(name: "hx-swap-oob", value: "true")], children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Div's attributes give hx-swap-oob: pass it as hx: Hx(…)\n"),
+    "stderr: \(stderr)")
+}
+
+/// hx-swap-oob.html's "Slippery SVGs": an element with no hx: is swapped out of band too.
+@Test func anElementWithoutHxTakesAnOutOfBandSwapInAttributes() {
+  #expect(
+    Circle(r: 35, id: "circle1", attributes: [Attribute(name: "hx-swap-oob", value: "true")])
+      .render() == #"<circle r="35" id="circle1" hx-swap-oob="true"/>"#)
+  #expect(
+    Col(attributes: [Attribute(name: "hx-swap-oob", value: "true")]).render()
+      == #"<col hx-swap-oob="true">"#)
+}
+
+@Test func anOutOfBandSelectorOfWhitespaceTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(swapOOB: .bySelector(.beforeend, " "))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains(#"CSSSelector " ": give the selector, as in "tr""#), "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandSelectorThatIsOneIDTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(swapOOB: .bySelector(.noSwap, "#log"))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      ##"Hx swapOOB: .bySelector(.noSwap, "#log") names one id: give this element id: "log", the ID that element's id takes, and write .byID(.noSwap)"##
+        + "\n"
+    ),
+    "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandOuterHTMLSelectorThatIsOneIDNamesReplace() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(swapOOB: .bySelector(.outerHTML, "#log"))
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains(#"takes, and write .replace"# + "\n"), "stderr: \(stderr)")
+}
+
+@Test func disinheritWritesEachInheritedAttributesName() {
+  #expect(
+    Div(
+      hx: Hx(
+        disinherit: .only([
+          .target, .swap, .select, .vals, .confirm, .indicator, .pushURL, .boost, .disabledElt,
+          .include, .params, .headers, .sync,
+        ])), children: []
+    ).render()
+      == #"<div hx-disinherit="hx-target hx-swap hx-select hx-vals hx-confirm hx-indicator hx-push-url hx-boost hx-disabled-elt hx-include hx-params hx-headers hx-sync"></div>"#
+  )
+}
+
+@Test func disinheritInAttributesNamesHx() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(attributes: [Attribute(name: "hx-disinherit", value: "*")], children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Div's attributes give hx-disinherit: pass it as hx: Hx(…)\n"),
+    "stderr: \(stderr)")
+}
+
+/// Only hx-swap-oob is taken on an element with no hx:.
+@Test func disinheritOnAnElementWithoutHxTraps() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Col(attributes: [Attribute(name: "hx-disinherit", value: "*")])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains("Col's attributes give hx-disinherit, but Col takes no htmx attributes\n"),
+    "stderr: \(stderr)")
+}
+
+@Test func anOutOfBandSwapInADatasetNamesWhatTakesIt() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Div(dataset: [DataAttribute(name: "hx-swap-oob", value: "true")], children: [])
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    stderr.contains(
+      "Div's dataset gives data-hx-swap-oob, which htmx reads as hx-swap-oob: pass it as hx: Hx(…)\n"
+    ),
+    "stderr: \(stderr)")
+  let onCol = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Col(dataset: [DataAttribute(name: "hx-swap-oob", value: "true")])
+  }
+  let colStderr = String(decoding: onCol?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(
+    colStderr.contains(
+      #"Col's dataset gives data-hx-swap-oob, which htmx reads as hx-swap-oob: pass it as attributes: [Attribute(name: "hx-swap-oob", value: …)]"#
+        + "\n"),
+    "stderr: \(colStderr)")
+}

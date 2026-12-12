@@ -439,6 +439,14 @@ func anAttributeNameLiteralTheRenderWouldTrapOnIsRefused(expression: String, wan
     "Meta's attributes give hx-get, but Meta takes no htmx attributes"
   ),
   (
+    "Div(attributes: [Attribute(name: \"hx-swap-oob\", value: \"true\")])",
+    "Div's attributes give hx-swap-oob: pass it as hx: Hx(…)"
+  ),
+  (
+    "Circle(r: 1, attributes: [Attribute(name: \"hx-disinherit\", value: \"*\")])",
+    "Circle's attributes give hx-disinherit, but Circle takes no htmx attributes"
+  ),
+  (
     "Path(attributes: [Attribute(name: \"onclick\", value: \"go()\")])",
     "Path's attributes give onclick, an event handler, which runs inline script: use a Script file"
   ),
@@ -499,8 +507,10 @@ func anAttributeItemTheElementTypesIsRefused(expression: String, want: String) {
   "Div(attributes: base + [Attribute(name: \"title\", value: \"x\")])",
   "Div(class: [\"a\\tb\"])",
   "Card(id: \"\")",
-  "Div(attributes: [Attribute(name: \"hx-swap-oob\", value: \"true\"), Attribute(name: \"x-cloak\", value: nil)])",
+  "Div(attributes: [Attribute(name: \"hx-ext\", value: \"sse\"), Attribute(name: \"x-cloak\", value: nil)])",
   "Path(attributes: [Attribute(name: \"tabindex\", value: \"0\")])",
+  "Circle(r: 1, attributes: [Attribute(name: \"hx-swap-oob\", value: \"true\")])",
+  "[Attribute(name: \"hx-swap-oob\", value: \"true\")]",
   "DataAttribute(name: \"plan\", value: \"pro\")",
   "Div(id: \"jobs\", class: [\"card\", \"wide\"])",
 ])
@@ -552,7 +562,8 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
       trigger: [HxTrigger(.submit)], select: "main", vals: ["a": "1"], confirm: "Sure?",
       indicator: [.find(".spinner")], pushURL: .false, boost: false, disabledElt: [.this],
       include: [.closest("form")], params: .noParams, headers: ["X": "y"],
-      sync: HxSync(.closest("form"), strategy: .abort)),
+      sync: HxSync(.closest("form"), strategy: .abort), swapOOB: .bySelector(.beforeend, "ul"),
+      disinherit: .all),
     children: []
   ).render()
   let verbs = [HxRequest.get("/a"), .put("/a"), .patch("/a"), .delete("/a")].map {

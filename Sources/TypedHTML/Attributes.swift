@@ -19,7 +19,7 @@ public struct Attribute: Sendable {
   @available(
     *, unavailable,
     message:
-      "an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: \"hx-swap-oob\", value: …)"
+      "an attribute's name is a literal (a StaticString): write it in the call, as Attribute(name: \"hx-ext\", value: …)"
   )
   public init(name: String, value: String?, fileID: StaticString = #fileID, line: UInt = #line) {
     fatalError("unavailable")
