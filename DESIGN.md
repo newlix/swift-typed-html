@@ -838,4 +838,6 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     `extendedGraphemeClusterLiteral:` witnesses, and a bare `ID.init` passed as a function still compile, each tried
     with the same pair and resolving to the witness; a lint rule on those labels would refuse a site's own literal
     type too, and none was written until a site is seen taking such a route. A `Substring` given to the written-out
-    init is now the deprecation, where it was a type error. Type-check time was not measured.
+    init is now the deprecation, where it was a type error. With this and decision 49's check in each init,
+    `LargePageTests`' pages' function bodies type-check in 48 ms against 51 at the commit before both (their sum,
+    fastest of seven, alternated).

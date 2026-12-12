@@ -459,6 +459,10 @@ func anAttributeNameLiteralTheRenderWouldTrapOnIsRefused(expression: String, wan
     "Form's attributes give hx-on-my-event, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"my-event\", …)"
   ),
   (
+    "Form(attributes: [Attribute(name: \"hx-on:htmx-before-request\", value: \"x()\")])",
+    "Form's attributes give hx-on:htmx-before-request, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"htmx:before-request\", …)"
+  ),
+  (
     "Form(attributes: [Attribute(name: \"hx-on::\", value: \"x()\")])",
     "Form's attributes give hx-on::, an event handler, which runs inline script: use a Script file, which adds the listener with addEventListener"
   ),
@@ -603,4 +607,28 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
     }
   }
   #expect(Set(written) == hxAttributeNames)
+}
+
+/// Decision 49: `HxInherited`'s cases are the attributes whose pinned page says "is inherited".
+@Test func theAttributesDisinheritNamesAreThePinnedPagesInheritedOnes() throws {
+  let pages = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .deletingLastPathComponent()
+    .deletingLastPathComponent().appendingPathComponent("spec/htmx")
+  let inherited = try FileManager.default.contentsOfDirectory(atPath: pages.path)
+    .filter { $0.hasPrefix("hx-") }
+    .compactMap { file -> String? in
+      let name = String(file.dropLast(".html".count))
+      let html = try String(contentsOf: pages.appendingPathComponent(file), encoding: .utf8)
+      let text = html.replacing(#/<[^>]*>/#, with: "")
+      return text.contains("\(name) is inherited") ? name : nil
+    }
+  let written = Div(
+    hx: Hx(
+      disinherit: .only([
+        .target, .swap, .select, .vals, .confirm, .indicator, .pushURL, .boost, .disabledElt,
+        .include, .params, .headers, .sync,
+      ])), children: []
+  ).render()
+  let names = written.split(separator: "\"")[1].split(separator: " ").map(String.init)
+  #expect(names.sorted() == inherited.sorted())
 }

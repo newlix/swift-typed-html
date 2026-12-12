@@ -99,15 +99,16 @@ package func datasetRefusal(_ name: String, element: String) -> String? {
 }
 
 /// The listener a Script file adds in place of `hx-on*` (hx-on.html: the event follows `:` or `-`, `htmx:` shortened
-/// to a second `:` or `-`; htmx fires each of its events under the kebab-case name too).
+/// to a second `:` or `-`; htmx fires each of its events under the kebab-case name too). htmx 2.0.11 reads a leading
+/// `:`, `-` or `htmx-` as `htmx:` after either separator, so this does.
 private func hxOnFix(_ name: String) -> String {
   let rest = name.dropFirst("hx-on".count)
   let unnamed = "use a Script file, which adds the listener with addEventListener"
   guard let separator = rest.first, separator == ":" || separator == "-" else { return unnamed }
   var event = String(rest.dropFirst())
-  if event.first == separator {
+  if event.first == ":" || event.first == "-" {
     event = "htmx:" + event.dropFirst()
-  } else if separator == "-", event.hasPrefix("htmx-") {
+  } else if event.hasPrefix("htmx-") {
     event = "htmx:" + event.dropFirst("htmx-".count)
   }
   if event.isEmpty || event == "htmx:" { return unnamed }
