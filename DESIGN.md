@@ -841,3 +841,13 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     init is now the deprecation, where it was a type error. With this and decision 49's check in each init,
     `LargePageTests`' pages' function bodies type-check in 48 ms against 51 at the commit before both (their sum,
     fastest of seven, alternated).
+51. **A kit's part adds the question to the page's `Hx`.** `hx.confirming(_: Words)` is the `Hx` with `hx-confirm` set
+    and every other attribute kept, trapping at the line the part passes on (32) on words that are empty or
+    whitespace and on an `Hx` that already asks. Its need: ciderui's `ConsoleButton(confirm:)` writes the confirm
+    dialog's `data-confirm-*` while the question stayed the page's `Hx(confirm:)`, so a button given the first with
+    no question wrote data nothing reads, and the kit could not refuse it. With this the kit's value holds the
+    question and a confirm without one has no spelling. Not taken: a public `confirm` or `hasConfirm` on `Hx`, which
+    ciderui asked for: the kit would refuse at run time what its own parameter can require, and a getter is the first
+    of a way back from each typed attribute (39's `ID` and `DataAttribute`: a kit derives, it does not read). No
+    general copy with any parameter changed: one need, one attribute (38). `Hx(confirm:)` stays a `String`, though
+    htmx asks nothing for `""`: making it `Words` is its own change.

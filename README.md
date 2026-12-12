@@ -54,7 +54,8 @@ Text that names something is `Words` (an `aria-label`, a `title`, an image's alt
 label), never empty: `ARIA(label: "")` traps naming its line. Words join into Words, `"\(title) - \(site)"`, and
 are a `data-*` value, `DataAttribute(name: "label", value: label)`. A form control's `name` is a `FormName`, from a
 literal or from its id, `Input(name: FormName(email), id: email)`. A kit checks a value it was given under its own name,
-`label.check(named: "Card label", fileID: fileID, line: line)`, so a trap names which parameter was wrong.
+`label.check(named: "Card label", fileID: fileID, line: line)`, so a trap names which parameter was wrong. A kit's
+part that holds a request's question adds it to the page's `Hx` with `hx.confirming(question)`.
 
 A component is a part: a type conforming to `FlowPart` or `PhrasingPart` whose `content` is the list of nodes it
 writes, one element or siblings of different ones (a field's label, input and help line), each chosen at run time.

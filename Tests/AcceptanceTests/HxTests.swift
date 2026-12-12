@@ -513,3 +513,40 @@ import TypedHTML
         + "\n"),
     "stderr: \(colStderr)")
 }
+
+/// Decision 51: a kit's part holding the question adds it to the page's Hx, every other attribute kept.
+@Test func anHxConfirmingAQuestionWritesItBesideItsOwnAttributes() {
+  let page = Hx(
+    request: .delete("/jobs/7"), target: .closest("tr"), swapOOB: .bySelector(.delete, "tr"))
+  #expect(
+    Button(hx: page.confirming("Delete this job?"), children: []).render()
+      == #"<button hx-delete="/jobs/7" hx-target="closest tr" hx-confirm="Delete this job?" hx-swap-oob="delete:tr"></button>"#
+  )
+}
+
+@Test func confirmingAnHxThatAlreadyAsksTraps() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(confirm: "Sure?").confirming("Delete this job?")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"Hx confirming("Delete this job?"): this Hx already asks "Sure?": give the question once, and leave confirm: out of the Hx"#
+        + "\n"),
+    "stderr: \(stderr)")
+}
+
+@Test func confirmingWithNoWordsTrapsAtTheLineGiven() async {
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx().confirming(" ", fileID: "Site/Page.swift", line: 7)
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("Site/Page.swift:7: "), "stderr: \(stderr)")
+  #expect(stderr.contains(#"Words " " are empty or whitespace"#), "stderr: \(stderr)")
+}

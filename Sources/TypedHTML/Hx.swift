@@ -63,6 +63,26 @@ public struct Hx: Sendable {
       disinherit: disinherit)
   }
 
+  /// Decision 51: this `Hx` asking `question` before its request, for a kit's part that holds the question. Traps
+  /// at `fileID` and `line` (the site's, which the part passes on) on words that are empty or whitespace, and on an
+  /// `Hx` that already asks.
+  public func confirming(
+    _ question: Words, fileID: StaticString = #fileID, line: UInt = #line
+  ) -> Hx {
+    let site = CallSite(fileID: fileID, line: line)
+    question.check(at: site)
+    if let asked = storage.confirm {
+      site.fail(
+        "Hx confirming(\(question.text.debugDescription)): this Hx already asks \(asked.debugDescription): give the question once, and leave confirm: out of the Hx"
+      )
+    }
+    return Hx(storage: storage.confirming(question.text))
+  }
+
+  private init(storage: Storage) {
+    self.storage = storage
+  }
+
   /// Decision 49: an element swapped out of band by its own id has one. `element` is the type's name.
   func checkSwapOOB(id: ID?, element: StaticString, at site: CallSite) {
     guard id == nil, let swapOOB = storage.swapOOB, let spelling = swapOOB.spellingByOwnID else {
@@ -133,6 +153,27 @@ public struct Hx: Sendable {
       self.sync = sync
       self.swapOOB = swapOOB
       self.disinherit = disinherit
+    }
+
+    func confirming(_ question: String) -> Storage {
+      Storage(
+        request: request,
+        target: target,
+        swap: swap,
+        trigger: trigger,
+        select: select,
+        vals: vals,
+        confirm: question,
+        indicator: indicator,
+        pushURL: pushURL,
+        boost: boost,
+        disabledElt: disabledElt,
+        include: include,
+        params: params,
+        headers: headers,
+        sync: sync,
+        swapOOB: swapOOB,
+        disinherit: disinherit)
     }
 
     func render<Writer: AttributeWriter & ~Copyable>(into writer: inout Writer) {
