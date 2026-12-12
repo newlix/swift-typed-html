@@ -23,7 +23,7 @@ for arch in x86_64 aarch64; do
 done
 # The container's .build is a named volume kept between runs: a fresh build took 9 s of the step's 11. One per
 # checkout, as two checkouts' runs would build into one at once. `docker volume rm <volume>` starts it over.
-volume=swift-typed-html-$(basename "$PWD")-linux-build
+volume=TypedHTML-$(basename "$PWD")-linux-build
 out=$(docker run --rm -v "$PWD":/src:ro -v "$volume":/build/.build "$image" bash -c '
   set -euo pipefail
   tar -C /src --exclude=./.build -cf - . | tar -C /build -xf -

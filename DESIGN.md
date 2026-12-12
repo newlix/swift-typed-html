@@ -770,7 +770,7 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     `.plugin(name: "TypedHTMLLint"`, each constant it names (in its `name:` too) read where it stands, as decision 46
     reads settings, or a `for <t> in package.targets { <t>.plugins = … }` gives it to the target. It refuses each that
     does not, at its `name:` line: `<path>/Package.swift:<line>: error: target <T> builds without the TypedHTMLLint
-    plugin: add .plugin(name: "TypedHTMLLint", package: "swift-typed-html") to its plugins:, or name it in
+    plugin: add .plugin(name: "TypedHTMLLint", package: "TypedHTML") to its plugins:, or name it in
     typedhtml-lint.txt as --unlinted <T>: <why it builds no page>` (one fix for a target with a `plugins:` list and one
     without). A target that builds no page (a generator, the lint's own tests) is a line of `typedhtml-lint.txt`,
     `--unlinted <target>: <reason>`, refused at its line without a reason, naming no `.target`, `.executableTarget` or

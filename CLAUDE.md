@@ -1,4 +1,4 @@
-# swift-typed-html
+# TypedHTML
 
 Decisions and their reasons are in `DESIGN.md`, numbered and cited across the repository: a new one takes the next
 number, and a withdrawn one keeps its number with one line naming what replaced it. Every file but `README.md` is

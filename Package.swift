@@ -11,7 +11,7 @@ let library = strict + [.treatWarning("ExplicitSendable", as: .error)]
 let gated = strict + [.unsafeFlags(["-Xfrontend", "-warn-long-expression-type-checking=500"])]
 
 let package = Package(
-  name: "swift-typed-html",
+  name: "TypedHTML",
   // Hx's timings are the standard library's Duration, which macOS has from 13 (DESIGN.md decision 27).
   platforms: [.macOS(.v13)],
   products: [

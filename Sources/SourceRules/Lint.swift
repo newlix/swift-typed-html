@@ -230,7 +230,7 @@ package func lint(
           notJudged.append("\(name): \(why)")
         } else {
           findings.append(
-            "\(manifest.path):\(other.line): error: target \(name) builds without the TypedHTMLLint plugin: add .plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\") to its plugins:, or name it in typedhtml-lint.txt as --unlinted \(name): <why it builds no page>"
+            "\(manifest.path):\(other.line): error: target \(name) builds without the TypedHTMLLint plugin: add .plugin(name: \"TypedHTMLLint\", package: \"TypedHTML\") to its plugins:, or name it in typedhtml-lint.txt as --unlinted \(name): <why it builds no page>"
           )
         }
       }

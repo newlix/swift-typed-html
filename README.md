@@ -73,7 +73,7 @@ it returns `[]`. A trap names its caller's line the same way.
 
 A page built in one function body costs a debug stack frame and a type check that grow with it, so a page is written
 as parts, each its own function. The `TypedHTMLLint` build plugin, declared on a target
-(`plugins: [.plugin(name: "TypedHTMLLint", package: "swift-typed-html")]`), fails the build of a body that builds
+(`plugins: [.plugin(name: "TypedHTMLLint", package: "TypedHTML")]`), fails the build of a body that builds
 more than 100 elements, naming its line and the subtree to move into a part:
 
 ```

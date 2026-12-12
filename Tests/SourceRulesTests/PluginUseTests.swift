@@ -3,7 +3,7 @@ import Testing
 
 // Decision 47.
 
-private let lintPlugin = ".plugin(name: \"TypedHTMLLint\", package: \"swift-typed-html\")"
+private let lintPlugin = ".plugin(name: \"TypedHTMLLint\", package: \"TypedHTML\")"
 
 private func read(_ manifest: String) -> [String] {
   manifestTargets(manifest).map { "\($0.name ?? "-"):\($0.line) \($0.lint)" }
@@ -67,7 +67,7 @@ private func read(_ manifest: String) -> [String] {
       targets: [
         .target(
           name: "Site",
-          dependencies: [.target(name: "Kit"), .product(name: "TypedHTML", package: "swift-typed-html")],
+          dependencies: [.target(name: "Kit"), .product(name: "TypedHTML", package: "TypedHTML")],
           swiftSettings: [.define("X", .when(platforms: [.linux]))]),
         .target(name: "Kit"),
       ]
@@ -122,8 +122,8 @@ private func read(_ manifest: String) -> [String] {
     let package = Package(
       name: "site",
       targets: [
-        .target(name: siteName, plugins: [.plugin(name: lintName, package: "swift-typed-html")]),
-        .target(name: "Gen", plugins: [.plugin(name: pluginName(), package: "swift-typed-html")]),
+        .target(name: siteName, plugins: [.plugin(name: lintName, package: "TypedHTML")]),
+        .target(name: "Gen", plugins: [.plugin(name: pluginName(), package: "TypedHTML")]),
       ]
     )
     """
