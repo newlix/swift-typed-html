@@ -849,5 +849,6 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     question and a confirm without one has no spelling. Not taken: a public `confirm` or `hasConfirm` on `Hx`, which
     ciderui asked for: the kit would refuse at run time what its own parameter can require, and a getter is the first
     of a way back from each typed attribute (39's `ID` and `DataAttribute`: a kit derives, it does not read). No
-    general copy with any parameter changed: one need, one attribute (38). `Hx(confirm:)` stays a `String`, though
-    htmx asks nothing for `""`: making it `Words` is its own change.
+    general copy with any parameter changed: one need, one attribute (38). `Hx(confirm:)` takes `Words` too: htmx
+    asks nothing for `""`, so a question that is empty or whitespace traps at the `Hx`'s line as "Hx confirm: Words
+    …", and a `String` given is refused naming the spelling (45).

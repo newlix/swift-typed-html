@@ -550,3 +550,19 @@ import TypedHTML
   #expect(stderr.contains("Site/Page.swift:7: "), "stderr: \(stderr)")
   #expect(stderr.contains(#"Words " " are empty or whitespace"#), "stderr: \(stderr)")
 }
+
+@Test func anHxWhoseQuestionIsBlankTrapsUnderItsParametersName() async {
+  let expectLine = #line + 1
+  let result = await #expect(
+    processExitsWith: .failure, observing: [\.standardErrorContent]
+  ) {
+    _ = Hx(request: .delete("/jobs/7"), confirm: " ")
+  }
+  let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
+  #expect(stderr.contains("AcceptanceTests/HxTests.swift:\(expectLine): "), "stderr: \(stderr)")
+  #expect(
+    stderr.contains(
+      #"Hx confirm: Words " " are empty or whitespace: words name something, so write them, or leave out the parameter or child they stand in"#
+        + "\n"),
+    "stderr: \(stderr)")
+}

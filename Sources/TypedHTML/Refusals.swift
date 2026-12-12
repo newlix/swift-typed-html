@@ -327,3 +327,35 @@ extension HxSyncStrategy: ExpressibleByStringLiteral {
     fatalError("unavailable")
   }
 }
+
+extension Hx {
+  /// Decision 51.
+  @available(
+    *, unavailable,
+    message:
+      "confirm takes Words, not a String: pass along the Words the text was made as, or write \"\\(text)\" for a String known never to be empty"
+  )
+  public init(
+    request: HxRequest? = nil,
+    target: HxSelector? = nil,
+    swap: HxSwap? = nil,
+    trigger: [HxTrigger] = [],
+    select: CSSSelector? = nil,
+    vals: [String: String] = [:],
+    confirm: String,
+    indicator: [HxSelector] = [],
+    pushURL: HxPushURL? = nil,
+    boost: Bool? = nil,
+    disabledElt: [HxSelector] = [],
+    include: [HxSelector] = [],
+    params: HxParams? = nil,
+    headers: [String: String] = [:],
+    sync: HxSync? = nil,
+    swapOOB: HxSwapOOB? = nil,
+    disinherit: HxDisinherit? = nil,
+    fileID: StaticString = #fileID,
+    line: UInt = #line
+  ) {
+    fatalError("unavailable")
+  }
+}

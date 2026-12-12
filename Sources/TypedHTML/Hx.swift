@@ -14,7 +14,7 @@ public struct Hx: Sendable {
     trigger: [HxTrigger] = [],
     select: CSSSelector? = nil,
     vals: [String: String] = [:],
-    confirm: String? = nil,
+    confirm: Words? = nil,
     indicator: [HxSelector] = [],
     pushURL: HxPushURL? = nil,
     boost: Bool? = nil,
@@ -42,6 +42,7 @@ public struct Hx: Sendable {
     select?.check(at: site)
     params?.check(at: site)
     swapOOB?.check(at: site)
+    confirm?.check(at: CallSite(fileID: fileID, line: line, naming: "Hx confirm"))
     disinherit?.check(at: site)
     storage = Storage(
       request: request,
@@ -50,7 +51,7 @@ public struct Hx: Sendable {
       trigger: trigger,
       select: select,
       vals: vals,
-      confirm: confirm,
+      confirm: confirm?.text,
       indicator: indicator,
       pushURL: pushURL,
       boost: boost,
