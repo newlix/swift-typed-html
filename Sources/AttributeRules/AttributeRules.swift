@@ -76,7 +76,7 @@ package func attributeRefusal(_ name: String, element: String?) -> String? {
     return "\(who) give \(name): pass it as dataset: [DataAttribute(name:value:)]"
   }
   if name.hasPrefix("hx-on") {
-    return "\(who) give \(name), an event handler, which runs inline script: use a Script file"
+    return "\(who) give \(name), an event handler, which runs inline script: \(hxOnFix(name))"
   }
   if name.hasPrefix("on") && name.utf8.dropFirst(2).allSatisfy(isASCIILower) {
     return "\(who) give \(name), an event handler, which runs inline script: "
@@ -89,13 +89,29 @@ package func attributeRefusal(_ name: String, element: String?) -> String? {
 package func datasetRefusal(_ name: String, element: String) -> String? {
   let read = "\(element)'s dataset gives data-\(name), which htmx reads as \(name)"
   if name.hasPrefix("hx-on") {
-    return "\(read), an event handler, which runs inline script: use a Script file"
+    return "\(read), an event handler, which runs inline script: \(hxOnFix(name))"
   }
   guard hxAttributeNames.contains(name) else { return nil }
   if takesHx(typedAttributes[element]) { return "\(read): pass it as hx: Hx(…)" }
   return name == swapOOBName
     ? "\(read): pass it as attributes: [Attribute(name: \"\(name)\", value: …)]"
     : "\(read), but \(element) takes no htmx attributes"
+}
+
+/// The listener a Script file adds in place of `hx-on*` (hx-on.html: the event follows `:` or `-`, `htmx:` shortened
+/// to a second `:` or `-`; htmx fires each of its events under the kebab-case name too).
+private func hxOnFix(_ name: String) -> String {
+  let rest = name.dropFirst("hx-on".count)
+  let unnamed = "use a Script file, which adds the listener with addEventListener"
+  guard let separator = rest.first, separator == ":" || separator == "-" else { return unnamed }
+  var event = String(rest.dropFirst())
+  if event.first == separator {
+    event = "htmx:" + event.dropFirst()
+  } else if separator == "-", event.hasPrefix("htmx-") {
+    event = "htmx:" + event.dropFirst("htmx-".count)
+  }
+  if event.isEmpty || event == "htmx:" { return unnamed }
+  return "use a Script file, which adds the listener: addEventListener(\"\(event)\", …)"
 }
 
 /// An element not read is taken to take `hx:`, as most do.

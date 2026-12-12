@@ -439,6 +439,34 @@ func anAttributeNameLiteralTheRenderWouldTrapOnIsRefused(expression: String, wan
     "Meta's attributes give hx-get, but Meta takes no htmx attributes"
   ),
   (
+    "Form(attributes: [Attribute(name: \"hx-on:htmx:after-request\", value: \"x()\")])",
+    "Form's attributes give hx-on:htmx:after-request, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"htmx:after-request\", …)"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on::after-request\", value: \"x()\")])",
+    "Form's attributes give hx-on::after-request, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"htmx:after-request\", …)"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on-htmx-before-request\", value: \"x()\")])",
+    "Form's attributes give hx-on-htmx-before-request, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"htmx:before-request\", …)"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on--before-request\", value: \"x()\")])",
+    "Form's attributes give hx-on--before-request, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"htmx:before-request\", …)"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on-my-event\", value: \"x()\")])",
+    "Form's attributes give hx-on-my-event, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"my-event\", …)"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on::\", value: \"x()\")])",
+    "Form's attributes give hx-on::, an event handler, which runs inline script: use a Script file, which adds the listener with addEventListener"
+  ),
+  (
+    "Form(attributes: [Attribute(name: \"hx-on\", value: \"click: x()\")])",
+    "Form's attributes give hx-on, an event handler, which runs inline script: use a Script file, which adds the listener with addEventListener"
+  ),
+  (
     "Div(attributes: [Attribute(name: \"hx-swap-oob\", value: \"true\")])",
     "Div's attributes give hx-swap-oob: pass it as hx: Hx(…)"
   ),
@@ -544,7 +572,7 @@ func aLiteralTheRenderTakesOrTheRuleCannotReadPasses(expression: String) throws 
   let found = consumerLint(source)
   #expect(
     found == [
-      "Page.swift:2: error: Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file"
+      "Page.swift:2: error: Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"click\", …)"
     ])
   let result = await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
     _ = Button(attributes: [Attribute(name: "hx-on:click", value: "go()")], children: [])

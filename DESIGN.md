@@ -186,9 +186,11 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     is why the package needs macOS 13. `vals` and `headers` are `[String: String]` written as JSON in key order, so no
     value is spliced into JSON by hand. What the pages leave open stays `String`: a `CSSSelector`'s text, a
     `Paint.color`, an event filter. `hx-on*` is not taken (inline script): `attributes:` refuses it, and `dataset:`
-    `data-hx-on*`, as an event handler, its fix a Script file, which `hx:` is not. The htmx attributes `Hx` lacks
-    (`hx-ext`, `hx-inherit`, …) go through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute`
-    (13), which its render writes and the refusals of 28 and 40 read.
+    `data-hx-on*`, as an event handler, its fix a Script file, which `hx:` is not, and the listener the file adds, the
+    attribute's event read as hx-on.html writes it (`hx-on::after-request` names
+    `addEventListener("htmx:after-request", …)`). The htmx attributes `Hx` lacks (`hx-ext`, `hx-inherit`, …) go
+    through `attributes:`. The names `Hx` writes are `AttributeRules`' `HxAttribute` (13), which its render writes and
+    the refusals of 28 and 40 read.
 28. **Two escape hatches, neither a second way.** `attributes: [Attribute]` writes an attribute TypedHTML does not type,
     after the typed ones: its name a `StaticString`, so a literal. Every element but `SVGTitle` takes it, and its init
     traps on a name a parameter writes or a decision leaves out (`Option`'s `label`, `Video`'s `src`), any `aria-*` or
@@ -697,7 +699,7 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     label (the compiler names no candidate), `Raw` and `InlineScript` behind their SPI and `HTMLWriter`'s internal init
     (a public declaration of the name would redeclare it), and a part's `content` of the wrong type (a site's own type;
     an unavailable default `content` is not taken as the protocol's witness, tried). Each fix is an unavailable
-    declaration, so none is a second way to write anything:
+    declaration (decision 50's seven are deprecated, for its reason), so none is a second way to write anything:
     - Beside each element's init, generated (`Sources/generate/Refusals.swift`): an init with one parameter typed as
       the mistake, required, so it matches only a call that makes it. A `String` for an `ID`, `[ID]`, `[Class]`,
       `Words`, `LanguageTag`, `URLValue` or `FormName` (on `ARIA` too), and a `Double` for an `SVGLength` (SVG's
@@ -721,11 +723,11 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
       `Double` and `Substring` have an unavailable `Phrasing` conformance.
 
     Unavailable, not deprecated: an error in every build, where a deprecation is one only under warnings as errors
-    (decision 42's one, which overload resolution would pass over as unavailable, and 46). The compiler ranks an
-    unavailable overload below an available one, so a valid call is unchanged: every test and page compiles as
-    before, and a misspelled label still gets "incorrect argument label … expected 'class:children:'". A call making
-    two of these mistakes matches no refused init and gets the compiler's own error. Not taken: an overload where the
-    compiler's error already says the fix (`Div(children: P(…))`: "… to expected argument type '[any Flow]'").
+    (decision 42's one and decision 50's seven, which overload resolution would pass over as unavailable, and 46). The
+    compiler ranks an unavailable overload below an available one, so a valid call is unchanged: every test and page
+    compiles as before, and a misspelled label still gets "incorrect argument label … expected 'class:children:'". A
+    call making two of these mistakes matches no refused init and gets the compiler's own error. Not taken: an overload
+    where the compiler's error already says the fix (`Div(children: P(…))`: "… to expected argument type '[any Flow]'").
 
     Cost, measured against the commit before (alternated, on a machine other sessions loaded): 716 unavailable
     declarations in `Elements.generated.swift` (67 before; it grows from 16,847 lines to 36,776), 20 in `ARIA`, 30 in
@@ -746,19 +748,19 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     (`--manifest`, `--target`), and `typedhtml-lint` refuses the target unless the manifest gives it
     `.treatAllWarnings(as: .error)`, `.treatWarning("DeprecatedDeclaration", as: .error)` or `-warnings-as-errors`:
     `<path>/Package.swift:<line>: error: target <T> must build with warnings as errors (swiftSettings:
-    [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning`, at the target's
-    `name:`. Read from the manifest's text (`Sources/SourceRules/Manifest.swift`), as SwiftPM's `PackagePlugin` gives a
-    target's compilation conditions and none of its other settings (Swift 6.4.2's plugin API); not from `swift package
-    dump-package`, which a build command cannot run inside the build it is part of. What it cannot read it lets pass, as
-    the page check does (36): a target not declared as `.target(name: "<T>"` (or `executableTarget`, `testTarget`);
-    settings a function builds are refused, as the reader follows no call. A passing run's summary line says which it
-    was (`target <T> builds with warnings as errors`, or `target <T>'s settings not read`), so a pass is told from a
-    skip without a rerun. A setting under a condition (`.when(configuration: .debug)`, `.when(platforms:)`) is refused,
-    as the other builds would only warn, and so is any `as: .warning` for every warning or the deprecation's, wherever
-    it stands, as the reader does not judge which of two settings the compiler takes last (each constant's value is read
-    where the constant stands, but settings joined by a loop or a function are not ordered). Not read: a
-    `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an input of the build
-    command, so an edit to it runs the check again.
+    [.treatAllWarnings(as: .error)]): some of TypedHTML's refusals (a Words in a String interpolation) are only
+    warnings`, at the target's `name:`. Read from the manifest's text (`Sources/SourceRules/Manifest.swift`), as
+    SwiftPM's `PackagePlugin` gives a target's compilation conditions and none of its other settings (Swift 6.4.2's
+    plugin API); not from `swift package dump-package`, which a build command cannot run inside the build it is part of.
+    What it cannot read it lets pass, as the page check does (36): a target not declared as `.target(name: "<T>"` (or
+    `executableTarget`, `testTarget`); settings a function builds are refused, as the reader follows no call. A passing
+    run's summary line says which it was (`target <T> builds with warnings as errors`, or `target <T>'s settings not
+    read`), so a pass is told from a skip without a rerun. A setting under a condition (`.when(configuration: .debug)`,
+    `.when(platforms:)`) is refused, as the other builds would only warn, and so is any `as: .warning` for every warning
+    or the deprecation's, wherever it stands, as the reader does not judge which of two settings the compiler takes last
+    (each constant's value is read where the constant stands, but settings joined by a loop or a function are not
+    ordered). Not read: a `Package@swift-<version>.swift` SwiftPM would choose over `Package.swift`. The manifest is an
+    input of the build command, so an edit to it runs the check again.
 
 47. **Every target of a consumer's manifest applies the lint plugin, or is named as building no page.** Decision 40's
     rules run on a target only when its manifest declares the plugin on it, so a target building pages skipped them by
@@ -822,3 +824,18 @@ expression (interactive 393 elements, large 361, structured 322), a body decisio
     not type, its value text and its id unchecked as any `attributes:` value is, and `dataset:` names `attributes:`
     for it. Not taken: `hx-inherit`, which only a page setting `htmx.config.disableInheritance` reads, no site having
     needed it (38).
+50. **A literal type made from a `String` by its init names the one spelling.** `ID(text)` drew "no exact matches in
+    call to initializer", whose notes offer the literal protocols' labels, and `ID(stringLiteral: text)` then compiled
+    beside `"\(text)"`; `Class(stringLiteral: name)` let a class chosen at run time past the rule that it is a switch
+    over literals (totality's port guessed the labelled init). `ID`, `Class`, `LanguageTag` and `CSSSelector` have the
+    unavailable `init(_: String)` that `Words` and `FormName` had, naming the spelling. Those six and `URLValue` each
+    have a deprecated generic `init(stringLiteral: some StringProtocol)` naming it too, an error under warnings as
+    errors (46), their witness `@_disfavoredOverload` so a written-out call given a `String` resolves to the
+    deprecated one while a literal still converts through the witness. Not unavailable: Swift refuses an unavailable
+    witness of `ExpressibleByStringLiteral` ("was used to satisfy a requirement"), and passes an unavailable overload
+    over for the witness (42). The guess is answered, not every route closed: the init given a literal, interpolated
+    or not (`Class(stringLiteral: "\(name)")`), the standard library's `unicodeScalarLiteral:` and
+    `extendedGraphemeClusterLiteral:` witnesses, and a bare `ID.init` passed as a function still compile, each tried
+    with the same pair and resolving to the witness; a lint rule on those labels would refuse a site's own literal
+    type too, and none was written until a site is seen taking such a route. A `Substring` given to the written-out
+    init is now the deprecation, where it was a type error. Type-check time was not measured.

@@ -190,8 +190,27 @@ public enum HxRequest: Sendable {
 public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
+  @_disfavoredOverload
   public init(stringLiteral value: String) {
     self.value = value
+  }
+
+  /// Decision 50.
+  @available(
+    *, unavailable,
+    message: "a CSSSelector is a literal: write \"\\(text)\" for a selector made at run time"
+  )
+  public init(_ text: String) {
+    value = text
+  }
+
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message: "a CSSSelector is a literal: write \"\\(text)\" for a selector made at run time"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    value = String(text)
   }
 
   func check(at site: CallSite) {
@@ -201,7 +220,7 @@ public struct CSSSelector: Hashable, Sendable, ExpressibleByStringInterpolation 
   }
 
   public init(stringInterpolation: DefaultStringInterpolation) {
-    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+    value = String(stringInterpolation: stringInterpolation)
   }
 
   /// The id of a selector that is `#id` alone: an element an `ID` names (decision 6).

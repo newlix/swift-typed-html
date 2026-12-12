@@ -39,7 +39,7 @@ package func warningsAsErrors(manifest: String, target: String) -> WarningsAsErr
   return .refused(
     line: tokens[nameIndex].line,
     text:
-      "target \(target) must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
+      "target \(target) must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): some of TypedHTML's refusals (a Words in a String interpolation) are only warnings"
   )
 }
 

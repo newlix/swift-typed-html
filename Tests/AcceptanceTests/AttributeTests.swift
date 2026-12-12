@@ -205,10 +205,10 @@ import TypedHTML
   let stderr = String(decoding: result?.standardErrorContent ?? [], as: UTF8.self)
   #expect(
     stderr.contains("AcceptanceTests/AttributeTests.swift:\(expectLine): "), "stderr: \(stderr)")
-  // Hx takes no hx-on*, so the fix is a Script file alone.
+  // Hx takes no hx-on*, so the fix is a Script file alone, with the listener it adds.
   #expect(
     stderr.contains(
-      "Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file\n"
+      "Button's attributes give hx-on:click, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"click\", …)\n"
     ),
     "stderr: \(stderr)")
 }
@@ -393,7 +393,7 @@ import TypedHTML
   // Hx takes no hx-on*, so the fix is a Script file, not hx:.
   #expect(
     stderr.contains(
-      "Div's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file\n"
+      "Div's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"click\", …)\n"
     ),
     "stderr: \(stderr)")
 }

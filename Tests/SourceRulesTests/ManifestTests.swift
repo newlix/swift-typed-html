@@ -5,7 +5,7 @@ import Testing
 // Decision 46.
 
 private let refusal =
-  "target Site must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): a Words in a String interpolation is refused only as a warning"
+  "target Site must build with warnings as errors (swiftSettings: [.treatAllWarnings(as: .error)]): some of TypedHTML's refusals (a Words in a String interpolation) are only warnings"
 
 private func manifest(_ settings: String, before: String = "") -> String {
   """

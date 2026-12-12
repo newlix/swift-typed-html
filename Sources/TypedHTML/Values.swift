@@ -5,8 +5,27 @@ internal import AttributeRules
 public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
+  @_disfavoredOverload
   public init(stringLiteral value: String) {
     self.value = value
+  }
+
+  /// Decision 50.
+  @available(
+    *, unavailable,
+    message: "an ID is a literal: write \"\\(text)\" for a String known to be one token"
+  )
+  public init(_ text: String) {
+    value = text
+  }
+
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message: "an ID is a literal: write \"\\(text)\" for a String known to be one token"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    value = String(text)
   }
 
   /// Decision 39. Both parts are checked: an empty page id would make the suffix alone an id.
@@ -14,7 +33,7 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
     let site = CallSite(fileID: fileID, line: line)
     check(at: site)
     suffix.check(at: site)
-    return ID(stringLiteral: value + suffix.value)
+    return "\(value + suffix.value)"
   }
 
   /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
@@ -30,7 +49,7 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
   }
 
   public init(stringInterpolation: DefaultStringInterpolation) {
-    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+    value = String(stringInterpolation: stringInterpolation)
   }
 }
 
@@ -38,8 +57,29 @@ public struct ID: Hashable, Sendable, ExpressibleByStringInterpolation {
 public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
   public let name: String
 
+  @_disfavoredOverload
   public init(stringLiteral name: String) {
     self.name = name
+  }
+
+  /// Decision 50.
+  @available(
+    *, unavailable,
+    message:
+      "a Class is a literal, as \"card\": a class chosen at run time is a switch over literals"
+  )
+  public init(_ text: String) {
+    name = text
+  }
+
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message:
+      "a Class is a literal, as \"card\": a class chosen at run time is a switch over literals"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    name = String(text)
   }
 
   /// Decision 48: traps as an element taking it does, the message after `name` (a kit's part and parameter, as
@@ -59,12 +99,33 @@ public struct Class: Hashable, Sendable, ExpressibleByStringLiteral {
 public struct LanguageTag: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
+  @_disfavoredOverload
   public init(stringLiteral value: String) {
     self.value = value
   }
 
+  /// Decision 50.
+  @available(
+    *, unavailable,
+    message:
+      "a LanguageTag is a literal: write \"\\(text)\" for a String known to be a language tag"
+  )
+  public init(_ text: String) {
+    value = text
+  }
+
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message:
+      "a LanguageTag is a literal: write \"\\(text)\" for a String known to be a language tag"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    value = String(text)
+  }
+
   public init(stringInterpolation: DefaultStringInterpolation) {
-    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+    value = String(stringInterpolation: stringInterpolation)
   }
 
   /// RFC 5646's well-formed syntax, not its registry; `x` and `i` begin a private-use or grandfathered tag.
@@ -92,8 +153,19 @@ public struct Words: Phrasing, Hashable, ExpressibleByStringInterpolation {
   let text: String
   let holdsBlankWords: Bool
 
+  @_disfavoredOverload
   public init(stringLiteral text: String) {
     self.text = text
+    holdsBlankWords = false
+  }
+
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message: "Words are a literal: write \"\\(text)\" for a String known never to be empty"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    self.text = String(text)
     holdsBlankWords = false
   }
 
@@ -190,12 +262,23 @@ extension DefaultStringInterpolation {
 public struct FormName: Hashable, Sendable, ExpressibleByStringInterpolation {
   let value: String
 
+  @_disfavoredOverload
   public init(stringLiteral value: String) {
     self.value = value
   }
 
+  /// Decision 50.
+  @available(
+    *, deprecated,
+    message:
+      "a FormName is a literal: write \"\\(text)\", or FormName(id) for the name an ID spells"
+  )
+  public init(stringLiteral text: some StringProtocol) {
+    value = String(text)
+  }
+
   public init(stringInterpolation: DefaultStringInterpolation) {
-    self.init(stringLiteral: String(stringInterpolation: stringInterpolation))
+    value = String(stringInterpolation: stringInterpolation)
   }
 
   public init(_ id: ID) {
@@ -232,8 +315,15 @@ public struct URLValue: Hashable, Sendable, ExpressibleByStringLiteral {
     self.value = value
   }
 
+  @_disfavoredOverload
   public init(stringLiteral value: String) {
     self.value = value
+  }
+
+  /// Decision 50.
+  @available(*, deprecated, message: "a URLValue made at run time is URLValue(text)")
+  public init(stringLiteral text: some StringProtocol) {
+    value = String(text)
   }
 }
 

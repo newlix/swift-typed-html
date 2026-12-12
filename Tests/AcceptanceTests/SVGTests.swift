@@ -318,10 +318,10 @@ import TypedHTML
     "\(stderr[1])")
   #expect(
     stderr[2].contains(
-      "Circle's attributes give hx-on:click, an event handler, which runs inline script: use a Script file\n"
+      "Circle's attributes give hx-on:click, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"click\", …)\n"
     ), "\(stderr[2])")
   #expect(
     stderr[3].contains(
-      "G's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file\n"
+      "G's dataset gives data-hx-on-click, which htmx reads as hx-on-click, an event handler, which runs inline script: use a Script file, which adds the listener: addEventListener(\"click\", …)\n"
     ), "\(stderr[3])")
 }
